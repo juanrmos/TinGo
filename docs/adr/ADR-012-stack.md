@@ -4,6 +4,8 @@ Status: **Accepted**. Prepared and primary sources reviewed: 2026-10-18. Owner a
 
 Owner inputs (self-reported and unverified, 2026-10-18): Experience: basic general programming and web fundamentals; not yet fluent in Astro or TypeScript. The AI agent will perform implementation under owner review and approval when separately authorized; no implementation is authorized now. Homelab: not yet inventoried; OS, CPU, RAM and free disk remain unverified owner inputs to be supplied before ADR-009 hosting work. No hardware values are assumed.
 
+> ADR-012 was accepted on 2026-10-18. The proposal text below, including its Proposed wording, is preserved as the historical record written before acceptance.
+
 This expands the existing ADR-012 candidate; it does not allocate a new ID. [Architecture index](../architecture.md#adr-candidates) retains a summary only. Related decisions: ADR-011 delivery/indexability, ADR-001/002 mapping, ADR-005 location, ADR-008 localization, and later ADR-006/007 administration/persistence.
 
 ## Context and decision boundary
