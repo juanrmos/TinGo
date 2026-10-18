@@ -1,8 +1,12 @@
-# Instrucciones para agentes
+# Agent instructions
 
-## Skills primordiales
+## Language convention
 
-Las siguientes 17 skills con prefijo numérico son prioritarias para este proyecto. Priorizar su uso cuando correspondan al alcance y al tipo de tarea:
+Use English for all project work and communication, including conversations, code identifiers, comments, documentation, user-facing text, commit messages, and pull requests.
+
+## Primary skills
+
+The following 18 skills with numeric prefixes are priorities for this project. Prefer them when they match the scope and type of task:
 
 - `01-product-discovery`
 - `01-requirements-engineering`
@@ -21,5 +25,6 @@ Las siguientes 17 skills con prefijo numérico son prioritarias para este proyec
 - `05-modular-development`
 - `06-quality-audit`
 - `06-test-design`
+- `07-software-engineering-best-practices`
 
-Seleccionar las skills pertinentes para cada tarea; no es necesario ejecutar las 17 en todos los cambios. Las demás skills disponibles pueden usarse como complemento cuando sean relevantes.
+Select the skills relevant to each task; running all 18 for every change is unnecessary. Other available skills may complement them when relevant.
