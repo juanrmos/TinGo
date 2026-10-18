@@ -16,7 +16,7 @@ Requirements and design review only. No application implementation has been auth
 - [Architecture and ADR candidates](docs/architecture.md)
 - [Quality priorities, risks, and approval gate](docs/quality-and-risks.md)
 
-Read [AGENTS.md](AGENTS.md) before project work. Engineering communication and source artifacts use English; the product requires Spanish and English content. The proposed clarification of that language-rule conflict is recorded in the requirements.
+Read [AGENTS.md](AGENTS.md) before project work. Engineering communication and source artifacts use English; the product requires Spanish and English content. The owner-confirmed language exception is recorded under A-10 in the requirements; applying its wording to AGENTS.md remains a separate owner-authorized change.
 
 ## Working method
 
