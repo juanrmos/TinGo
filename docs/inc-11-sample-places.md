@@ -1,6 +1,6 @@
 # INC-11 selected sample places
 
-Status: **Selected marker-only sample**, 2026-10-18. The owner-selected INC-11 sample is Cueva de las Lechuzas, Catarata Gloriapata and Cascadas de Honolulu, identified by name; the current worksheet numbers them Candidates 1, 2 and 3. Any other place is not selected for INC-11. No other place block is present in this revision.
+Status: **Selected marker-only sample**, 2026-10-18. Under the [signed narrowed grant](inc-11-authorization.md), the three selected INC-11 places are Cueva de las Lechuzas, Catarata Gloriapata and Cascadas de Honolulu, identified by name. Any other place is not selected for INC-11. Execution still requires the owner's written plan approval.
 
 Owner-provided statement (2026-10-18): Paul Tarazona verified the existing marker coordinate pairs in Google Maps. Source: Google Maps; CRS: WGS84, decimal degrees. Coordinate values are unchanged; uncertainty is not yet quantified. Only marker coordinates are verified by owner. Existing names, categories and descriptions remain owner to confirm.
 
@@ -10,9 +10,9 @@ Use the [content checklist](content.md) and [INC-11 input requirements](inc-11-m
 
 ## Distance verification
 
-Distance not verified; owner to measure in Google Maps. Earlier sources were inconclusive.
+No distances are recorded or verified. Earlier sources were inconclusive.
 
-## Candidate 1 — Cueva de las Lechuzas
+## Selected place 1 — Cueva de las Lechuzas
 
 | Field                                    | Value                                                                                                    | Review status                                                                                                                                               |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +31,7 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | WhatsApp |  | optional; not supplied |
 | Distance from the city |  | not verified; not recorded |
 
-## Candidate 2 — Catarata Gloriapata
+## Selected place 2 — Catarata Gloriapata
 
 | Field                                    | Value                                                                                               | Review status                                                                                                                        |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -50,7 +50,7 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | WhatsApp |  | optional; not supplied |
 | Distance from the city |  | not verified; not recorded |
 
-## Candidate 3 — Cascadas de Honolulu
+## Selected place 3 — Cascadas de Honolulu
 
 | Field                                    | Value                                                                           | Review status                                                                                                                           |
 | ---------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
