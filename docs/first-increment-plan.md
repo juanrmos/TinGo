@@ -1,18 +1,20 @@
 # First-increment implementation plan
 
-Status: **Proposed**. Prepared: 2026-10-18. This is a plan, not authorization to create application code, install dependencies, run a prototype/benchmark, deploy or access the homelab. No feature branch below has been created. Estimates and deadlines are not invented.
+Status: **Proposed production plan; narrowed INC-11 scope granted separately**. Prepared: 2026-10-18. This plan does not authorize production application code, deployment or homelab access. The [signed narrowed INC-11 grant](inc-11-authorization.md) permits prototype planning; execution, installs and `feature/map-prototype` creation still require the owner's written plan approval. No feature branch below has been created. Estimates and deadlines are not invented.
+
+The granted INC-11 subset is C-01/C-02 and tasks A, B, C (marker-only), D (photo-independent), E (including test-only synthetic sensitivity counts without live tiles) and G. Arrival/photo-dependent checks remain blocked; C-03/C-04 remain blocked pending written eligibility confirmation; C-05 and INC-11-F, including optional QR-004/005 scaling loads, are excluded. Broader task definitions and acceptance criteria below remain unchanged reference requirements, not permission to expand the grant or block unrelated marker-only checks for missing arrivals/photos. Production implementation remains unauthorized.
 
 ## Scope and authoritative references
 
 Anonymous read-only fixture discovery on mobile and desktop: FR-001 through FR-010, FR-014, FR-016, FR-017 and FR-018. The indexable public page remains readable without JavaScript/map execution (confirmed D-07). The approved language exception A-10 covers product UI/sample content in es/en; engineering artifacts remain English. The actual AGENTS.md file is untouched.
 
-Excluded: FR-011 through FR-013 admin/auth/database work, FR-015 PWA installation, hosting/production publication, full offline downloads, analytics, payments and future accounts. A local prototype server needed to view or inspect pages is a later explicitly authorized development tool, not approval to deploy a public host. About 30 real places is a launch target, not a cap or quality gate; fewer complete verified places can launch; no artificial record cap.
+Excluded: FR-011 through FR-013 admin/auth/database work, FR-015 PWA installation, hosting/production publication, full offline downloads, analytics, payments and future accounts. The narrowed INC-11 grant permits a localhost-only prototype server after written plan approval, not a public host. About 30 real places is a launch target, not a cap or quality gate; fewer complete verified places can launch; no artificial record cap.
 
 Sources of truth: [requirements and ACs](requirements.md), [UX and tasks 1-5/7/8](ux.md), [domain invariants](domain-model.md), [quality/risk targets](quality-and-risks.md), [content template](content.md), [stack ADR](adr/ADR-012-stack.md), [map ADRs](adr/ADR-001-002-map.md) and [architecture candidate index](architecture.md#adr-candidates).
 
 ## Dependencies and approval boundaries
 
-ADR-012 is **Accepted**; every other ADR remains **Proposed**. Stack acceptance does not authorize implementation. INC-11 is a separately authorized map prototype before final D-01/D-03 selection; its reviewed candidate/policy/sample brief is not final ADR acceptance. Production execution follows INC-01, using prototype evidence to resolve the remaining gates and obtain separate written implementation authorization. Research or approval of this plan does not authorize a technical spike.
+ADR-012 is **Accepted**; every other ADR remains **Proposed**. Stack acceptance does not authorize implementation. INC-11 has a separate narrowed grant before final D-01/D-03 selection; its reviewed candidate/policy/sample brief is not final ADR acceptance. Production execution follows INC-01, using prototype evidence to resolve the remaining gates and obtain separate written implementation authorization. Research or approval of this production plan does not approve the required scoped INC-11 execution plan.
 
 | Gate | Required decision / evidence | Tasks blocked until resolved | Planned verification of gate |
 | --- | --- | --- | --- |
@@ -28,7 +30,7 @@ ADR-006/007 production admin/persistence and ADR-009 hosting are later increment
 
 ## Executable tasks: map prototype first
 
-Proposed execution order: INC-11 -> owner evidence review -> INC-01 -> production tasks below. INC-11 requires separately authorized scope, reviewed candidate policies and owner-supplied rural coordinates/rights. Its report must supply the required D-01/D-03 evidence before those decisions are finalized; it must not assume the final provider, fallback center or Rmax. No code-writing spike is authorized now. Proposed prototype branch: feature/map-prototype; do not create it yet.
+Proposed execution order: INC-11 -> owner evidence review -> INC-01 -> production tasks below. INC-11 has a signed narrowed scope, with owner-verified sample markers; current candidate-policy checks and written scoped plan approval remain prerequisites to execution. Arrival/photo-dependent evidence stays blocked under the grant. Its report must supply the required D-01/D-03 evidence before those decisions are finalized; it must not assume the final provider, fallback center or Rmax. Prototype code and feature/map-prototype creation await written plan approval.
 
 INC-01 through INC-10 retain their IDs and original goals as milestones only. Their table is a rollup, not ten additional implementation tickets. New task IDs are appended rather than renumbering existing IDs. The dependency column below governs executable ordering; every production task also depends on INC-01 and applicable ADR/D-01/03/05 gates. A task is done only when its stated evidence is recorded. An unsuccessful experiment can finish with an honest report, but cannot pass production gates.
 
@@ -55,7 +57,7 @@ INC-01 through INC-10 retain their IDs and original goals as milestones only. Th
 | INC-29 Integrated measurement / INC-09 | INC-13 and completed INC-03 through INC-08 milestones | Per-size report plus real-sample/count appendix | QR-004/005/011/012 and MP-01 through MP-07; 30/100/200 results separate, provider effects isolated, real coverage distinct from synthetic counts, reversal proposal without an invented threshold | Measuring the spike instead of the product |
 | INC-30 Acceptance review / INC-10 | INC-12 through INC-29 and INC-01 | Requirement-to-result matrix and owner handoff | All scoped ACs; existing race/threshold registers and UX tasks 1-5/7/8. Record missing/failed checks; return fixes to their owning tasks, not an unbounded review ticket | Claiming done from isolated checks alone |
 
-Independent lanes after INC-01: real-fixture validation and synthetic-input preparation; later, provider-independent radius/category rules, map adapter and controlled-input card checks can progress without waiting for each other's final integration. Shared files/contracts still require coordination and isolated worktrees if parallel work is later authorized. No agents or branches are authorized here.
+Independent lanes after INC-01: real-fixture validation and synthetic-input preparation; later, provider-independent radius/category rules, map adapter and controlled-input card checks can progress without waiting for each other's final integration. Shared files/contracts still require coordination and isolated worktrees if parallel work is later authorized. This production plan authorizes no agents or branches; the separate INC-11 grant permits feature/map-prototype creation only after written scoped plan approval.
 
 INC-09 closes only with INC-11 and INC-29 reports; INC-10 closes with INC-30. Existing critical-case and threshold references below remain milestone rollups to these executable tasks. No new numeric quality target, Rmax or payload ceiling is introduced.
 

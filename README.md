@@ -8,6 +8,8 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 Requirements and design review only. No application implementation has been authorized or started. All proposed requirements, UX details, quality targets, and architectural choices below await review. Product facts explicitly confirmed by the owner are distinguished from proposals.
 
+INC-11 has a [signed narrowed prototype grant](docs/inc-11-authorization.md), separate from production application implementation. It permits planning for C-01/C-02 and tasks A, B, C (marker-only), D (photo-independent), E and G; execution and `feature/map-prototype` creation still require the owner's written plan approval. Arrival/photo-dependent checks remain blocked; C-03/C-04 remain blocked pending written eligibility confirmation; C-05 and INC-11-F are excluded. Production implementation remains unauthorized.
+
 ## Specification
 
 - [Requirements, scope, acceptance criteria, and traceability](docs/requirements.md)
