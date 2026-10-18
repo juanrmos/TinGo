@@ -74,7 +74,7 @@ The table below records the owner's grant for INC-11 only. Empty required cells 
 | --- | --- |
 | Owner name | Paul Tarazona |
 | Authorized executor | Codex (AI agent) under owner review |
-| Reviewed brief/plan/sample revisions | 4c04500 |
+| Reviewed brief/plan/sample revisions | 01ba1d3 |
 | Approved INC-11 candidates and tasks | Candidates C-01 and C-02 (OSMF-based, no account needed). C-03 and C-04 (MapTiler) are NOT authorized until account eligibility is confirmed by me in writing. C-05 excluded. Tasks: INC-11-A, INC-11-B, INC-11-C (marker-only subset), INC-11-D (checks that do not depend on photos), INC-11-E, INC-11-G (reporting blocked and not-evaluated items). INC-11-F excluded. |
 | Approved real sample IDs and evidence references | Cueva de las Lechuzas, Catarata Gloriapata, Cascadas de Honolulu; marker coordinates verified by owner; no private evidence yet |
 | Candidate geography/centers/radii and viewing scales | Analysis centers: each sample marker. A Tingo María city-center point, additional radius steps beyond the confirmed 1 km default, and viewing scales are NOT fixed by me: propose them with their source and reasoning in your plan, and do not compute any count row that depends on them until I approve them in writing. |
