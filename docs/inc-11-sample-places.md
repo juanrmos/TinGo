@@ -12,114 +12,114 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 
 ## Candidate 1 — Cueva de las Lechuzas
 
-| Field | Value | Review status |
-| --- | --- | --- |
-| Name (es) | Cueva de las Lechuzas | owner to confirm |
-| Name (en) | Cueva de las Lechuzas | owner to confirm |
-| Proposed category (es/en) | Atractivos naturales / Natural attractions | owner to confirm |
-| One-line description (es) | Cueva conocida como Cueva de las Lechuzas. | owner to confirm |
-| One-line description (en) | A cave known as Cueva de las Lechuzas. | owner to confirm |
-| Marker coordinates | | to verify by owner |
-| Arrival point | | to verify by owner |
-| Google Maps destination and arrival test | | to verify by owner |
-| Photo file | | to verify by owner |
-| Rights holder | | to verify by owner |
-| Permission evidence reference | | to verify by owner |
-| Phone | | to verify by owner |
-| WhatsApp | | to verify by owner |
-| Distance from the city | | to verify by owner |
+| Field                                    | Value                                                                                                    | Review status                                                                                                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name (es)                                | Cueva de las Lechuzas                                                                                    | owner to confirm                                                                                                                                            |
+| Name (en)                                | Cueva de las Lechuzas (Owls' Cave)                                                                       | owner to confirm                                                                                                                                            |
+| Proposed category (es/en)                | Atractivos naturales / Natural attractions                                                               | owner to confirm                                                                                                                                            |
+| One-line description (es)                | Gran caverna de piedra caliza dentro del Parque Nacional Tingo María, hogar de una colonia de guácharos. | owner to confirm                                                                                                                                            |
+| One-line description (en)                | Large limestone cave inside Tingo María National Park, home to a colony of oilbirds.                     | owner to confirm                                                                                                                                            |
+| Marker coordinates                       | -9.3289, -76.0274                                                                                        | from web (Xeno-canto XC451102, recording location, reviewed 2026-10-18); owner to verify in Google Maps; may be inside the cave rather than at the entrance |
+| Arrival point                            |                                                                                                          | to verify by owner                                                                                                                                          |
+| Google Maps destination and arrival test |                                                                                                          | to verify by owner                                                                                                                                          |
+| Photo file                               |                                                                                                          | to verify by owner                                                                                                                                          |
+| Rights holder                            |                                                                                                          | to verify by owner                                                                                                                                          |
+| Permission evidence reference            |                                                                                                          | to verify by owner                                                                                                                                          |
+| Phone                                    |                                                                                                          | to verify by owner                                                                                                                                          |
+| WhatsApp                                 |                                                                                                          | to verify by owner                                                                                                                                          |
+| Distance from the city                   |                                                                                                          | to verify by owner; published sources disagree (about 6 to 11 km), none recorded                                                                            |
 
 ## Candidate 2 — La Bella Durmiente
 
-| Field | Value | Review status |
-| --- | --- | --- |
-| Name (es) | La Bella Durmiente | owner to confirm |
-| Name (en) | La Bella Durmiente | owner to confirm |
-| Proposed category (es/en) | Atractivos naturales / Natural attractions | owner to confirm |
-| One-line description (es) | Formación montañosa conocida por su perfil semejante a una persona recostada. | owner to confirm |
-| One-line description (en) | A mountain formation known for its profile resembling a reclining person. | owner to confirm |
-| Marker coordinates | | to verify by owner |
-| Arrival point | | to verify by owner |
-| Google Maps destination and arrival test | | to verify by owner |
-| Photo file | | to verify by owner |
-| Rights holder | | to verify by owner |
-| Permission evidence reference | | to verify by owner |
-| Phone | | to verify by owner |
-| WhatsApp | | to verify by owner |
-| Distance from the city | | to verify by owner |
+| Field                                    | Value                                                                         | Review status      |
+| ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------ |
+| Name (es)                                | La Bella Durmiente                                                            | owner to confirm   |
+| Name (en)                                | La Bella Durmiente                                                            | owner to confirm   |
+| Proposed category (es/en)                | Atractivos naturales / Natural attractions                                    | owner to confirm   |
+| One-line description (es)                | Formación montañosa conocida por su perfil semejante a una persona recostada. | owner to confirm   |
+| One-line description (en)                | A mountain formation known for its profile resembling a reclining person.     | owner to confirm   |
+| Marker coordinates                       | -9.333515580598258, -76.01901387171098                                        | to verify by owner |
+| Arrival point                            |                                                                               | to verify by owner |
+| Google Maps destination and arrival test |                                                                               | to verify by owner |
+| Photo file                               |                                                                               | to verify by owner |
+| Rights holder                            |                                                                               | to verify by owner |
+| Permission evidence reference            |                                                                               | to verify by owner |
+| Phone                                    |                                                                               | to verify by owner |
+| WhatsApp                                 |                                                                               | to verify by owner |
+| Distance from the city                   |                                                                               | to verify by owner |
 
 ## Candidate 3 — Catarata Gloriapata
 
-| Field | Value | Review status |
-| --- | --- | --- |
-| Name (es) | Catarata Gloriapata | owner to confirm |
-| Name (en) | Catarata Gloriapata | owner to confirm |
-| Proposed category (es/en) | Atractivos naturales / Natural attractions | owner to confirm |
-| One-line description (es) | Caída de agua conocida como Catarata Gloriapata. | owner to confirm |
-| One-line description (en) | A waterfall known as Catarata Gloriapata. | owner to confirm |
-| Marker coordinates | | to verify by owner |
-| Arrival point | | to verify by owner |
-| Google Maps destination and arrival test | | to verify by owner |
-| Photo file | | to verify by owner |
-| Rights holder | | to verify by owner |
-| Permission evidence reference | | to verify by owner |
-| Phone | | to verify by owner |
-| WhatsApp | | to verify by owner |
-| Distance from the city | | to verify by owner |
+| Field                                    | Value                                                                                               | Review status                                                                                                                        |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Name (es)                                | Catarata Gloriapata                                                                                 | owner to confirm                                                                                                                     |
+| Name (en)                                | Gloriapata Waterfall                                                                                | owner to confirm                                                                                                                     |
+| Proposed category (es/en)                | Atractivos naturales / Natural attractions                                                          | owner to confirm                                                                                                                     |
+| One-line description (es)                | Catarata en el sector Tres de Mayo del Parque Nacional Tingo María, con pozas donde se puede bañar. | owner to confirm                                                                                                                     |
+| One-line description (en)                | Waterfall in the Tres de Mayo sector of Tingo María National Park, with pools for swimming.         | owner to confirm                                                                                                                     |
+| Marker coordinates                       | -9.4240594275035, -75.98014606693746                                                                | to verify by owner                                                                                                                   |
+| Arrival point                            |                                                                                                     | to verify by owner; web hint (2026-10-18): trail starts at a bridge on the Huánuco road after Tambillo, search "Puente Tres de Mayo" |
+| Google Maps destination and arrival test |                                                                                                     | to verify by owner                                                                                                                   |
+| Photo file                               |                                                                                                     | to verify by owner                                                                                                                   |
+| Rights holder                            |                                                                                                     | to verify by owner                                                                                                                   |
+| Permission evidence reference            |                                                                                                     | to verify by owner                                                                                                                   |
+| Phone                                    |                                                                                                     | to verify by owner                                                                                                                   |
+| WhatsApp                                 |                                                                                                     | to verify by owner                                                                                                                   |
+| Distance from the city                   |                                                                                                     | to verify by owner; sources say about 13 to 14 km, none recorded                                                                     |
 
 ## Candidate 4 — Cascadas de Honolulu
 
-| Field | Value | Review status |
-| --- | --- | --- |
-| Name (es) | Cascadas de Honolulu | owner to confirm |
-| Name (en) | Cascadas de Honolulu | owner to confirm |
-| Proposed category (es/en) | Atractivos naturales / Natural attractions | owner to confirm |
-| One-line description (es) | Conjunto de cascadas conocido como Cascadas de Honolulu. | owner to confirm |
-| One-line description (en) | A group of waterfalls known as Cascadas de Honolulu. | owner to confirm |
-| Marker coordinates | | to verify by owner |
-| Arrival point | | to verify by owner |
-| Google Maps destination and arrival test | | to verify by owner |
-| Photo file | | to verify by owner |
-| Rights holder | | to verify by owner |
-| Permission evidence reference | | to verify by owner |
-| Phone | | to verify by owner |
-| WhatsApp | | to verify by owner |
-| Distance from the city | | to verify by owner |
+| Field                                    | Value                                                                           | Review status                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Name (es)                                | Catarata Honolulu                                                               | owner to confirm                                                                                                                        |
+| Name (en)                                | Honolulu Waterfall                                                              | owner to confirm                                                                                                                        |
+| Proposed category (es/en)                | Atractivos naturales / Natural attractions                                      | owner to confirm                                                                                                                        |
+| One-line description (es)                | Conjunto de cascadas y pozas naturales en la selva alta, al sur de Tingo María. | owner to confirm                                                                                                                        |
+| One-line description (en)                | Group of waterfalls and natural pools in the high jungle south of Tingo María.  | owner to confirm                                                                                                                        |
+| Marker coordinates                       | -9.446819973932383, -75.98543588691507                                          | to verify by owner                                                                                                                      |
+| Arrival point                            |                                                                                 | to verify by owner; web hint (2026-10-18): drive about 30 min, then walk about 15 min; a suspension bridge over the Huallaga is crossed |
+| Google Maps destination and arrival test |                                                                                 | to verify by owner                                                                                                                      |
+| Photo file                               |                                                                                 | to verify by owner                                                                                                                      |
+| Rights holder                            |                                                                                 | to verify by owner                                                                                                                      |
+| Permission evidence reference            |                                                                                 | to verify by owner                                                                                                                      |
+| Phone                                    |                                                                                 | to verify by owner                                                                                                                      |
+| WhatsApp                                 |                                                                                 | to verify by owner                                                                                                                      |
+| Distance from the city                   |                                                                                 | to verify by owner; one source says about 22 km, none recorded                                                                          |
 
 ## Candidate 5 — Cueva El Manto Sagrado
 
-| Field | Value | Review status |
-| --- | --- | --- |
-| Name (es) | Cueva El Manto Sagrado | owner to confirm |
-| Name (en) | Cueva El Manto Sagrado | owner to confirm |
-| Proposed category (es/en) | Atractivos naturales / Natural attractions | owner to confirm |
-| One-line description (es) | Cueva conocida como El Manto Sagrado. | owner to confirm |
-| One-line description (en) | A cave known as El Manto Sagrado. | owner to confirm |
-| Marker coordinates | | to verify by owner |
-| Arrival point | | to verify by owner |
-| Google Maps destination and arrival test | | to verify by owner |
-| Photo file | | to verify by owner |
-| Rights holder | | to verify by owner |
-| Permission evidence reference | | to verify by owner |
-| Phone | | to verify by owner |
-| WhatsApp | | to verify by owner |
-| Distance from the city | | to verify by owner |
+| Field                                    | Value                                                                         | Review status                                                                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Name (es)                                | Gruta del Manto Sagrado                                                       | owner to confirm                                                                                                         |
+| Name (en)                                | Manto Sagrado Cave                                                            | owner to confirm                                                                                                         |
+| Proposed category (es/en)                | Aventura / Adventure                                                          | owner to confirm                                                                                                         |
+| One-line description (es)                | Cueva kárstica de espeleología con lagunas y una cascada subterránea.         | owner to confirm                                                                                                         |
+| One-line description (en)                | Karst cave for caving, with underground lagoons and an underground waterfall. | owner to confirm                                                                                                         |
+| Marker coordinates                       |                                                                               | to verify by owner                                                                                                       |
+| Arrival point                            |                                                                               | to verify by owner; web hint (2026-10-18): trailhead at Huayna Capac, about 25 min walk; appears to be a guided activity |
+| Google Maps destination and arrival test |                                                                               | to verify by owner                                                                                                       |
+| Photo file                               |                                                                               | to verify by owner                                                                                                       |
+| Rights holder                            |                                                                               | to verify by owner                                                                                                       |
+| Permission evidence reference            |                                                                               | to verify by owner                                                                                                       |
+| Phone                                    |                                                                               | to verify by owner                                                                                                       |
+| WhatsApp                                 |                                                                               | to verify by owner                                                                                                       |
+| Distance from the city                   |                                                                               | to verify by owner                                                                                                       |
 
 ## Candidate 6 — Lodging or food place to be chosen by the owner
 
-| Field | Value | Review status |
-| --- | --- | --- |
-| Name (es) | | to verify by owner |
-| Name (en) | | to verify by owner |
-| Proposed category (es/en) | | to verify by owner |
-| One-line description (es) | | to verify by owner |
-| One-line description (en) | | to verify by owner |
-| Marker coordinates | | to verify by owner |
-| Arrival point | | to verify by owner |
-| Google Maps destination and arrival test | | to verify by owner |
-| Photo file | | to verify by owner |
-| Rights holder | | to verify by owner |
-| Permission evidence reference | | to verify by owner |
-| Phone | | to verify by owner |
-| WhatsApp | | to verify by owner |
-| Distance from the city | | to verify by owner |
+| Field                                    | Value | Review status      |
+| ---------------------------------------- | ----- | ------------------ |
+| Name (es)                                |       | to verify by owner |
+| Name (en)                                |       | to verify by owner |
+| Proposed category (es/en)                |       | to verify by owner |
+| One-line description (es)                |       | to verify by owner |
+| One-line description (en)                |       | to verify by owner |
+| Marker coordinates                       |       | to verify by owner |
+| Arrival point                            |       | to verify by owner |
+| Google Maps destination and arrival test |       | to verify by owner |
+| Photo file                               |       | to verify by owner |
+| Rights holder                            |       | to verify by owner |
+| Permission evidence reference            |       | to verify by owner |
+| Phone                                    |       | to verify by owner |
+| WhatsApp                                 |       | to verify by owner |
+| Distance from the city                   |       | to verify by owner |
