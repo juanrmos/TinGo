@@ -1,6 +1,8 @@
 # ADR-012: Technology stack for the first increment
 
-Status: **Proposed**. Prepared and primary sources reviewed: 2026-10-18. Owner acceptance: not granted. Implementation authorization: not granted.
+Status: **Accepted**. Prepared and primary sources reviewed: 2026-10-18. Owner acceptance: explicitly approved in writing on 2026-10-18 for Astro + TypeScript browser modules with pre-rendered public pages. Implementation authorization: not granted.
+
+Owner inputs (self-reported and unverified, 2026-10-18): Experience: basic general programming and web fundamentals; not yet fluent in Astro or TypeScript. The AI agent will perform implementation under owner review and approval when separately authorized; no implementation is authorized now. Homelab: not yet inventoried; OS, CPU, RAM and free disk remain unverified owner inputs to be supplied before ADR-009 hosting work. No hardware values are assumed.
 
 This expands the existing ADR-012 candidate; it does not allocate a new ID. [Architecture index](../architecture.md#adr-candidates) retains a summary only. Related decisions: ADR-011 delivery/indexability, ADR-001/002 mapping, ADR-005 location, ADR-008 localization, and later ADR-006/007 administration/persistence.
 
