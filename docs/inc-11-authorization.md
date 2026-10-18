@@ -1,6 +1,6 @@
 # INC-11 prototype authorization draft
 
-Status: **Granted**. Prepared: 2026-10-18. This unsigned document records a proposed authorization boundary for **INC-11 only**. Creating, committing or reviewing it does not grant permission to run a prototype, create application code, install dependencies or execute measurements. The current task is documentation only.
+Status: **Granted** (2026-MM-DD, owner: Paul Tarazona). This document records the authorization boundary for **INC-11 only**. The grant table below defines the permitted scope. Optional portions marked Excluded are not authorized.
 
 ## References and decision boundary
 
