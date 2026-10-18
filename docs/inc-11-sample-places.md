@@ -1,10 +1,12 @@
-# INC-11 candidate sample places
+# INC-11 selected sample places
 
-Status: **Draft for owner review**, 2026-10-18. This is a collection worksheet, not a verified fixture or publication approval. Only names, proposed categories and neutral one-line descriptions are pre-filled for the five owner-nominated candidates; each is marked **owner to confirm**. English names provisionally retain the original proper names. All other value cells are intentionally empty and marked **to verify by owner** in the separate status column.
+Status: **Selected marker-only sample**, 2026-10-18. The owner-selected INC-11 sample is Cueva de las Lechuzas, Catarata Gloriapata and Cascadas de Honolulu, identified by name; the current worksheet numbers them Candidates 1, 2 and 3. Any other place is not selected for INC-11. No other place block is present in this revision.
 
-Use the [content checklist](content.md) and [INC-11 input requirements](inc-11-map-prototype-brief.md#exact-owner-input-package) when completing verification. Keep private permission evidence outside Git; record a private evidence reference when ready. No coordinates or distances have been copied from memory or web sources into these place records. No candidate is ready for prototype execution or publication on the basis of this worksheet.
+Owner-provided statement (2026-10-18): Paul Tarazona verified the existing marker coordinate pairs in Google Maps. Source: Google Maps; CRS: WGS84, decimal degrees. Coordinate values are unchanged; uncertainty is not yet quantified. Only marker coordinates are verified by owner. Existing names, categories and descriptions remain owner to confirm.
 
-These five attractions and the sixth empty lodging/food block are a candidate pool. The owner will choose the eventual representative sample; this does not change D-05's existing 3-5-place sample scope. The sixth block allows a different category to be considered for testing without choosing a business or approving category rules.
+Owner-provided statement (2026-10-18): arrival points and Google Maps arrival tests have not been verified, and no authorized photos are available. Owner computer only; no real-device coverage beyond that computer; emulation is not proof. Arrival comparisons and photo/permission-dependent checks are blocked / not evaluated under the narrowed authorization.
+
+Use the [content checklist](content.md) and [INC-11 input requirements](inc-11-map-prototype-brief.md#exact-owner-input-package). The brief requires one rights-cleared primary image per real sample place; a generic test image does not complete that requirement. Photo fields therefore remain empty. Private permission evidence stays outside Git; no private evidence is available yet. This sample is not a publication-ready fixture, and no prototype results are claimed.
 
 ## Distance verification
 
@@ -19,15 +21,15 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | Proposed category (es/en)                | Atractivos naturales / Natural attractions                                                               | owner to confirm                                                                                                                                            |
 | One-line description (es)                | Gran caverna de piedra caliza dentro del Parque Nacional Tingo María, hogar de una colonia de guácharos. | owner to confirm                                                                                                                                            |
 | One-line description (en)                | Large limestone cave inside Tingo María National Park, home to a colony of oilbirds.                     | owner to confirm                                                                                                                                            |
-| Marker coordinates                       | -9.3289, -76.0274                                                                                        | from web (Xeno-canto XC451102, recording location, reviewed 2026-10-18); owner to verify in Google Maps; may be inside the cave rather than at the entrance |
-| Arrival point                            |                                                                                                          | to verify by owner                                                                                                                                          |
-| Google Maps destination and arrival test |                                                                                                          | to verify by owner                                                                                                                                          |
-| Photo file                               |                                                                                                          | to verify by owner                                                                                                                                          |
-| Rights holder                            |                                                                                                          | to verify by owner                                                                                                                                          |
-| Permission evidence reference            |                                                                                                          | to verify by owner                                                                                                                                          |
-| Phone                                    |                                                                                                          | to verify by owner                                                                                                                                          |
-| WhatsApp                                 |                                                                                                          | to verify by owner                                                                                                                                          |
-| Distance from the city                   |                                                                                                          | to verify by owner; published sources disagree (about 6 to 11 km), none recorded                                                                            |
+| Marker coordinates | -9.3289, -76.0274 | verified by owner, 2026-10-18; owner-provided verification; source: Google Maps; CRS: WGS84, decimal degrees (latitude, longitude); verifier: Paul Tarazona; uncertainty not yet quantified |
+| Arrival point |  | not yet verified; arrival comparison not evaluated in INC-11 until owner supplies it |
+| Google Maps destination and arrival test |  | not yet verified; arrival comparison not evaluated in INC-11 until owner supplies it |
+| Photo file |  | blocked: no authorized photo evidence |
+| Rights holder |  | blocked: no authorized photo evidence |
+| Permission evidence reference |  | blocked: no authorized photo evidence |
+| Phone |  | optional; not supplied |
+| WhatsApp |  | optional; not supplied |
+| Distance from the city |  | not verified; not recorded |
 
 ## Candidate 2 — Catarata Gloriapata
 
@@ -38,15 +40,15 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | Proposed category (es/en)                | Atractivos naturales / Natural attractions                                                          | owner to confirm                                                                                                                     |
 | One-line description (es)                | Catarata en el sector Tres de Mayo del Parque Nacional Tingo María, con pozas donde se puede bañar. | owner to confirm                                                                                                                     |
 | One-line description (en)                | Waterfall in the Tres de Mayo sector of Tingo María National Park, with pools for swimming.         | owner to confirm                                                                                                                     |
-| Marker coordinates                       | -9.4240594275035, -75.98014606693746                                                                | to verify by owner                                                                                                                   |
-| Arrival point                            |                                                                                                     | to verify by owner; web hint (2026-10-18): trail starts at a bridge on the Huánuco road after Tambillo, search "Puente Tres de Mayo" |
-| Google Maps destination and arrival test |                                                                                                     | to verify by owner                                                                                                                   |
-| Photo file                               |                                                                                                     | to verify by owner                                                                                                                   |
-| Rights holder                            |                                                                                                     | to verify by owner                                                                                                                   |
-| Permission evidence reference            |                                                                                                     | to verify by owner                                                                                                                   |
-| Phone                                    |                                                                                                     | to verify by owner                                                                                                                   |
-| WhatsApp                                 |                                                                                                     | to verify by owner                                                                                                                   |
-| Distance from the city                   |                                                                                                     | to verify by owner; sources say about 13 to 14 km, none recorded                                                                     |
+| Marker coordinates | -9.4240594275035, -75.98014606693746 | verified by owner, 2026-10-18; owner-provided verification; source: Google Maps; CRS: WGS84, decimal degrees (latitude, longitude); verifier: Paul Tarazona; uncertainty not yet quantified |
+| Arrival point |  | not yet verified; arrival comparison not evaluated in INC-11 until owner supplies it |
+| Google Maps destination and arrival test |  | not yet verified; arrival comparison not evaluated in INC-11 until owner supplies it |
+| Photo file |  | blocked: no authorized photo evidence |
+| Rights holder |  | blocked: no authorized photo evidence |
+| Permission evidence reference |  | blocked: no authorized photo evidence |
+| Phone |  | optional; not supplied |
+| WhatsApp |  | optional; not supplied |
+| Distance from the city |  | not verified; not recorded |
 
 ## Candidate 3 — Cascadas de Honolulu
 
@@ -57,12 +59,12 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | Proposed category (es/en)                | Atractivos naturales / Natural attractions                                      | owner to confirm                                                                                                                        |
 | One-line description (es)                | Conjunto de cascadas y pozas naturales en la selva alta, al sur de Tingo María. | owner to confirm                                                                                                                        |
 | One-line description (en)                | Group of waterfalls and natural pools in the high jungle south of Tingo María.  | owner to confirm                                                                                                                        |
-| Marker coordinates                       | -9.446819973932383, -75.98543588691507                                          | to verify by owner                                                                                                                      |
-| Arrival point                            |                                                                                 | to verify by owner; web hint (2026-10-18): drive about 30 min, then walk about 15 min; a suspension bridge over the Huallaga is crossed |
-| Google Maps destination and arrival test |                                                                                 | to verify by owner                                                                                                                      |
-| Photo file                               |                                                                                 | to verify by owner                                                                                                                      |
-| Rights holder                            |                                                                                 | to verify by owner                                                                                                                      |
-| Permission evidence reference            |                                                                                 | to verify by owner                                                                                                                      |
-| Phone                                    |                                                                                 | to verify by owner                                                                                                                      |
-| WhatsApp                                 |                                                                                 | to verify by owner                                                                                                                      |
-| Distance from the city                   |                                                                                 | to verify by owner; one source says about 22 km, none recorded                                                                          |
+| Marker coordinates | -9.446819973932383, -75.98543588691507 | verified by owner, 2026-10-18; owner-provided verification; source: Google Maps; CRS: WGS84, decimal degrees (latitude, longitude); verifier: Paul Tarazona; uncertainty not yet quantified |
+| Arrival point |  | not yet verified; arrival comparison not evaluated in INC-11 until owner supplies it |
+| Google Maps destination and arrival test |  | not yet verified; arrival comparison not evaluated in INC-11 until owner supplies it |
+| Photo file |  | blocked: no authorized photo evidence |
+| Rights holder |  | blocked: no authorized photo evidence |
+| Permission evidence reference |  | blocked: no authorized photo evidence |
+| Phone |  | optional; not supplied |
+| WhatsApp |  | optional; not supplied |
+| Distance from the city |  | not verified; not recorded |
