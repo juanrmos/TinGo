@@ -29,26 +29,7 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | WhatsApp                                 |                                                                                                          | to verify by owner                                                                                                                                          |
 | Distance from the city                   |                                                                                                          | to verify by owner; published sources disagree (about 6 to 11 km), none recorded                                                                            |
 
-## Candidate 2 — La Bella Durmiente
-
-| Field                                    | Value                                                                         | Review status      |
-| ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------ |
-| Name (es)                                | La Bella Durmiente                                                            | owner to confirm   |
-| Name (en)                                | La Bella Durmiente                                                            | owner to confirm   |
-| Proposed category (es/en)                | Atractivos naturales / Natural attractions                                    | owner to confirm   |
-| One-line description (es)                | Formación montañosa conocida por su perfil semejante a una persona recostada. | owner to confirm   |
-| One-line description (en)                | A mountain formation known for its profile resembling a reclining person.     | owner to confirm   |
-| Marker coordinates                       | -9.333515580598258, -76.01901387171098                                        | to verify by owner |
-| Arrival point                            |                                                                               | to verify by owner |
-| Google Maps destination and arrival test |                                                                               | to verify by owner |
-| Photo file                               |                                                                               | to verify by owner |
-| Rights holder                            |                                                                               | to verify by owner |
-| Permission evidence reference            |                                                                               | to verify by owner |
-| Phone                                    |                                                                               | to verify by owner |
-| WhatsApp                                 |                                                                               | to verify by owner |
-| Distance from the city                   |                                                                               | to verify by owner |
-
-## Candidate 3 — Catarata Gloriapata
+## Candidate 2 — Catarata Gloriapata
 
 | Field                                    | Value                                                                                               | Review status                                                                                                                        |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -67,7 +48,7 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | WhatsApp                                 |                                                                                                     | to verify by owner                                                                                                                   |
 | Distance from the city                   |                                                                                                     | to verify by owner; sources say about 13 to 14 km, none recorded                                                                     |
 
-## Candidate 4 — Cascadas de Honolulu
+## Candidate 3 — Cascadas de Honolulu
 
 | Field                                    | Value                                                                           | Review status                                                                                                                           |
 | ---------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -85,41 +66,3 @@ Distance not verified; owner to measure in Google Maps. Earlier sources were inc
 | Phone                                    |                                                                                 | to verify by owner                                                                                                                      |
 | WhatsApp                                 |                                                                                 | to verify by owner                                                                                                                      |
 | Distance from the city                   |                                                                                 | to verify by owner; one source says about 22 km, none recorded                                                                          |
-
-## Candidate 5 — Cueva El Manto Sagrado
-
-| Field                                    | Value                                                                         | Review status                                                                                                            |
-| ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Name (es)                                | Gruta del Manto Sagrado                                                       | owner to confirm                                                                                                         |
-| Name (en)                                | Manto Sagrado Cave                                                            | owner to confirm                                                                                                         |
-| Proposed category (es/en)                | Aventura / Adventure                                                          | owner to confirm                                                                                                         |
-| One-line description (es)                | Cueva kárstica de espeleología con lagunas y una cascada subterránea.         | owner to confirm                                                                                                         |
-| One-line description (en)                | Karst cave for caving, with underground lagoons and an underground waterfall. | owner to confirm                                                                                                         |
-| Marker coordinates                       |                                                                               | to verify by owner                                                                                                       |
-| Arrival point                            |                                                                               | to verify by owner; web hint (2026-10-18): trailhead at Huayna Capac, about 25 min walk; appears to be a guided activity |
-| Google Maps destination and arrival test |                                                                               | to verify by owner                                                                                                       |
-| Photo file                               |                                                                               | to verify by owner                                                                                                       |
-| Rights holder                            |                                                                               | to verify by owner                                                                                                       |
-| Permission evidence reference            |                                                                               | to verify by owner                                                                                                       |
-| Phone                                    |                                                                               | to verify by owner                                                                                                       |
-| WhatsApp                                 |                                                                               | to verify by owner                                                                                                       |
-| Distance from the city                   |                                                                               | to verify by owner                                                                                                       |
-
-## Candidate 6 — Lodging or food place to be chosen by the owner
-
-| Field                                    | Value | Review status      |
-| ---------------------------------------- | ----- | ------------------ |
-| Name (es)                                |       | to verify by owner |
-| Name (en)                                |       | to verify by owner |
-| Proposed category (es/en)                |       | to verify by owner |
-| One-line description (es)                |       | to verify by owner |
-| One-line description (en)                |       | to verify by owner |
-| Marker coordinates                       |       | to verify by owner |
-| Arrival point                            |       | to verify by owner |
-| Google Maps destination and arrival test |       | to verify by owner |
-| Photo file                               |       | to verify by owner |
-| Rights holder                            |       | to verify by owner |
-| Permission evidence reference            |       | to verify by owner |
-| Phone                                    |       | to verify by owner |
-| WhatsApp                                 |       | to verify by owner |
-| Distance from the city                   |       | to verify by owner |
