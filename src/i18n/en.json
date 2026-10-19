@@ -51,5 +51,13 @@
   "directionsLabel": "Get directions to {name} from your current location in Google Maps (opens a new tab)",
   "close": "Close",
   "zoomIn": "Zoom in",
-  "zoomOut": "Zoom out"
+  "zoomOut": "Zoom out",
+  "discover": "Discover",
+  "discoveryTitle": "Explore places",
+  "categories": "Categories",
+  "categoryCount": "{name} ({count})",
+  "categoryEmpty": "You can explore all places even when no categories are available.",
+  "backCategories": "View categories",
+  "categoryResults": "{name}: {count} places",
+  "closeDiscovery": "Back to map"
 }

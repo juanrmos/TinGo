@@ -63,7 +63,7 @@ with sync_playwright() as p:
         page.locator('#place-list button[data-place-id="sample-01"]').click()
         assert page.locator('#place-name').inner_text() == 'Cueva de las Lechuzas'
         page.locator('#language-select').select_option('en')
-        assert page.locator('#place-name').inner_text() == 'Cueva de las Lechuzas'
+        assert page.locator('#place-name').inner_text() == "Cueva de las Lechuzas (Owls' Cave)"
         assert page.locator('#all-places').get_attribute('aria-pressed') == 'true'
         page.locator('#close-place').click()
         assert page.locator('#place-card').is_hidden()

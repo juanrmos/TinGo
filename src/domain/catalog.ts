@@ -1,5 +1,6 @@
 import type { Place } from './places';
 import { validCoordinates } from './radius.ts';
+import { categories } from '../config/categories.ts';
 
 export function parseCatalog(value: unknown): readonly Place[] {
   if (!Array.isArray(value)) throw new TypeError('Catalog must be an array.');
@@ -12,6 +13,14 @@ export function parseCatalog(value: unknown): readonly Place[] {
       throw new TypeError('Invalid or duplicate catalog record.');
     }
     ids.add(place.id);
-    return Object.freeze({ id: place.id, name: place.name, latitude: place.latitude, longitude: place.longitude });
+    if ((place.nameEn !== undefined && (typeof place.nameEn !== 'string' || !place.nameEn.trim())) ||
+        (place.categoryId !== undefined && !categories.some((category) => category.id === place.categoryId)) ||
+        (place.status !== undefined && place.status !== 'draft' && place.status !== 'published')) {
+      throw new TypeError('Invalid category, translation or publication status.');
+    }
+    return Object.freeze({ id: place.id, name: place.name, latitude: place.latitude, longitude: place.longitude,
+      ...(place.nameEn !== undefined ? { nameEn: place.nameEn } : {}),
+      ...(place.categoryId !== undefined ? { categoryId: place.categoryId } : {}),
+      ...(place.status !== undefined ? { status: place.status } : {}) });
   }));
 }

@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { categoryPlaces, visibleCategories, placeName } from '../src/domain/categories.ts';
+import { parseCatalog } from '../src/domain/catalog.ts';
+import { loadCatalog } from '../src/data/load-catalog.ts';
+import { categories, MINIMUM_CATEGORY_PLACES } from '../src/config/categories.ts';
+
+const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
+
+test('confirmed category and translations cover all three unchanged marker IDs', () => {
+  assert.equal(MINIMUM_CATEGORY_PLACES, 3);
+  assert.deepEqual(visibleCategories(places, categories, MINIMUM_CATEGORY_PLACES), [{
+    id: 'natural-attractions', es: 'Atractivos naturales', en: 'Natural attractions', count: 3
+  }]);
+  assert.deepEqual(places.map((place) => placeName(place, 'en')), [
+    "Cueva de las Lechuzas (Owls' Cave)", 'Gloriapata Waterfall', 'Honolulu Waterfall'
+  ]);
+  assert.equal(placeName(places[2], 'es'), 'Catarata Honolulu');
+  assert.equal(placeName({ ...places[0], nameEn: undefined }, 'en'), places[0].name);
+});
+
+test('catalog-wide threshold includes equality and above; hidden categories retain All places access', () => {
+  // Test-only extra record, never exported to the real catalog.
+  const extra = { ...places[0], id: 'test-only-extra' };
+  for (const [records, count] of [[places.slice(0, 2), 0], [places, 1], [[...places, extra], 1]]) {
+    assert.equal(visibleCategories(records, categories, 3).length, count);
+    assert.equal(categoryPlaces(records).length, records.length);
+  }
+  assert.equal(visibleCategories(places, categories, 4).length, 0);
+  assert.equal(visibleCategories(places.slice(0, 2), categories, 2).length, 1);
+  assert.deepEqual(categoryPlaces(places, 'natural-attractions'), places);
+  assert.deepEqual(categoryPlaces(places, 'unavailable'), []);
+  for (const minimum of [0, -1, 1.5, NaN]) assert.throws(() => visibleCategories(places, categories, minimum), RangeError);
+});
+
+test('drafts never count or reach the client catalog; malformed metadata fails validation', async () => {
+  const records = [...places.slice(0, 2), { ...places[2], status: 'draft' }];
+  assert.equal(visibleCategories(records, categories, 3).length, 0);
+  assert.equal(categoryPlaces(records).length, 2);
+  const loaded = await loadCatalog(new AbortController().signal, async () => new Response(JSON.stringify(records)));
+  assert.deepEqual(loaded, places.slice(0, 2));
+  for (const patch of [{ nameEn: '' }, { categoryId: 'unknown' }, { status: 'unknown' }]) {
+    assert.throws(() => parseCatalog([{ ...places[0], ...patch }]), TypeError);
+  }
+});

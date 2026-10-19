@@ -4,7 +4,26 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: performance evidence
+## Latest checkpoint: category discovery ? 2026-10-19
+
+Branch: `feature/category-content-discovery`, from develop `8595c5a` (PR #23).
+Owner supplied the single natural-attractions category, assigned all three places,
+confirmed localized names and corrected Honolulu to Catarata Honolulu. Coordinates
+and IDs stay unchanged. Owner requested implementation and a local commit, no push.
+
+Implemented catalog-wide category/All places discovery in a native dialog, configured
+minimum 3, bilingual names throughout the map/list/card, draft exclusion and
+all-hidden/unavailable-category recovery. Browsing/closing preserves nearby state;
+selection centers the map and opens the card. See [implementation](category-discovery-plan.md).
+
+Verified: types, 38 unit tests, build, four category browser scenarios, two viewport
+regressions and 21 mocked geolocation scenarios. Browser checks had no page errors
+or external requests. Earlier lab timings remain historical, not new performance evidence.
+Next: complete owner-supplied content and the delivery/locale/URL contract for public
+place pages/share links. No production publishing/hosting or new content was invented.
+Earlier checkpoints below are historical; category input is now supplied.
+
+## Previous checkpoint: performance evidence
 
 Current branch: test/discovery-performance, from develop/origin/develop at 48a4ff1
 (PR #22 merged automatic-entry location). Owner authorized continuing the pending

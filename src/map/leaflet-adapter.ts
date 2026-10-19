@@ -33,6 +33,7 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
   const unbindPinch = bindBoundedPinch(container, map, provinceBounds);
 
   const markers = new Map<string, L.Marker>();
+  const names = new Map(options.places.map((place) => [place.id, place.name]));
   const center = () => {
     const point = map.getCenter();
     return { latitude: point.lat, longitude: ((point.lng + 180) % 360 + 360) % 360 - 180 };
@@ -66,7 +67,8 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
       const element = marker.getElement();
       if (element) {
         element.setAttribute('role', 'button');
-        element.setAttribute('aria-label', place.name);
+        element.setAttribute('aria-label', names.get(place.id)!);
+        element.setAttribute('title', names.get(place.id)!);
         element.setAttribute('aria-controls', 'place-card');
         element.setAttribute('aria-pressed', 'false');
         element.dataset.placeId = place.id;
@@ -101,6 +103,14 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     options.onTileState('disabled');
   }
   return {
+    setPlaceNames(labels) {
+      for (const [id, label] of labels) {
+        names.set(id, label);
+        const element = markers.get(id)?.getElement();
+        element?.setAttribute('aria-label', label);
+        element?.setAttribute('title', label);
+      }
+    },
     setControlLabels(labels) {
       for (const [selector, label] of [['.leaflet-control-zoom-in', labels.zoomIn], ['.leaflet-control-zoom-out', labels.zoomOut]]) {
         const control = container.querySelector<HTMLElement>(selector);

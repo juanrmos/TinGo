@@ -48,6 +48,13 @@ button[aria-pressed="true"] { background: #e2eee5; border-color: #175e42; font-w
 .card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .card-actions a { display: inline-flex; align-items: center; background: #175e42; color: #fff; border-color: #175e42; text-decoration: none; }
 [hidden] { display: none !important; }
+dialog { width: min(560px, calc(100% - 32px)); max-height: 85dvh; overflow-y: auto; border: 1px solid #879d8c; border-radius: 14px; padding: 20px; color: #18392d; background: #fff; }
+dialog::backdrop { background: #18392d99; }
+dialog h2 { margin-top: 0; }
+dialog nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+dialog ul { list-style: none; padding: 0; }
+dialog li + li { margin-top: 8px; }
+dialog li button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 #place-name:focus { outline: 3px solid #a7470c; outline-offset: 4px; }
 :focus-visible { outline: 3px solid #a7470c; outline-offset: 4px; }
 @media (min-width: 1024px) { .map-heading { left: 24px; top: 24px; padding: 18px 24px; } .bottom-stack { left: auto; right: 24px; width: 380px; bottom: 48px; } }

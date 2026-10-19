@@ -10,6 +10,9 @@ import { createLocaleController } from '../i18n/locale';
 import { message, type MessageKey, type Translator } from '../i18n/messages';
 import { bindLanguageSwitch, renderPageLanguage } from '../ui/language-switch';
 import { bindLocationDiscovery } from '../ui/location-discovery';
+import { bindCategoryDiscovery } from '../ui/category-discovery';
+import { placeName } from '../domain/categories';
+import type { Place } from '../domain/places';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -31,6 +34,8 @@ let adapter: MapAdapter | undefined;
 let selection: ReturnType<typeof bindPlaceSelection> | undefined;
 let radius: ReturnType<typeof bindRadiusDiscovery> | undefined;
 let location: ReturnType<typeof bindLocationDiscovery> | undefined;
+let categories: ReturnType<typeof bindCategoryDiscovery> | undefined;
+let loadedPlaces: readonly Place[] = [];
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
 
@@ -45,6 +50,12 @@ function renderLanguage(): void {
   selection?.refreshLanguage();
   radius?.refreshLanguage();
   location?.refreshLanguage();
+  categories?.refreshLanguage();
+  const names = new Map(loadedPlaces.map((place) => [place.id, placeName(place, language.current())]));
+  list.querySelectorAll<HTMLButtonElement>('button[data-place-id]').forEach((button) => {
+    button.textContent = names.get(button.dataset.placeId!) ?? '';
+  });
+  adapter?.setPlaceNames(names);
   adapter?.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
 }
 
@@ -58,6 +69,7 @@ async function start(): Promise<void> {
   renderStatuses();
   try {
     const places = await loadCatalog(controller.signal);
+    loadedPlaces = places;
     if (controller.signal.aborted) return;
     catalogState = null;
     renderStatuses();
@@ -71,7 +83,7 @@ async function start(): Promise<void> {
       controls.disabled = true;
       return;
     }
-    selection = bindPlaceSelection({ places, list, card, text, onSelectionChange: (id) => {
+    selection = bindPlaceSelection({ places, list, card, text, locale: language.current, onSelectionChange: (id) => {
       adapter?.setSelectedPlace(id);
       if (id !== null) location?.interrupt();
       root.classList.toggle('has-selection', id !== null);
@@ -95,6 +107,16 @@ async function start(): Promise<void> {
     }
     radius = bindRadiusDiscovery({ places, adapter, selection, root, text });
     if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text });
+    categories = bindCategoryDiscovery({ root, places, text, locale: language.current,
+      onOpen: () => location?.interrupt(),
+      onSelect: (place, trigger) => {
+        location?.interrupt();
+        selection?.clear();
+        adapter?.setCenter(place);
+        selection?.select(place.id, trigger);
+      }
+    });
+    renderLanguage();
   } catch (error) {
     if (controller.signal.aborted) return;
     catalogState = error instanceof CatalogError && error.kind === 'network' ? 'catalogNetwork' : 'catalogInvalid';
@@ -110,5 +132,5 @@ async function start(): Promise<void> {
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  controller.abort(); unsubscribeLanguage(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });
