@@ -1,5 +1,9 @@
 # One-shot discovery geolocation
 
+Entry policy superseded by the owner's [automatic entry revision](automatic-entry-location.md):
+request once on all devices, including when the Permissions API state is unknown.
+The original policy below records the earlier increment.
+
 Authorized by the owner on 2026-10-19 by resuming the agreed implementation order on
 feature/discovery-geolocation, based on develop at 1bf962a. Scope: FR-002 / INC-16
 for the current interactive discovery slice; this is not completion of the broader production plan.

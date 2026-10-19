@@ -1,5 +1,8 @@
 # One-shot geolocation implementation review
 
+Historical evidence for PR #21. Entry policy is superseded by the owner's
+[automatic entry revision](automatic-entry-location.md), which records new verification.
+
 Date: 2026-10-19. Branch: feature/discovery-geolocation, from develop at 1bf962a.
 Authorization: owner resumed the agreed implementation order after preparing this branch.
 Scope and acceptance: [geolocation plan](geolocation-plan.md), FR-002 / INC-16 for local discovery.

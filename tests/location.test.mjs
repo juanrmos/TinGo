@@ -7,7 +7,7 @@ import { DISCOVERY_CENTER } from '../src/config/discovery.ts';
 
 const inside = { latitude: -9.3289, longitude: -76.0274 };
 const outside = { latitude: -12.05, longitude: -77.03 };
-function setup({ width = 360, coarse = true, permission = 'prompt', available = true, afterExplanation } = {}) {
+function setup({ permission = 'prompt', available = true, afterExplanation } = {}) {
   const requests = [], centers = [], views = [], sequence = [];
   let selected = false, queries = 0;
   const source = {
@@ -16,7 +16,7 @@ function setup({ width = 360, coarse = true, permission = 'prompt', available = 
     request(success, failure) { sequence.push('request'); requests.push({ success, failure }); }
   };
   const controller = createLocationController({
-    source, eligibleMobile: () => coarse && width < 768, contains: provinceRegion.contains,
+    source, contains: provinceRegion.contains,
     hasSelection: () => selected,
     afterExplanation: afterExplanation ?? (async () => { sequence.push('explanation-painted'); }),
     onCenter: (point) => centers.push(point), onView: (view) => views.push(view)
@@ -25,17 +25,14 @@ function setup({ width = 360, coarse = true, permission = 'prompt', available = 
     select: (value = true) => { selected = value; } };
 }
 
-test('entry policy covers primary pointer, 767/768 boundary and every permission state', async () => {
-  for (const width of [360, 767, 768, 1024, 1440]) for (const coarse of [false, true]) {
-    for (const permission of ['prompt', 'granted', 'denied', 'unknown']) {
-      const scenario = setup({ width, coarse, permission });
-      await scenario.controller.enter();
-      const eligible = coarse && width < 768;
-      assert.equal(scenario.queries(), Number(eligible));
-      assert.equal(scenario.requests.length, Number(eligible && ['prompt', 'granted'].includes(permission)));
-      await scenario.controller.enter();
-      assert.ok(scenario.requests.length <= 1);
-    }
+test('entry requests once unless permission is already denied, including unknown or rejected queries', async () => {
+  for (const permission of ['prompt', 'granted', 'denied', 'unknown', () => { throw new TypeError('Unsupported query'); }]) {
+    const scenario = setup({ permission });
+    await scenario.controller.enter();
+    assert.equal(scenario.queries(), 1);
+    assert.equal(scenario.requests.length, Number(permission !== 'denied'));
+    await scenario.controller.enter();
+    assert.ok(scenario.requests.length <= 1);
   }
 });
 
@@ -51,17 +48,14 @@ test('explanation precedes the request and repeated entry cannot re-prompt after
   assert.equal(scenario.requests.length, 2); // An explicit retry is allowed.
 });
 
-test('desktop and unknown/denied permissions retain explicit Locate without automatic requests', async () => {
-  for (const options of [{ width: 1440 }, { permission: 'unknown' }, { permission: 'denied' },
-    { permission: () => { throw new Error('Test-only unsupported permissions'); } }]) {
-    const scenario = setup(options);
-    await scenario.controller.enter();
-    assert.equal(scenario.requests.length, 0);
-    scenario.controller.locate();
-    assert.equal(scenario.requests.length, 1);
-    scenario.requests[0].success(inside);
-    assert.deepEqual(scenario.centers, [inside]);
-  }
+test('denied permission retains explicit Locate without an automatic request', async () => {
+  const scenario = setup({ permission: 'denied' });
+  await scenario.controller.enter();
+  assert.equal(scenario.requests.length, 0);
+  scenario.controller.locate();
+  assert.equal(scenario.requests.length, 1);
+  scenario.requests[0].success(inside);
+  assert.deepEqual(scenario.centers, [inside]);
 });
 
 test('one active request, finite success, outside fallback and duplicate callbacks', () => {
