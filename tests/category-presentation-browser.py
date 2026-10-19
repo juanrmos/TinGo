@@ -51,7 +51,7 @@ with sync_playwright() as p:
         page.locator('#place-list button[data-place-id="hotel-villa-rosa"]').click()
         marker = page.locator('.place-marker[data-place-id="hotel-villa-rosa"]')
         expect(marker).to_have_attribute('aria-pressed', 'true')
-        expect(marker.locator('.place-map-label')).to_be_visible()
+        expect(page.locator('#place-card')).to_be_visible()
         expect(page.locator('#place-list button[data-place-id="hotel-villa-rosa"]')).to_have_attribute('aria-pressed', 'true')
         expect(page.locator('#place-name')).to_have_text('Grand Hotel Villa Rosa')
         page.locator('#view-place').click()
@@ -72,7 +72,7 @@ with sync_playwright() as p:
             page.locator('.places-list summary').click()
         page.locator('#place-list button[data-place-id="sample-02"]').click()
         selected = page.locator('.place-marker[data-place-id="sample-02"]')
-        expect(selected.locator('.place-map-label')).to_be_visible()
+        expect(page.locator('#place-card')).to_be_visible()
         page.locator('#close-place').click()
         page.locator('#language-select').select_option('es')
         # Keyboard selection works after markers were removed and re-added.

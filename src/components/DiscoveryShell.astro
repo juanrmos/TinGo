@@ -80,23 +80,26 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
       <div class="bottom-stack">
         <p id="location-status" class="map-status" role="status" aria-atomic="true"></p>
         <p id="map-status" class="map-status" role="status">{text('mapLoading')}</p>
+      </div>
         <section id="place-card" class="place-card" aria-labelledby="place-name" hidden>
-          <h2 id="place-name" tabindex="-1"></h2>
-          <p data-i18n="markerNotice">{text('markerNotice')}</p>
-          <p id="directions-origin-help" data-i18n="directionsOrigin">{text('directionsOrigin')}</p>
+          <div class="place-card-content">
+          <header class="place-card-header"><h2 id="place-name" tabindex="-1"></h2><button id="close-place" type="button" aria-label={text('close')} data-i18n-label="close"><span aria-hidden="true">×</span></button></header>
+          <p id="place-category" class="place-card-category"></p>
+          <p id="place-summary" class="place-card-summary"></p>
+          <p class="place-card-reference" data-i18n="referenceInformation">{text('referenceInformation')}</p>
+          <p id="directions-origin-help" class="sr-only" data-i18n="directionsOrigin">{text('directionsOrigin')}</p>
           <div class="card-actions">
             <a id="view-place" data-i18n="viewPlace">{text('viewPlace')}</a>
-            <button type="button" data-share-place data-i18n="sharePlace" hidden>{text('sharePlace')}</button>
             <a id="get-directions" target="_blank" rel="noopener noreferrer" aria-describedby="directions-origin-help" data-i18n="directions">{text('directions')}</a>
-            <button id="close-place" type="button" data-i18n="close">{text('close')}</button>
           </div>
+          <button class="place-card-share" type="button" data-share-place data-i18n="sharePlace" hidden>{text('sharePlace')}</button>
           <div data-share-fallback hidden>
             <label for="map-share-url" data-i18n="shareUrl">{text('shareUrl')}</label>
             <input id="map-share-url" data-share-url readonly type="url" />
           </div>
           <p data-share-status role="status"></p>
+          </div>
         </section>
-      </div>
       <div class="map-attribution">
         <a href={source.attributionUrl} target="_blank" rel="noopener noreferrer">{source.attribution}</a>
       </div>

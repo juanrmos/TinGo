@@ -4,7 +4,18 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: category UI and map markers — 2026-10-19
+## Latest checkpoint: contextual selection card — 2026-10-19
+
+After commit `6113fc6`, the owner approved replacing the bottom-right selection
+card with a mini card beside the marker. Implemented one shared contextual card
+with category, summary and all existing actions; the full modal remains. Normal
+layouts follow the marker without recentering; missing/offscreen anchors and
+short narrow screens use a compact fallback. See
+[context card review](context-place-card-review.md). The owner approved the local
+result and requested a commit; this checkpoint accompanies that commit. No push
+requested.
+
+## Previous checkpoint: category UI and map markers — 2026-10-19
 
 The owner approved category SVGs, names, visible All/Attractions/Hotels filters
 and synchronized map/list selection. Implemented over the uncommitted hotel

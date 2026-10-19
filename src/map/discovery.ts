@@ -16,6 +16,7 @@ import type { Place } from '../domain/places';
 import { linkedPlace } from '../domain/place-links';
 import { bindPlaceDetails } from '../ui/place-details';
 import { renderPlaceButton } from '../ui/place-presentation';
+import { bindPlaceCardPosition } from '../ui/place-card-position';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -44,6 +45,10 @@ let categories: ReturnType<typeof bindCategoryDiscovery> | undefined;
 let loadedPlaces: readonly Place[] = [];
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
+const cardPosition = bindPlaceCardPosition(root, card, () => {
+  const place = selection?.current();
+  return place ? adapter?.getPlaceAnchor(place.id) ?? null : null;
+});
 const details = bindPlaceDetails({ locale: language.current, chooseLocale: language.choose, text,
   onIntent: () => location?.interrupt(),
   onSelect: (id) => {
@@ -107,6 +112,7 @@ async function start(): Promise<void> {
       adapter?.setSelectedPlace(id);
       if (id !== null) location?.interrupt();
       root.classList.toggle('has-selection', id !== null);
+      cardPosition.refresh();
     } });
     const messages = {
       loading: 'tileLoading', ready: null,
@@ -117,7 +123,8 @@ async function start(): Promise<void> {
         places, source, tilesEnabled,
         onTileState(state) { mapState = messages[state]; renderStatuses(); container.dataset.tileMode = state; },
         onSelectPlace: selection.select,
-        onCenterChange: () => radius?.refresh()
+        onCenterChange: () => radius?.refresh(),
+        onViewChange: cardPosition.refresh
       });
       container.dataset.markerCount = String(places.length);
       adapter.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
@@ -163,5 +170,5 @@ async function start(): Promise<void> {
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  controller.abort(); unsubscribeLanguage(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); cardPosition.destroy(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });

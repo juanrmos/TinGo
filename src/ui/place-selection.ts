@@ -6,6 +6,8 @@ import { directionsUrl } from '../domain/directions';
 import { placePath } from '../domain/place-links';
 import { bindPlaceShare } from './share-place';
 import type { Translator } from '../i18n/messages';
+import { placeSummary } from './place-presentation';
+import { categories } from '../config/categories';
 
 interface SelectionOptions {
   readonly places: readonly Place[];
@@ -30,6 +32,11 @@ export function bindPlaceSelection(options: SelectionOptions) {
     return place ? { url: new URL(placePath(place.id, options.locale()), window.location.origin).href,
       title: placeName(place, options.locale()) } : null;
   }, options.text);
+  function renderSummary(place: Place): void {
+    const category = categories.find((item) => item.id === place.categoryId);
+    options.card.querySelector('#place-category')!.textContent = category?.[options.locale()] ?? '';
+    options.card.querySelector('#place-summary')!.textContent = placeSummary(place, options.locale());
+  }
 
   function select(id: string, trigger: HTMLElement): void {
     const place = selection.select(id);
@@ -37,6 +44,7 @@ export function bindPlaceSelection(options: SelectionOptions) {
     if (pageLink) pageLink.href = placePath(place.id, options.locale());
     returnFocus = trigger;
     heading!.textContent = placeName(place, options.locale());
+    renderSummary(place);
     directions!.href = directionsUrl(place);
     directions!.setAttribute('aria-label', options.text('directionsLabel', { name: placeName(place, options.locale()) }));
     options.card.dataset.placeId = place.id;
@@ -94,6 +102,7 @@ export function bindPlaceSelection(options: SelectionOptions) {
     share.reset();
     if (place && pageLink) pageLink.href = placePath(place.id, options.locale());
     if (place) heading!.textContent = placeName(place, options.locale());
+    if (place) renderSummary(place);
     if (place) directions!.setAttribute('aria-label', options.text('directionsLabel', { name: placeName(place, options.locale()) }));
   }
 

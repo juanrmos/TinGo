@@ -31,6 +31,7 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
   };
   updateMinimumZoom();
   map.on('resize', updateMinimumZoom);
+  map.on('move zoom resize', () => options.onViewChange?.());
   const unbindPinch = bindBoundedPinch(container, map, provinceBounds);
 
   const markers = new Map<string, L.Marker>();
@@ -134,6 +135,13 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     options.onTileState('disabled');
   }
   return {
+    getPlaceAnchor(id) {
+      const element = markers.get(id)?.getElement();
+      if (!element?.isConnected) return null;
+      const rect = element.getBoundingClientRect();
+      const viewport = container.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2 - viewport.left, y: rect.top + rect.height / 2 - viewport.top };
+    },
     setPlaceNames(labels) {
       for (const [id, label] of labels) {
         names.set(id, label);

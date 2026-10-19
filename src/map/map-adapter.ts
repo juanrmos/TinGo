@@ -5,6 +5,7 @@ export interface MapAdapter {
   setPlaceNames(names: ReadonlyMap<string, string>): void;
   setControlLabels(labels: { zoomIn: string; zoomOut: string }): void;
   setSelectedPlace(id: string | null): void;
+  getPlaceAnchor(id: string): { x: number; y: number } | null;
   getCenter(): Coordinates;
   setCenter(point: Coordinates): void;
   setVisiblePlaces(ids: readonly string[]): void;
@@ -28,4 +29,5 @@ export interface MapOptions {
   readonly onTileState: (state: 'loading' | 'ready' | 'error' | 'disabled') => void;
   readonly onSelectPlace: (id: string, trigger: HTMLElement) => void;
   readonly onCenterChange: (center: Coordinates) => void;
+  readonly onViewChange?: () => void;
 }

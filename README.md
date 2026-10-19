@@ -27,6 +27,9 @@ Attractions and Hotels categories, a configurable minimum of one published place
 and confirmed Spanish/English names. The owner validated the local behavior.
 See the [category implementation and verification](docs/category-discovery-plan.md)
 and [latest handoff](docs/session-handoff.md) for delivery state and remaining work.
+Selecting a marker opens a contextual mini card with summary and actions beside
+the place, with a compact fallback for constrained screens or unavailable maps.
+See [context card review](docs/context-place-card-review.md).
 Place details now open in one modal over the blurred discovery map, with local
 photographs, description, reference admission/hours and directions. Camera, radius
 and selection survive closing. Stable `/{es|en}/places/{id}/` URLs also open the
