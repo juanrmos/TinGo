@@ -6,6 +6,7 @@ declare module 'leaflet' {
   }
   export interface Marker {
     addTo(map: Map): this;
+    on(event: string, callback: () => void): this;
     getElement(): HTMLElement | undefined;
   }
   export interface TileLayer {

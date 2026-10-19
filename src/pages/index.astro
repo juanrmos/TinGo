@@ -1,5 +1,6 @@
 ---
 import source from '../config/tile-source.json';
+import { places } from '../domain/places';
 ---
 <!doctype html>
 <html lang="en">
@@ -18,8 +19,26 @@ import source from '../config/tile-source.json';
         <p class="brand">TinGO<span aria-hidden="true">.</span></p>
         <h1>Discover places</h1>
         <p>Three selected places to explore.</p>
+        <details class="places-list">
+          <summary>Places ({places.length})</summary>
+          <ul id="place-list" aria-label="Selected places">
+            {places.map((place) => (
+              <li><button type="button" data-place-id={place.id} aria-controls="place-card" aria-pressed="false">{place.name}</button></li>
+            ))}
+          </ul>
+        </details>
       </header>
-      <p id="map-status" class="map-status" role="status">Loading map…</p>
+      <div class="bottom-stack">
+        <p id="map-status" class="map-status" role="status">Loading map…</p>
+        <section id="place-card" class="place-card" aria-labelledby="place-name" hidden>
+          <h2 id="place-name" tabindex="-1"></h2>
+          <p>Directions use this marker. The entrance has not been verified.</p>
+          <div class="card-actions">
+            <a id="get-directions" target="_blank" rel="noopener noreferrer">Get directions</a>
+            <button id="close-place" type="button">Close</button>
+          </div>
+        </section>
+      </div>
       <div class="map-attribution">
         <a href={source.attributionUrl} target="_blank" rel="noopener noreferrer">{source.attribution}</a>
       </div>

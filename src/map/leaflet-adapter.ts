@@ -14,20 +14,33 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     padding: [48, 200], animate: false
   });
 
+  const markers = new Map<string, L.Marker>();
   options.places.forEach((place, index) => {
     const label = document.createElement('span');
     label.className = 'place-pin';
     label.textContent = String(index + 1);
+    label.setAttribute('aria-hidden', 'true');
     const marker = L.marker([place.latitude, place.longitude], {
       title: place.name,
       keyboard: true,
-      icon: L.divIcon({ html: label, className: 'place-marker', iconSize: [36, 44], iconAnchor: [18, 42] })
+      autoPanOnFocus: false,
+      icon: L.divIcon({ html: label, className: 'place-marker', iconSize: [44, 44], iconAnchor: [22, 42] })
     }).addTo(map);
+    markers.set(place.id, marker);
     const element = marker.getElement();
     if (element) {
-      element.setAttribute('role', 'img');
+      element.setAttribute('role', 'button');
       element.setAttribute('aria-label', place.name);
+      element.setAttribute('aria-controls', 'place-card');
+      element.setAttribute('aria-pressed', 'false');
       element.dataset.placeId = place.id;
+      marker.on('click', () => options.onSelectPlace(place.id, element));
+      element.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          options.onSelectPlace(place.id, element);
+        }
+      });
     }
   });
 
@@ -48,5 +61,14 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
   } else {
     options.onTileState('disabled');
   }
-  return { destroy: () => map.remove() };
+  return {
+    setSelectedPlace(id) {
+      for (const [placeId, marker] of markers) {
+        const element = marker.getElement();
+        element?.classList.toggle('is-selected', placeId === id);
+        element?.setAttribute('aria-pressed', String(placeId === id));
+      }
+    },
+    destroy: () => map.remove()
+  };
 }

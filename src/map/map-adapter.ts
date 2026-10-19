@@ -1,6 +1,7 @@
 import type { Place } from '../domain/places';
 
 export interface MapAdapter {
+  setSelectedPlace(id: string | null): void;
   destroy(): void;
 }
 
@@ -18,4 +19,5 @@ export interface MapOptions {
   readonly source: TileSource;
   readonly tilesEnabled: boolean;
   readonly onTileState: (state: 'loading' | 'ready' | 'error' | 'disabled') => void;
+  readonly onSelectPlace: (id: string, trigger: HTMLElement) => void;
 }
