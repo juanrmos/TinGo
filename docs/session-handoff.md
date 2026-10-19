@@ -4,7 +4,43 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: contextual selection card — 2026-10-19
+## Latest checkpoint: save and push for the next session — 2026-10-19
+
+The owner explicitly asked to stop implementing live location, document the
+proposal and progress/pending work, create commits and push this feature branch.
+Resume on `feature/discovery-public-links` from this file and
+[project progress](project-progress.md). The compact panel and gear are committed
+as `d34720e`. Public modals: `e0c09aa`; hotels/category UX: `6113fc6`; contextual
+cards: `4b712d4`. This documentation commit records the deferred next increment.
+
+**Critical distinction:** live location has NOT been implemented. After its
+approval, only source inspection occurred before the owner stopped the work.
+The application still uses one-shot acquisition and camera-centre nearby
+filtering, with the crosshair. The approved replacement is documented in
+[live-location proposal](live-location-proposal.md): visitor-based nearby origin,
+blue dot/accuracy halo, live fixes, camera-follow separation, pause and lifecycle.
+Do not confuse this pending direction with the shipped local code.
+
+The latest explicit request authorizes commits and a push, not a merge, PR or
+deployment. Historical checkpoint statements below describe earlier states;
+this checkpoint and project-progress.md govern current status. A fresh session
+must check Git status and remote tracking before continuing.
+
+Latest check: types, 49 unit tests and production build passed after the gear
+change. Detailed browser results and outstanding media/hosting/content limits
+are recorded in project-progress.md. Local server was at port 4337; inspect
+before starting another instance. Ignored research/screenshots are local only.
+
+## Previous checkpoint: compact map controls — 2026-10-19
+
+After commit `4b712d4`, the owner requested a less noisy tourist-focused top-left
+panel. Explore and Locate me remain primary; native Settings contains language
+and distance controls. Location feedback is inline, and its explanation is shown
+before acquisition and retained in Settings afterward. Existing controllers and
+map/modal features remain. See [panel review](map-panel-review.md). These changes
+were subsequently committed as `d34720e`, including the accessible gear refinement.
+
+## Previous checkpoint: contextual selection card — 2026-10-19
 
 After commit `6113fc6`, the owner approved replacing the bottom-right selection
 card with a mini card beside the marker. Implemented one shared contextual card
