@@ -14,6 +14,12 @@ The latest owner revision requests location automatically on discovery entry on 
 devices, retaining fallback browsing and explicit Locate. See the
 [automatic entry update](docs/automatic-entry-location.md) for scope and verification.
 
+Provider-free performance evidence is available for separate 30/100/200-record
+synthetic datasets: five mobile-profile cold runs and interaction samples per size
+passed the proposed budgets. See the [performance review](docs/performance-review.md)
+and [reproduction method](tests/performance/README.md). Basemap/media/real-device
+performance and production capacity remain unverified.
+
 Public OSMF tiles are local-development-only. Production hosting, launch and a production tile provider remain outside the current authorization. Earlier specification and INC-11 planning documents retain historical proposal states; later authorizations and the handoff record govern the implemented local slice.
 
 ## Specification
