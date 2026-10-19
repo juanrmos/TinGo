@@ -9,7 +9,11 @@ export function renderPageLanguage(root: HTMLElement, locale: Locale, text: Tran
     element.textContent = text(element.dataset.i18n as MessageKey, { maximum: MAX_RADIUS_KM });
   });
   [root, ...root.querySelectorAll<HTMLElement>('[data-i18n-label]')].forEach((element) => {
-    if (element.dataset.i18nLabel) element.setAttribute('aria-label', text(element.dataset.i18nLabel as MessageKey));
+    if (element.dataset.i18nLabel) {
+      const label = text(element.dataset.i18nLabel as MessageKey);
+      element.setAttribute('aria-label', label);
+      if (element.hasAttribute('title')) element.setAttribute('title', label);
+    }
   });
   root.querySelector<HTMLSelectElement>('#language-select')!.value = locale;
 }

@@ -15,19 +15,25 @@ interface LocationBindingOptions {
   readonly adapter: MapAdapter;
   readonly hasSelection: () => boolean;
   readonly text: Translator;
+  readonly automaticEntry?: boolean;
 }
 
-export function bindLocationDiscovery({ root, adapter, hasSelection, text }: LocationBindingOptions) {
+export function bindLocationDiscovery({ root, adapter, hasSelection, text, automaticEntry = true }: LocationBindingOptions) {
   const button = root.querySelector<HTMLButtonElement>('#locate-me')!;
   const status = root.querySelector<HTMLElement>('#location-status')!;
+  const explanation = root.querySelector<HTMLElement>('#location-help')!;
   const map = root.querySelector<HTMLElement>('#discovery-map')!;
   const events = new AbortController();
   const source = createBrowserLocation(navigator, window.isSecureContext);
   let view: LocationView = { status: 'idle', pending: false };
+  let showExplanation = true;
+  let manualRevision = 0;
+  const afterExplanation = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
   function render(): void {
     const key = messages[view.status];
     status.textContent = key ? text(key) : '';
+    explanation.hidden = !showExplanation;
     button.textContent = text(view.pending ? 'locationPendingButton' : 'locate');
     // Keep keyboard focus during a request; the controller ignores repeated activations.
     button.disabled = !source.available;
@@ -38,12 +44,23 @@ export function bindLocationDiscovery({ root, adapter, hasSelection, text }: Loc
   const location = createLocationController({
     source, contains: provinceRegion.contains, hasSelection,
     // Two animation frames allow the already-rendered explanation to paint before prompting.
-    afterExplanation: () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    afterExplanation,
     onCenter: (point) => adapter.setCenter(point),
-    onView(next) { view = next; render(); }
+    onView(next) {
+      view = next;
+      if (next.status !== 'idle' && next.status !== 'locating') showExplanation = false;
+      render();
+    }
   });
-  const interrupt = () => location.interrupt();
-  button.addEventListener('click', () => location.locate(), { signal: events.signal });
+  const interrupt = () => { manualRevision++; location.interrupt(); };
+  button.addEventListener('click', async () => {
+    if (view.pending) return;
+    const revision = ++manualRevision;
+    showExplanation = true;
+    render();
+    await afterExplanation();
+    if (revision === manualRevision && !events.signal.aborted) location.locate();
+  }, { signal: events.signal });
   map.addEventListener('pointerdown', interrupt, { signal: events.signal, passive: true });
   map.addEventListener('wheel', interrupt, { signal: events.signal, passive: true });
   map.addEventListener('keydown', (event) => {
@@ -59,6 +76,6 @@ export function bindLocationDiscovery({ root, adapter, hasSelection, text }: Loc
     if (event.target instanceof Element && event.target.matches('#radius-form')) interrupt();
   }, { signal: events.signal });
   render();
-  void location.enter();
+  if (automaticEntry) void location.enter();
   return { interrupt, refreshLanguage: render, destroy() { events.abort(); location.destroy(); } };
 }

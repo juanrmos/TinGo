@@ -1,5 +1,6 @@
 """Provider-free smoke checks against a running Astro dev server; requires Python Playwright."""
 import argparse
+from browser_controls import settings, choose_language
 import json
 import math
 import re
@@ -56,13 +57,13 @@ with sync_playwright() as p:
         assert math.isclose(state['center']['lng'], -75.99574, abs_tol=1e-10), state
         assert state['zoom'] == 14 and state['maximum'] == 19, state
         assert page.locator('#radius-km').input_value() == '15'
-        assert page.locator('#place-list li:not([hidden])').count() == 2
+        assert page.locator('#place-list li:not([hidden])').count() == 4
         assert page.locator('.province-mask, .province-outline, .leaflet-province-mask-pane').count() == 0
-        page.locator('#all-places').click()
-        assert page.locator('#place-list li:not([hidden])').count() == 3
+        settings(page).locator('#all-places').click()
+        assert page.locator('#place-list li:not([hidden])').count() == 5
         page.locator('#place-list button[data-place-id="sample-01"]').click()
         assert page.locator('#place-name').inner_text() == 'Cueva de las Lechuzas'
-        page.locator('#language-select').select_option('en')
+        choose_language(page, 'en')
         assert page.locator('#place-name').inner_text() == "Cueva de las Lechuzas (Owls' Cave)"
         assert page.locator('#all-places').get_attribute('aria-pressed') == 'true'
         page.locator('#close-place').click()

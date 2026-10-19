@@ -1,5 +1,11 @@
 # TinGO requirements baseline — draft 0.4
 
+2026-10-19 FR-009 revision: the owner approved category SVG markers, localized
+names, visible All/Attractions/Hotels map filters and synchronized selection.
+The configurable category minimum is now 1 published place, superseding default
+3 below. Catalog discovery remains radius-independent; map category filters
+compose with radius. See [current acceptance criteria](category-presentation-review.md).
+
 Status: original proposed specification for owner review, 2026-10-18, followed by scoped local implementation authorizations recorded in [session handoff](session-handoff.md). Owner answers supersede the initial idea where they conflict. Unaccepted FR/AC and quality acceptance details remain proposed; the confirmed location policy and QR-012 cost ceiling are owner constraints. Confirmed inputs below are product facts.
 
 2026-10-19 D-01 update: the owner approved the supplied Leoncio Prado polygon and Tingo Maria reference (-9.29532, -75.99574), with license investigation deferred. Catalog membership includes polygon boundaries; the entire viewport stays within the province's bounding rectangle, with neighboring background visible and no polygon mask or tile prefetch. The owner now sets maximum discovery to the whole province for the current increment, superseding the 20 km ceiling. A finite geometry-derived control maximum selects all provincial entries; smaller radii retain map-center distance filtering. See [boundary review](boundary-review.md), [boundary plan](province-boundary-plan.md) and [coverage/directions decision](province-coverage-directions.md). Performance evidence and production source/hosting remain pending.
@@ -9,6 +15,23 @@ Status: original proposed specification for owner review, 2026-10-18, followed b
 2026-10-19 FR-007 update: Get directions now requests Google Maps navigation from the current device location, using dir_action=navigate and no explicit origin. No discovery camera/fallback/stored visitor position is substituted. Google Maps can request a starting point or show a preview when location/navigation is unavailable; localized card help explains this. See [coverage/directions decision](province-coverage-directions.md).
 
 ## Problem, actors, and outcome
+
+2026-10-19 tourist-experience revision: the owner requests the place article in a
+modal over the existing blurred map, photographs and practical description/arrival
+information. Admission reference prices are explicitly included for these local
+pages, superseding the earlier blanket price exclusion for this specific content.
+No booking/non-fixed service feature is added. Technical coordinates move out of the
+visitor article; source/credit information uses progressive disclosure. See
+[scope, media restrictions and UX evidence](place-modal-review.md).
+
+2026-10-19 FR-017/018 local continuation: the owner authorized implementation from
+develop and then Internet research for the three supplied places. Static localized
+public pages, direct discovery entry, share/copy recovery and sourced es/en text
+are implemented for local review. See [contract and evidence](public-place-plan.md)
+and [content research](place-content-research.md). This supersedes earlier statements
+that all page/link integration is future work. Final public domain, complete
+media/arrival verification, production HTTP/redirect behavior and public launch
+remain pending; formal ADR acceptance is not inferred from the local implementation.
 
 Tourists on-site and remote planners preparing a trip lack a usable way to discover the tourism offer around Tingo Maria and locate relevant places. TinGO's primary outcome is that a visitor finds a place of interest. External directions and direct contact are supporting outcomes. Customer traffic for providers is a longer-term benefit, not a measured MVP promise.
 

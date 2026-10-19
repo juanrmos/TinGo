@@ -9,11 +9,12 @@ import { categories, MINIMUM_CATEGORY_PLACES } from '../src/config/categories.ts
 const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
 
 test('confirmed category and translations cover all three unchanged marker IDs', () => {
-  assert.equal(MINIMUM_CATEGORY_PLACES, 3);
-  assert.deepEqual(visibleCategories(places, categories, MINIMUM_CATEGORY_PLACES), [{
-    id: 'natural-attractions', es: 'Atractivos naturales', en: 'Natural attractions', count: 3
-  }]);
-  assert.deepEqual(places.map((place) => placeName(place, 'en')), [
+  assert.equal(MINIMUM_CATEGORY_PLACES, 1);
+  assert.deepEqual(visibleCategories(places, categories, MINIMUM_CATEGORY_PLACES), [
+    { ...categories[0], count: 3 }, { ...categories[1], count: 2 }
+  ]);
+  assert.equal(visibleCategories([places[3]], categories, MINIMUM_CATEGORY_PLACES)[0].id, 'hotels');
+  assert.deepEqual(categoryPlaces(places, 'natural-attractions').map((place) => placeName(place, 'en')), [
     "Cueva de las Lechuzas (Owls' Cave)", 'Gloriapata Waterfall', 'Honolulu Waterfall'
   ]);
   assert.equal(placeName(places[2], 'es'), 'Catarata Honolulu');
@@ -29,7 +30,9 @@ test('catalog-wide threshold includes equality and above; hidden categories reta
   }
   assert.equal(visibleCategories(places, categories, 4).length, 0);
   assert.equal(visibleCategories(places.slice(0, 2), categories, 2).length, 1);
-  assert.deepEqual(categoryPlaces(places, 'natural-attractions'), places);
+  assert.deepEqual(categoryPlaces(places, 'natural-attractions'), places.slice(0, 3));
+  assert.deepEqual(categoryPlaces(places, 'hotels').map((place) => place.id), ['hotel-shushupe', 'hotel-villa-rosa']);
+  assert.ok(!visibleCategories(places, categories, 3).some((category) => category.id === 'hotels'));
   assert.deepEqual(categoryPlaces(places, 'unavailable'), []);
   for (const minimum of [0, -1, 1.5, NaN]) assert.throws(() => visibleCategories(places, categories, minimum), RangeError);
 });

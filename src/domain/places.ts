@@ -10,9 +10,15 @@ export interface Place {
   readonly nameEn?: string;
   readonly categoryId?: string;
   readonly status?: 'draft' | 'published';
+  readonly description?: string;
+  readonly descriptionEn?: string;
+  readonly visitNotes?: string;
+  readonly visitNotesEn?: string;
+  readonly sources?: readonly { readonly title: string; readonly url: string }[];
+  readonly sourceCheckedOn?: string;
 }
 
-// Owner-selected marker-only fixture with owner-confirmed localized names/categories.
+// Owner-selected markers and names/categories with sourced public text for local review.
 // Markers are not independently verified arrival/entrance destinations.
 export const places: readonly Place[] = Object.freeze(parseCatalog(fixture)
   .filter((place) => place.status !== 'draft' && provinceRegion.contains(place)));

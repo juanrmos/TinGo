@@ -3,6 +3,7 @@ import type { MapAdapter, MapOptions } from './map-adapter';
 import { DISCOVERY_CENTER, INITIAL_ZOOM } from '../config/discovery';
 import { provinceRegion } from '../domain/region';
 import { bindBoundedPinch, minimumViewportZoom } from './bounded-pinch';
+import { categoryIcon } from '../ui/place-presentation';
 
 export function createLeafletMap(container: HTMLElement, options: MapOptions): MapAdapter {
   const { south, west, north, east } = provinceRegion.bounds;
@@ -30,10 +31,33 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
   };
   updateMinimumZoom();
   map.on('resize', updateMinimumZoom);
+  map.on('move zoom resize', () => options.onViewChange?.());
   const unbindPinch = bindBoundedPinch(container, map, provinceBounds);
 
   const markers = new Map<string, L.Marker>();
   const names = new Map(options.places.map((place) => [place.id, place.name]));
+  let selectedId: string | null = null;
+  // Lay out actual text boxes so translated names never overlap other labels.
+  function layoutLabels(): void {
+    const occupied: DOMRect[] = [];
+    const viewport = container.getBoundingClientRect();
+    const ordered = [...markers.entries()].sort(([a], [b]) => Number(b === selectedId) - Number(a === selectedId));
+    for (const [id, marker] of ordered) {
+      const element = marker.getElement();
+      const label = element?.querySelector<HTMLElement>('.place-map-label');
+      if (!element?.isConnected || !label || !map.hasLayer(marker)) continue;
+      element.classList.add('is-label-visible');
+      element.classList.remove('label-left');
+      if (label.getBoundingClientRect().right > viewport.right - 8) element.classList.add('label-left');
+      const rect = label.getBoundingClientRect();
+      const inside = rect.left >= viewport.left + 4 && rect.right <= viewport.right - 4 && rect.top >= viewport.top && rect.bottom <= viewport.bottom;
+      const overlaps = occupied.some((other) => rect.left < other.right + 8 && rect.right + 8 > other.left && rect.top < other.bottom + 8 && rect.bottom + 8 > other.top);
+      const visible = id === selectedId || (inside && !overlaps);
+      element.classList.toggle('is-label-visible', visible);
+      if (visible) occupied.push(rect);
+    }
+  }
+  map.on('moveend zoomend resize', layoutLabels);
   const center = () => {
     const point = map.getCenter();
     return { latitude: point.lat, longitude: ((point.lng + 180) % 360 + 360) % 360 - 180 };
@@ -47,10 +71,14 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     radiusCircle.setLatLng([point.latitude, point.longitude]);
     options.onCenterChange(point);
   });
-  options.places.forEach((place, index) => {
+  options.places.forEach((place) => {
     const label = document.createElement('span');
-    label.className = 'place-pin';
-    label.textContent = String(index + 1);
+    label.className = `place-pin category-${place.categoryId ?? 'other'}`;
+    label.append(categoryIcon(place.categoryId));
+    const mapLabel = document.createElement('span');
+    mapLabel.className = 'place-map-label';
+    mapLabel.textContent = place.name;
+    label.append(mapLabel);
     label.setAttribute('aria-hidden', 'true');
     const marker = L.marker([place.latitude, place.longitude], {
       title: place.name,
@@ -69,19 +97,23 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
         element.setAttribute('role', 'button');
         element.setAttribute('aria-label', names.get(place.id)!);
         element.setAttribute('title', names.get(place.id)!);
+        mapLabel.textContent = names.get(place.id)!;
         element.setAttribute('aria-controls', 'place-card');
-        element.setAttribute('aria-pressed', 'false');
+        element.setAttribute('aria-pressed', String(place.id === selectedId));
+        element.classList.toggle('is-selected', place.id === selectedId);
         element.dataset.placeId = place.id;
-        element.addEventListener('keydown', (event) => {
+        if (!element.dataset.keyboardBound) element.addEventListener('keydown', (event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
             options.onSelectPlace(place.id, element);
           }
         });
+        element.dataset.keyboardBound = 'true';
       }
     });
     marker.addTo(map);
   });
+  layoutLabels();
 
   if (options.tilesEnabled) {
     options.onTileState('loading');
@@ -103,13 +135,23 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     options.onTileState('disabled');
   }
   return {
+    getPlaceAnchor(id) {
+      const element = markers.get(id)?.getElement();
+      if (!element?.isConnected) return null;
+      const rect = element.getBoundingClientRect();
+      const viewport = container.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2 - viewport.left, y: rect.top + rect.height / 2 - viewport.top };
+    },
     setPlaceNames(labels) {
       for (const [id, label] of labels) {
         names.set(id, label);
         const element = markers.get(id)?.getElement();
         element?.setAttribute('aria-label', label);
         element?.setAttribute('title', label);
+        const mapLabel = element?.querySelector('.place-map-label');
+        if (mapLabel) mapLabel.textContent = label;
       }
+      layoutLabels();
     },
     setControlLabels(labels) {
       for (const [selector, label] of [['.leaflet-control-zoom-in', labels.zoomIn], ['.leaflet-control-zoom-out', labels.zoomOut]]) {
@@ -128,6 +170,7 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
         if (visible.has(id) && !map.hasLayer(marker)) marker.addTo(map);
         else if (!visible.has(id) && map.hasLayer(marker)) map.removeLayer(marker);
       }
+      layoutLabels();
     },
     setRadius(radiusKm) {
       if (radiusKm === null) map.removeLayer(radiusCircle);
@@ -137,11 +180,14 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
       }
     },
     setSelectedPlace(id) {
+      selectedId = id;
       for (const [placeId, marker] of markers) {
         const element = marker.getElement();
         element?.classList.toggle('is-selected', placeId === id);
         element?.setAttribute('aria-pressed', String(placeId === id));
+        marker.setZIndexOffset(placeId === id ? 1000 : 0);
       }
+      layoutLabels();
     },
     destroy() { unbindPinch(); map.remove(); }
   };

@@ -4,7 +4,166 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: category discovery - 2026-10-19
+## Latest checkpoint: save and push for the next session — 2026-10-19
+
+The owner explicitly asked to stop implementing live location, document the
+proposal and progress/pending work, create commits and push this feature branch.
+Resume on `feature/discovery-public-links` from this file and
+[project progress](project-progress.md). The compact panel and gear are committed
+as `d34720e`. Public modals: `e0c09aa`; hotels/category UX: `6113fc6`; contextual
+cards: `4b712d4`. This documentation commit records the deferred next increment.
+
+**Critical distinction:** live location has NOT been implemented. After its
+approval, only source inspection occurred before the owner stopped the work.
+The application still uses one-shot acquisition and camera-centre nearby
+filtering, with the crosshair. The approved replacement is documented in
+[live-location proposal](live-location-proposal.md): visitor-based nearby origin,
+blue dot/accuracy halo, live fixes, camera-follow separation, pause and lifecycle.
+Do not confuse this pending direction with the shipped local code.
+
+The latest explicit request authorizes commits and a push, not a merge, PR or
+deployment. Historical checkpoint statements below describe earlier states;
+this checkpoint and project-progress.md govern current status. A fresh session
+must check Git status and remote tracking before continuing.
+
+Latest check: types, 49 unit tests and production build passed after the gear
+change. Detailed browser results and outstanding media/hosting/content limits
+are recorded in project-progress.md. Local server was at port 4337; inspect
+before starting another instance. Ignored research/screenshots are local only.
+
+## Previous checkpoint: compact map controls — 2026-10-19
+
+After commit `4b712d4`, the owner requested a less noisy tourist-focused top-left
+panel. Explore and Locate me remain primary; native Settings contains language
+and distance controls. Location feedback is inline, and its explanation is shown
+before acquisition and retained in Settings afterward. Existing controllers and
+map/modal features remain. See [panel review](map-panel-review.md). These changes
+were subsequently committed as `d34720e`, including the accessible gear refinement.
+
+## Previous checkpoint: contextual selection card — 2026-10-19
+
+After commit `6113fc6`, the owner approved replacing the bottom-right selection
+card with a mini card beside the marker. Implemented one shared contextual card
+with category, summary and all existing actions; the full modal remains. Normal
+layouts follow the marker without recentering; missing/offscreen anchors and
+short narrow screens use a compact fallback. See
+[context card review](context-place-card-review.md). The owner approved the local
+result and requested a commit; this checkpoint accompanies that commit. No push
+requested.
+
+## Previous checkpoint: category UI and map markers — 2026-10-19
+
+The owner approved category SVGs, names, visible All/Attractions/Hotels filters
+and synchronized map/list selection. Implemented over the uncommitted hotel
+extension below. The category minimum is now one published place, superseding
+the former three-place default. Filters compose with radius; catalog discovery
+remains province-wide. See [category review](category-presentation-review.md).
+The owner approved the local result and requested a commit for the hotel and
+category UX changes. This checkpoint accompanies that commit; no push requested.
+
+## Previous checkpoint: two hotel details — 2026-10-19
+
+The owner selected Shushupe Hotel and Grand Hotel Villa Rosa. Both now have
+catalog records, local reference photographs and hotel-specific room, amenity,
+contact and rate content in the existing shared modal. See
+[hotel content and source review](hotel-content-review.md) for evidence, address
+ambiguity, rate limitations and photo release restrictions. Shushupe has no
+verified current numeric rate; Villa Rosa's local source snapshot starts at
+S/120 per room/night. Both are accessible through All places and direct links.
+The existing three-place category threshold is preserved, so Hotels stays hidden
+with two entries. Current changes are not committed or pushed.
+
+## Previous checkpoint: tourist place modal — 2026-10-19
+
+Current branch remains `feature/discovery-public-links`. The owner approved the
+finished local result and requested a commit; this checkpoint accompanies that
+implementation commit. The owner reviewed the pages and requested a modal over the existing
+blurred map, relevant tourist information, admission references, directions and an
+Internet photograph per place. See [modal implementation, image provenance and review](place-modal-review.md).
+
+Implemented one shared DiscoveryShell and a prerendered PlaceDetails article. Opening
+View place fetches only the article and pushes the stable URL without recreating the
+map; closing restores focus and preserves camera/selected place/radius. Direct URLs
+open the same modal, with no automatic geolocation. Locale changes replace the modal
+history entry. Escape/close/backdrop, keyboard focus cycling, history and reload work.
+No-JavaScript content remains readable. Coordinates are removed from the article;
+description, photograph, admission/hours references and directions lead. Sources,
+dates and image credits are collapsed. Reference prices are now expressly in scope
+by this request; they are not live prices or a booking feature.
+
+Three photographs are served locally under `public/images/places/`. Cave image:
+Iselakatharine, CC BY-SA 4.0 with source/license credit. The two Civitatis waterfall
+photos are local evaluation references with source credit, not approved production
+media; permission must be secured or the photographs replaced before publication.
+No new app dependency was installed. The separately owner-requested Impeccable update
+completed at user level, reporting v4.7.0/engine v0.1.16. PRODUCT.md captures the
+existing product strategy and this explicit tourist-focused direction.
+
+Verified after the redesign: types, 46 unit tests, build, build/cache integration,
+isolated content build (escaping/fallback/private/draft exclusion), raw generated
+output and all six no-JavaScript modal pages/images. Browser coverage at 360x800 and
+1440x900 verifies modal dimensions, blur, Tab cycling/Escape, direct entry, unchanged
+document/camera/radius, close/forward/reload, locale and sharing. Four category,
+two viewport and 21 mocked geolocation scenarios passed; no external requests/page
+errors. Screenshots inspected under ignored `.cache/public-place-review/modal-*.png`.
+
+The first modal browser attempt overlapped fixture creation, causing Astro's dev
+config watcher to restart and briefly refuse connections. The isolated fixture now
+uses an explicit custom config filename; its Windows config argument is relative to
+the fixture root. Corrected tests passed. No application failure was hidden.
+
+The owner confirmed the visual result. Local review remains available through the
+existing server at `http://127.0.0.1:4337/` or `/es/places/sample-01/`; verify server
+existence before starting another.
+Production domain/hosting, image permission for the two waterfalls, field-verified
+arrivals/current tariffs, Safari/screen-reader/native-device checks and production
+tiles remain pending. Boundary-source licensing investigation remains deferred.
+A local commit was authorized; no push, merge or public deployment was requested.
+
+## Previous checkpoint: public place pages and sharing - 2026-10-19
+
+Owner requested implementation and a new branch from develop. Fetch succeeded;
+develop and origin/develop matched at 6e83d7c (PR #24). Current branch:
+`feature/discovery-public-links`. Changes are local and uncommitted; no push/merge
+was requested. Conversation is now explicitly Spanish; engineering artifacts remain English.
+
+Implemented static `/{es|en}/places/{id}/` pages with owner-supplied names,
+categories and marker coordinates. On continuing, the owner explicitly requested
+Internet research for all three places. Added original sourced es/en descriptions
+and attributed reference visit information, public source links and consultation
+dates. See [research, contact references, photo candidates and conflicts](place-content-research.md).
+No verified-arrival or current-open-status claim is made; no media is integrated.
+Public pages do not import the map or request location. Map cards provide View place
+and Share place; native sharing/clipboard has a selectable URL fallback. Direct
+map entry `/?place=ID&lang=es|en` selects/centers before automatic-location entry,
+with explicit-link locale precedence. Unknown public pages recover via bilingual 404.
+See [contract, implementation and verification](public-place-plan.md).
+
+Verified: types, 46 unit tests, build, build/cache integration, six no-JavaScript
+public pages, static canonical/alternate output with and without a test origin,
+mobile/desktop clipboard success/denial and native-share cancellation, direct
+reload/history and locale behavior; four category, two viewport and 21 geolocation
+regression scenarios passed. Browser suites reported zero external requests/page errors.
+After sourced content was added, types, all 46 unit tests, build, generated-output
+inspection, public-page browser journeys and four category cases passed again.
+`npm.cmd run test:public-content` passed an isolated copied-source build checking
+missing descriptions, Spanish fallback/language, hostile-text escaping and absence
+of draft/private content from generated HTML/JSON/JS. Fixtures remain ignored.
+
+Local review server started at `http://127.0.0.1:4337/`; verify it still exists
+before starting another. Example: `/es/places/sample-01/`. Evidence is ignored in
+`.cache/public-place-review/`. Canonical test origin `https://tingo.example` was
+used only in a separate ignored build; it is not the public domain.
+
+Owner confirmed local review for now; a future company subdomain is possible but
+none is selected. `PUBLIC_SITE_URL` configures absolute canonicals/locale alternates
+once supplied. Next: owner review of local pages/URL contract and sourced content.
+Integrated photos/rights, field-verified entrances/place contacts, actual host redirects/404
+configuration, Safari/native-device sharing and screen-reader checks remain pending.
+No hosting, launch or production tile source is authorized; license investigation
+stays deferred. Older statements below about unimplemented pages are historical.
+
+## Previous checkpoint: category discovery - 2026-10-19
 
 Branch: `feature/category-content-discovery`, from develop `8595c5a` (PR #23).
 Owner supplied the single natural-attractions category, assigned all three places,

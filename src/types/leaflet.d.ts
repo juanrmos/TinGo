@@ -21,6 +21,7 @@ declare module 'leaflet' {
     setRadius(meters: number): this;
   }
   export interface Marker {
+    setZIndexOffset(offset: number): this;
     addTo(map: Map): this;
     on(event: string, callback: () => void): this;
     getElement(): HTMLElement | undefined;

@@ -1,5 +1,22 @@
 # Sample content template - proposed
 
+## Current sourced-content checkpoint — 2026-10-19
+
+The owner authorized Internet research for the three supplied places. See the
+[source review and unresolved conflicts](place-content-research.md). Local public
+pages now have original factual summaries and visit references in Spanish/English,
+public source links and `sourceCheckedOn` dates. These are online-source consultation
+dates, not field-verification dates. Stable IDs/names/marker coordinates are unchanged.
+Descriptions and visit notes are optional plain text (`description`/`descriptionEn`,
+`visitNotes`/`visitNotesEn`). Missing English text falls back to Spanish with a visible
+indication and correct `lang`; absent text is omitted. Public source objects allow
+only `title`/HTTPS `url`; private evidence is excluded from the catalog projection.
+The collection template below remains useful for arrivals, media/rights and contacts.
+Research does not establish production publication completeness or license approval
+for the separately deferred provincial boundary dataset.
+
+## Original collection template
+
 Status: blank collection template, 2026-10-18. The owner will supply 3–5 real places (D-05). No sample places, coordinates, contacts, translations, photos or permissions have been invented. Copy the template for each supplied place; an absent description or contact is valid. This is documentation, not a database schema.
 
 | Field | Owner-supplied value / evidence needed |
@@ -26,7 +43,7 @@ Confirmed: about 30 places is a launch target, not a cap or quality gate; 20 com
 
 Proposed editorial guidance: prioritize about 12-15 attractions, about 10-12 lodging and food places combined, and adventure/other places for the rest. These are not quotas, mandatory categories, publication rules or a reason to pad the catalog. Final categories and real content remain D-05.
 
-Confirmed grid rule (FR-009): hide categories with fewer than a configurable minimum of published places across the catalog, independent of nearby radius; proposed default 3, never hardcoded. Avoid showing 1-2-place categories with that proposed default. Hiding does not unpublish valid places or affect All places/direct links; if every category is hidden, offer All places. Planned verification: below/at/above minimum, alternate configuration, drafts excluded, and all-hidden recovery with every published place still reachable (INV-15, R-19).
+Updated grid rule (FR-009), owner-approved 2026-10-19: show a category from its first published place; the configurable minimum is now 1, superseding the proposed default 3. Counts in catalog discovery remain independent of radius. Map filter counts reflect the current radius. Empty categories are hidden from the catalog grid; All places and direct links retain every published place. See [category presentation](category-presentation-review.md).
 
 D-01 evidence: once real samples are supplied, tabulate counts within candidate radii (including the confirmed 1 km default) around the candidate fallback center and each place; label verified geographic source, sample completeness and tested candidates. Compare with separately labeled synthetic distributions only for sensitivity, never as real coverage. Use these counts and sparse-result usability tasks to inform the owner's later center/radius decision; do not select Rmax here.
 

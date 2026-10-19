@@ -9,7 +9,8 @@
     "build": "node scripts/astro.mjs build",
     "check": "tsc --noEmit",
     "test:dev-build": "node --test tests/dev-build-cache.test.mjs",
-    "test": "node --test tests/map-foundation.test.mjs tests/place-selection.test.mjs tests/radius-catalog.test.mjs tests/language.test.mjs tests/region.test.mjs tests/location.test.mjs tests/categories.test.mjs"
+    "test": "node --test tests/map-foundation.test.mjs tests/place-selection.test.mjs tests/radius-catalog.test.mjs tests/language.test.mjs tests/region.test.mjs tests/location.test.mjs tests/categories.test.mjs tests/place-links.test.mjs tests/public-content.test.mjs tests/place-card-position.test.mjs",
+    "test:public-content": "node --test tests/public-content-build.test.mjs"
   },
   "dependencies": {
     "astro": "5.16.6",

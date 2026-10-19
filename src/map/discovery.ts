@@ -6,13 +6,18 @@ import { createLeafletMap } from './leaflet-adapter';
 import type { MapAdapter } from './map-adapter';
 import { bindPlaceSelection } from '../ui/place-selection';
 import { bindRadiusDiscovery } from '../ui/radius-discovery';
-import { createLocaleController } from '../i18n/locale';
+import { createLocaleController, isLocale } from '../i18n/locale';
 import { message, type MessageKey, type Translator } from '../i18n/messages';
 import { bindLanguageSwitch, renderPageLanguage } from '../ui/language-switch';
 import { bindLocationDiscovery } from '../ui/location-discovery';
 import { bindCategoryDiscovery } from '../ui/category-discovery';
 import { placeName } from '../domain/categories';
 import type { Place } from '../domain/places';
+import { linkedPlace } from '../domain/place-links';
+import { bindPlaceDetails } from '../ui/place-details';
+import { renderPlaceButton } from '../ui/place-presentation';
+import { bindPlaceCardPosition } from '../ui/place-card-position';
+import { bindMapOptions } from '../ui/map-options';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -24,7 +29,11 @@ const card = root.querySelector<HTMLElement>('#place-card')!;
 const retry = root.querySelector<HTMLButtonElement>('#retry-catalog')!;
 const controls = root.querySelector<HTMLFieldSetElement>('#discovery-controls')!;
 const controller = new AbortController();
-const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language], () => window.localStorage);
+const mapOptions = bindMapOptions(root, controller.signal);
+const entry = new URLSearchParams(window.location.search);
+const entryLocale = root.dataset.publicPlace ? root.dataset.pageLocale : entry.get('lang');
+const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language],
+  () => window.localStorage, isLocale(entryLocale) ? entryLocale : undefined);
 const text: Translator = (key, parameters) => message(language.current(), key, parameters);
 const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const providerFree = new URLSearchParams(window.location.search).get('tiles') === 'off';
@@ -38,6 +47,22 @@ let categories: ReturnType<typeof bindCategoryDiscovery> | undefined;
 let loadedPlaces: readonly Place[] = [];
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
+const cardPosition = bindPlaceCardPosition(root, card, () => {
+  const place = selection?.current();
+  return place ? adapter?.getPlaceAnchor(place.id) ?? null : null;
+});
+const details = bindPlaceDetails({ locale: language.current, chooseLocale: language.choose, text,
+  onIntent: () => location?.interrupt(),
+  onSelect: (id) => {
+    if (selection?.current()?.id === id) return;
+    const place = linkedPlace(loadedPlaces, id);
+    if (!place) return;
+    selection?.clear();
+    radius?.revealPlace(place);
+    adapter?.setCenter(place);
+    selection?.select(place.id, root.querySelector<HTMLElement>('#view-place')!);
+  }
+});
 
 function renderStatuses(): void {
   catalogStatus.textContent = catalogState ? text(catalogState) : '';
@@ -53,13 +78,15 @@ function renderLanguage(): void {
   categories?.refreshLanguage();
   const names = new Map(loadedPlaces.map((place) => [place.id, placeName(place, language.current())]));
   list.querySelectorAll<HTMLButtonElement>('button[data-place-id]').forEach((button) => {
-    button.textContent = names.get(button.dataset.placeId!) ?? '';
+    const place = loadedPlaces.find((place) => place.id === button.dataset.placeId);
+    if (place) renderPlaceButton(button, place, language.current());
   });
   adapter?.setPlaceNames(names);
   adapter?.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
 }
 
 bindLanguageSwitch(root, language, controller.signal);
+root.querySelector('#map-category-filters')!.addEventListener('click', () => location?.interrupt(), { signal: controller.signal });
 const unsubscribeLanguage = language.subscribe(renderLanguage);
 renderLanguage();
 
@@ -87,6 +114,8 @@ async function start(): Promise<void> {
       adapter?.setSelectedPlace(id);
       if (id !== null) location?.interrupt();
       root.classList.toggle('has-selection', id !== null);
+      if (id !== null) mapOptions.close();
+      cardPosition.refresh();
     } });
     const messages = {
       loading: 'tileLoading', ready: null,
@@ -97,7 +126,8 @@ async function start(): Promise<void> {
         places, source, tilesEnabled,
         onTileState(state) { mapState = messages[state]; renderStatuses(); container.dataset.tileMode = state; },
         onSelectPlace: selection.select,
-        onCenterChange: () => radius?.refresh()
+        onCenterChange: () => radius?.refresh(),
+        onViewChange: cardPosition.refresh
       });
       container.dataset.markerCount = String(places.length);
       adapter.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
@@ -105,13 +135,25 @@ async function start(): Promise<void> {
       mapState = 'mapFailed';
       renderStatuses();
     }
-    radius = bindRadiusDiscovery({ places, adapter, selection, root, text });
-    if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text });
+    radius = bindRadiusDiscovery({ places, adapter, selection, root, text, locale: language.current,
+      onApplied: () => mapOptions.close(true) });
+    const directPlace = linkedPlace(places, details.currentId() ?? entry.get('place'));
+    if (directPlace) {
+      adapter?.setCenter(directPlace);
+      selection.select(directPlace.id, root.querySelector<HTMLElement>('#places-summary')!);
+    }
+    if (entry.has('place') && !directPlace) {
+      catalogState = 'placeMissing';
+      renderStatuses();
+    }
+    if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text,
+      automaticEntry: !root.dataset.publicPlace });
     categories = bindCategoryDiscovery({ root, places, text, locale: language.current,
-      onOpen: () => location?.interrupt(),
+      onOpen: () => { location?.interrupt(); mapOptions.close(); },
       onSelect: (place, trigger) => {
         location?.interrupt();
         selection?.clear();
+        radius?.revealPlace(place);
         adapter?.setCenter(place);
         selection?.select(place.id, trigger);
       }
@@ -132,5 +174,5 @@ async function start(): Promise<void> {
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  controller.abort(); unsubscribeLanguage(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); cardPosition.destroy(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });

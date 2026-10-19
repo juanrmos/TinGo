@@ -1,0 +1,12 @@
+---
+import { localizedText } from '../domain/localized-text';
+import { message } from '../i18n/messages';
+import type { Locale } from '../i18n/locale';
+interface Props { spanish?: string; english?: string; locale: Locale; }
+const { spanish, english, locale } = Astro.props;
+const content = localizedText(spanish, english, locale);
+---
+{content && <div class="place-text">
+  {content.fallback && <p class="translation-note">{message(locale, 'spanishFallback')}</p>}
+  <p lang={content.lang}>{content.text}</p>
+</div>}
