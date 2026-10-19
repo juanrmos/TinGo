@@ -4,7 +4,74 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest revision: automatic entry location
+## Latest checkpoint: performance evidence
+
+Current branch: test/discovery-performance, from develop/origin/develop at 48a4ff1
+(PR #22 merged automatic-entry location). Owner authorized continuing the pending
+performance task. Created test-only fixture generation, a local production-build
+measurement server/runner and a report renderer under tests/performance.
+
+Executed five independent browser-cold samples per size (30/100/200), at 360 x 800,
+1.6 Mbps down/750 kbps up, 150 ms latency and 4x CPU slowdown. All sizes passed
+the proposed 4 s load and 200 ms interaction budgets 5/5. See the
+[performance review](performance-review.md) for every run, payload, heap and caveats.
+Basemap and real geolocation were disabled; zero external requests/page errors.
+No production source, catalog or dist content changed; generated fixtures/traces/PNGs
+remain in ignored .cache/performance. Types, all 35 unit tests and build passed.
+The runner shuts down its ephemeral loopback server automatically.
+
+The owner requested commit/push and a saved handoff for the next session. Performance
+work was committed as 097ab8a (`test(performance): measure discovery with synthetic
+catalogs`) and pushed successfully to origin/test/discovery-performance. This handoff
+is saved in a separate documentation commit on the same branch. No PR creation or
+merge was performed by the agent. Verify actual remote state next session instead of
+assuming integration into develop. The first lab attempt failed on a test-only CSP evaluation restriction;
+corrected before any valid sample. Do not infer production/Safari/media performance,
+usability or ISO compliance from the passing lab. Dense markers overlap visually.
+
+Next: owner-supplied categories and representative real content for FR-009/INC-18.
+Do not invent categories or tourism records. Public place pages/share URLs still need
+their contract and complete content. Source license/currency investigation stays
+deferred. Earlier checkpoints and ordered plans below are historical; the performance
+measurement step is now complete for this bounded lab scope.
+
+### Resume in the next session
+
+1. Read AGENTS.md, this latest checkpoint, performance-review.md and requirements.md.
+   Inspect `git status --short --branch` and `git log -3 --oneline`. Check whether the
+   branch has since been merged before creating another branch; no new branch, merge
+   or PR is authorized by this session-stop request.
+2. Next feature: category/content discovery, FR-009 / INC-18. Obtain the owner's
+   actual category list, Spanish/English category labels and a category assignment
+   for each representative real place. Use docs/content.md for verified content and
+   photo/arrival evidence. Existing sample names/coordinates stay unchanged; resolve
+   the Honolulu heading/name discrepancy with the owner before renaming anything.
+3. Preserve FR-009's catalog-wide published count, configurable visibility minimum
+   (proposed default 3), independence from nearby radius, and All places recovery when
+   every category is hidden. Do not fabricate categories/records to meet the minimum.
+4. Subsequent public place pages and stable share URLs (FR-017/018) require the
+   delivery/locale/URL contract and complete real content. Public place pages must
+   not start discovery location; direct-link selection must survive late location results.
+5. Record dense-marker overlap as an open usability finding. No marker clustering
+   or redesign was implemented/approved by the performance measurement. Re-measure
+   after meaningful media/content/rendering changes; do not rerun solely to seek faster samples.
+
+Verification completed in this increment: `npm.cmd run build`, `npm.cmd run check`,
+`npm.cmd test` (35/35), fixture generation and the 15 cold browser runs with 15 samples
+each of radius/card feedback. All 15 timeline traces contain the measurement milestones;
+production artifact hashes stayed unchanged. JavaScript/Python syntax and
+`git diff --check` passed. Existing geolocation/viewport suites were not rerun in this
+test/documentation-only increment; their earlier results remain historical evidence.
+
+To reproduce, follow tests/performance/README.md with the already-installed dependencies.
+The script starts/stops its own ephemeral server; do not assume an old dev server on
+4337 is still running. Raw evidence remains locally under .cache/performance/evidence
+and is excluded from the pushed branch; the committed report retains summaries/hashes.
+No new dependencies, live tile requests, real geolocation, deployment or tourism content
+were added. Dataset terms/currency remain deferred; production tile provider/hosting,
+real-device/Safari, screen-reader checks and broader production acceptance remain open.
+
+## Previous revision: automatic entry location
 
 The owner requested fetching develop and creating a new branch before adjusting entry
 location. Fetched origin/develop, confirmed PR #21 merged at 7f7c981, fast-forwarded
