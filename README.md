@@ -6,9 +6,9 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
-Requirements and design review only. No application implementation has been authorized or started. All proposed requirements, UX details, quality targets, and architectural choices below await review. Product facts explicitly confirmed by the owner are distinguished from proposals.
+A local Astro/Leaflet discovery map is implemented with the three owner-supplied places, radius controls, accessible list and selection card, Google Maps directions, and Spanish/English switching. The current local change adds the approved Tingo Maria center and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. See the [boundary review and verification](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
 
-INC-11 has a [signed narrowed prototype grant](docs/inc-11-authorization.md), separate from production application implementation. It permits planning for C-01/C-02 and tasks A, B, C (marker-only), D (photo-independent), E and G; execution and `feature/map-prototype` creation still require the owner's written plan approval. Arrival/photo-dependent checks remain blocked; C-03/C-04 remain blocked pending written eligibility confirmation; C-05 and INC-11-F are excluded. Production implementation remains unauthorized.
+Public OSMF tiles are local-development-only. Production hosting, launch and a production tile provider remain outside the current authorization. Earlier specification and INC-11 planning documents retain historical proposal states; later authorizations and the handoff record govern the implemented local slice.
 
 ## Specification
 
