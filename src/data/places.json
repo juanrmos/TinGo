@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-01",
+    "name": "Cueva de las Lechuzas",
+    "latitude": -9.3289,
+    "longitude": -76.0274
+  },
+  {
+    "id": "sample-02",
+    "name": "Catarata Gloriapata",
+    "latitude": -9.4240594275035,
+    "longitude": -75.98014606693746
+  },
+  {
+    "id": "sample-03",
+    "name": "Cascadas de Honolulu",
+    "latitude": -9.446819973932383,
+    "longitude": -75.98543588691507
+  }
+]

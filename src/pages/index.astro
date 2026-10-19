@@ -1,0 +1,31 @@
+---
+import source from '../config/tile-source.json';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="data:," />
+    <title>TinGO · Discover places</title>
+  </head>
+  <body>
+    <main aria-label="Place discovery map">
+      <div id="discovery-map" aria-label="Map with three selected place markers"></div>
+      <header class="map-heading">
+        <p class="brand">TinGO<span aria-hidden="true">.</span></p>
+        <h1>Discover places</h1>
+        <p>Three selected places to explore.</p>
+      </header>
+      <p id="map-status" class="map-status" role="status">Loading map…</p>
+      <div class="map-attribution">
+        <a href={source.attributionUrl} target="_blank" rel="noopener noreferrer">{source.attribution}</a>
+      </div>
+    </main>
+    <script>
+      import '../map/discovery';
+    </script>
+  </body>
+</html>
