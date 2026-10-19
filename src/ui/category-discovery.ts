@@ -3,6 +3,7 @@ import { categoryPlaces, placeName, visibleCategories } from '../domain/categori
 import type { Place } from '../domain/places';
 import type { Locale } from '../i18n/locale';
 import type { Translator } from '../i18n/messages';
+import { categoryIcon, renderPlaceButton } from './place-presentation';
 
 interface CategoryDiscoveryOptions {
   readonly root: HTMLElement;
@@ -51,11 +52,13 @@ export function bindCategoryDiscovery(options: CategoryDiscoveryOptions) {
     if (grid) {
       results.textContent = '';
       for (const category of available) {
-        categoryList.append(buttonItem(text('categoryCount', { name: category[locale()], count: category.count }), () => {
+        const item = buttonItem(text('categoryCount', { name: category[locale()], count: category.count }), () => {
           selectedCategory = category.id;
           render();
           back.focus();
-        }));
+        });
+        item.querySelector('button')!.prepend(categoryIcon(category.id));
+        categoryList.append(item);
       }
       return;
     }
@@ -63,10 +66,12 @@ export function bindCategoryDiscovery(options: CategoryDiscoveryOptions) {
     const category = available.find((item) => item.id === selectedCategory);
     results.textContent = text('categoryResults', { name: category ? category[locale()] : text('allPlaces'), count: visible.length });
     for (const place of visible) {
-      placeList.append(buttonItem(placeName(place, locale()), () => {
+      const item = buttonItem(placeName(place, locale()), () => {
         dialog.close();
         options.onSelect(place, trigger);
-      }, place.id));
+      }, place.id);
+      renderPlaceButton(item.querySelector('button')!, place, locale());
+      placeList.append(item);
     }
   }
 

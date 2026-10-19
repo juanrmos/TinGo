@@ -37,7 +37,7 @@ test('default, sparse, empty and maximum filtering use the unchanged catalog', (
   assert.deepEqual(withinRadius(places, places[0], 1, MAX_RADIUS_KM), [places[0]]);
   assert.deepEqual(withinRadius(places.slice(1), places[0], 1, MAX_RADIUS_KM), []);
   assert.deepEqual(withinRadius(places, places[0], MAX_RADIUS_KM, MAX_RADIUS_KM), places);
-  assert.equal(places.length, 3);
+  assert.equal(places.length, 5);
 });
 
 test('invalid radius and coordinates fail explicitly without guessing a search center', () => {

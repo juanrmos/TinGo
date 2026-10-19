@@ -80,5 +80,18 @@
   "arrivalHelp": "Google Maps guides you to the area. Confirm the entrance and follow the marked trail when you arrive.",
   "sourcesAndCredits": "Sources and credits",
   "photograph": "Photograph",
-  "imageLicense": "Image license"
+  "imageLicense": "Image license",
+  "stayInformation": "Your stay",
+  "nightlyRate": "Nightly rate",
+  "priceFrom": "From",
+  "askRate": "Ask for a rate",
+  "perRoomNight": "Per room, per night",
+  "perNight": "per night",
+  "address": "Address",
+  "hotelServices": "Hotel amenities",
+  "roomsAndRates": "Rooms and rates",
+  "upToGuests": "Guests: up to",
+  "availabilityAndContact": "Availability and contact",
+  "checkOfficialAvailability": "Check on the hotel website",
+  "callHotel": "Call the hotel"
 }

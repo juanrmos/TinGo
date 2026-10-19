@@ -1,6 +1,9 @@
-// Reference visitor facts for the three local-review pages; not live ticket quotes.
-// Image provenance and local-review restrictions: docs/place-modal-review.md.
-interface VisitorInfo {
+// Reference visitor facts, not live ticket or room quotes.
+// Photo provenance: docs/place-modal-review.md and docs/hotel-content-review.md.
+import { hotelVisitorInfo, type HotelVisitorInfo } from './hotel-visitor-info';
+
+interface AttractionVisitorInfo {
+  readonly kind?: 'attraction';
   readonly image: string;
   readonly width: number;
   readonly height: number;
@@ -13,7 +16,8 @@ interface VisitorInfo {
   readonly access: { readonly es: string; readonly en: string };
 }
 
-export const visitorInfo: Readonly<Record<string, VisitorInfo>> = {
+export const visitorInfo: Readonly<Record<string, AttractionVisitorInfo | HotelVisitorInfo>> = {
+  ...hotelVisitorInfo,
   'sample-01': {
     image: '/images/places/cueva-lechuzas.jpg', width: 1280, height: 960,
     imageAlt: { es: 'Pasarelas y formaciones rocosas dentro de la Cueva de las Lechuzas.', en: 'Walkways and rock formations inside Cueva de las Lechuzas.' },

@@ -60,14 +60,14 @@ with sync_playwright() as p:
         assert bounds['x'] >= 0 and bounds['y'] >= 0 and bounds['x'] + bounds['width'] <= width
         assert bounds['y'] + bounds['height'] <= 800
         page.screenshot(path=str(evidence / f'grid-{width}-{sparse}-{map_failed}.png'))
-        assert page.locator('#category-list button').count() == (0 if sparse else 1)
+        assert page.locator('#category-list button').count() == (1 if sparse else 2)
         if sparse:
-            expect(page.locator('#category-empty')).to_be_visible()
+            expect(page.locator('#category-empty')).to_be_hidden()
             page.locator('#discovery-all').click()
             assert page.locator('#category-places button').count() == 2
         else:
-            assert page.locator('#category-list button').inner_text() == 'Atractivos naturales (3)'
-            page.locator('#category-list button').click()
+            assert page.locator('#category-list button').first.inner_text() == 'Atractivos (3)'
+            page.locator('#category-list button').first.click()
             assert page.locator('#category-places button').count() == 3
         # Native dialog keeps keyboard focus inside; Escape restores the opener.
         page.keyboard.press('Tab')
@@ -80,8 +80,8 @@ with sync_playwright() as p:
         page.locator('#language-select').select_option('en')
         page.locator('#discover-places').click()
         if not sparse:
-            assert page.locator('#category-results').inner_text() == 'Natural attractions: 3 places'
-        assert page.locator('#category-places button').first.inner_text() == "Cueva de las Lechuzas (Owls' Cave)"
+            assert page.locator('#category-results').inner_text() == 'Attractions: 3 places'
+        assert page.locator('#category-places .place-row-name').first.inner_text() == "Cueva de las Lechuzas (Owls' Cave)"
         page.locator('#category-places button[data-place-id="sample-02"]').click()
         expect(page.locator('#catalog-discovery')).not_to_be_visible()
         expect(page.locator('#place-name')).to_have_text('Gloriapata Waterfall')
@@ -97,19 +97,21 @@ with sync_playwright() as p:
         page.locator('#close-place').click()
         page.locator('#discover-places').click()
         page.locator('#discovery-all').click()
-        assert page.locator('#category-places button').count() == (2 if sparse else 3)
+        assert page.locator('#category-places button').count() == (2 if sparse else len(places))
         if not sparse:
             # Simulate a configured category becoming unavailable while browsing it.
             page.locator('#back-categories').click()
-            page.locator('#category-list button').click()
+            page.locator('#category-list button').first.click()
             page.evaluate('''async () => {
-              const {categories}=await import('/src/config/categories.ts');
+              // Use the exact Vite module instance, including any HMR timestamp.
+              const resource=performance.getEntriesByType('resource').find(entry=>new URL(entry.name).pathname==='/src/config/categories.ts');
+              const {categories}=await import(resource.name);
               categories[0].id='test-only-unavailable';
               const language=document.querySelector('#language-select');
               language.value='en'; language.dispatchEvent(new Event('change'));
             }''')
-            assert page.locator('#category-places button').count() == 3
-            assert page.locator('#category-results').inner_text() == 'All places: 3 places'
+            expect(page.locator('#category-places button')).to_have_count(len(places))
+            assert page.locator('#category-results').inner_text() == f'All places: {len(places)} places'
         page.screenshot(path=str(evidence / f'category-{width}-{sparse}-{map_failed}.png'))
         assert not errors, errors
         assert not external, external

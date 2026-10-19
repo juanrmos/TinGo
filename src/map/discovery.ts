@@ -15,6 +15,7 @@ import { placeName } from '../domain/categories';
 import type { Place } from '../domain/places';
 import { linkedPlace } from '../domain/place-links';
 import { bindPlaceDetails } from '../ui/place-details';
+import { renderPlaceButton } from '../ui/place-presentation';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -50,6 +51,7 @@ const details = bindPlaceDetails({ locale: language.current, chooseLocale: langu
     const place = linkedPlace(loadedPlaces, id);
     if (!place) return;
     selection?.clear();
+    radius?.revealPlace(place);
     adapter?.setCenter(place);
     selection?.select(place.id, root.querySelector<HTMLElement>('#view-place')!);
   }
@@ -69,13 +71,15 @@ function renderLanguage(): void {
   categories?.refreshLanguage();
   const names = new Map(loadedPlaces.map((place) => [place.id, placeName(place, language.current())]));
   list.querySelectorAll<HTMLButtonElement>('button[data-place-id]').forEach((button) => {
-    button.textContent = names.get(button.dataset.placeId!) ?? '';
+    const place = loadedPlaces.find((place) => place.id === button.dataset.placeId);
+    if (place) renderPlaceButton(button, place, language.current());
   });
   adapter?.setPlaceNames(names);
   adapter?.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
 }
 
 bindLanguageSwitch(root, language, controller.signal);
+root.querySelector('#map-category-filters')!.addEventListener('click', () => location?.interrupt(), { signal: controller.signal });
 const unsubscribeLanguage = language.subscribe(renderLanguage);
 renderLanguage();
 
@@ -121,7 +125,7 @@ async function start(): Promise<void> {
       mapState = 'mapFailed';
       renderStatuses();
     }
-    radius = bindRadiusDiscovery({ places, adapter, selection, root, text });
+    radius = bindRadiusDiscovery({ places, adapter, selection, root, text, locale: language.current });
     const directPlace = linkedPlace(places, details.currentId() ?? entry.get('place'));
     if (directPlace) {
       adapter?.setCenter(directPlace);
@@ -138,6 +142,7 @@ async function start(): Promise<void> {
       onSelect: (place, trigger) => {
         location?.interrupt();
         selection?.clear();
+        radius?.revealPlace(place);
         adapter?.setCenter(place);
         selection?.select(place.id, trigger);
       }

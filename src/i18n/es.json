@@ -80,5 +80,18 @@
   "arrivalHelp": "Google Maps te orienta hasta la zona del lugar. Confirma el ingreso y sigue el sendero indicado al llegar.",
   "sourcesAndCredits": "Fuentes y créditos",
   "photograph": "Fotografía",
-  "imageLicense": "Licencia de la imagen"
+  "imageLicense": "Licencia de la imagen",
+  "stayInformation": "Tu estadía",
+  "nightlyRate": "Precio por noche",
+  "priceFrom": "Desde",
+  "askRate": "Consultar tarifa",
+  "perRoomNight": "Por habitación y noche",
+  "perNight": "por noche",
+  "address": "Dirección",
+  "hotelServices": "Qué ofrece el hotel",
+  "roomsAndRates": "Habitaciones y tarifas",
+  "upToGuests": "Huéspedes: hasta",
+  "availabilityAndContact": "Disponibilidad y contacto",
+  "checkOfficialAvailability": "Consultar en la web del hotel",
+  "callHotel": "Llamar al hotel"
 }

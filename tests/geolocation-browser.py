@@ -146,10 +146,10 @@ with sync_playwright() as p:
     assert page.locator('#widen-radius').is_disabled()
     assert page.locator('#map-center-crosshair').is_hidden()
     assert not page.locator('#radius-limit').is_hidden()
-    assert page.locator('#place-list li:not([hidden])').count() == 3
+    assert page.locator('#place-list li:not([hidden])').count() == 5
     assert 'Toda la provincia' in page.locator('#results-status').inner_text()
     page.evaluate('__testMap.setView(__testMap.options.maxBounds.getNorthWest(),14,{animate:false})')
-    assert page.locator('#place-list li:not([hidden])').count() == 3
+    assert page.locator('#place-list li:not([hidden])').count() == 5
     page.locator('#language-select').select_option('en')
     assert 'whole province' in page.locator('#results-status').inner_text()
     radius.fill(str(maximum+1))
@@ -274,7 +274,7 @@ with sync_playwright() as p:
         assert page.evaluate('__geo.calls') == 0 and page.evaluate('__geo.queries') == 0
         assert 'no está disponible' in page.locator('#location-status').inner_text()
         page.locator('#all-places').click()
-        assert page.locator('#place-list li:not([hidden])').count() == 3
+        assert page.locator('#place-list li:not([hidden])').count() == 5
         complete()
 
     browser.close()

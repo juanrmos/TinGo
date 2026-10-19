@@ -62,4 +62,4 @@ for lang in ('es', 'en'):
         assert len(images) == 1 and images[0].get('alt')
         assert (build / images[0]['src'].lstrip('/')).is_file()
 assert (build / '404.html').exists()
-print('Passed: all 6 generated locale pages contain raw names, correct canonical/alternate policy and no unintended noindex; public ID set matches catalog.')
+print(f'Passed: all {len(places) * 2} generated locale pages contain raw names, correct canonical/alternate policy and no unintended noindex; public ID set matches catalog.')

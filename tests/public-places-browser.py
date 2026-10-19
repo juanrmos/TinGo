@@ -50,7 +50,16 @@ with sync_playwright() as p:
             expect(modal.locator('h1')).to_have_text(place['nameEn'] if lang == 'en' else place['name'])
             expect(modal.locator('.place-text').first).to_have_text(place['descriptionEn'] if lang == 'en' else place['description'])
             assert modal.locator('dd').count() == 0
-            expect(modal.locator('.detail-visit')).to_contain_text('S/')
+            if place['categoryId'] == 'hotels':
+                expect(modal.locator('.hotel-rooms li')).to_have_count(4 if place['id'] == 'hotel-shushupe' else 8)
+                expect(modal.locator('a[href^="tel:"]')).to_be_visible()
+                assert modal.locator('.detail-hotel').count() == 1
+                if place['id'] == 'hotel-villa-rosa':
+                    expect(modal.locator('.hotel-rate')).to_contain_text('S/120')
+                else:
+                    assert 'S/' not in modal.locator('.hotel-rooms').inner_text()
+            else:
+                expect(modal.locator('.detail-visit')).to_contain_text('S/')
             image = modal.locator('img')
             assert image.get_attribute('alt')
             assert page.request.get(origin + image.get_attribute('src')).status == 200
@@ -76,7 +85,7 @@ with sync_playwright() as p:
         page.goto(origin + '/en/places/sample-03/?tiles=off')
         modal = page.locator('#place-details')
         expect(page.locator('#place-details:modal')).to_be_visible()
-        page.wait_for_function("document.querySelector('#discovery-map').dataset.markerCount === '3'")
+        page.wait_for_function("document.querySelector('#discovery-map').dataset.markerCount === '5'")
         assert page.evaluate('window.__geoCalls') == 0
         expect(modal.locator('h1')).to_have_text('Honolulu Waterfall')
         assert modal.locator('img').evaluate('(image)=>image.complete && image.naturalWidth > 0')
@@ -131,9 +140,30 @@ with sync_playwright() as p:
         page.reload()
         expect(page.locator('#place-details:modal')).to_be_visible()
         assert page.evaluate('window.__geoCalls') == 0
+        for hotel in [place for place in places if place['categoryId'] == 'hotels']:
+            modal.locator('[data-close-details]').click()
+            page.locator('#discover-places').click()
+            page.locator('#discovery-all').click()
+            page.locator(f'#category-places button[data-place-id="{hotel["id"]}"]').click()
+            expect(page.locator('#place-name')).to_have_text(hotel['name'])
+            hotel_token = page.evaluate('window.__documentToken')
+            page.locator('#view-place').click()
+            expect(page.locator('#place-details:modal')).to_be_visible()
+            expect(modal.locator('h1')).to_have_text(hotel['name'])
+            expect(modal.locator('.hotel-rooms')).to_be_visible()
+            assert page.evaluate('window.__documentToken') == hotel_token
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            assert modal.evaluate('(node)=>node.scrollWidth <= node.clientWidth')
+            assert modal.locator('img').evaluate('(image)=>image.complete && image.naturalWidth > 0')
+            page.screenshot(path=str(evidence / f'{hotel["id"]}-{width}.png'))
+            modal.locator('.hotel-rooms').scroll_into_view_if_needed()
+            page.screenshot(path=str(evidence / f'{hotel["id"]}-rooms-{width}.png'))
+            expect(modal.locator('a[href^="tel:"]')).to_have_attribute('href', 'tel:+51987604849' if hotel['id'] == 'hotel-shushupe' else 'tel:+51941656297')
+            assert modal.locator('.detail-visit h2').first.inner_text() == 'Precio por noche'
+            assert page.evaluate('window.__geoCalls') == 0
         context.close()
 
     assert not external, external
     assert not errors, errors
-    print('Passed: 6 no-JavaScript modal pages and local images; mobile/desktop modal, blur, focus trap, Escape/close, map preservation, history, reload, locale and sharing; zero external requests/page errors.')
+    print(f'Passed: {len(places) * 2} no-JavaScript modal pages and local images; mobile/desktop modal, blur, focus trap, Escape/close, map preservation, history, reload, locale and sharing; zero external requests/page errors.')
     browser.close()

@@ -5,6 +5,8 @@ import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../config/discovery';
 import { message, type MessageKey } from '../i18n/messages';
 import '../styles/discovery.css';
 import type { Locale } from '../i18n/locale';
+import { categories } from '../config/categories';
+import { iconPaths } from '../ui/place-presentation';
 interface Props { initialPlaceId?: string; locale?: Locale; }
 const { initialPlaceId, locale = 'es' } = Astro.props;
 const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM });
@@ -58,6 +60,11 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
           </ul>
         </details>
       </header>
+      <fieldset id="map-category-filters" class="map-category-filters" disabled aria-label={text('categories')} data-i18n-label="categories">
+        <legend class="sr-only" data-i18n="categories">{text('categories')}</legend>
+        <button type="button" data-map-category="" aria-pressed="true"><span data-filter-label>{locale === 'es' ? 'Todos' : 'All'}</span> <span data-filter-count>{places.length}</span></button>
+        {categories.map((category) => <button type="button" data-map-category={category.id} aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={iconPaths[category.icon]} /></svg><span data-filter-label>{category[locale]}</span> <span data-filter-count>{places.filter((place) => place.categoryId === category.id).length}</span></button>)}
+      </fieldset>
       <dialog id="catalog-discovery" aria-labelledby="discovery-title">
         <h2 id="discovery-title" data-i18n="discoveryTitle">{text('discoveryTitle')}</h2>
         <button id="close-discovery" type="button" data-i18n="closeDiscovery">{text('closeDiscovery')}</button>

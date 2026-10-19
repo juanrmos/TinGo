@@ -15,7 +15,8 @@ test('researched text retains Unicode accents and public source provenance', asy
       assert.doesNotMatch(place[field], /\?|\uFFFD/);
     }
     assert.equal(place.sourceCheckedOn, '2026-10-19');
-    assert.ok(place.sources.some((source) => source.url.startsWith('https://consultasenlinea.mincetur.gob.pe/')));
+    const host = place.id === 'hotel-shushupe' ? 'shushupehotel.pe' : place.id === 'hotel-villa-rosa' ? 'www.grandhotelvillarosa.com' : 'consultasenlinea.mincetur.gob.pe';
+    assert.ok(place.sources.some((source) => new URL(source.url).hostname === host));
   }
   assert.match(records[0].description, /María.*guácharos/);
   assert.match(records[1].description, /vegetación.*orquídeas/);

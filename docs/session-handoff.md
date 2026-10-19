@@ -4,7 +4,29 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: tourist place modal — 2026-10-19
+## Latest checkpoint: category UI and map markers — 2026-10-19
+
+The owner approved category SVGs, names, visible All/Attractions/Hotels filters
+and synchronized map/list selection. Implemented over the uncommitted hotel
+extension below. The category minimum is now one published place, superseding
+the former three-place default. Filters compose with radius; catalog discovery
+remains province-wide. See [category review](category-presentation-review.md).
+The owner approved the local result and requested a commit for the hotel and
+category UX changes. This checkpoint accompanies that commit; no push requested.
+
+## Previous checkpoint: two hotel details — 2026-10-19
+
+The owner selected Shushupe Hotel and Grand Hotel Villa Rosa. Both now have
+catalog records, local reference photographs and hotel-specific room, amenity,
+contact and rate content in the existing shared modal. See
+[hotel content and source review](hotel-content-review.md) for evidence, address
+ambiguity, rate limitations and photo release restrictions. Shushupe has no
+verified current numeric rate; Villa Rosa's local source snapshot starts at
+S/120 per room/night. Both are accessible through All places and direct links.
+The existing three-place category threshold is preserved, so Hotels stays hidden
+with two entries. Current changes are not committed or pushed.
+
+## Previous checkpoint: tourist place modal — 2026-10-19
 
 Current branch remains `feature/discovery-public-links`. The owner approved the
 finished local result and requested a commit; this checkpoint accompanies that

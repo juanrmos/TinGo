@@ -63,5 +63,71 @@
       }
     ],
     "sourceCheckedOn": "2026-10-19"
+  },
+  {
+    "id": "hotel-shushupe",
+    "name": "Shushupe Hotel",
+    "nameEn": "Shushupe Hotel",
+    "latitude": -9.2995758,
+    "longitude": -76.0012545,
+    "categoryId": "hotels",
+    "description": "Hospédate en el centro de Tingo María y disfruta de una terraza panorámica con piscina. Cuenta con restobar y distintas opciones de habitación para tu viaje.",
+    "descriptionEn": "Stay in central Tingo María and enjoy a panoramic terrace with a pool. The hotel offers a restobar and several room options for your trip.",
+    "visitNotes": "Av. Alameda Perú 362, cerca de la plaza de Armas. Consulta directamente disponibilidad y tarifas para tus fechas.",
+    "visitNotesEn": "Av. Alameda Perú 362, near the main square. Ask the hotel directly about availability and rates for your dates.",
+    "sources": [
+      {
+        "title": "Shushupe · Rooms",
+        "url": "https://shushupehotel.pe/habitaciones/"
+      },
+      {
+        "title": "Shushupe · Terrace",
+        "url": "https://shushupehotel.pe/la-terraza/"
+      },
+      {
+        "title": "Shushupe · Contact",
+        "url": "https://shushupehotel.pe/contactanos/"
+      },
+      {
+        "title": "Shushupe · Confort",
+        "url": "https://shushupehotel.pe/room/shushupe-confort/"
+      },
+      {
+        "title": "Shushupe · Single room",
+        "url": "https://shushupehotel.pe/room/habitacion-individual/"
+      },
+      {
+        "title": "Shushupe · Restobar",
+        "url": "https://shushupehotel.pe/restobar/"
+      }
+    ],
+    "sourceCheckedOn": "2026-10-19"
+  },
+  {
+    "id": "hotel-villa-rosa",
+    "name": "Grand Hotel Villa Rosa",
+    "nameEn": "Grand Hotel Villa Rosa",
+    "latitude": -9.2956,
+    "longitude": -75.998,
+    "categoryId": "hotels",
+    "description": "Una opción para alojarte en Tingo María con habitaciones individuales, matrimoniales y familiares. Ofrece Wi-Fi y opciones con balcón para quienes buscan más espacio durante su estadía.",
+    "descriptionEn": "A place to stay in Tingo María with single, double and family rooms. It offers Wi-Fi and balcony options for guests seeking more space during their stay.",
+    "visitNotes": "En la avenida Pimentel. Confirma con recepción el ingreso y la tarifa final según tus fechas y número de huéspedes.",
+    "visitNotesEn": "On Avenida Pimentel. Confirm the entrance and final rate with reception for your dates and number of guests.",
+    "sources": [
+      {
+        "title": "Villa Rosa · Hotel",
+        "url": "https://www.grandhotelvillarosa.com/"
+      },
+      {
+        "title": "Villa Rosa · Rooms and rates",
+        "url": "https://www.grandhotelvillarosa.com/habitaciones"
+      },
+      {
+        "title": "Villa Rosa · Contact",
+        "url": "https://grandhotelvillarosa.com/contacto"
+      }
+    ],
+    "sourceCheckedOn": "2026-10-19"
   }
 ]

@@ -8,6 +8,7 @@ import { directionsUrl } from '../domain/directions';
 import { visitorInfo } from '../data/place-visitor-info';
 import { message, type MessageKey } from '../i18n/messages';
 import PlaceText from './PlaceText.astro';
+import HotelDetails from './HotelDetails.astro';
 interface Props { place: Place; locale: Locale; }
 const { place, locale } = Astro.props;
 const info = visitorInfo[place.id];
@@ -31,7 +32,8 @@ const name = placeName(place, locale);
     {category && <p class="detail-category">{category[locale]}</p>}
     <h1 id="detail-place-name" tabindex="-1">{name}</h1>
     <PlaceText spanish={place.description} english={place.descriptionEn} locale={locale} />
-    {info && <section class="detail-visit" aria-label={text('visitInformation')}>
+    {info?.kind === 'hotel' && <HotelDetails info={info} locale={locale} />}
+    {info && info.kind !== 'hotel' && <section class="detail-visit" aria-label={text('visitInformation')}>
       <div><h2>{text('entryPrice')}</h2><p>{info.entry[locale]}</p></div>
       <div><h2>{text('visitingHours')}</h2><p>{info.hours}</p></div>
       <p class="detail-reference">{text('referencePrices')}</p>

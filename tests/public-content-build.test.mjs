@@ -48,7 +48,7 @@ test('isolated static build escapes descriptions, identifies fallback and exclud
   const absent = await readFile(path.join(output, 'en/places/sample-02/index.html'), 'utf8');
   assert.doesNotMatch(absent, /<meta name="description"/);
   for (const locale of ['es', 'en']) {
-    assert.deepEqual((await readdir(path.join(output, locale, 'places'))).sort(), ['sample-01', 'sample-02', 'sample-03']);
+    assert.deepEqual((await readdir(path.join(output, locale, 'places'))).sort(), places.filter((place) => place.status !== 'draft').map((place) => place.id).sort());
   }
   for (const entry of await readdir(output, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !/\.(html|json|js)$/.test(entry.name)) continue;

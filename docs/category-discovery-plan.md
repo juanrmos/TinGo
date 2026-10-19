@@ -1,5 +1,9 @@
 # Category discovery implementation
 
+Update 2026-10-19: the owner subsequently approved category icons, visible map
+filters and a minimum of one published place. The three-place rule below is a
+historical checkpoint; see [current category presentation](category-presentation-review.md).
+
 Implemented 2026-10-19 on `feature/category-content-discovery` for FR-009 / INC-18.
 Implementation commit: `2b51bc7`. The owner confirmed the local map, places and
 category discovery work, then requested a documentation commit, branch push and

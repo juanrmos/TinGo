@@ -6,7 +6,7 @@ const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.
 
 test('owner-approved marker values and selected names remain unchanged', async () => {
   const places = await readJson('../src/data/places.json');
-  assert.deepEqual(places.map(({ id, name, latitude, longitude }) => [id, name, latitude, longitude]), [
+  assert.deepEqual(places.filter((place) => place.id.startsWith('sample-')).map(({ id, name, latitude, longitude }) => [id, name, latitude, longitude]), [
     ['sample-01', 'Cueva de las Lechuzas', -9.3289, -76.0274],
     ['sample-02', 'Catarata Gloriapata', -9.4240594275035, -75.98014606693746],
     ['sample-03', 'Catarata Honolulu', -9.446819973932383, -75.98543588691507]

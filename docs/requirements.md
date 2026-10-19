@@ -1,5 +1,11 @@
 # TinGO requirements baseline — draft 0.4
 
+2026-10-19 FR-009 revision: the owner approved category SVG markers, localized
+names, visible All/Attractions/Hotels map filters and synchronized selection.
+The configurable category minimum is now 1 published place, superseding default
+3 below. Catalog discovery remains radius-independent; map category filters
+compose with radius. See [current acceptance criteria](category-presentation-review.md).
+
 Status: original proposed specification for owner review, 2026-10-18, followed by scoped local implementation authorizations recorded in [session handoff](session-handoff.md). Owner answers supersede the initial idea where they conflict. Unaccepted FR/AC and quality acceptance details remain proposed; the confirmed location policy and QR-012 cost ceiling are owner constraints. Confirmed inputs below are product facts.
 
 2026-10-19 D-01 update: the owner approved the supplied Leoncio Prado polygon and Tingo Maria reference (-9.29532, -75.99574), with license investigation deferred. Catalog membership includes polygon boundaries; the entire viewport stays within the province's bounding rectangle, with neighboring background visible and no polygon mask or tile prefetch. The owner now sets maximum discovery to the whole province for the current increment, superseding the 20 km ceiling. A finite geometry-derived control maximum selects all provincial entries; smaller radii retain map-center distance filtering. See [boundary review](boundary-review.md), [boundary plan](province-boundary-plan.md) and [coverage/directions decision](province-coverage-directions.md). Performance evidence and production source/hosting remain pending.
