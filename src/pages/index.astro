@@ -47,6 +47,7 @@ const text = (key: MessageKey) => message('es', key, { maximum: MAX_RADIUS_KM })
           <p class="provisional-note" data-i18n="maximumNote">{text('maximumNote')}</p>
           <p id="radius-error" class="control-error" role="alert"></p>
           <div class="discovery-actions">
+            <button id="discover-places" type="button" aria-haspopup="dialog" data-i18n="discover">{text('discover')}</button>
             <button id="widen-radius" type="button" data-i18n="widenRadius">{text('widenRadius')}</button>
             <button id="all-places" type="button" aria-pressed="false" data-i18n="allPlaces">{text('allPlaces')}</button>
           </div>
@@ -64,6 +65,18 @@ const text = (key: MessageKey) => message('es', key, { maximum: MAX_RADIUS_KM })
           </ul>
         </details>
       </header>
+      <dialog id="catalog-discovery" aria-labelledby="discovery-title">
+        <h2 id="discovery-title" data-i18n="discoveryTitle">{text('discoveryTitle')}</h2>
+        <button id="close-discovery" type="button" data-i18n="closeDiscovery">{text('closeDiscovery')}</button>
+        <nav aria-label={text('categories')} data-i18n-label="categories">
+          <button id="discovery-all" type="button" data-i18n="allPlaces">{text('allPlaces')}</button>
+          <button id="back-categories" type="button" data-i18n="backCategories" hidden>{text('backCategories')}</button>
+        </nav>
+        <p id="category-empty" data-i18n="categoryEmpty" hidden>{text('categoryEmpty')}</p>
+        <ul id="category-list"></ul>
+        <p id="category-results" role="status"></p>
+        <ul id="category-places"></ul>
+      </dialog>
       <div class="bottom-stack">
         <p id="location-status" class="map-status" role="status" aria-atomic="true"></p>
         <p id="map-status" class="map-status" role="status">{text('mapLoading')}</p>

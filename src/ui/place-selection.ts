@@ -1,3 +1,5 @@
+import { placeName } from '../domain/categories';
+import type { Locale } from '../i18n/locale';
 import type { Place } from '../domain/places';
 import { createSelection } from '../domain/selection';
 import { directionsUrl } from '../domain/directions';
@@ -9,6 +11,7 @@ interface SelectionOptions {
   readonly card: HTMLElement;
   readonly onSelectionChange: (id: string | null) => void;
   readonly text: Translator;
+  readonly locale: () => Locale;
 }
 
 export function bindPlaceSelection(options: SelectionOptions) {
@@ -23,9 +26,9 @@ export function bindPlaceSelection(options: SelectionOptions) {
   function select(id: string, trigger: HTMLElement): void {
     const place = selection.select(id);
     returnFocus = trigger;
-    heading!.textContent = place.name;
+    heading!.textContent = placeName(place, options.locale());
     directions!.href = directionsUrl(place);
-    directions!.setAttribute('aria-label', options.text('directionsLabel', { name: place.name }));
+    directions!.setAttribute('aria-label', options.text('directionsLabel', { name: placeName(place, options.locale()) }));
     options.card.dataset.placeId = place.id;
     options.card.hidden = false;
     options.list.querySelectorAll<HTMLButtonElement>('button[data-place-id]').forEach((button) => {
@@ -76,7 +79,8 @@ export function bindPlaceSelection(options: SelectionOptions) {
 
   function refreshLanguage(): void {
     const place = selection.current();
-    if (place) directions!.setAttribute('aria-label', options.text('directionsLabel', { name: place.name }));
+    if (place) heading!.textContent = placeName(place, options.locale());
+    if (place) directions!.setAttribute('aria-label', options.text('directionsLabel', { name: placeName(place, options.locale()) }));
   }
 
   return { select, current: selection.current, clear: () => close(false), refreshLanguage, destroy: () => controller.abort() };

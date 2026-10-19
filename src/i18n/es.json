@@ -51,5 +51,13 @@
   "directionsLabel": "Cómo llegar a {name} desde tu ubicación actual en Google Maps (abre una pestaña nueva)",
   "close": "Cerrar",
   "zoomIn": "Acercar",
-  "zoomOut": "Alejar"
+  "zoomOut": "Alejar",
+  "discover": "Descubrir",
+  "discoveryTitle": "Explorar lugares",
+  "categories": "Categor?as",
+  "categoryCount": "{name} ({count})",
+  "categoryEmpty": "Puedes explorar todos los lugares aunque no haya categor?as disponibles.",
+  "backCategories": "Ver categor?as",
+  "categoryResults": "{name}: {count} lugares",
+  "closeDiscovery": "Volver al mapa"
 }

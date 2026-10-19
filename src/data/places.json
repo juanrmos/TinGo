@@ -3,18 +3,24 @@
     "id": "sample-01",
     "name": "Cueva de las Lechuzas",
     "latitude": -9.3289,
-    "longitude": -76.0274
+    "longitude": -76.0274,
+    "nameEn": "Cueva de las Lechuzas (Owls' Cave)",
+    "categoryId": "natural-attractions"
   },
   {
     "id": "sample-02",
     "name": "Catarata Gloriapata",
     "latitude": -9.4240594275035,
-    "longitude": -75.98014606693746
+    "longitude": -75.98014606693746,
+    "nameEn": "Gloriapata Waterfall",
+    "categoryId": "natural-attractions"
   },
   {
     "id": "sample-03",
-    "name": "Cascadas de Honolulu",
+    "name": "Catarata Honolulu",
     "latitude": -9.446819973932383,
-    "longitude": -75.98543588691507
+    "longitude": -75.98543588691507,
+    "nameEn": "Honolulu Waterfall",
+    "categoryId": "natural-attractions"
   }
 ]

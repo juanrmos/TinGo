@@ -4,7 +4,63 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: performance evidence
+## Latest checkpoint: category discovery - 2026-10-19
+
+Branch: `feature/category-content-discovery`, from develop `8595c5a` (PR #23).
+Owner supplied the single natural-attractions category, assigned all three places,
+confirmed localized names and corrected Honolulu to Catarata Honolulu. Coordinates
+and IDs stay unchanged. Implementation commit: `2b51bc7`
+(`feat(discovery): browse places by category`). The owner tested the local map,
+places and category discovery and confirmed they work.
+
+The owner subsequently requested a traceability commit, push of this branch and
+branch cleanup. Delivery order: commit this checkpoint, push with upstream tracking,
+verify the remote tip, switch to develop and delete only the local feature branch.
+Retain `origin/feature/category-content-discovery` for review/integration. No PR
+creation, merge or remote branch deletion is included. Verify actual remote state
+when resuming; a pushed feature is not evidence that develop contains it.
+
+Implemented catalog-wide category/All places discovery in a native dialog, configured
+minimum 3, bilingual names throughout the map/list/card, draft exclusion and
+all-hidden/unavailable-category recovery. Browsing/closing preserves nearby state;
+selection centers the map and opens the card. See [implementation](category-discovery-plan.md).
+
+Verified: types, 38 unit tests, build, four category browser scenarios, two viewport
+regressions and 21 mocked geolocation scenarios. Browser checks had no page errors
+or external requests. Earlier lab timings remain historical, not new performance evidence.
+Next: complete owner-supplied content and the delivery/locale/URL contract for public
+place pages/share links. No production publishing/hosting or new content was invented.
+Earlier checkpoints below are historical; category input is now supplied.
+
+### Resume from this checkpoint
+
+1. Inspect `git status --short --branch`, fetch origin and check whether the category
+   feature has been merged. After the requested cleanup, the expected checkout is
+   develop; the feature and this handoff remain on the remote feature branch until
+   integration. Do not start new implementation from stale develop by assumption.
+2. Define the public-place delivery/locale/URL contract (FR-017/018,
+   INC-14/26/27/28) and collect complete real content before implementing public pages
+   and stable share links. Public place pages must not start discovery geolocation;
+   direct-link selection must survive late location callbacks.
+3. Collect owner-verified arrivals/entrances, photographs and usage rights, available
+   Spanish/English descriptions and optional public contacts via `docs/content.md`.
+   Current samples have marker coordinates and confirmed names/categories only.
+   Add categories or places only when supplied; do not pad the category threshold.
+4. Keep dataset license/currency investigation deferred. Production tiles/hosting,
+   public launch, real-device/Safari checks and screen-reader review remain open.
+   Dense-marker overlap remains an open usability finding; no clustering was added.
+5. Historical synthetic performance evidence predates category rendering. Re-measure
+   after meaningful rendering/content/media changes as appropriate; do not treat
+   the existing measurements as category/media or production acceptance.
+
+Local review: `npm.cmd run dev -- --host 127.0.0.1 --port 4337`, then open
+`http://127.0.0.1:4337/` for the development basemap. `?tiles=off` deliberately
+disables basemap tiles for provider-free automation; it is not a map-loading defect.
+Check for an existing server before starting another. Automated scripts:
+`tests/categories-browser.py`, `tests/province-browser.py` and
+`tests/geolocation-browser.py`; all accept `--origin http://127.0.0.1:4337`.
+
+## Previous checkpoint: performance evidence
 
 Current branch: test/discovery-performance, from develop/origin/develop at 48a4ff1
 (PR #22 merged automatic-entry location). Owner authorized continuing the pending
