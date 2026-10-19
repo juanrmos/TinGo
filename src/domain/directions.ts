@@ -6,8 +6,10 @@ export function directionsUrl(place: Pick<Place, 'latitude' | 'longitude'>): str
     throw new TypeError('A valid WGS84 marker is required for directions.');
   }
   const url = new URL('https://www.google.com/maps/dir/');
+  // Google Maps uses the current device location when origin is omitted in navigate mode.
+  // Never substitute the camera, fallback center or a stale TinGO position.
   url.search = new URLSearchParams({
-    api: '1', destination: `${place.latitude},${place.longitude}`
+    api: '1', destination: `${place.latitude},${place.longitude}`, dir_action: 'navigate'
   }).toString();
   return url.toString();
 }

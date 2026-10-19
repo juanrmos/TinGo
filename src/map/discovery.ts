@@ -9,6 +9,7 @@ import { bindRadiusDiscovery } from '../ui/radius-discovery';
 import { createLocaleController } from '../i18n/locale';
 import { message, type MessageKey, type Translator } from '../i18n/messages';
 import { bindLanguageSwitch, renderPageLanguage } from '../ui/language-switch';
+import { bindLocationDiscovery } from '../ui/location-discovery';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -29,6 +30,7 @@ const tilesEnabled = !providerFree && (!source.localDevelopmentOnly || (import.m
 let adapter: MapAdapter | undefined;
 let selection: ReturnType<typeof bindPlaceSelection> | undefined;
 let radius: ReturnType<typeof bindRadiusDiscovery> | undefined;
+let location: ReturnType<typeof bindLocationDiscovery> | undefined;
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
 
@@ -42,6 +44,7 @@ function renderLanguage(): void {
   renderStatuses();
   selection?.refreshLanguage();
   radius?.refreshLanguage();
+  location?.refreshLanguage();
   adapter?.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
 }
 
@@ -70,6 +73,7 @@ async function start(): Promise<void> {
     }
     selection = bindPlaceSelection({ places, list, card, text, onSelectionChange: (id) => {
       adapter?.setSelectedPlace(id);
+      if (id !== null) location?.interrupt();
       root.classList.toggle('has-selection', id !== null);
     } });
     const messages = {
@@ -90,6 +94,7 @@ async function start(): Promise<void> {
       renderStatuses();
     }
     radius = bindRadiusDiscovery({ places, adapter, selection, root, text });
+    if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text });
   } catch (error) {
     if (controller.signal.aborted) return;
     catalogState = error instanceof CatalogError && error.kind === 'network' ? 'catalogNetwork' : 'catalogInvalid';
@@ -105,5 +110,5 @@ async function start(): Promise<void> {
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  controller.abort(); unsubscribeLanguage(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });

@@ -5,6 +5,7 @@ export interface MapAdapter {
   setControlLabels(labels: { zoomIn: string; zoomOut: string }): void;
   setSelectedPlace(id: string | null): void;
   getCenter(): Coordinates;
+  setCenter(point: Coordinates): void;
   setVisiblePlaces(ids: readonly string[]): void;
   setRadius(radiusKm: number | null): void;
   destroy(): void;

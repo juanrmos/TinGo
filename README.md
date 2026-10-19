@@ -6,7 +6,9 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
-A local Astro/Leaflet discovery map is implemented with the three owner-supplied places, radius controls, accessible list and selection card, Google Maps directions, and Spanish/English switching. The current local change adds the approved Tingo Maria center and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. See the [boundary review and verification](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
+A local Astro/Leaflet discovery map is implemented with the three owner-supplied places, radius controls, accessible list and selection card, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria center and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. The current local increment adds one-shot geolocation with permission/device rules, explicit Locate, privacy boundaries and protection against late results. See the [geolocation review](docs/geolocation-review.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
+
+Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/province-coverage-directions.md).
 
 Public OSMF tiles are local-development-only. Production hosting, launch and a production tile provider remain outside the current authorization. Earlier specification and INC-11 planning documents retain historical proposal states; later authorizations and the handoff record govern the implemented local slice.
 

@@ -72,7 +72,8 @@ not an authoritative validation of provincial limits.
 - Removing mask rendering and tile intersections reduces browser work, but additional visible
   neighboring tiles can increase network transfer. Net performance is not yet benchmarked;
   QR-004/005 time/resource/capacity evaluation remains pending.
-- The approved center is used; the 1 km default and provisional 20 km maximum are unchanged.
+- The approved center and owner-adjusted 15 km default are used. A subsequent owner decision replaces the
+  provisional 20 km ceiling with [whole-province maximum discovery](province-coverage-directions.md).
 - License, publisher and currency remain unverified. Deferral is not evidence of reuse terms.
 
 ## Verification

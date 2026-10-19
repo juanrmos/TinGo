@@ -6,6 +6,8 @@ Subsequent owner revision: show a continuous rectangular background with neighbo
 territory visible, removing the polygon mask and per-tile polygon filtering.
 Latest owner revision: constrain the entire viewport and zoom to the province's rectangular
 extent in all directions, replacing the post-movement polygon snap that caused jumps.
+Subsequent scope supersedes the original 20 km ceiling with the owner's
+[whole-province maximum](province-coverage-directions.md).
 
 ## Scope and approach
 
@@ -36,7 +38,7 @@ extent in all directions, replacing the post-movement polygon snap that caused j
 ## Constraints
 
 No geolocation request, new dependency, production tile provider, final Rmax, publication,
-push or merge in this change. The radius remains 1 km by default and provisionally
-20 km maximum. Tile controls remain local-development-only. Existing language, selection,
+push or merge in this change. The radius defaults to the owner-adjusted 15 km; the later maximum-scope
+decision is linked above. Tile controls remain local-development-only. Existing language, selection,
 directions and accessible-list behavior must remain usable. Revert this isolated change
 to restore the earlier unrestricted local map; no database migration is involved.
