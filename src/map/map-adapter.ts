@@ -2,6 +2,7 @@ import type { Place } from '../domain/places';
 import type { Coordinates } from '../domain/radius';
 
 export interface MapAdapter {
+  setControlLabels(labels: { zoomIn: string; zoomOut: string }): void;
   setSelectedPlace(id: string | null): void;
   getCenter(): Coordinates;
   setVisiblePlaces(ids: readonly string[]): void;

@@ -81,6 +81,13 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     options.onTileState('disabled');
   }
   return {
+    setControlLabels(labels) {
+      for (const [selector, label] of [['.leaflet-control-zoom-in', labels.zoomIn], ['.leaflet-control-zoom-out', labels.zoomOut]]) {
+        const control = container.querySelector<HTMLElement>(selector);
+        control?.setAttribute('aria-label', label);
+        control?.setAttribute('title', label);
+      }
+    },
     getCenter: center,
     setVisiblePlaces(ids) {
       const visible = new Set(ids);

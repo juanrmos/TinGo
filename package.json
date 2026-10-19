@@ -8,7 +8,7 @@
     "start": "node scripts/astro.mjs dev",
     "build": "node scripts/astro.mjs build",
     "check": "tsc --noEmit",
-    "test": "node --test tests/map-foundation.test.mjs tests/place-selection.test.mjs tests/radius-catalog.test.mjs"
+    "test": "node --test tests/map-foundation.test.mjs tests/place-selection.test.mjs tests/radius-catalog.test.mjs tests/language.test.mjs"
   },
   "dependencies": {
     "astro": "5.16.6",

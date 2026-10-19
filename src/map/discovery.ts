@@ -6,6 +6,9 @@ import { createLeafletMap } from './leaflet-adapter';
 import type { MapAdapter } from './map-adapter';
 import { bindPlaceSelection } from '../ui/place-selection';
 import { bindRadiusDiscovery } from '../ui/radius-discovery';
+import { createLocaleController } from '../i18n/locale';
+import { message, type MessageKey, type Translator } from '../i18n/messages';
+import { bindLanguageSwitch, renderPageLanguage } from '../ui/language-switch';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -17,6 +20,8 @@ const card = root.querySelector<HTMLElement>('#place-card')!;
 const retry = root.querySelector<HTMLButtonElement>('#retry-catalog')!;
 const controls = root.querySelector<HTMLFieldSetElement>('#discovery-controls')!;
 const controller = new AbortController();
+const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language], () => window.localStorage);
+const text: Translator = (key, parameters) => message(language.current(), key, parameters);
 const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const providerFree = new URLSearchParams(window.location.search).get('tiles') === 'off';
 const tilesEnabled = !providerFree && (!source.localDevelopmentOnly || (import.meta.env.DEV && isLoopback));
@@ -24,50 +29,72 @@ const tilesEnabled = !providerFree && (!source.localDevelopmentOnly || (import.m
 let adapter: MapAdapter | undefined;
 let selection: ReturnType<typeof bindPlaceSelection> | undefined;
 let radius: ReturnType<typeof bindRadiusDiscovery> | undefined;
+let catalogState: MessageKey | null = 'catalogLoading';
+let mapState: MessageKey | null = 'mapLoading';
+
+function renderStatuses(): void {
+  catalogStatus.textContent = catalogState ? text(catalogState) : '';
+  status.textContent = mapState ? text(mapState) : '';
+}
+
+function renderLanguage(): void {
+  renderPageLanguage(root, language.current(), text);
+  renderStatuses();
+  selection?.refreshLanguage();
+  radius?.refreshLanguage();
+  adapter?.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
+}
+
+bindLanguageSwitch(root, language, controller.signal);
+const unsubscribeLanguage = language.subscribe(renderLanguage);
+renderLanguage();
 
 async function start(): Promise<void> {
   retry.hidden = true;
-  catalogStatus.textContent = 'Loading sample catalog…';
+  catalogState = 'catalogLoading';
+  renderStatuses();
   try {
     const places = await loadCatalog(controller.signal);
     if (controller.signal.aborted) return;
-    catalogStatus.textContent = '';
+    catalogState = null;
+    renderStatuses();
     list.hidden = false;
     controls.disabled = false;
     if (places.length === 0) {
-      catalogStatus.textContent = 'The sample catalog is empty. Nearby results cannot be shown.';
-      status.textContent = '';
+      catalogState = 'catalogEmpty';
+      mapState = null;
+      renderStatuses();
       list.hidden = true;
       controls.disabled = true;
       return;
     }
-    selection = bindPlaceSelection({ places, list, card, onSelectionChange: (id) => {
+    selection = bindPlaceSelection({ places, list, card, text, onSelectionChange: (id) => {
       adapter?.setSelectedPlace(id);
       root.classList.toggle('has-selection', id !== null);
     } });
     const messages = {
-      loading: 'Loading basemap…', ready: '',
-      error: 'Basemap tiles could not load (network or tile service). The catalog and place list remain available.',
-      disabled: 'Basemap disabled. Catalog browsing remains available.'
+      loading: 'tileLoading', ready: null,
+      error: 'tileError', disabled: 'tileDisabled'
     } as const;
     try {
       adapter = createLeafletMap(container, {
         places, source, tilesEnabled,
-        onTileState(state) { status.textContent = messages[state]; container.dataset.tileMode = state; },
+        onTileState(state) { mapState = messages[state]; renderStatuses(); container.dataset.tileMode = state; },
         onSelectPlace: selection.select,
         onCenterChange: () => radius?.refresh()
       });
       container.dataset.markerCount = String(places.length);
+      adapter.setControlLabels({ zoomIn: text('zoomIn'), zoomOut: text('zoomOut') });
     } catch {
-      status.textContent = 'The map could not start. All places remain available in the list; radius filtering is unavailable.';
+      mapState = 'mapFailed';
+      renderStatuses();
     }
-    radius = bindRadiusDiscovery({ places, adapter, selection, root });
+    radius = bindRadiusDiscovery({ places, adapter, selection, root, text });
   } catch (error) {
     if (controller.signal.aborted) return;
-    catalogStatus.textContent = error instanceof CatalogError && error.kind === 'network' ?
-      'The sample catalog could not be reached. Check your connection and retry.' :
-      'The sample catalog is unavailable or invalid. Retry loading it.';
-    status.textContent = '';
+    catalogState = error instanceof CatalogError && error.kind === 'network' ? 'catalogNetwork' : 'catalogInvalid';
+    mapState = null;
+    renderStatuses();
     results.textContent = '';
     list.hidden = true;
     controls.disabled = true;
@@ -78,5 +105,5 @@ async function start(): Promise<void> {
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  controller.abort(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });
