@@ -2,6 +2,13 @@
 declare module 'leaflet' {
   export interface Map {
     getCenter(): { lat: number; lng: number };
+    getZoom(): number;
+    getMinZoom(): number;
+    getSize(): Point;
+    project(point: LatLng, zoom?: number): Point;
+    setMinZoom(zoom: number): this;
+    panInsideBounds(bounds: LatLngBounds, options: { animate: boolean }): this;
+    setView(point: [number, number], zoom: number, options: { animate: boolean }): this;
     on(event: string, callback: () => void): this;
     removeLayer(layer: Marker | Circle): this;
     hasLayer(layer: Marker | Circle): boolean;
@@ -22,6 +29,13 @@ declare module 'leaflet' {
     on(event: string, callback: () => void): this;
     addTo(map: Map): this;
   }
+  export interface Point { x: number; y: number; }
+  export interface LatLng { lat: number; lng: number; }
+  export interface LatLngBounds {
+    getNorthWest(): LatLng;
+    getSouthEast(): LatLng;
+  }
+  export function latLngBounds(points: [number, number][]): LatLngBounds;
   export function map(element: HTMLElement, options: Record<string, unknown>): Map;
   export function marker(point: [number, number], options: Record<string, unknown>): Marker;
   export function circle(point: [number, number], options: Record<string, unknown>): Circle;

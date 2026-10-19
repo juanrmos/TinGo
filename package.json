@@ -9,7 +9,7 @@
     "build": "node scripts/astro.mjs build",
     "check": "tsc --noEmit",
     "test:dev-build": "node --test tests/dev-build-cache.test.mjs",
-    "test": "node --test tests/map-foundation.test.mjs tests/place-selection.test.mjs tests/radius-catalog.test.mjs tests/language.test.mjs"
+    "test": "node --test tests/map-foundation.test.mjs tests/place-selection.test.mjs tests/radius-catalog.test.mjs tests/language.test.mjs tests/region.test.mjs"
   },
   "dependencies": {
     "astro": "5.16.6",

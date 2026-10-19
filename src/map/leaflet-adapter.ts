@@ -1,18 +1,36 @@
 import * as L from 'leaflet';
 import type { MapAdapter, MapOptions } from './map-adapter';
+import { DISCOVERY_CENTER, INITIAL_ZOOM } from '../config/discovery';
+import { provinceRegion } from '../domain/region';
+import { bindBoundedPinch, minimumViewportZoom } from './bounded-pinch';
 
 export function createLeafletMap(container: HTMLElement, options: MapOptions): MapAdapter {
+  const { south, west, north, east } = provinceRegion.bounds;
+  const provinceBounds = L.latLngBounds([[south, west], [north, east]]);
   const map = L.map(container, {
     attributionControl: false,
     zoomControl: true,
     zoomAnimation: false,
-    fadeAnimation: false
+    fadeAnimation: false,
+    center: [DISCOVERY_CENTER.latitude, DISCOVERY_CENTER.longitude],
+    zoom: INITIAL_ZOOM,
+    maxZoom: options.source.maxZoom,
+    maxBounds: provinceBounds,
+    maxBoundsViscosity: 1,
+    bounceAtZoomLimits: false,
+    inertia: false,
+    scrollWheelZoom: 'center',
+    doubleClickZoom: 'center',
+    touchZoom: 'center'
   });
-  // One initial overview of supplied markers, before adding any tile source.
-  // This does not select a geographic fallback, boundary, or application Rmax.
-  map.fitBounds(options.places.map((place): [number, number] => [place.latitude, place.longitude]), {
-    padding: [48, 200], animate: false
-  });
+  // The entire viewport must fit inside the rectangle, rather than fitting the rectangle in it.
+  const updateMinimumZoom = () => {
+    map.setMinZoom(minimumViewportZoom(map, provinceBounds));
+    map.panInsideBounds(provinceBounds, { animate: false });
+  };
+  updateMinimumZoom();
+  map.on('resize', updateMinimumZoom);
+  const unbindPinch = bindBoundedPinch(container, map, provinceBounds);
 
   const markers = new Map<string, L.Marker>();
   const center = () => {
@@ -65,13 +83,15 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
 
   if (options.tilesEnabled) {
     options.onTileState('loading');
+    // Fill the rectangular viewport, including neighboring context at provincial edges.
     const tiles = L.tileLayer(options.source.url, {
       tileSize: options.source.tileSize,
       maxZoom: options.source.maxZoom,
       detectRetina: false,
       keepBuffer: 0,
       updateWhenIdle: true,
-      updateWhenZooming: false
+      updateWhenZooming: false,
+      noWrap: true
     });
     let tileFailed = false;
     tiles.on('tileerror', () => { tileFailed = true; options.onTileState('error'); });
@@ -110,6 +130,6 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
         element?.setAttribute('aria-pressed', String(placeId === id));
       }
     },
-    destroy: () => map.remove()
+    destroy() { unbindPinch(); map.remove(); }
   };
 }

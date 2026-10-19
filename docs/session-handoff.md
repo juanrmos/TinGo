@@ -1,6 +1,7 @@
-# Session handoff — 2026-10-18
+# Session handoff — updated 2026-10-19
 
-Work stopped at the owner's request. Resume from this file and AGENTS.md.
+The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-19.
+Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
 ## Completed and merged
@@ -23,17 +24,32 @@ The owner prefers Spanish conversation; project source, documentation and commit
 
 ## Latest owner decisions
 
+- Follow-up 2026-10-19: the owner authorized proceeding with local boundary preparation
+  and deferred the license investigation. Reuse terms remain unverified, not approved by inference.
+  Discovery/catalog scope is Leoncio Prado only; the reference center must represent central
+  Tingo Maria. The owner then approved all review points and authorized implementation.
+  See [boundary review](boundary-review.md) for the implementation, provenance and verification.
 - The owner explicitly approved `latitude: -9.29532`, `longitude: -75.99574` as the fallback center.
-  This supersedes its earlier analysis-only status; it has not been added to application code.
+  This supersedes its earlier analysis-only status; it is now used in application code.
   Original attribution: GeoNames, reviewed 2026-10-18.
-- The owner approved preparing a Leoncio Prado provincial-boundary proposal for review.
-  This is not approval of a final polygon, pan limits or final Rmax.
+- The owner approved proceeding with the supplied Leoncio Prado polygon after point review.
+  Provincial catalog constraints are implemented locally on feature/province-boundary.
+  Subsequent owner revision removes the mask/outline and tile intersection filtering:
+  background tiles fill the rectangular viewport with neighboring context visible.
+  Latest owner zoom/UX revision: bound the entire viewport to the province's rectangular
+  extent, remove polygon-center snapping, enforce viewport-dependent minimum zoom,
+  centered zoom and solid dragging, and prevent intermediate pinch overshoot. Neighboring
+  camera centers inside the frame are allowed. Resize recalculates limits in both directions.
+  No whole-world download, prefetch or offscreen buffer. Net performance remains to be measured;
+  simpler browser processing can trade off against additional neighboring tile requests.
+  Final Rmax remains undecided.
 - Radius remains 1 km by default, with a single provisional 20 km maximum: not decided, D-01.
 
-## Local boundary candidate inspected read-only
+## Boundary source inspected read-only
 
 - Owner-supplied directory: `%USERPROFILE%\Downloads\PROVINCIALES_LIMITES`.
-  Nothing from this directory has been copied into the repository or used by the application.
+  Original files remain unchanged and outside Git. Following approval, only the extracted
+  Leoncio Prado Polygon was incorporated into src/data/leoncio-prado-boundary.json.
 - Shapefile set: `PROVINCIAS.shp/.shx/.dbf/.prj`, plus `.CPG/.sbn/.sbx/.shp.xml`.
 - `.prj`: geographic WGS84; `.CPG`: UTF-8.
 - Matching DBF record: `OBJECTID=93`, `CODDEP=10`, `DEPARTAMEN=HUANUCO`,
@@ -52,11 +68,15 @@ The owner prefers Spanish conversation; project source, documentation and commit
 
 ## Resume next
 
-1. Obtain the applicable license/terms and publisher from the resource or its parent dataset.
-   The last request to the owner was to copy the License field or provide that parent link.
-2. Confirm dataset vintage/provenance and present the candidate's limitations to the owner.
-3. Obtain written approval before extracting/incorporating the candidate provincial polygon.
-   Geometry validity, sample inclusion and province-edge behavior have not been checked.
+1. Owner manual review of the provincial implementation and bounded zoom is complete;
+   the owner approved the result and requested a local commit on 2026-10-19.
+   License/terms investigation remains deferred. No push or merge is authorized.
+2. Dataset currency and publisher/terms verification remain pending; lineage is documented.
+3. Current local checks: type checking, 22 unit tests, build and provider-free browser checks
+   passed on mobile and desktop. Boundary closure, non-adjacent self-intersections, zero-length
+   edges and center/sample inclusion were checked. Browser checks confirm continuous rectangular
+   background coverage, visible neighbors and rectangular viewport containment, including
+   zoom at all four corners, intermediate drag/pinch frames and rotation. No simplification.
 4. Agree the geolocation implementation scope and unresolved outside-region behavior before coding.
    FR-002/D-10 requires one-shot location, device/permission rules, session-only denial memory,
    no visitor-coordinate persistence or transmission to TinGO, and protection against late results.
@@ -64,6 +84,15 @@ The owner prefers Spanish conversation; project source, documentation and commit
    Public OSMF tiles are local-development-only. No hosting or production launch is authorized.
 6. Proper place names and marker coordinates stay unchanged. The Honolulu heading/name difference
    remains pending owner confirmation. No invented places, arrivals, photos, contacts or results.
+
+Recommended next scoped increment: FR-002 / INC-16 geolocation, based on the implemented
+locale and geography foundation. Confirm its exact implementation scope before starting;
+this handoff does not authorize it. Then resolve final Rmax/control steps (D-01), execute
+the proposed QR-004/005 performance evidence with separate 30/100/200 test datasets,
+and expand category/content discovery (FR-009 / INC-18) when owner-supplied categories
+are available. Public place pages and stable share URLs (FR-017/018, INC-14/26/27/28)
+require their delivery/URL contract and complete real content first. Earlier task-table
+dependencies describe the broader production plan, not completion of every task by this slice.
 
 ## Working constraints
 
@@ -73,6 +102,7 @@ The owner prefers Spanish conversation; project source, documentation and commit
   and stop for owner direction; do not silently retry. Expected Ctrl+C server termination is accepted.
 - Ask before additional downloads or dependencies. No new package was added for i18n or the cache fix.
 - Automated browser tests use `?tiles=off`; never request live tiles or automate live-provider pan/zoom.
-- Private evidence and the supplied boundary dataset stay out of Git pending the applicable review.
+- Private evidence and the original national dataset stay out of Git; the owner-approved
+  extracted provincial geometry is included in this local implementation.
 - Existing README/planning documents contain historical pre-implementation statements;
   do not mistake those for the later owner-authorized implementation state recorded here.
