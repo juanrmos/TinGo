@@ -10,6 +10,23 @@ Status: original proposed specification for owner review, 2026-10-18, followed b
 
 ## Problem, actors, and outcome
 
+2026-10-19 tourist-experience revision: the owner requests the place article in a
+modal over the existing blurred map, photographs and practical description/arrival
+information. Admission reference prices are explicitly included for these local
+pages, superseding the earlier blanket price exclusion for this specific content.
+No booking/non-fixed service feature is added. Technical coordinates move out of the
+visitor article; source/credit information uses progressive disclosure. See
+[scope, media restrictions and UX evidence](place-modal-review.md).
+
+2026-10-19 FR-017/018 local continuation: the owner authorized implementation from
+develop and then Internet research for the three supplied places. Static localized
+public pages, direct discovery entry, share/copy recovery and sourced es/en text
+are implemented for local review. See [contract and evidence](public-place-plan.md)
+and [content research](place-content-research.md). This supersedes earlier statements
+that all page/link integration is future work. Final public domain, complete
+media/arrival verification, production HTTP/redirect behavior and public launch
+remain pending; formal ADR acceptance is not inferred from the local implementation.
+
 Tourists on-site and remote planners preparing a trip lack a usable way to discover the tourism offer around Tingo Maria and locate relevant places. TinGO's primary outcome is that a visitor finds a place of interest. External directions and direct contact are supporting outcomes. Customer traffic for providers is a longer-term benefit, not a measured MVP promise.
 
 | Actor | Goal | MVP access |

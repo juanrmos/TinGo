@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   output: 'static',
+  site: process.env.PUBLIC_SITE_URL || undefined,
+  trailingSlash: 'always',
   prefetch: false,
   devToolbar: { enabled: false },
   integrations: [{

@@ -18,9 +18,37 @@ export function parseCatalog(value: unknown): readonly Place[] {
         (place.status !== undefined && place.status !== 'draft' && place.status !== 'published')) {
       throw new TypeError('Invalid category, translation or publication status.');
     }
+    for (const field of ['description', 'descriptionEn', 'visitNotes', 'visitNotesEn'] as const) {
+      if (place[field] !== undefined && (typeof place[field] !== 'string' || !place[field].trim())) {
+        throw new TypeError('Public place text must be a nonempty string when supplied.');
+      }
+    }
+    if (place.sourceCheckedOn !== undefined && (typeof place.sourceCheckedOn !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(place.sourceCheckedOn) ||
+        !Number.isFinite(Date.parse(place.sourceCheckedOn)) ||
+        new Date(place.sourceCheckedOn).toISOString().slice(0, 10) !== place.sourceCheckedOn)) {
+      throw new TypeError('Source review date must be a valid ISO calendar date.');
+    }
+    if (place.sources !== undefined && (!Array.isArray(place.sources) || place.sources.length === 0)) {
+      throw new TypeError('Sources must be a nonempty array when supplied.');
+    }
+    const sources = place.sources?.map((source) => {
+      if (!source || typeof source.title !== 'string' || !source.title.trim() || typeof source.url !== 'string') {
+        throw new TypeError('Invalid public source.');
+      }
+      const url = new URL(source.url);
+      if (url.protocol !== 'https:' || url.username || url.password) throw new TypeError('Source must be a public HTTPS URL.');
+      return Object.freeze({ title: source.title, url: url.href });
+    });
     return Object.freeze({ id: place.id, name: place.name, latitude: place.latitude, longitude: place.longitude,
       ...(place.nameEn !== undefined ? { nameEn: place.nameEn } : {}),
       ...(place.categoryId !== undefined ? { categoryId: place.categoryId } : {}),
-      ...(place.status !== undefined ? { status: place.status } : {}) });
+      ...(place.status !== undefined ? { status: place.status } : {}),
+      ...(place.description !== undefined ? { description: place.description } : {}),
+      ...(place.descriptionEn !== undefined ? { descriptionEn: place.descriptionEn } : {}),
+      ...(place.visitNotes !== undefined ? { visitNotes: place.visitNotes } : {}),
+      ...(place.visitNotesEn !== undefined ? { visitNotesEn: place.visitNotesEn } : {}),
+      ...(sources !== undefined ? { sources: Object.freeze(sources) } : {}),
+      ...(place.sourceCheckedOn !== undefined ? { sourceCheckedOn: place.sourceCheckedOn } : {}) });
   }));
 }

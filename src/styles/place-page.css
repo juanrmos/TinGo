@@ -1,0 +1,56 @@
+:root { font-family: system-ui, sans-serif; color: #18392d; background: #e5ece5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+body:has(.place-modal[open]) { overflow: hidden; }
+body:has(.place-modal[open]) > main { filter: blur(6px); opacity: .72; pointer-events: none; }
+.place-modal { padding: 0; border: 0; border-radius: 16px; width: min(820px, calc(100% - 48px)); max-width: none; max-height: calc(100dvh - 48px); margin: auto; color: #18392d; background: #fff; overflow: auto; overscroll-behavior: contain; }
+.place-modal::backdrop { background: #112e2461; }
+.place-modal[open] { position: fixed; inset: 0; animation: details-enter 160ms ease-out; }
+.detail-toolbar { display: flex; align-items: center; gap: 20px; padding: 10px 20px; background: white; }
+.detail-brand { font-size: 1.4rem; font-weight: 800; letter-spacing: -.04em; }
+.detail-brand span { color: #cc652f; }
+.detail-toolbar nav { display: flex; gap: 14px; margin-left: auto; }
+.place-modal a { color: inherit; text-underline-offset: .25em; }
+.detail-toolbar nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
+.detail-toolbar [aria-current="page"] { font-weight: 750; text-decoration-thickness: 2px; }
+.detail-close { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; font-size: 1.9rem; border-radius: 50%; background: #eff4ef; }
+.detail-close:hover { background: #dce9dc; }
+.detail-photo { margin: 0; background: #dce9dc; }
+.detail-photo img { display: block; width: 100%; height: 280px; object-fit: cover; }
+.detail-body { padding: 28px 36px 12px; }
+.detail-category { color: #47634f; font-size: .9rem; margin: 0 0 10px; }
+.place-modal h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.025em; margin: 0 0 18px; text-wrap: balance; overflow-wrap: anywhere; }
+.place-modal h2 { font-size: 1rem; line-height: 1.4; margin: 0 0 8px; font-weight: 750; }
+.place-text, .detail-access { font-size: 1rem; line-height: 1.65; max-width: 65ch; text-wrap: pretty; overflow-wrap: anywhere; }
+.place-text p { margin: 0 0 20px; white-space: pre-line; }
+.translation-note { font-size: .85rem; color: #47634f; }
+.detail-visit { display: grid; grid-template-columns: 2fr 1fr; gap: 16px 28px; padding: 22px 0; margin: 22px 0; border-block: 1px solid #dce6dd; }
+.detail-visit p { font-size: .95rem; line-height: 1.6; margin: 0; }
+.detail-visit .detail-reference { grid-column: 1 / -1; }
+.detail-reference { color: #47634f; font-size: .85rem !important; line-height: 1.5; }
+.detail-sources { font-size: .85rem; line-height: 1.55; color: #47634f; padding: 18px 0; }
+.detail-sources summary { cursor: pointer; min-height: 32px; padding: 6px 0; }
+.detail-sources li { margin: 8px 0; overflow-wrap: anywhere; }
+.detail-actions { position: sticky; bottom: 0; display: flex; gap: 12px; padding: 16px 36px; background: white; border-top: 1px solid #dce6dd; }
+.detail-actions a, .detail-actions button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; font: inherit; font-weight: 650; border: 1px solid #879d8c; border-radius: 7px; background: white; color: #18392d; cursor: pointer; text-align: center; }
+.detail-actions .detail-primary { flex: 1; background: #175e42; border-color: #175e42; color: white; text-decoration: none; }
+.detail-actions .detail-primary:hover { background: #124b35; }
+.detail-actions button:hover { background: #edf4ef; }
+.place-modal input { display: block; width: 100%; min-width: 0; min-height: 44px; font: inherit; padding: 10px; margin-top: 6px; }
+.place-modal :focus-visible { outline: 3px solid #cc652f; outline-offset: 3px; }
+.place-modal h1:focus { outline: none; }
+.error-page { position: static; max-width: 700px; margin: 10vh auto; padding: 24px; }
+[hidden] { display: none !important; }
+@keyframes details-enter { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 600px) {
+  .place-modal { width: calc(100% - 24px); max-height: calc(100dvh - 24px); border-radius: 12px; }
+  .detail-toolbar { padding: 8px 14px; gap: 12px; }
+  .detail-toolbar nav { gap: 10px; }
+  .detail-photo img { height: 210px; }
+  .detail-body { padding: 24px 22px 8px; }
+  .place-modal h1 { font-size: 1.65rem; }
+  .detail-visit { grid-template-columns: 1fr; gap: 20px; }
+  .detail-actions { padding: 12px 16px; gap: 8px; }
+  .detail-actions a, .detail-actions button { padding: 10px 12px; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .place-modal[open] { animation: none; } }

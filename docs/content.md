@@ -1,5 +1,22 @@
 # Sample content template - proposed
 
+## Current sourced-content checkpoint — 2026-10-19
+
+The owner authorized Internet research for the three supplied places. See the
+[source review and unresolved conflicts](place-content-research.md). Local public
+pages now have original factual summaries and visit references in Spanish/English,
+public source links and `sourceCheckedOn` dates. These are online-source consultation
+dates, not field-verification dates. Stable IDs/names/marker coordinates are unchanged.
+Descriptions and visit notes are optional plain text (`description`/`descriptionEn`,
+`visitNotes`/`visitNotesEn`). Missing English text falls back to Spanish with a visible
+indication and correct `lang`; absent text is omitted. Public source objects allow
+only `title`/HTTPS `url`; private evidence is excluded from the catalog projection.
+The collection template below remains useful for arrivals, media/rights and contacts.
+Research does not establish production publication completeness or license approval
+for the separately deferred provincial boundary dataset.
+
+## Original collection template
+
 Status: blank collection template, 2026-10-18. The owner will supply 3–5 real places (D-05). No sample places, coordinates, contacts, translations, photos or permissions have been invented. Copy the template for each supplied place; an absent description or contact is valid. This is documentation, not a database schema.
 
 | Field | Owner-supplied value / evidence needed |

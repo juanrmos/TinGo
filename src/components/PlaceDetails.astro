@@ -1,0 +1,60 @@
+---
+import type { Place } from '../domain/places';
+import type { Locale } from '../i18n/locale';
+import { placeName } from '../domain/categories';
+import { categories } from '../config/categories';
+import { placePath, discoveryPath } from '../domain/place-links';
+import { directionsUrl } from '../domain/directions';
+import { visitorInfo } from '../data/place-visitor-info';
+import { message, type MessageKey } from '../i18n/messages';
+import PlaceText from './PlaceText.astro';
+interface Props { place: Place; locale: Locale; }
+const { place, locale } = Astro.props;
+const info = visitorInfo[place.id];
+const text = (key: MessageKey) => message(locale, key);
+const category = categories.find((item) => item.id === place.categoryId);
+const name = placeName(place, locale);
+---
+<article data-place-details data-place-id={place.id} data-locale={locale} data-title={`${name} · TinGO`}>
+  <header class="detail-toolbar">
+    <span class="detail-brand">TinGO<span aria-hidden="true">.</span></span>
+    <nav aria-label={text('language')}>
+      <a data-public-place-link href={placePath(place.id, 'es')} lang="es" hreflang="es" aria-current={locale === 'es' ? 'page' : undefined}>Español</a>
+      <a data-public-place-link href={placePath(place.id, 'en')} lang="en" hreflang="en" aria-current={locale === 'en' ? 'page' : undefined}>English</a>
+    </nav>
+    <a class="detail-close" data-close-details href={discoveryPath(place.id, locale)} aria-label={text('backToMap')}><span aria-hidden="true">×</span></a>
+  </header>
+  {info && <figure class="detail-photo">
+    <img src={info.image} width={info.width} height={info.height} alt={info.imageAlt[locale]} decoding="async" fetchpriority="high" />
+  </figure>}
+  <div class="detail-body">
+    {category && <p class="detail-category">{category[locale]}</p>}
+    <h1 id="detail-place-name" tabindex="-1">{name}</h1>
+    <PlaceText spanish={place.description} english={place.descriptionEn} locale={locale} />
+    {info && <section class="detail-visit" aria-label={text('visitInformation')}>
+      <div><h2>{text('entryPrice')}</h2><p>{info.entry[locale]}</p></div>
+      <div><h2>{text('visitingHours')}</h2><p>{info.hours}</p></div>
+      <p class="detail-reference">{text('referencePrices')}</p>
+    </section>}
+    <section aria-labelledby="detail-access-heading">
+      <h2 id="detail-access-heading">{text('directions')}</h2>
+      {info ? <p class="detail-access">{info.access[locale]}</p> : <PlaceText spanish={place.visitNotes} english={place.visitNotesEn} locale={locale} />}
+      <p class="detail-reference">{text('arrivalHelp')}</p>
+    </section>
+    <details class="detail-sources">
+      <summary>{text('sourcesAndCredits')}</summary>
+      <ul>{place.sources?.map((source) => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul>
+      {place.sourceCheckedOn && <p>{text('sourceCheckedOn')} <time datetime={place.sourceCheckedOn}>{place.sourceCheckedOn}</time></p>}
+      {info && <p>{text('photograph')}: <a href={info.imageSource} target="_blank" rel="noopener noreferrer">{info.credit}</a>{info.license && <> · <a href={info.license} target="_blank" rel="noopener noreferrer">{text('imageLicense')}</a></>}</p>}
+    </details>
+    <div data-share-fallback hidden>
+      <label for="detail-share-url">{text('shareUrl')}</label>
+      <input id="detail-share-url" data-share-url type="url" readonly />
+    </div>
+    <p data-share-status role="status"></p>
+  </div>
+  <footer class="detail-actions">
+    <a class="detail-primary" id="detail-directions" href={directionsUrl(place)} target="_blank" rel="noopener noreferrer">{text('directions')}</a>
+    <button type="button" data-share-place hidden>{text('sharePlace')}</button>
+  </footer>
+</article>

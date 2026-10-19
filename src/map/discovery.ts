@@ -6,13 +6,15 @@ import { createLeafletMap } from './leaflet-adapter';
 import type { MapAdapter } from './map-adapter';
 import { bindPlaceSelection } from '../ui/place-selection';
 import { bindRadiusDiscovery } from '../ui/radius-discovery';
-import { createLocaleController } from '../i18n/locale';
+import { createLocaleController, isLocale } from '../i18n/locale';
 import { message, type MessageKey, type Translator } from '../i18n/messages';
 import { bindLanguageSwitch, renderPageLanguage } from '../ui/language-switch';
 import { bindLocationDiscovery } from '../ui/location-discovery';
 import { bindCategoryDiscovery } from '../ui/category-discovery';
 import { placeName } from '../domain/categories';
 import type { Place } from '../domain/places';
+import { linkedPlace } from '../domain/place-links';
+import { bindPlaceDetails } from '../ui/place-details';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -24,7 +26,10 @@ const card = root.querySelector<HTMLElement>('#place-card')!;
 const retry = root.querySelector<HTMLButtonElement>('#retry-catalog')!;
 const controls = root.querySelector<HTMLFieldSetElement>('#discovery-controls')!;
 const controller = new AbortController();
-const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language], () => window.localStorage);
+const entry = new URLSearchParams(window.location.search);
+const entryLocale = root.dataset.publicPlace ? root.dataset.pageLocale : entry.get('lang');
+const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language],
+  () => window.localStorage, isLocale(entryLocale) ? entryLocale : undefined);
 const text: Translator = (key, parameters) => message(language.current(), key, parameters);
 const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const providerFree = new URLSearchParams(window.location.search).get('tiles') === 'off';
@@ -38,6 +43,17 @@ let categories: ReturnType<typeof bindCategoryDiscovery> | undefined;
 let loadedPlaces: readonly Place[] = [];
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
+const details = bindPlaceDetails({ locale: language.current, chooseLocale: language.choose, text,
+  onIntent: () => location?.interrupt(),
+  onSelect: (id) => {
+    if (selection?.current()?.id === id) return;
+    const place = linkedPlace(loadedPlaces, id);
+    if (!place) return;
+    selection?.clear();
+    adapter?.setCenter(place);
+    selection?.select(place.id, root.querySelector<HTMLElement>('#view-place')!);
+  }
+});
 
 function renderStatuses(): void {
   catalogStatus.textContent = catalogState ? text(catalogState) : '';
@@ -106,7 +122,17 @@ async function start(): Promise<void> {
       renderStatuses();
     }
     radius = bindRadiusDiscovery({ places, adapter, selection, root, text });
-    if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text });
+    const directPlace = linkedPlace(places, details.currentId() ?? entry.get('place'));
+    if (directPlace) {
+      adapter?.setCenter(directPlace);
+      selection.select(directPlace.id, root.querySelector<HTMLElement>('#places-summary')!);
+    }
+    if (entry.has('place') && !directPlace) {
+      catalogState = 'placeMissing';
+      renderStatuses();
+    }
+    if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text,
+      automaticEntry: !root.dataset.publicPlace });
     categories = bindCategoryDiscovery({ root, places, text, locale: language.current,
       onOpen: () => location?.interrupt(),
       onSelect: (place, trigger) => {
@@ -132,5 +158,5 @@ async function start(): Promise<void> {
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  controller.abort(); unsubscribeLanguage(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });

@@ -1,9 +1,8 @@
 ---
-import source from '../config/tile-source.json';
-import { places } from '../domain/places';
-import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../config/discovery';
+import DiscoveryShell from '../components/DiscoveryShell.astro';
 import { message, type MessageKey } from '../i18n/messages';
-const text = (key: MessageKey) => message('es', key, { maximum: MAX_RADIUS_KM });
+import '../styles/place-page.css';
+const text = (key: MessageKey) => message('es', key);
 ---
 <!doctype html>
 <html lang="es">
@@ -15,87 +14,9 @@ const text = (key: MessageKey) => message('es', key, { maximum: MAX_RADIUS_KM })
     <link rel="icon" href="data:," />
     <title>{text('pageTitle')}</title>
   </head>
+
   <body>
-    <main aria-label={text('mainLabel')} data-i18n-label="mainLabel">
-      <div id="discovery-map" aria-label={text('mapLabel')} data-i18n-label="mapLabel"></div>
-      <span id="map-center-crosshair" aria-hidden="true" hidden>+</span>
-      <header class="map-heading">
-        <p class="brand">TinGO<span aria-hidden="true">.</span></p>
-        <h1 data-i18n="heading">{text('heading')}</h1>
-        <p data-i18n="intro">{text('intro')}</p>
-        <div class="language-control">
-          <label for="language-select" data-i18n="language">{text('language')}</label>
-          <select id="language-select">
-            <option value="es" lang="es">Español</option>
-            <option value="en" lang="en">English</option>
-          </select>
-        </div>
-        <fieldset id="discovery-controls" disabled>
-          <legend class="sr-only" data-i18n="controls">{text('controls')}</legend>
-          <div class="location-control">
-            <button id="locate-me" type="button" aria-describedby="location-help" disabled data-i18n="locate">{text('locate')}</button>
-            <p id="location-help" data-i18n="locationHelp">{text('locationHelp')}</p>
-          </div>
-          <form id="radius-form" novalidate>
-            <label for="radius-km" data-i18n="radiusLabel">{text('radiusLabel')}</label>
-            <div class="radius-input-row">
-              <input id="radius-km" type="number" min="0" max={MAX_RADIUS_KM} step="any" value={DEFAULT_RADIUS_KM} required aria-describedby="radius-help radius-error" />
-              <button type="submit" data-i18n="applyRadius">{text('applyRadius')}</button>
-            </div>
-          </form>
-          <p id="radius-help" data-i18n="radiusHelp">{text('radiusHelp')}</p>
-          <p class="provisional-note" data-i18n="maximumNote">{text('maximumNote')}</p>
-          <p id="radius-error" class="control-error" role="alert"></p>
-          <div class="discovery-actions">
-            <button id="discover-places" type="button" aria-haspopup="dialog" data-i18n="discover">{text('discover')}</button>
-            <button id="widen-radius" type="button" data-i18n="widenRadius">{text('widenRadius')}</button>
-            <button id="all-places" type="button" aria-pressed="false" data-i18n="allPlaces">{text('allPlaces')}</button>
-          </div>
-          <p id="radius-limit" data-i18n="radiusLimit" hidden>{text('radiusLimit')}</p>
-        </fieldset>
-        <p id="catalog-status" role="status">{text('catalogLoading')}</p>
-        <button id="retry-catalog" type="button" data-i18n="retryCatalog" hidden>{text('retryCatalog')}</button>
-        <p id="results-status" role="status"></p>
-        <details class="places-list">
-          <summary id="places-summary" data-i18n="places">{text('places')}</summary>
-          <ul id="place-list" aria-label={text('listLabel')} data-i18n-label="listLabel" hidden>
-            {places.map((place) => (
-              <li><button type="button" data-place-id={place.id} aria-controls="place-card" aria-pressed="false">{place.name}</button></li>
-            ))}
-          </ul>
-        </details>
-      </header>
-      <dialog id="catalog-discovery" aria-labelledby="discovery-title">
-        <h2 id="discovery-title" data-i18n="discoveryTitle">{text('discoveryTitle')}</h2>
-        <button id="close-discovery" type="button" data-i18n="closeDiscovery">{text('closeDiscovery')}</button>
-        <nav aria-label={text('categories')} data-i18n-label="categories">
-          <button id="discovery-all" type="button" data-i18n="allPlaces">{text('allPlaces')}</button>
-          <button id="back-categories" type="button" data-i18n="backCategories" hidden>{text('backCategories')}</button>
-        </nav>
-        <p id="category-empty" data-i18n="categoryEmpty" hidden>{text('categoryEmpty')}</p>
-        <ul id="category-list"></ul>
-        <p id="category-results" role="status"></p>
-        <ul id="category-places"></ul>
-      </dialog>
-      <div class="bottom-stack">
-        <p id="location-status" class="map-status" role="status" aria-atomic="true"></p>
-        <p id="map-status" class="map-status" role="status">{text('mapLoading')}</p>
-        <section id="place-card" class="place-card" aria-labelledby="place-name" hidden>
-          <h2 id="place-name" tabindex="-1"></h2>
-          <p data-i18n="markerNotice">{text('markerNotice')}</p>
-          <p id="directions-origin-help" data-i18n="directionsOrigin">{text('directionsOrigin')}</p>
-          <div class="card-actions">
-            <a id="get-directions" target="_blank" rel="noopener noreferrer" aria-describedby="directions-origin-help" data-i18n="directions">{text('directions')}</a>
-            <button id="close-place" type="button" data-i18n="close">{text('close')}</button>
-          </div>
-        </section>
-      </div>
-      <div class="map-attribution">
-        <a href={source.attributionUrl} target="_blank" rel="noopener noreferrer">{source.attribution}</a>
-      </div>
-    </main>
-    <script>
-      import '../map/discovery';
-    </script>
+    <DiscoveryShell />
+    <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name"></dialog>
   </body>
 </html>

@@ -11,7 +11,10 @@ test('owner-approved marker values and selected names remain unchanged', async (
     ['sample-02', 'Catarata Gloriapata', -9.4240594275035, -75.98014606693746],
     ['sample-03', 'Catarata Honolulu', -9.446819973932383, -75.98543588691507]
   ]);
-  for (const place of places) assert.deepEqual(Object.keys(place).sort(), ['categoryId', 'id', 'latitude', 'longitude', 'name', 'nameEn']);
+  for (const place of places) assert.deepEqual(Object.keys(place).sort(), [
+    'categoryId', 'description', 'descriptionEn', 'id', 'latitude', 'longitude', 'name', 'nameEn',
+    'sourceCheckedOn', 'sources', 'visitNotes', 'visitNotesEn'
+  ]);
 });
 
 test('public OSMF source is explicit and local-development-only', async () => {

@@ -3,6 +3,8 @@ import type { Locale } from '../i18n/locale';
 import type { Place } from '../domain/places';
 import { createSelection } from '../domain/selection';
 import { directionsUrl } from '../domain/directions';
+import { placePath } from '../domain/place-links';
+import { bindPlaceShare } from './share-place';
 import type { Translator } from '../i18n/messages';
 
 interface SelectionOptions {
@@ -22,9 +24,17 @@ export function bindPlaceSelection(options: SelectionOptions) {
   if (!heading || !directions || !closeButton) throw new Error('Place card controls are missing.');
   const controller = new AbortController();
   let returnFocus: HTMLElement | null = null;
+  const pageLink = options.card.querySelector<HTMLAnchorElement>('#view-place');
+  const share = bindPlaceShare(options.card, () => {
+    const place = selection.current();
+    return place ? { url: new URL(placePath(place.id, options.locale()), window.location.origin).href,
+      title: placeName(place, options.locale()) } : null;
+  }, options.text);
 
   function select(id: string, trigger: HTMLElement): void {
     const place = selection.select(id);
+    share.reset();
+    if (pageLink) pageLink.href = placePath(place.id, options.locale());
     returnFocus = trigger;
     heading!.textContent = placeName(place, options.locale());
     directions!.href = directionsUrl(place);
@@ -44,6 +54,7 @@ export function bindPlaceSelection(options: SelectionOptions) {
     const selected = selection.current();
     if (!selected) return;
     selection.clear();
+    share.reset();
     options.card.hidden = true;
     delete options.card.dataset.placeId;
     directions!.removeAttribute('href');
@@ -74,14 +85,18 @@ export function bindPlaceSelection(options: SelectionOptions) {
   }, { signal: controller.signal });
   closeButton.addEventListener('click', () => close(), { signal: controller.signal });
   document.addEventListener('keydown', (event) => {
+    if (document.querySelector('#place-details[open]')) return;
     if (event.key === 'Escape' && selection.current()) { event.preventDefault(); close(); }
   }, { signal: controller.signal });
 
   function refreshLanguage(): void {
     const place = selection.current();
+    share.reset();
+    if (place && pageLink) pageLink.href = placePath(place.id, options.locale());
     if (place) heading!.textContent = placeName(place, options.locale());
     if (place) directions!.setAttribute('aria-label', options.text('directionsLabel', { name: placeName(place, options.locale()) }));
   }
 
-  return { select, current: selection.current, clear: () => close(false), refreshLanguage, destroy: () => controller.abort() };
+  return { select, current: selection.current, clear: () => close(false), refreshLanguage,
+    destroy: () => { controller.abort(); share.destroy(); } };
 }

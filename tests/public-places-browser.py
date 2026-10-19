@@ -1,0 +1,139 @@
+"""Place modal, tourist content and history checks with local images and mocked location."""
+import argparse
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright, expect
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--origin', default='http://127.0.0.1:4337')
+origin = parser.parse_args().origin.rstrip('/')
+if urlparse(origin).hostname not in ('localhost', '127.0.0.1'):
+    raise ValueError('Loopback server required.')
+root = Path(__file__).resolve().parents[1]
+places = json.loads((root / 'src/data/places.json').read_text(encoding='utf-8'))
+evidence = root / '.cache/public-place-review'
+evidence.mkdir(parents=True, exist_ok=True)
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    errors, external = [], []
+
+    def monitor(page, capture_map=False):
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        hook = ''
+        if capture_map:
+            module = page.request.get(origin + '/src/map/leaflet-adapter.ts').text()
+            dependency = re.search(r'from\s+["\']([^"\']*/leaflet\.js\?v=[^"\']+)', module).group(1)
+            hook = '<script type="module">import L from ' + json.dumps(dependency) + ';L.Map.addInitHook(function(){window.__modalMap=this;});</script>'
+        def intercept(route):
+            if urlparse(route.request.url).netloc != urlparse(origin).netloc:
+                external.append(route.request.url)
+                route.abort()
+            elif capture_map and route.request.resource_type == 'document':
+                response = route.fetch()
+                route.fulfill(response=response, body=response.text().replace('<head>', '<head>' + hook, 1))
+            else:
+                route.continue_()
+        page.route('**/*', intercept)
+
+    for lang in ('es', 'en'):
+        context = browser.new_context(java_script_enabled=False)
+        page = context.new_page()
+        monitor(page)
+        for place in places:
+            response = page.goto(f'{origin}/{lang}/places/{place["id"]}/?tiles=off')
+            assert response.status == 200
+            modal = page.locator('#place-details')
+            expect(modal).to_be_visible()
+            expect(modal.locator('h1')).to_have_text(place['nameEn'] if lang == 'en' else place['name'])
+            expect(modal.locator('.place-text').first).to_have_text(place['descriptionEn'] if lang == 'en' else place['description'])
+            assert modal.locator('dd').count() == 0
+            expect(modal.locator('.detail-visit')).to_contain_text('S/')
+            image = modal.locator('img')
+            assert image.get_attribute('alt')
+            assert page.request.get(origin + image.get_attribute('src')).status == 200
+            assert modal.locator('details').get_attribute('open') is None
+            for source in place['sources']:
+                expect(modal.locator('.detail-sources a').filter(has_text=source['title'])).to_have_attribute('href', source['url'])
+        assert page.goto(f'{origin}/{lang}/places/missing/').status == 404
+        context.close()
+
+    for width, height in [(360, 800), (1440, 900)]:
+        context = browser.new_context(viewport={'width': width, 'height': height}, locale='es-PE')
+        context.add_init_script('''
+          window.__geoCalls = 0;
+          window.__documentToken = Math.random();
+          Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'granted'})}});
+          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){window.__geoCalls++;}}});
+          Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
+          Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Test-only denied');}}});
+          localStorage.setItem('tingo.locale','es');
+        ''')
+        page = context.new_page()
+        monitor(page, capture_map=True)
+        page.goto(origin + '/en/places/sample-03/?tiles=off')
+        modal = page.locator('#place-details')
+        expect(page.locator('#place-details:modal')).to_be_visible()
+        page.wait_for_function("document.querySelector('#discovery-map').dataset.markerCount === '3'")
+        assert page.evaluate('window.__geoCalls') == 0
+        expect(modal.locator('h1')).to_have_text('Honolulu Waterfall')
+        assert modal.locator('img').evaluate('(image)=>image.complete && image.naturalWidth > 0')
+        assert page.locator('main').evaluate('(node)=>getComputedStyle(node).filter') == 'blur(6px)'
+        bounds = modal.bounding_box()
+        assert bounds['x'] >= 0 and bounds['y'] >= 0
+        assert bounds['x'] + bounds['width'] <= width and bounds['y'] + bounds['height'] <= height
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        url = urlparse(modal.locator('#detail-directions').get_attribute('href'))
+        assert url.netloc == 'www.google.com'
+        assert 'origin=' not in url.query and 'dir_action=navigate' in url.query
+        page.screenshot(path=str(evidence / f'modal-{width}.png'))
+        token = page.evaluate('window.__documentToken')
+        for _ in range(12):
+            page.keyboard.press('Tab')
+            assert page.evaluate("document.querySelector('#place-details').contains(document.activeElement)")
+        page.keyboard.press('Escape')
+        expect(modal).to_be_hidden()
+        expect(page.locator('#place-card')).to_be_visible()
+        assert page.locator('#place-card').get_attribute('data-place-id') == 'sample-03'
+        assert page.evaluate('window.__geoCalls') == 0
+        assert page.locator('#view-place').evaluate('(node)=>node===document.activeElement')
+        # A modal opened from the map preserves the actual document and map controls.
+        page.locator('#radius-km').fill('1')
+        page.locator('#radius-form button').click()
+        page.evaluate('window.__modalMap.panBy([25, 15], {animate:false})')
+        camera = page.evaluate('window.__modalMap.getCenter()')
+        page.locator('#view-place').click()
+        expect(page.locator('#place-details:modal')).to_be_visible()
+        assert page.evaluate('window.__documentToken') == token
+        assert page.evaluate('window.__modalMap.getCenter()') == camera
+        expect(modal.locator('[data-public-place-link][lang="es"]')).to_be_visible()
+        modal.locator('[data-public-place-link][lang="es"]').click()
+        expect(modal.locator('h1')).to_have_text('Catarata Honolulu')
+        assert '/es/places/sample-03/' in page.url
+        modal.locator('[data-share-place]').click()
+        expect(modal.locator('[data-share-url]')).to_have_value(origin + '/es/places/sample-03/')
+        expect(modal.locator('[data-share-status]')).to_have_text('Puedes seleccionar y copiar este enlace.')
+        page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>window.__copied=value}})")
+        modal.locator('[data-share-place]').click()
+        expect(modal.locator('[data-share-status]')).to_have_text('Enlace copiado.')
+        page.evaluate("Object.defineProperty(navigator,'share',{value:async()=>{throw new DOMException('Cancelled','AbortError')}})")
+        modal.locator('[data-share-place]').click()
+        expect(modal.locator('[data-share-status]')).to_be_empty()
+        modal.locator('[data-close-details]').click()
+        expect(modal).to_be_hidden()
+        expect(page.locator('#radius-km')).to_have_value('1')
+        assert page.evaluate('window.__modalMap.getCenter()') == camera
+        page.go_forward()
+        expect(page.locator('#place-details:modal')).to_be_visible()
+        expect(modal.locator('h1')).to_have_text('Catarata Honolulu')
+        page.reload()
+        expect(page.locator('#place-details:modal')).to_be_visible()
+        assert page.evaluate('window.__geoCalls') == 0
+        context.close()
+
+    assert not external, external
+    assert not errors, errors
+    print('Passed: 6 no-JavaScript modal pages and local images; mobile/desktop modal, blur, focus trap, Escape/close, map preservation, history, reload, locale and sharing; zero external requests/page errors.')
+    browser.close()

@@ -15,9 +15,10 @@ interface LocationBindingOptions {
   readonly adapter: MapAdapter;
   readonly hasSelection: () => boolean;
   readonly text: Translator;
+  readonly automaticEntry?: boolean;
 }
 
-export function bindLocationDiscovery({ root, adapter, hasSelection, text }: LocationBindingOptions) {
+export function bindLocationDiscovery({ root, adapter, hasSelection, text, automaticEntry = true }: LocationBindingOptions) {
   const button = root.querySelector<HTMLButtonElement>('#locate-me')!;
   const status = root.querySelector<HTMLElement>('#location-status')!;
   const map = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -59,6 +60,6 @@ export function bindLocationDiscovery({ root, adapter, hasSelection, text }: Loc
     if (event.target instanceof Element && event.target.matches('#radius-form')) interrupt();
   }, { signal: events.signal });
   render();
-  void location.enter();
+  if (automaticEntry) void location.enter();
   return { interrupt, refreshLanguage: render, destroy() { events.abort(); location.destroy(); } };
 }

@@ -4,7 +4,97 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
-## Latest checkpoint: category discovery - 2026-10-19
+## Latest checkpoint: tourist place modal — 2026-10-19
+
+Current branch remains `feature/discovery-public-links`. The owner approved the
+finished local result and requested a commit; this checkpoint accompanies that
+implementation commit. The owner reviewed the pages and requested a modal over the existing
+blurred map, relevant tourist information, admission references, directions and an
+Internet photograph per place. See [modal implementation, image provenance and review](place-modal-review.md).
+
+Implemented one shared DiscoveryShell and a prerendered PlaceDetails article. Opening
+View place fetches only the article and pushes the stable URL without recreating the
+map; closing restores focus and preserves camera/selected place/radius. Direct URLs
+open the same modal, with no automatic geolocation. Locale changes replace the modal
+history entry. Escape/close/backdrop, keyboard focus cycling, history and reload work.
+No-JavaScript content remains readable. Coordinates are removed from the article;
+description, photograph, admission/hours references and directions lead. Sources,
+dates and image credits are collapsed. Reference prices are now expressly in scope
+by this request; they are not live prices or a booking feature.
+
+Three photographs are served locally under `public/images/places/`. Cave image:
+Iselakatharine, CC BY-SA 4.0 with source/license credit. The two Civitatis waterfall
+photos are local evaluation references with source credit, not approved production
+media; permission must be secured or the photographs replaced before publication.
+No new app dependency was installed. The separately owner-requested Impeccable update
+completed at user level, reporting v4.7.0/engine v0.1.16. PRODUCT.md captures the
+existing product strategy and this explicit tourist-focused direction.
+
+Verified after the redesign: types, 46 unit tests, build, build/cache integration,
+isolated content build (escaping/fallback/private/draft exclusion), raw generated
+output and all six no-JavaScript modal pages/images. Browser coverage at 360x800 and
+1440x900 verifies modal dimensions, blur, Tab cycling/Escape, direct entry, unchanged
+document/camera/radius, close/forward/reload, locale and sharing. Four category,
+two viewport and 21 mocked geolocation scenarios passed; no external requests/page
+errors. Screenshots inspected under ignored `.cache/public-place-review/modal-*.png`.
+
+The first modal browser attempt overlapped fixture creation, causing Astro's dev
+config watcher to restart and briefly refuse connections. The isolated fixture now
+uses an explicit custom config filename; its Windows config argument is relative to
+the fixture root. Corrected tests passed. No application failure was hidden.
+
+The owner confirmed the visual result. Local review remains available through the
+existing server at `http://127.0.0.1:4337/` or `/es/places/sample-01/`; verify server
+existence before starting another.
+Production domain/hosting, image permission for the two waterfalls, field-verified
+arrivals/current tariffs, Safari/screen-reader/native-device checks and production
+tiles remain pending. Boundary-source licensing investigation remains deferred.
+A local commit was authorized; no push, merge or public deployment was requested.
+
+## Previous checkpoint: public place pages and sharing - 2026-10-19
+
+Owner requested implementation and a new branch from develop. Fetch succeeded;
+develop and origin/develop matched at 6e83d7c (PR #24). Current branch:
+`feature/discovery-public-links`. Changes are local and uncommitted; no push/merge
+was requested. Conversation is now explicitly Spanish; engineering artifacts remain English.
+
+Implemented static `/{es|en}/places/{id}/` pages with owner-supplied names,
+categories and marker coordinates. On continuing, the owner explicitly requested
+Internet research for all three places. Added original sourced es/en descriptions
+and attributed reference visit information, public source links and consultation
+dates. See [research, contact references, photo candidates and conflicts](place-content-research.md).
+No verified-arrival or current-open-status claim is made; no media is integrated.
+Public pages do not import the map or request location. Map cards provide View place
+and Share place; native sharing/clipboard has a selectable URL fallback. Direct
+map entry `/?place=ID&lang=es|en` selects/centers before automatic-location entry,
+with explicit-link locale precedence. Unknown public pages recover via bilingual 404.
+See [contract, implementation and verification](public-place-plan.md).
+
+Verified: types, 46 unit tests, build, build/cache integration, six no-JavaScript
+public pages, static canonical/alternate output with and without a test origin,
+mobile/desktop clipboard success/denial and native-share cancellation, direct
+reload/history and locale behavior; four category, two viewport and 21 geolocation
+regression scenarios passed. Browser suites reported zero external requests/page errors.
+After sourced content was added, types, all 46 unit tests, build, generated-output
+inspection, public-page browser journeys and four category cases passed again.
+`npm.cmd run test:public-content` passed an isolated copied-source build checking
+missing descriptions, Spanish fallback/language, hostile-text escaping and absence
+of draft/private content from generated HTML/JSON/JS. Fixtures remain ignored.
+
+Local review server started at `http://127.0.0.1:4337/`; verify it still exists
+before starting another. Example: `/es/places/sample-01/`. Evidence is ignored in
+`.cache/public-place-review/`. Canonical test origin `https://tingo.example` was
+used only in a separate ignored build; it is not the public domain.
+
+Owner confirmed local review for now; a future company subdomain is possible but
+none is selected. `PUBLIC_SITE_URL` configures absolute canonicals/locale alternates
+once supplied. Next: owner review of local pages/URL contract and sourced content.
+Integrated photos/rights, field-verified entrances/place contacts, actual host redirects/404
+configuration, Safari/native-device sharing and screen-reader checks remain pending.
+No hosting, launch or production tile source is authorized; license investigation
+stays deferred. Older statements below about unimplemented pages are historical.
+
+## Previous checkpoint: category discovery - 2026-10-19
 
 Branch: `feature/category-content-discovery`, from develop `8595c5a` (PR #23).
 Owner supplied the single natural-attractions category, assigned all three places,

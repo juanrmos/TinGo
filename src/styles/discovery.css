@@ -1,4 +1,5 @@
 :root { font-family: system-ui, sans-serif; color: #18392d; background: #e5ece5; }
+[data-share-url] { display: block; width: 100%; min-width: 0; padding: 10px; font: inherit; margin-top: 6px; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 main, #discovery-map { position: fixed; inset: 0; width: 100%; height: 100%; }

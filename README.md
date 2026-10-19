@@ -27,7 +27,25 @@ owner-supplied Natural attractions category, a configurable minimum of three pla
 and confirmed Spanish/English names. The owner validated the local behavior.
 See the [category implementation and verification](docs/category-discovery-plan.md)
 and [latest handoff](docs/session-handoff.md) for delivery state and remaining work.
-Public pages/share URLs still require their contract and complete real content.
+Place details now open in one modal over the blurred discovery map, with local
+photographs, description, reference admission/hours and directions. Camera, radius
+and selection survive closing. Stable `/{es|en}/places/{id}/` URLs also open the
+same prerendered article directly; content remains readable without JavaScript.
+Sources and credits are available through progressive disclosure. See the
+[modal review and media restrictions](docs/place-modal-review.md) and the
+[URL contract](docs/public-place-plan.md).
+The owner's requested Internet research now supplies sourced Spanish/English
+descriptions and visit references with consultation dates; see the
+[research record](docs/place-content-research.md) for conflicting details, contact
+references and photo provenance. Verified arrivals, publication rights for the waterfall photos,
+place-specific contacts and a final public domain remain pending.
+
+To review locally, run `npm.cmd run dev -- --host 127.0.0.1 --port 4337` and open
+`http://127.0.0.1:4337/es/places/sample-01/`. Public pages make no location request.
+`PUBLIC_SITE_URL` is the future absolute site origin used to build canonical and
+language-alternate URLs. Leave it unset for local review; no domain is invented.
+Static hosting must serve unknown routes with `404.html` and HTTP 404; new builds
+must replace retired output rather than retaining withdrawn place HTML.
 
 ## Specification
 

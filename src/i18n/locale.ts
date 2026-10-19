@@ -17,10 +17,10 @@ interface LocaleStorage {
   setItem(key: string, value: string): void;
 }
 
-export function createLocaleController(languages: readonly string[], storage: () => LocaleStorage) {
+export function createLocaleController(languages: readonly string[], storage: () => LocaleStorage, explicit?: Locale) {
   let stored: string | null = null;
   try { stored = storage().getItem(LOCALE_STORAGE_KEY); } catch { /* Optional preference storage may be denied. */ }
-  let locale = resolveLocale(stored, languages);
+  let locale = explicit ?? resolveLocale(stored, languages);
   const listeners = new Set<() => void>();
   return {
     current: () => locale,

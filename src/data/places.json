@@ -5,7 +5,18 @@
     "latitude": -9.3289,
     "longitude": -76.0274,
     "nameEn": "Cueva de las Lechuzas (Owls' Cave)",
-    "categoryId": "natural-attractions"
+    "categoryId": "natural-attractions",
+    "description": "Caverna del Parque Nacional Tingo María, al pie de La Bella Durmiente. Su interior alberga guácharos, aves nocturnas, y formaciones de estalactitas y estalagmitas.",
+    "descriptionEn": "A cave in Tingo María National Park at the foot of La Bella Durmiente. Its interior shelters nocturnal oilbirds and contains stalactites and stalagmites.",
+    "visitNotes": "MINCETUR indica un horario de 08:00 a 17:30. Su ruta de referencia recorre unos 7 km desde la plaza de Tingo María hasta el control del parque, seguidos de 530 m a pie.",
+    "visitNotesEn": "MINCETUR lists visiting hours of 08:00–17:30. Its reference route covers about 7 km from Tingo María's main square to the park checkpoint, followed by a 530 m walk.",
+    "sources": [
+      {
+        "title": "MINCETUR · Inventario 698",
+        "url": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=698"
+      }
+    ],
+    "sourceCheckedOn": "2026-10-19"
   },
   {
     "id": "sample-02",
@@ -13,7 +24,22 @@
     "latitude": -9.4240594275035,
     "longitude": -75.98014606693746,
     "nameEn": "Gloriapata Waterfall",
-    "categoryId": "natural-attractions"
+    "categoryId": "natural-attractions",
+    "description": "Catarata de la quebrada Tres de Mayo, dentro del Parque Nacional Tingo María. El bosque que la rodea ofrece un recorrido entre vegetación de selva alta, orquídeas y mariposas.",
+    "descriptionEn": "A waterfall on the Tres de Mayo stream in Tingo María National Park. The surrounding forest provides a walking route through high-jungle vegetation, orchids and butterflies.",
+    "visitNotes": "PROMPERÚ indica visitas de 08:00 a 15:00 y una ruta aproximada de 14 km en vehículo desde Tingo María, seguida de 1,8 km a pie, unos 45 minutos. Las fuentes difieren en los tiempos de caminata.",
+    "visitNotesEn": "PROMPERÚ lists visiting hours of 08:00–15:00 and an approximate route of 14 km by vehicle from Tingo María, followed by a 1.8 km walk taking about 45 minutes. Sources differ on walking times.",
+    "sources": [
+      {
+        "title": "MINCETUR · Inventario 4834",
+        "url": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=4834"
+      },
+      {
+        "title": "PROMPERÚ · Gloriapata",
+        "url": "https://target2.promperu.gob.pe/blog-viajero/huanuco/dejate-cautivar-por-la-pureza-de-la-catarata-gloriapata-un-paraiso-escondido-en-huanuco/"
+      }
+    ],
+    "sourceCheckedOn": "2026-10-19"
   },
   {
     "id": "sample-03",
@@ -21,6 +47,21 @@
     "latitude": -9.446819973932383,
     "longitude": -75.98543588691507,
     "nameEn": "Honolulu Waterfall",
-    "categoryId": "natural-attractions"
+    "categoryId": "natural-attractions",
+    "description": "Saltos de agua y pozas naturales entre el bosque de Mariano Dámaso Beraún. Un lugar para disfrutar del paisaje y recorrer senderos junto al agua.",
+    "descriptionEn": "Waterfalls and natural pools in the forest of Mariano Dámaso Beraún. Enjoy the scenery and explore trails alongside the water.",
+    "visitNotes": "La ficha de MINCETUR indica visitas de 08:00 a 16:30 y un sendero de referencia de 1,2 km desde el caserío, unos 20 minutos. El estado actual del acceso requiere confirmación local.",
+    "visitNotesEn": "The MINCETUR inventory lists visiting hours of 08:00–16:30 and a reference trail of 1.2 km from the village, taking about 20 minutes. Current access conditions require local confirmation.",
+    "sources": [
+      {
+        "title": "MINCETUR · Inventario 4843",
+        "url": "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=4843"
+      },
+      {
+        "title": "Municipalidad · Accesos turísticos, 2026",
+        "url": "https://www.gob.pe/institucion/munimarianodamasoberaun/noticias/1339091-mejoramiento-de-accesos-turisticos-de-3-cataratas-de-nuestro-distrito"
+      }
+    ],
+    "sourceCheckedOn": "2026-10-19"
   }
 ]

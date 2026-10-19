@@ -17,7 +17,7 @@ test('every interface key and interpolation parameter exists in both JSON dictio
 });
 
 test('static page translation bindings all reference existing dictionary keys', async () => {
-  const page = await read('../src/pages/index.astro');
+  const page = await read('../src/components/DiscoveryShell.astro');
   for (const [, key] of page.matchAll(/data-i18n(?:-label)?="([^"]+)"/g)) {
     assert.ok(Object.hasOwn(dictionaries.es, key), key);
   }

@@ -1,0 +1,42 @@
+---
+import { places } from '../../../domain/places';
+import { placeName } from '../../../domain/categories';
+import { placePath } from '../../../domain/place-links';
+import type { Locale } from '../../../i18n/locale';
+import { localizedText } from '../../../domain/localized-text';
+import DiscoveryShell from '../../../components/DiscoveryShell.astro';
+import PlaceDetails from '../../../components/PlaceDetails.astro';
+import '../../../styles/place-page.css';
+
+export function getStaticPaths() {
+  return (['es', 'en'] as const).flatMap((lang) => places.map((place) => ({
+    params: { lang, id: place.id }, props: { place }
+  })));
+}
+const { place } = Astro.props;
+const lang = Astro.params.lang as Locale;
+const name = placeName(place, lang);
+const canonical = Astro.site ? new URL(placePath(place.id, lang), Astro.site) : undefined;
+const description = localizedText(place.description, place.descriptionEn, lang);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="data:," />
+    <title>{name} | TinGO</title>
+    {description && <meta name="description" content={description.text} lang={description.lang} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {Astro.site && (['es', 'en'] as const).map((locale) => (
+      <link rel="alternate" hreflang={locale} href={new URL(placePath(place.id, locale), Astro.site)} />
+    ))}
+  </head>
+  <body>
+    <DiscoveryShell initialPlaceId={place.id} locale={lang} />
+    <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name" open>
+      <PlaceDetails place={place} locale={lang} />
+    </dialog>
+  </body>
+</html>
