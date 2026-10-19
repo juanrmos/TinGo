@@ -1,7 +1,10 @@
 # Category discovery implementation
 
 Implemented 2026-10-19 on `feature/category-content-discovery` for FR-009 / INC-18.
-The owner authorized implementation and a local commit, with no push.
+Implementation commit: `2b51bc7`. The owner confirmed the local map, places and
+category discovery work, then requested a documentation commit, branch push and
+local branch cleanup. The remote feature branch is retained for review/integration;
+no merge, PR creation, deployment or remote deletion is part of this checkpoint.
 
 ## Scope and editorial input
 

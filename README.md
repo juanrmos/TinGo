@@ -22,6 +22,13 @@ performance and production capacity remain unverified.
 
 Public OSMF tiles are local-development-only. Production hosting, launch and a production tile provider remain outside the current authorization. Earlier specification and INC-11 planning documents retain historical proposal states; later authorizations and the handoff record govern the implemented local slice.
 
+Category discovery now provides a catalog-wide dialog with All places and the
+owner-supplied Natural attractions category, a configurable minimum of three places,
+and confirmed Spanish/English names. The owner validated the local behavior.
+See the [category implementation and verification](docs/category-discovery-plan.md)
+and [latest handoff](docs/session-handoff.md) for delivery state and remaining work.
+Public pages/share URLs still require their contract and complete real content.
+
 ## Specification
 
 - [Requirements, scope, acceptance criteria, and traceability](docs/requirements.md)
