@@ -2,6 +2,16 @@
 
 ## Basis and evidence limits
 
+2026-10-19 measurement update: the owner authorized and the agent executed the
+separate QR-004/005 synthetic 30/100/200 lab measurements on test/discovery-performance.
+See [results and limitations](performance-review.md) and the
+[reproduction method](../tests/performance/README.md). All three sizes passed the
+proposed lab budgets; this is not ISO certification, basemap/real-device validation
+or proof of production capacity. Original planning-only restrictions and unmeasured
+statements below describe the earlier document state, superseded for this authorized
+measurement only. Current D-10 automatic entry on all devices supersedes historical
+mobile-only wording in QR-008/014 and R-01; see automatic-entry-location.md.
+
 Use ISO/IEC 25010:2023 as a product-quality reference model to structure requirements and evaluation. The standard defines quality characteristics; it does not supply TinGO's thresholds or establish compliance from a plan. This is not a certification or a completed code-quality audit. There is no application code, performance result, security assessment, or usability study yet. [ISO product quality model](https://www.iso.org/standard/78176.html)
 
 Priorities proposed for review: maintainability first; interaction capability/usability for both confirmed usage contexts and mobile performance next; reliability and security as essential release gates. Remote desktop planning is first-class, not merely browser compatibility (F-13). Offline resilience is initially honest failure/recovery, with downloaded offline content deferred. Cost efficiency is a project constraint supported by performance and operational simplicity, not claimed as a standalone ISO characteristic.
@@ -36,9 +46,9 @@ Proposed method: keep record/media payload shape and environment comparable acro
 
 | Synthetic records | QR-004 cold-run evidence | QR-005 interaction evidence | Payload / reversal review |
 | --- | --- | --- | --- |
-| 30 | Not measured; record five cold runs and proposed-budget result | Not measured; record five interactions and proposed-budget result | Record raw/transferred bytes and costs; no threshold selected |
-| 100 | Not measured; report separately from 30/200 | Not measured; report separately from 30/200 | Same measurements; identify any repeatable bottleneck |
-| 200 | Not measured; report separately from 30/100 | Not measured; report separately from 30/100 | Same measurements; passing is bounded test evidence, not unlimited scalability |
+| 30 | 5/5 <=4 s; 1,547.6-1,581.5 ms | Radius 5/5 and card 5/5 <=200 ms | Payload/heap in performance-review.md; no reversal threshold derived |
+| 100 | 5/5 <=4 s; 1,651.4-1,741.2 ms | Radius 5/5 and card 5/5 <=200 ms | Reported independently; initial processing grows with size |
+| 200 | 5/5 <=4 s; 1,865.8-1,913.9 ms | Radius 5/5 and card 5/5 <=200 ms | Bounded lab evidence; overlapping markers remain a usability concern |
 
 Proposed trigger derivation: identify the smallest measured size/payload with repeatable QR-004 or QR-005 budget failures after isolating provider effects, compare the last passing case, and propose an owner-reviewed operating margin. If all sizes pass, do not extrapolate a maximum or invent a threshold. Bring measured evidence to ADR-005/007 before deciding whether server-side filtering/spatial queries are warranted; no such implementation is included now.
 
