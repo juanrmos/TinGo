@@ -30,10 +30,12 @@ export function bindPlaceSelection(options: SelectionOptions) {
       button.setAttribute('aria-pressed', String(button.dataset.placeId === id));
     });
     options.onSelectionChange(id);
+    const details = options.list.closest('details');
+    if (details) details.open = false;
     heading!.focus({ preventScroll: true });
   }
 
-  function close(): void {
+  function close(restoreFocus = true): void {
     const selected = selection.current();
     if (!selected) return;
     selection.clear();
@@ -43,15 +45,19 @@ export function bindPlaceSelection(options: SelectionOptions) {
     options.list.querySelectorAll('button[data-place-id]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
     options.onSelectionChange(null);
 
+    if (!restoreFocus) { returnFocus = null; return; }
+
     const rect = returnFocus?.getBoundingClientRect();
+    const triggerDetails = returnFocus?.closest('details');
     const triggerVisible = returnFocus?.isConnected && rect && rect.width > 0 && rect.height > 0 &&
+      (!triggerDetails || triggerDetails.open) &&
       rect.right > 0 && rect.bottom > 0 && rect.left < window.innerWidth && rect.top < window.innerHeight;
     if (triggerVisible) {
       returnFocus!.focus({ preventScroll: true });
     } else {
       const details = options.list.closest('details');
       if (details) details.open = true;
-      options.list.querySelector<HTMLButtonElement>(`button[data-place-id="${selected.id}"]`)?.focus({ preventScroll: true });
+      options.list.querySelector<HTMLButtonElement>(`button[data-place-id="${selected.id}"]`)?.focus();
     }
     returnFocus = null;
   }
@@ -61,10 +67,10 @@ export function bindPlaceSelection(options: SelectionOptions) {
     const button = event.target.closest<HTMLButtonElement>('button[data-place-id]');
     if (button?.dataset.placeId) select(button.dataset.placeId, button);
   }, { signal: controller.signal });
-  closeButton.addEventListener('click', close, { signal: controller.signal });
+  closeButton.addEventListener('click', () => close(), { signal: controller.signal });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && selection.current()) { event.preventDefault(); close(); }
   }, { signal: controller.signal });
 
-  return { select, destroy: () => controller.abort() };
+  return { select, current: selection.current, clear: () => close(false), destroy: () => controller.abort() };
 }

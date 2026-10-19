@@ -1,7 +1,11 @@
 import type { Place } from '../domain/places';
+import type { Coordinates } from '../domain/radius';
 
 export interface MapAdapter {
   setSelectedPlace(id: string | null): void;
+  getCenter(): Coordinates;
+  setVisiblePlaces(ids: readonly string[]): void;
+  setRadius(radiusKm: number | null): void;
   destroy(): void;
 }
 
@@ -20,4 +24,5 @@ export interface MapOptions {
   readonly tilesEnabled: boolean;
   readonly onTileState: (state: 'loading' | 'ready' | 'error' | 'disabled') => void;
   readonly onSelectPlace: (id: string, trigger: HTMLElement) => void;
+  readonly onCenterChange: (center: Coordinates) => void;
 }
