@@ -1,0 +1,20 @@
+:root { font-family: system-ui, sans-serif; color: #18392d; background: #e5ece5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main, #discovery-map { position: fixed; inset: 0; width: 100%; height: 100%; }
+#discovery-map { background: #e5ece5; }
+.map-heading { position: absolute; z-index: 500; left: 16px; top: 16px; max-width: calc(100% - 88px); padding: 14px 20px; background: #fffffff5; border: 1px solid #d1ddd1; border-radius: 14px; box-shadow: 0 5px 25px #12352115; pointer-events: none; }
+.brand { margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -.08em; }
+.brand span { color: #cc652f; }
+h1 { margin: 3px 0; font-size: 1rem; }
+.map-heading > p:last-child { margin: 3px 0 0; font-size: .8rem; }
+.map-status { position: absolute; z-index: 600; bottom: 36px; left: 16px; right: 16px; width: fit-content; max-width: calc(100% - 32px); margin: 0; padding: 9px 14px; border-radius: 8px; background: #fff; font-size: .85rem; }
+.map-status:empty { display: none; }
+.map-attribution { position: absolute; z-index: 700; bottom: 0; right: 0; max-width: 100%; padding: 5px 9px; background: #fff; font-size: 12px; line-height: 1.5; }
+.map-attribution a { color: #174a37; }
+.leaflet-top.leaflet-left { left: auto; right: 6px; }
+.leaflet-control-zoom a { min-width: 44px; min-height: 44px; line-height: 44px; }
+.place-marker { background: none; border: none; }
+.place-pin { display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid #fff; border-radius: 50% 50% 50% 8px; background: #175e42; color: #fff; font: 700 16px/1 system-ui; box-shadow: 0 3px 9px #173e3645; }
+:focus-visible { outline: 3px solid #a7470c; outline-offset: 4px; }
+@media (min-width: 1024px) { .map-heading { left: 24px; top: 24px; padding: 18px 24px; } }

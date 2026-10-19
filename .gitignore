@@ -1,0 +1,6 @@
+/node_modules/
+/.astro/
+/dist/
+/.cache/
+# Preserve local INC-11 artifacts; that work stays on feature/map-prototype.
+/prototypes/inc-11/
