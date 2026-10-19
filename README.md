@@ -30,6 +30,8 @@ and [latest handoff](docs/session-handoff.md) for delivery state and remaining w
 Selecting a marker opens a contextual mini card with summary and actions beside
 the place, with a compact fallback for constrained screens or unavailable maps.
 See [context card review](docs/context-place-card-review.md).
+Map controls prioritize Explore and Locate me; language and distance are available
+through Settings. See [panel review](docs/map-panel-review.md).
 Place details now open in one modal over the blurred discovery map, with local
 photographs, description, reference admission/hours and directions. Camera, radius
 and selection survive closing. Stable `/{es|en}/places/{id}/` URLs also open the

@@ -1,5 +1,6 @@
 """Category discovery checks using only loopback requests and mocked location."""
 import argparse
+from browser_controls import settings, choose_language
 import json
 import re
 from pathlib import Path
@@ -51,7 +52,7 @@ with sync_playwright() as p:
         expect(page.locator('#discover-places')).to_be_enabled()
         assert page.locator('#catalog-status').inner_text() == ''
         if not map_failed:
-            page.locator('#radius-km').fill('1')
+            settings(page).locator('#radius-km').fill('1')
             page.locator('#radius-form button').click()
             before = page.evaluate('window.__categoryMap.getCenter()')
         page.locator('#discover-places').click()
@@ -77,7 +78,7 @@ with sync_playwright() as p:
         if not map_failed:
             assert page.evaluate('window.__categoryMap.getCenter()') == before
             assert page.locator('#radius-km').input_value() == '1'
-        page.locator('#language-select').select_option('en')
+        choose_language(page, 'en')
         page.locator('#discover-places').click()
         if not sparse:
             assert page.locator('#category-results').inner_text() == 'Attractions: 3 places'
@@ -92,7 +93,7 @@ with sync_playwright() as p:
             }''', [places[1]['latitude'], places[1]['longitude']])
             assert distance <= 1.5, distance
             assert page.locator('#radius-km').input_value() == '1'
-        page.locator('#language-select').select_option('es')
+        choose_language(page, 'es')
         expect(page.locator('#place-name')).to_have_text('Catarata Gloriapata')
         page.locator('#close-place').click()
         page.locator('#discover-places').click()

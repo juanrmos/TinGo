@@ -1,5 +1,6 @@
 """Anchored selection card: pointer, keyboard, resizing, modal and map fallback."""
 import argparse
+from browser_controls import settings, choose_language
 import json
 import re
 from pathlib import Path
@@ -40,7 +41,7 @@ with sync_playwright() as p:
                 route.continue_()
         page.route('**/*', intercept)
         page.goto(origin + '/?tiles=off')
-        page.locator('#all-places').click()
+        settings(page).locator('#all-places').click()
         card = page.locator('#place-card')
         def assert_bounds():
             page.wait_for_function("Boolean(document.querySelector('#place-card').dataset.placement)")
@@ -81,7 +82,7 @@ with sync_playwright() as p:
             expect(marker).to_be_focused()
         marker.press('Enter')
         expect(card).to_be_visible()
-        page.locator('#language-select').select_option('en')
+        choose_language(page, 'en')
         expect(page.locator('#place-category')).to_have_text('Hotels')
         expect(page.locator('#place-summary')).to_contain_text('S/120')
         page.evaluate('window.__cardMap.panBy([80,40],{animate:false})')

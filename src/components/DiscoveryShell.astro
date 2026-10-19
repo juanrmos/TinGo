@@ -15,22 +15,29 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
       <div id="discovery-map" aria-label={text('mapLabel')} data-i18n-label="mapLabel"></div>
       <span id="map-center-crosshair" aria-hidden="true" hidden>+</span>
       <header class="map-heading">
-        <p class="brand">TinGO<span aria-hidden="true">.</span></p>
-        <h1 data-i18n="heading">{text('heading')}</h1>
-        <p data-i18n="intro">{text('intro')}</p>
-        <div class="language-control">
-          <label for="language-select" data-i18n="language">{text('language')}</label>
-          <select id="language-select">
-            <option value="es" lang="es">Español</option>
-            <option value="en" lang="en">English</option>
-          </select>
-        </div>
+        <div class="map-panel-title"><p class="brand">TinGO<span aria-hidden="true">.</span></p><h1>Tingo María</h1></div>
         <fieldset id="discovery-controls" disabled>
           <legend class="sr-only" data-i18n="controls">{text('controls')}</legend>
-          <div class="location-control">
+          <div class="panel-primary-actions">
+            <button id="discover-places" type="button" aria-haspopup="dialog" data-i18n="discover">{text('discover')}</button>
             <button id="locate-me" type="button" aria-describedby="location-help" disabled data-i18n="locate">{text('locate')}</button>
-            <p id="location-help" data-i18n="locationHelp">{text('locationHelp')}</p>
           </div>
+        </fieldset>
+        <p id="location-help" class="panel-location-help" data-i18n="locationHelp">{text('locationHelp')}</p>
+        <p id="location-status" class="panel-location-status" role="status" aria-atomic="true"></p>
+        <details id="map-options" class="map-options">
+          <summary aria-label={text('mapSettings')} title={text('mapSettings')} data-i18n-label="mapSettings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3-.6 2.2-1.5.9-2.2-.6-2.5 4.3 1.6 1.6v1.7l-1.6 1.6L5.2 19l2.2-.6 1.5.9.6 2.2h5l.6-2.2 1.5-.9 2.2.6 2.5-4.3-1.6-1.6v-1.7l1.6-1.6-2.5-4.3-2.2.6-1.5-.9-.6-2.2h-5Z" /><circle cx="12" cy="12.25" r="3" /></svg></summary>
+          <div class="panel-settings-content">
+          <p id="settings-location-help" data-i18n="locationHelp">{text('locationHelp')}</p>
+          <div class="language-control">
+            <label for="language-select" data-i18n="language">{text('language')}</label>
+            <select id="language-select">
+              <option value="es" lang="es">Español</option>
+              <option value="en" lang="en">English</option>
+            </select>
+          </div>
+          <fieldset id="radius-controls" disabled>
+          <legend class="sr-only" data-i18n="distanceSettings">{text('distanceSettings')}</legend>
           <form id="radius-form" novalidate>
             <label for="radius-km" data-i18n="radiusLabel">{text('radiusLabel')}</label>
             <div class="radius-input-row">
@@ -42,12 +49,14 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
           <p class="provisional-note" data-i18n="maximumNote">{text('maximumNote')}</p>
           <p id="radius-error" class="control-error" role="alert"></p>
           <div class="discovery-actions">
-            <button id="discover-places" type="button" aria-haspopup="dialog" data-i18n="discover">{text('discover')}</button>
             <button id="widen-radius" type="button" data-i18n="widenRadius">{text('widenRadius')}</button>
             <button id="all-places" type="button" aria-pressed="false" data-i18n="allPlaces">{text('allPlaces')}</button>
           </div>
           <p id="radius-limit" data-i18n="radiusLimit" hidden>{text('radiusLimit')}</p>
-        </fieldset>
+          </fieldset>
+          <button id="close-map-options" class="settings-done" type="button" data-i18n="doneSettings">{text('doneSettings')}</button>
+          </div>
+        </details>
         <p id="catalog-status" role="status">{text('catalogLoading')}</p>
         <button id="retry-catalog" type="button" data-i18n="retryCatalog" hidden>{text('retryCatalog')}</button>
         <p id="results-status" role="status"></p>
@@ -78,7 +87,6 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
         <ul id="category-places"></ul>
       </dialog>
       <div class="bottom-stack">
-        <p id="location-status" class="map-status" role="status" aria-atomic="true"></p>
         <p id="map-status" class="map-status" role="status">{text('mapLoading')}</p>
       </div>
         <section id="place-card" class="place-card" aria-labelledby="place-name" hidden>

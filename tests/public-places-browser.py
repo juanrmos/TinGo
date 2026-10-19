@@ -1,5 +1,6 @@
 """Place modal, tourist content and history checks with local images and mocked location."""
 import argparse
+from browser_controls import settings, choose_language
 import json
 import re
 from pathlib import Path
@@ -109,7 +110,7 @@ with sync_playwright() as p:
         assert page.evaluate('window.__geoCalls') == 0
         assert page.locator('#view-place').evaluate('(node)=>node===document.activeElement')
         # A modal opened from the map preserves the actual document and map controls.
-        page.locator('#radius-km').fill('1')
+        settings(page).locator('#radius-km').fill('1')
         page.locator('#radius-form button').click()
         page.evaluate('window.__modalMap.panBy([25, 15], {animate:false})')
         camera = page.evaluate('window.__modalMap.getCenter()')

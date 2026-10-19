@@ -17,6 +17,7 @@ import { linkedPlace } from '../domain/place-links';
 import { bindPlaceDetails } from '../ui/place-details';
 import { renderPlaceButton } from '../ui/place-presentation';
 import { bindPlaceCardPosition } from '../ui/place-card-position';
+import { bindMapOptions } from '../ui/map-options';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -28,6 +29,7 @@ const card = root.querySelector<HTMLElement>('#place-card')!;
 const retry = root.querySelector<HTMLButtonElement>('#retry-catalog')!;
 const controls = root.querySelector<HTMLFieldSetElement>('#discovery-controls')!;
 const controller = new AbortController();
+const mapOptions = bindMapOptions(root, controller.signal);
 const entry = new URLSearchParams(window.location.search);
 const entryLocale = root.dataset.publicPlace ? root.dataset.pageLocale : entry.get('lang');
 const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language],
@@ -112,6 +114,7 @@ async function start(): Promise<void> {
       adapter?.setSelectedPlace(id);
       if (id !== null) location?.interrupt();
       root.classList.toggle('has-selection', id !== null);
+      if (id !== null) mapOptions.close();
       cardPosition.refresh();
     } });
     const messages = {
@@ -132,7 +135,8 @@ async function start(): Promise<void> {
       mapState = 'mapFailed';
       renderStatuses();
     }
-    radius = bindRadiusDiscovery({ places, adapter, selection, root, text, locale: language.current });
+    radius = bindRadiusDiscovery({ places, adapter, selection, root, text, locale: language.current,
+      onApplied: () => mapOptions.close(true) });
     const directPlace = linkedPlace(places, details.currentId() ?? entry.get('place'));
     if (directPlace) {
       adapter?.setCenter(directPlace);
@@ -145,7 +149,7 @@ async function start(): Promise<void> {
     if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text,
       automaticEntry: !root.dataset.publicPlace });
     categories = bindCategoryDiscovery({ root, places, text, locale: language.current,
-      onOpen: () => location?.interrupt(),
+      onOpen: () => { location?.interrupt(); mapOptions.close(); },
       onSelect: (place, trigger) => {
         location?.interrupt();
         selection?.clear();

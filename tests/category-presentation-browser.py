@@ -1,5 +1,6 @@
 """Category icons, filters, translated labels and selection; loopback only."""
 import argparse
+from browser_controls import settings, choose_language
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
@@ -36,7 +37,7 @@ with sync_playwright() as p:
         attractions = filters.locator('[data-map-category="natural-attractions"]')
         all_categories = filters.locator('[data-map-category=""]')
         expect(hotels).to_be_enabled()
-        page.locator('#all-places').click()
+        settings(page).locator('#all-places').click()
         expect(page.locator('.place-marker')).to_have_count(5)
         assert page.locator('.place-marker svg').count() == 5
         assert filters.locator('button[aria-pressed="true"]').count() == 1
@@ -62,7 +63,7 @@ with sync_playwright() as p:
         expect(page.locator('#place-card')).to_be_hidden()
         expect(page.locator('.place-marker')).to_have_count(3)
         expect(page.locator('#place-list li:not([hidden])')).to_have_count(3)
-        page.locator('#language-select').select_option('en')
+        choose_language(page, 'en')
         expect(attractions).to_contain_text('Attractions')
         all_categories.click()
         expect(page.locator('.place-marker')).to_have_count(5)
@@ -74,7 +75,7 @@ with sync_playwright() as p:
         selected = page.locator('.place-marker[data-place-id="sample-02"]')
         expect(page.locator('#place-card')).to_be_visible()
         page.locator('#close-place').click()
-        page.locator('#language-select').select_option('es')
+        choose_language(page, 'es')
         # Keyboard selection works after markers were removed and re-added.
         marker = page.locator('.place-marker[data-place-id="hotel-villa-rosa"]')
         marker.focus()

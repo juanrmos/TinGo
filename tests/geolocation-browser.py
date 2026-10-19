@@ -1,5 +1,6 @@
 """Geolocation UI checks with mocked browser APIs and all external requests blocked."""
 import argparse
+from browser_controls import settings, choose_language
 import json
 import re
 from pathlib import Path
@@ -121,12 +122,12 @@ with sync_playwright() as p:
     assert 'Mostrando tu zona' in page.locator('#location-status').inner_text()
     assert page.evaluate('document.activeElement.id') == 'locate-me'
     assert page.locator('#locate-me').get_attribute('aria-disabled') == 'false'
-    page.locator('#language-select').select_option('en')
+    choose_language(page, 'en')
     assert 'Showing your area' in page.locator('#location-status').inner_text()
     assert page.locator('#locate-me').inner_text() == 'Locate me'
     # Nearby results follow the successful location, and directions use the device origin.
-    page.locator('#radius-km').fill('1')
-    page.locator('#radius-km').press('Enter')
+    settings(page).locator('#radius-km').fill('1')
+    settings(page).locator('#radius-km').press('Enter')
     assert page.locator('#place-list li:not([hidden])').count() == 1
     page.locator('#places-summary').click()
     page.locator('#place-list button[data-place-id="sample-01"]').click()
@@ -136,7 +137,7 @@ with sync_playwright() as p:
     complete()
 
     page, complete = scenario('province maximum and current-location directions',width=1440,coarse=False,permission='unknown')
-    radius = page.locator('#radius-km')
+    radius = settings(page).locator('#radius-km')
     maximum = int(radius.get_attribute('max'))
     assert radius.input_value() == '15'
     assert maximum == page.evaluate('async () => (await import("/src/config/discovery.ts")).MAX_RADIUS_KM')
@@ -145,13 +146,15 @@ with sync_playwright() as p:
     assert page.locator('#all-places').get_attribute('aria-pressed') == 'true'
     assert page.locator('#widen-radius').is_disabled()
     assert page.locator('#map-center-crosshair').is_hidden()
+    settings(page)
     assert not page.locator('#radius-limit').is_hidden()
     assert page.locator('#place-list li:not([hidden])').count() == 5
     assert 'Toda la provincia' in page.locator('#results-status').inner_text()
     page.evaluate('__testMap.setView(__testMap.options.maxBounds.getNorthWest(),14,{animate:false})')
     assert page.locator('#place-list li:not([hidden])').count() == 5
-    page.locator('#language-select').select_option('en')
+    choose_language(page, 'en')
     assert 'whole province' in page.locator('#results-status').inner_text()
+    settings(page)
     radius.fill(str(maximum+1))
     radius.press('Enter')
     assert radius.get_attribute('aria-invalid') == 'true'
@@ -160,7 +163,7 @@ with sync_playwright() as p:
     assert radius.get_attribute('aria-invalid') is None
     assert page.locator('#all-places').get_attribute('aria-pressed') == 'false'
     assert page.locator('#place-list li:not([hidden])').count() == 0
-    page.locator('#all-places').click()
+    settings(page).locator('#all-places').click()
     assert radius.input_value() == str(maximum)
     fixtures = json.loads((Path(__file__).resolve().parents[1]/'src/data/places.json').read_text())
     for place in fixtures:
@@ -197,17 +200,19 @@ with sync_playwright() as p:
         page, complete = scenario(label,**config)
         assert page.evaluate('__geo.calls') == expected, label
         page.set_viewport_size({'width':360,'height':800})
-        page.locator('#language-select').select_option('en')
+        choose_language(page, 'en')
         settle(page)
         assert page.evaluate('__geo.calls') == expected, 'Resize/language must not start an entry request'
         if not expected:
             page.locator('#locate-me').click()
+            page.wait_for_function('__geo.calls === 1')
             assert page.evaluate('__geo.calls') == 1
         page.evaluate('__failLocation(1)')
         assert 'permission' in page.locator('#location-status').inner_text().lower()
         settle(page)
         assert page.evaluate('__geo.calls') == 1
         page.locator('#locate-me').click()
+        page.wait_for_function('__geo.calls === 2')
         assert page.evaluate('__geo.calls') == 2
         page.evaluate('__resolveLocation(-9.3289,-76.0274)')
         assert_center(page,-9.3289,-76.0274)
@@ -234,19 +239,20 @@ with sync_playwright() as p:
     complete()
 
     page, complete = scenario('pending selected place')
-    page.locator('#all-places').click()
+    settings(page).locator('#all-places').click()
     page.locator('#place-list button[data-place-id="sample-02"]').click()
     page.evaluate('__resolveLocation(-9.3289,-76.0274)')
     assert page.locator('#place-name').inner_text() == 'Catarata Gloriapata'
     assert not page.locator('#place-card').is_hidden()
     page.locator('#locate-me').click()
+    settle(page)
     assert page.evaluate('__geo.calls') == 1
     assert 'Cierra el lugar seleccionado' in page.locator('#location-status').inner_text()
     complete()
 
     page, complete = scenario('pending radius edit')
-    page.locator('#radius-km').fill('5')
-    page.locator('#radius-km').press('Enter')
+    settings(page).locator('#radius-km').fill('5')
+    settings(page).locator('#radius-km').press('Enter')
     page.evaluate('__resolveLocation(-9.3289,-76.0274)')
     assert page.locator('#radius-km').input_value() == '5'
     assert 'Conservamos tu exploración' in page.locator('#location-status').inner_text()
@@ -254,7 +260,7 @@ with sync_playwright() as p:
 
     page, complete = scenario('late permission after browsing',permission='held')
     assert page.evaluate('__geo.calls') == 0
-    page.locator('#all-places').click()
+    settings(page).locator('#all-places').click()
     page.evaluate('__resolvePermission("granted")')
     settle(page)
     assert page.evaluate('__geo.calls') == 0
@@ -263,7 +269,7 @@ with sync_playwright() as p:
     page, complete = scenario('denied storage',deny_storage=True)
     assert page.evaluate('__geo.calls') == 1
     page.evaluate('__failLocation(1)')
-    page.locator('#language-select').select_option('en')
+    choose_language(page, 'en')
     assert page.locator('#locate-me').inner_text() == 'Locate me'
     assert 'permission' in page.locator('#location-status').inner_text().lower()
     complete()
@@ -273,9 +279,26 @@ with sync_playwright() as p:
         assert page.locator('#locate-me').is_disabled()
         assert page.evaluate('__geo.calls') == 0 and page.evaluate('__geo.queries') == 0
         assert 'no está disponible' in page.locator('#location-status').inner_text()
-        page.locator('#all-places').click()
+        settings(page).locator('#all-places').click()
         assert page.locator('#place-list li:not([hidden])').count() == 5
         complete()
+
+    page, complete = scenario('manual retry paints explanation before requesting',permission='denied')
+    page.evaluate("document.querySelector('#locate-me').click();document.querySelector('#locate-me').click();")
+    settle(page)
+    assert page.evaluate('__geo.calls') == 1
+    assert page.evaluate('__geo.explanations[0].visible')
+    complete()
+
+    page, complete = scenario('manual request cancelled during explanation',permission='denied')
+    page.evaluate("""() => {
+      document.querySelector('#locate-me').click();
+      const radius=document.querySelector('#radius-km');
+      radius.value='5';radius.dispatchEvent(new Event('input',{bubbles:true}));
+    }""")
+    settle(page)
+    assert page.evaluate('__geo.calls') == 0
+    complete()
 
     browser.close()
     (evidence/'browser-results.json').write_text(json.dumps(reports,indent=2))

@@ -15,9 +15,10 @@ interface RadiusOptions {
   readonly root: HTMLElement;
   readonly text: Translator;
   readonly locale: () => Locale;
+  readonly onApplied: () => void;
 }
 
-export function bindRadiusDiscovery({ places, adapter, selection, root, text, locale }: RadiusOptions) {
+export function bindRadiusDiscovery({ places, adapter, selection, root, text, locale, onApplied }: RadiusOptions) {
   const form = root.querySelector<HTMLFormElement>('#radius-form')!;
   const input = root.querySelector<HTMLInputElement>('#radius-km')!;
   const widen = root.querySelector<HTMLButtonElement>('#widen-radius')!;
@@ -29,6 +30,7 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
   let radius = DEFAULT_RADIUS_KM;
   let categoryId: string | undefined;
   root.querySelector<HTMLFieldSetElement>('#map-category-filters')!.disabled = false;
+  root.querySelector<HTMLFieldSetElement>('#radius-controls')!.disabled = false;
 
   function render(): void {
     const provinceWide = !adapter || radius === MAX_RADIUS_KM;
@@ -73,6 +75,7 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
   function apply(): void {
     const candidate = input.valueAsNumber;
     if (!validRadius(candidate, MAX_RADIUS_KM)) {
+      root.querySelector<HTMLDetailsElement>('#map-options')!.open = true;
       error.textContent = text('radiusInvalid', { maximum: MAX_RADIUS_KM });
       input.setAttribute('aria-invalid', 'true');
       input.focus();
@@ -82,6 +85,7 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
     input.removeAttribute('aria-invalid');
     radius = candidate;
     render();
+    onApplied();
   }
 
   form.addEventListener('submit', (event) => { event.preventDefault(); apply(); }, { signal: controller.signal });
@@ -97,6 +101,7 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
     input.removeAttribute('aria-invalid');
     render();
     root.querySelector<HTMLDetailsElement>('.places-list')!.open = true;
+    onApplied();
   }, { signal: controller.signal });
   render();
   function refreshLanguage(): void {
