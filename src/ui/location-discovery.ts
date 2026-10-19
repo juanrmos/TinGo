@@ -37,7 +37,6 @@ export function bindLocationDiscovery({ root, adapter, hasSelection, text }: Loc
 
   const location = createLocationController({
     source, contains: provinceRegion.contains, hasSelection,
-    eligibleMobile: () => window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 768,
     // Two animation frames allow the already-rendered explanation to paint before prompting.
     afterExplanation: () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
     onCenter: (point) => adapter.setCenter(point),

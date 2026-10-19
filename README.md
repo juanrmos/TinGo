@@ -10,6 +10,10 @@ A local Astro/Leaflet discovery map is implemented with the three owner-supplied
 
 Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/province-coverage-directions.md).
 
+The latest owner revision requests location automatically on discovery entry on all
+devices, retaining fallback browsing and explicit Locate. See the
+[automatic entry update](docs/automatic-entry-location.md) for scope and verification.
+
 Public OSMF tiles are local-development-only. Production hosting, launch and a production tile provider remain outside the current authorization. Earlier specification and INC-11 planning documents retain historical proposal states; later authorizations and the handoff record govern the implemented local slice.
 
 ## Specification

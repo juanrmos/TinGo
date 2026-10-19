@@ -11,7 +11,6 @@ export interface LocationSource {
 }
 interface LocationOptions {
   readonly source: LocationSource;
-  readonly eligibleMobile: () => boolean;
   readonly contains: (point: Coordinates) => boolean;
   readonly hasSelection: () => boolean;
   readonly afterExplanation: () => Promise<void>;
@@ -67,17 +66,16 @@ export function createLocationController(options: LocationOptions) {
     if (!alive || entryStarted) return;
     entryStarted = true;
     if (!options.source.available) { show('unsupported'); return; }
-    if (!options.eligibleMobile() || denied || options.hasSelection() || interacted) return;
+    if (denied || options.hasSelection() || interacted) return;
     const entryIntent = intent;
     let permission: PermissionState | 'unknown';
     try { permission = await options.source.permission(); }
     catch { permission = 'unknown'; }
     if (!alive || entryIntent !== intent || interacted || options.hasSelection()) return;
     if (permission === 'denied') { denied = true; show('denied'); return; }
-    if (permission !== 'prompt' && permission !== 'granted') return;
     await options.afterExplanation();
     if (alive && entryIntent === intent && !interacted && !denied &&
-        options.eligibleMobile() && !options.hasSelection()) request();
+        !options.hasSelection()) request();
   }
 
   return {

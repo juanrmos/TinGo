@@ -110,11 +110,10 @@ with sync_playwright() as p:
 
         return page, complete
 
-    page, complete = scenario('desktop explicit success',width=1440,coarse=False)
-    assert page.evaluate('__geo.calls') == 0 and page.evaluate('__geo.queries') == 0
-    page.locator('#locate-me').click()
+    page, complete = scenario('desktop automatic success',width=1440,coarse=False)
+    assert page.evaluate('__geo.calls') == 1 and page.evaluate('__geo.queries') == 1
     assert page.locator('#locate-me').get_attribute('aria-disabled') == 'true'
-    assert page.evaluate('document.activeElement.id') == 'locate-me'
+    page.locator('#locate-me').focus()
     page.locator('#locate-me').press('Enter')
     assert page.evaluate('__geo.calls') == 1
     page.evaluate('__resolveLocation(-9.3289,-76.0274)')
@@ -125,6 +124,14 @@ with sync_playwright() as p:
     page.locator('#language-select').select_option('en')
     assert 'Showing your area' in page.locator('#location-status').inner_text()
     assert page.locator('#locate-me').inner_text() == 'Locate me'
+    # Nearby results follow the successful location, and directions use the device origin.
+    page.locator('#radius-km').fill('1')
+    page.locator('#radius-km').press('Enter')
+    assert page.locator('#place-list li:not([hidden])').count() == 1
+    page.locator('#places-summary').click()
+    page.locator('#place-list button[data-place-id="sample-01"]').click()
+    parameters = parse_qs(urlparse(page.locator('#get-directions').get_attribute('href')).query)
+    assert parameters['dir_action'] == ['navigate'] and 'origin' not in parameters
     page.screenshot(path=str(evidence/'desktop-located.png'))
     complete()
 
@@ -166,7 +173,7 @@ with sync_playwright() as p:
         assert link.get_attribute('target') == '_blank'
         assert 'noopener' in link.get_attribute('rel')
         assert 'current location' in page.locator('#directions-origin-help').inner_text()
-        assert page.evaluate('__geo.calls') == 0
+        assert page.evaluate('__geo.calls') == 1
         page.locator('#close-place').click()
     page.screenshot(path=str(evidence/'province-maximum.png'))
     complete()
@@ -182,10 +189,10 @@ with sync_playwright() as p:
     complete()
 
     for label, config, expected in [
-        ('mobile prompt',{},1),('767 coarse',{'width':767},1),('768 coarse',{'width':768},0),
-        ('tablet coarse',{'width':1024},0),('small fine pointer',{'coarse':False},0),
-        ('permission denied',{'permission':'denied'},0),('permission unknown',{'permission':'unknown'},0),
-        ('permission missing',{'permission':'missing'},0),('permission rejected',{'permission':'reject'},0)
+        ('mobile prompt',{},1),('767 coarse',{'width':767},1),('768 coarse',{'width':768},1),
+        ('tablet coarse',{'width':1024},1),('small fine pointer',{'coarse':False},1),
+        ('permission denied',{'permission':'denied'},0),('permission unknown',{'permission':'unknown'},1),
+        ('permission missing',{'permission':'missing'},1),('permission rejected',{'permission':'reject'},1)
     ]:
         page, complete = scenario(label,**config)
         assert page.evaluate('__geo.calls') == expected, label
@@ -209,7 +216,6 @@ with sync_playwright() as p:
     for code, message in [(2,'No se pudo obtener'),(3,'tardó demasiado')]:
         page, complete = scenario('position error '+str(code),width=1440,coarse=False)
         before = center(page)
-        page.locator('#locate-me').click()
         page.evaluate('__failLocation('+str(code)+')')
         assert center(page) == before
         assert message in page.locator('#location-status').inner_text()

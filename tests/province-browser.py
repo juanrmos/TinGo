@@ -21,7 +21,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={'width': width, 'height': height}, locale='es-PE', has_touch=width < 768)
         page.add_init_script('''
           window.__locationCalls = 0;
-          Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'unknown'})}});
+          Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'denied'})}});
           Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){window.__locationCalls++;},watchPosition(){throw Error('Unexpected tracking');}}});
         ''')
         errors = []

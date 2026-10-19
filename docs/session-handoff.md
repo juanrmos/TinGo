@@ -4,6 +4,50 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
+## Latest revision: automatic entry location
+
+The owner requested fetching develop and creating a new branch before adjusting entry
+location. Fetched origin/develop, confirmed PR #21 merged at 7f7c981, fast-forwarded
+local develop and created feature/automatic-entry-location from that commit.
+The pre-existing local handoff edits below were preserved through a temporary stash
+and restored successfully. Earlier checkpoint branch/PR statements below are historical.
+
+The owner now requests automatic location on discovery entry on all devices, then
+nearby places and directions from the device's current position. See
+[revised scope and verification](automatic-entry-location.md), which supersedes the
+earlier mobile-only policy. The owner manually confirmed the behavior and authorized
+commit/push on 2026-10-19; no merge was requested for this revision. Directions origin
+was clarified and accepted: Google Maps uses the current device location independently
+of the entry coordinates acquired by TinGO. Verify Git state for the final revision
+commit/push checkpoint. Performance evidence remains the next planned task.
+
+Revision checks passed: types, 35 unit tests, build/cache integration, 21 mocked
+geolocation/UI scenarios and mobile/desktop viewport regression, with no external
+browser requests or page errors. Development server started on port 4337.
+
+## Session stop and repository checkpoint
+
+The owner requested saving progress before continuing in another session. No further
+feature implementation was started after this request.
+
+- Current branch: `feature/discovery-geolocation`, tracking
+  `origin/feature/discovery-geolocation`.
+- Latest implementation commit: `287da5a` —
+  `feat(discovery): add geolocation and province-wide coverage`.
+- Commit and push completed successfully. Local HEAD and the remote-tracking branch
+  both resolved to `287da5a699cc31dbe7784062f987f68c41ae11c6`.
+- Working tree was clean after the implementation push. This handoff update is saved
+  locally afterward; it has not been committed or pushed by this save request.
+- No PR creation or merge was performed for this branch. Do not assume it is already
+  on develop; verify remote state at the start of the next session.
+- The owner confirmed the implementation works and then approved the 15 km default.
+
+Delivered in this checkpoint: one-shot geolocation and explicit Locate, bounded
+recentering and outside-province fallback, protection against late location results,
+15 km initial radius, whole-province maximum coverage, and Google Maps directions
+from the current device location when available. Localized feedback, unit/browser
+regressions and implementation documentation accompany these changes.
+
 ## Completed and merged
 
 - `develop` and the last fetched `origin/develop`: `1bf962a` (PR #20).
@@ -78,10 +122,11 @@ The owner prefers Spanish conversation; project source, documentation and commit
 
 ## Resume next
 
-1. Current local increment: one-shot geolocation on feature/discovery-geolocation, authorized
+1. Delivered increment: one-shot geolocation on feature/discovery-geolocation, authorized
    by the owner's instruction to continue the pending implementation order. See
    [scope](geolocation-plan.md) and [review/evidence](geolocation-review.md).
-   Owner confirmed the behavior, approved the 15 km default, and requested commit/push.
+   Owner confirmed the behavior, approved the 15 km default, and requested commit/push;
+   both completed at `287da5a`.
    License/terms investigation remains deferred.
 2. Dataset currency and publisher/terms verification remain pending; lineage is documented.
 3. Current checks: type checking, 35 unit tests, build/cache integration, provider-free viewport
@@ -97,13 +142,51 @@ The owner prefers Spanish conversation; project source, documentation and commit
 6. Proper place names and marker coordinates stay unchanged. The Honolulu heading/name difference
    remains pending owner confirmation. No invented places, arrivals, photos, contacts or results.
 
-Next checkpoint: commit and push the approved geolocation, provincial maximum scope,
-15 km default and current-location directions. Then execute
-the proposed QR-004/005 performance evidence with separate 30/100/200 test datasets,
-and expand category/content discovery (FR-009 / INC-18) when owner-supplied categories
-are available. Public place pages and stable share URLs (FR-017/018, INC-14/26/27/28)
-require their delivery/URL contract and complete real content first. Earlier task-table
-dependencies describe the broader production plan, not completion of every task by this slice.
+Continue in this order after checking the repository state:
+
+1. Prepare the proposed QR-004/005 performance evidence using separate, clearly labeled
+   synthetic datasets of 30, 100 and 200 records. Read
+   [quality budgets and measurement requirements](quality-and-risks.md) first; report
+   each size independently, including timings, payload and limitations. Functional
+   checks already passed, but performance budgets and ISO/IEC 25010:2023 quality
+   attributes have not been demonstrated by those checks. Keep synthetic data out of
+   publishable content and do not automate live tile traffic.
+2. Expand category/content discovery (FR-009 / INC-18) when owner-supplied categories
+   and representative content are available. Do not invent tourism records or categories.
+3. Implement public place pages and stable share URLs (FR-017/018,
+   INC-14/26/27/28) after defining their delivery/URL contract and obtaining complete
+   real content. Public place pages must not start discovery geolocation; direct links
+   must preserve selected-place and locale behavior.
+
+Keep dataset license/currency verification deferred as instructed. Production tile
+provider, hosting/launch, real-device/Safari checks, screen-reader review and the
+Honolulu name discrepancy remain open; they are not completed by this checkpoint.
+Earlier task-table dependencies describe the broader production plan, not completion
+of every task by this slice.
+
+## Starting another session
+
+1. Read AGENTS.md, this handoff, [requirements](requirements.md),
+   [geolocation review](geolocation-review.md) and
+   [coverage/directions update](province-coverage-directions.md).
+2. Inspect `git status --short --branch` and the current commit before making changes.
+   Preserve any pending handoff edits. Fetch remote state when resuming Git integration;
+   do not overwrite work or assume a PR was merged. A later merge/new branch needs the
+   owner's direction; the prior push request was fulfilled.
+3. If local verification is needed, use the existing dependencies and wrapper:
+   `node scripts/astro.mjs dev --host 127.0.0.1 --port 4337`.
+   Check whether that server is already running before starting another. The session's
+   server was at `http://127.0.0.1:4337/`; it may not survive into a new session.
+4. Automated browser checks must use `?tiles=off` and mocked geolocation. Existing
+   scripts: `tests/province-browser.py` and `tests/geolocation-browser.py`, each accepting
+   `--origin http://127.0.0.1:4337`. Evidence remains in ignored `.cache/`; no downloads
+   or new packages are needed for the existing checks.
+
+Latest verified results: `npm.cmd run check`; `npm.cmd test` (35 passing);
+`npm.cmd run test:dev-build` (one passing integration test, including production build);
+province browser checks at 360 × 800 and 1440 × 900; and 21 mocked geolocation/UI
+scenarios. Browser checks made zero external requests and reported no page errors.
+These checks were executed during this session; rerun as appropriate after new changes.
 
 ## Working constraints
 
