@@ -1,12 +1,14 @@
 import type { Place } from '../domain/places';
 import { createSelection } from '../domain/selection';
 import { directionsUrl } from '../domain/directions';
+import type { Translator } from '../i18n/messages';
 
 interface SelectionOptions {
   readonly places: readonly Place[];
   readonly list: HTMLElement;
   readonly card: HTMLElement;
   readonly onSelectionChange: (id: string | null) => void;
+  readonly text: Translator;
 }
 
 export function bindPlaceSelection(options: SelectionOptions) {
@@ -23,7 +25,7 @@ export function bindPlaceSelection(options: SelectionOptions) {
     returnFocus = trigger;
     heading!.textContent = place.name;
     directions!.href = directionsUrl(place);
-    directions!.setAttribute('aria-label', `Get directions to ${place.name} in Google Maps (opens a new tab)`);
+    directions!.setAttribute('aria-label', options.text('directionsLabel', { name: place.name }));
     options.card.dataset.placeId = place.id;
     options.card.hidden = false;
     options.list.querySelectorAll<HTMLButtonElement>('button[data-place-id]').forEach((button) => {
@@ -72,5 +74,10 @@ export function bindPlaceSelection(options: SelectionOptions) {
     if (event.key === 'Escape' && selection.current()) { event.preventDefault(); close(); }
   }, { signal: controller.signal });
 
-  return { select, current: selection.current, clear: () => close(false), destroy: () => controller.abort() };
+  function refreshLanguage(): void {
+    const place = selection.current();
+    if (place) directions!.setAttribute('aria-label', options.text('directionsLabel', { name: place.name }));
+  }
+
+  return { select, current: selection.current, clear: () => close(false), refreshLanguage, destroy: () => controller.abort() };
 }

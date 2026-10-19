@@ -11,6 +11,8 @@ h1 { margin: 3px 0; font-size: 1rem; }
 .map-heading p { font-size: .8rem; line-height: 1.4; margin: 8px 0; }
 fieldset { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
 label { font-size: .9rem; font-weight: 600; }
+.language-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.language-control select { min-height: 44px; min-width: 120px; padding: 8px; font: inherit; color: inherit; background: #fff; border: 1px solid #879d8c; border-radius: 7px; }
 .radius-input-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .radius-input-row input { width: 78px; min-height: 44px; padding: 8px; font: inherit; border: 1px solid #879d8c; border-radius: 7px; }
 .radius-input-row button { flex: 1; }

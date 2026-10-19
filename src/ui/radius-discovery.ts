@@ -3,15 +3,17 @@ import { validRadius, withinRadius } from '../domain/radius';
 import type { Place } from '../domain/places';
 import type { MapAdapter } from '../map/map-adapter';
 import type { bindPlaceSelection } from './place-selection';
+import type { Translator } from '../i18n/messages';
 
 interface RadiusOptions {
   readonly places: readonly Place[];
   readonly adapter: MapAdapter | undefined;
   readonly selection: ReturnType<typeof bindPlaceSelection>;
   readonly root: HTMLElement;
+  readonly text: Translator;
 }
 
-export function bindRadiusDiscovery({ places, adapter, selection, root }: RadiusOptions) {
+export function bindRadiusDiscovery({ places, adapter, selection, root, text }: RadiusOptions) {
   const form = root.querySelector<HTMLFormElement>('#radius-form')!;
   const input = root.querySelector<HTMLInputElement>('#radius-km')!;
   const widen = root.querySelector<HTMLButtonElement>('#widen-radius')!;
@@ -34,14 +36,12 @@ export function bindRadiusDiscovery({ places, adapter, selection, root }: Radius
     adapter?.setVisiblePlaces(ids);
     adapter?.setRadius(showAll ? null : radius);
     all.setAttribute('aria-pressed', String(showAll));
-    summary.textContent = `Places (${visible.length})`;
-    const count = `${visible.length} ${visible.length === 1 ? 'place' : 'places'}`;
-    const recovery = radius >= PROVISIONAL_MAX_RADIUS_KM ?
-      'Provisional limit reached. Choose All places to explore more.' :
-      'Widen the radius or choose All places to explore more.';
-    results.textContent = showAll ? `All places: ${count} in this sample catalog.` :
-      visible.length === 0 ? `No places within this radius in this sample catalog. ${recovery}` :
-      `${count} within ${radius} km of the map center. ${recovery}`;
+    summary.textContent = text('placesCount', { count: visible.length });
+    const countText = text(visible.length === 1 ? 'countOne' : 'countOther', { count: visible.length });
+    const recovery = text(radius >= PROVISIONAL_MAX_RADIUS_KM ? 'recoveryLimit' : 'recoveryWiden');
+    results.textContent = showAll ? text('resultsAll', { countText }) :
+      visible.length === 0 ? text('resultsEmpty', { recovery }) :
+      text('resultsNearby', { countText, radius, recovery });
     root.querySelector<HTMLElement>('#radius-limit')!.hidden = radius < PROVISIONAL_MAX_RADIUS_KM;
     widen.disabled = !adapter || radius >= PROVISIONAL_MAX_RADIUS_KM;
     form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((element) => { element.disabled = !adapter; });
@@ -51,7 +51,7 @@ export function bindRadiusDiscovery({ places, adapter, selection, root }: Radius
   function apply(): void {
     const candidate = input.valueAsNumber;
     if (!validRadius(candidate, PROVISIONAL_MAX_RADIUS_KM)) {
-      error.textContent = `Enter a radius greater than 0 and at most ${PROVISIONAL_MAX_RADIUS_KM} km.`;
+      error.textContent = text('radiusInvalid', { maximum: PROVISIONAL_MAX_RADIUS_KM });
       input.setAttribute('aria-invalid', 'true');
       input.focus();
       return;
@@ -76,5 +76,9 @@ export function bindRadiusDiscovery({ places, adapter, selection, root }: Radius
     root.querySelector<HTMLDetailsElement>('.places-list')!.open = true;
   }, { signal: controller.signal });
   render();
-  return { refresh: render, destroy: () => controller.abort() };
+  function refreshLanguage(): void {
+    render();
+    if (input.getAttribute('aria-invalid') === 'true') error.textContent = text('radiusInvalid', { maximum: PROVISIONAL_MAX_RADIUS_KM });
+  }
+  return { refresh: render, refreshLanguage, destroy: () => controller.abort() };
 }
