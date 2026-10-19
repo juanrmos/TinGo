@@ -109,6 +109,9 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
       }
     },
     getCenter: center,
+    setCenter(point) {
+      map.setView([point.latitude, point.longitude], map.getZoom(), { animate: false });
+    },
     setVisiblePlaces(ids) {
       const visible = new Set(ids);
       for (const [id, marker] of markers) {

@@ -19,6 +19,11 @@ with sync_playwright() as p:
     results = []
     for width, height in [(360, 800), (1440, 900)]:
         page = browser.new_page(viewport={'width': width, 'height': height}, locale='es-PE', has_touch=width < 768)
+        page.add_init_script('''
+          window.__locationCalls = 0;
+          Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'unknown'})}});
+          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){window.__locationCalls++;},watchPosition(){throw Error('Unexpected tracking');}}});
+        ''')
         errors = []
         external = []
         requested_tiles = []
@@ -50,7 +55,8 @@ with sync_playwright() as p:
         assert math.isclose(state['center']['lat'], -9.29532, abs_tol=1e-10), state
         assert math.isclose(state['center']['lng'], -75.99574, abs_tol=1e-10), state
         assert state['zoom'] == 14 and state['maximum'] == 19, state
-        assert page.locator('#results-status').inner_text().startswith('No hay lugares'), page.locator('#results-status').inner_text()
+        assert page.locator('#radius-km').input_value() == '15'
+        assert page.locator('#place-list li:not([hidden])').count() == 2
         assert page.locator('.province-mask, .province-outline, .leaflet-province-mask-pane').count() == 0
         page.locator('#all-places').click()
         assert page.locator('#place-list li:not([hidden])').count() == 3
@@ -180,6 +186,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(evidence / f'province-{width}.png'), full_page=True)
         assert not errors, errors
         assert not external, external
+        assert page.evaluate('window.__locationCalls') == 0
         results.append({'viewport': [width,height], 'initial': state, 'mock_tile_requests': len(requested_tiles), 'external_requests': external, 'errors': errors})
         page.close()
     browser.close()

@@ -1,9 +1,9 @@
 ---
 import source from '../config/tile-source.json';
 import { places } from '../domain/places';
-import { DEFAULT_RADIUS_KM, PROVISIONAL_MAX_RADIUS_KM } from '../config/discovery';
+import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../config/discovery';
 import { message, type MessageKey } from '../i18n/messages';
-const text = (key: MessageKey) => message('es', key, { maximum: PROVISIONAL_MAX_RADIUS_KM });
+const text = (key: MessageKey) => message('es', key, { maximum: MAX_RADIUS_KM });
 ---
 <!doctype html>
 <html lang="es">
@@ -32,10 +32,14 @@ const text = (key: MessageKey) => message('es', key, { maximum: PROVISIONAL_MAX_
         </div>
         <fieldset id="discovery-controls" disabled>
           <legend class="sr-only" data-i18n="controls">{text('controls')}</legend>
+          <div class="location-control">
+            <button id="locate-me" type="button" aria-describedby="location-help" disabled data-i18n="locate">{text('locate')}</button>
+            <p id="location-help" data-i18n="locationHelp">{text('locationHelp')}</p>
+          </div>
           <form id="radius-form" novalidate>
             <label for="radius-km" data-i18n="radiusLabel">{text('radiusLabel')}</label>
             <div class="radius-input-row">
-              <input id="radius-km" type="number" min="0" max={PROVISIONAL_MAX_RADIUS_KM} step="any" value={DEFAULT_RADIUS_KM} required aria-describedby="radius-help radius-error" />
+              <input id="radius-km" type="number" min="0" max={MAX_RADIUS_KM} step="any" value={DEFAULT_RADIUS_KM} required aria-describedby="radius-help radius-error" />
               <button type="submit" data-i18n="applyRadius">{text('applyRadius')}</button>
             </div>
           </form>
@@ -61,12 +65,14 @@ const text = (key: MessageKey) => message('es', key, { maximum: PROVISIONAL_MAX_
         </details>
       </header>
       <div class="bottom-stack">
+        <p id="location-status" class="map-status" role="status" aria-atomic="true"></p>
         <p id="map-status" class="map-status" role="status">{text('mapLoading')}</p>
         <section id="place-card" class="place-card" aria-labelledby="place-name" hidden>
           <h2 id="place-name" tabindex="-1"></h2>
           <p data-i18n="markerNotice">{text('markerNotice')}</p>
+          <p id="directions-origin-help" data-i18n="directionsOrigin">{text('directionsOrigin')}</p>
           <div class="card-actions">
-            <a id="get-directions" target="_blank" rel="noopener noreferrer" data-i18n="directions">{text('directions')}</a>
+            <a id="get-directions" target="_blank" rel="noopener noreferrer" aria-describedby="directions-origin-help" data-i18n="directions">{text('directions')}</a>
             <button id="close-place" type="button" data-i18n="close">{text('close')}</button>
           </div>
         </section>

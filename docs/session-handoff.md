@@ -6,7 +6,10 @@ The owner prefers Spanish conversation; project source, documentation and commit
 
 ## Completed and merged
 
-- `develop` and the last fetched `origin/develop`: `727e751` (PR #16).
+- `develop` and the last fetched `origin/develop`: `1bf962a` (PR #20).
+- Provincial discovery and bounded viewport: `1a523a3`, merged in PR #20 (`1bf962a`).
+  The boundary branch was pushed at the owner's request, then develop was fetched/fast-forwarded
+  and feature/discovery-geolocation was created from it at the owner's request.
 - First discovery map slice: checkpoints A/B/C; merged in PR #14 (`c77e7e8`).
   Full-screen Astro/Leaflet map, three unchanged owner-supplied markers, accessible list,
   selection card, encoded Google Maps directions, focus return, radius filtering and error states.
@@ -15,7 +18,7 @@ The owner prefers Spanish conversation; project source, documentation and commit
 - Development/build cache fix: `6e45143`, merged in PR #16 (`727e751`).
   Astro/Vite caches are separated by command under ignored `.cache/`.
   Regression test checks the same live Leaflet dependency URL before and after a build.
-- Last executed checks passed: `npm.cmd run check`, `npm.cmd test` (19 tests),
+- End-of-2026-10-18 checks passed: `npm.cmd run check`, `npm.cmd test` (19 tests),
   `npm.cmd run test:dev-build` (1 integration test, including a build), and `npm.cmd run build`.
   The owner also confirmed the manual dev/build/reload check passed.
 - Retained stack: Node.js 24.15.0; Astro 5.16.6; TypeScript 5.9.3; Leaflet 1.9.4.
@@ -42,8 +45,15 @@ The owner prefers Spanish conversation; project source, documentation and commit
   camera centers inside the frame are allowed. Resize recalculates limits in both directions.
   No whole-world download, prefetch or offscreen buffer. Net performance remains to be measured;
   simpler browser processing can trade off against additional neighboring tile requests.
-  Final Rmax remains undecided.
-- Radius remains 1 km by default, with a single provisional 20 km maximum: not decided, D-01.
+  The subsequent owner radius decision is recorded below.
+- Latest owner scope: maximum discovery is the whole approved province for now, superseding
+  the 20 km ceiling. The owner-adjusted default is 15 km; the geometry-derived finite control ceiling is
+  currently 174 km and selects all provincial places without a radius circle. All places
+  uses the same mode. Smaller radii restore nearby filtering; map bounds are unchanged.
+- Get directions now requests current-device-location navigation in Google Maps, with
+  dir_action=navigate and no explicit origin. Never use the TinGO camera/fallback as origin.
+  Google Maps handles its own permission/starting-point fallback. See
+  [coverage/directions update](province-coverage-directions.md).
 
 ## Boundary source inspected read-only
 
@@ -68,26 +78,27 @@ The owner prefers Spanish conversation; project source, documentation and commit
 
 ## Resume next
 
-1. Owner manual review of the provincial implementation and bounded zoom is complete;
-   the owner approved the result and requested a local commit on 2026-10-19.
-   License/terms investigation remains deferred. No push or merge is authorized.
+1. Current local increment: one-shot geolocation on feature/discovery-geolocation, authorized
+   by the owner's instruction to continue the pending implementation order. See
+   [scope](geolocation-plan.md) and [review/evidence](geolocation-review.md).
+   Owner confirmed the behavior, approved the 15 km default, and requested commit/push.
+   License/terms investigation remains deferred.
 2. Dataset currency and publisher/terms verification remain pending; lineage is documented.
-3. Current local checks: type checking, 22 unit tests, build and provider-free browser checks
-   passed on mobile and desktop. Boundary closure, non-adjacent self-intersections, zero-length
-   edges and center/sample inclusion were checked. Browser checks confirm continuous rectangular
-   background coverage, visible neighbors and rectangular viewport containment, including
-   zoom at all four corners, intermediate drag/pinch frames and rotation. No simplification.
-4. Agree the geolocation implementation scope and unresolved outside-region behavior before coding.
-   FR-002/D-10 requires one-shot location, device/permission rules, session-only denial memory,
-   no visitor-coordinate persistence or transmission to TinGO, and protection against late results.
-5. D-01 is only partly resolved; D-03/final production tile source remains open.
+3. Current checks: type checking, 35 unit tests, build/cache integration, provider-free viewport
+   regression and 21 mocked geolocation/coverage/directions UI scenarios passed. Rectangular zoom/drag/pinch/rotation
+   behavior is preserved; no real visitor location or live tiles were used for automated checks.
+4. Geolocation implements FR-002/D-10 for this discovery page: one-shot location, device/permission
+   rules, session-only denial memory, neutral outside-region fallback to Tingo Maria, no location
+   persistence/server transmission, and protection against late results. Real-device/Safari,
+   screen-reader and future public-place-page/shared-link integration remain unverified.
+5. D-01's current maximum scope is approved as the whole province; source terms/currency
+   and future usability refinements remain pending. D-03/final production tile source is open.
    Public OSMF tiles are local-development-only. No hosting or production launch is authorized.
 6. Proper place names and marker coordinates stay unchanged. The Honolulu heading/name difference
    remains pending owner confirmation. No invented places, arrivals, photos, contacts or results.
 
-Recommended next scoped increment: FR-002 / INC-16 geolocation, based on the implemented
-locale and geography foundation. Confirm its exact implementation scope before starting;
-this handoff does not authorize it. Then resolve final Rmax/control steps (D-01), execute
+Next checkpoint: commit and push the approved geolocation, provincial maximum scope,
+15 km default and current-location directions. Then execute
 the proposed QR-004/005 performance evidence with separate 30/100/200 test datasets,
 and expand category/content discovery (FR-009 / INC-18) when owner-supplied categories
 are available. Public place pages and stable share URLs (FR-017/018, INC-14/26/27/28)

@@ -24,7 +24,7 @@ test('unknown selection preserves current record, and closing clears it', () => 
   assert.equal(selection.current(), null);
 });
 
-test('directions URLs encode every unchanged marker and supply no origin or arrival claims', () => {
+test('directions navigate from the current Google Maps device location to each unchanged marker', () => {
   for (const place of places) {
     const urlText = directionsUrl(place);
     const url = new URL(urlText);
@@ -32,8 +32,10 @@ test('directions URLs encode every unchanged marker and supply no origin or arri
     assert.equal(url.pathname, '/maps/dir/');
     assert.equal(url.searchParams.get('api'), '1');
     assert.equal(url.searchParams.get('destination'), `${place.latitude},${place.longitude}`);
+    assert.equal(url.searchParams.get('dir_action'), 'navigate');
+    assert.equal(url.searchParams.has('origin'), false);
     assert.match(urlText, /%2C/);
-    assert.deepEqual([...url.searchParams.keys()].sort(), ['api', 'destination']);
+    assert.deepEqual([...url.searchParams.keys()].sort(), ['api', 'destination', 'dir_action']);
   }
 });
 
