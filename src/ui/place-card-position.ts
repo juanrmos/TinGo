@@ -43,7 +43,7 @@ export function bindPlaceCardPosition(root: HTMLElement, card: HTMLElement, anch
     frame = 0;
     if (card.hidden) return;
     const bounds = root.getBoundingClientRect();
-    const obstacles = [...root.querySelectorAll<HTMLElement>('.map-heading, #map-category-filters, .map-status, .map-attribution, .leaflet-control-zoom')]
+    const obstacles = [...root.querySelectorAll<HTMLElement>('.map-heading, #map-category-filters, .bottom-stack, .map-attribution, .leaflet-control-zoom')]
       .filter((element) => element.getClientRects().length > 0)
       .map((element) => {
         const r = element.getBoundingClientRect();
@@ -58,6 +58,6 @@ export function bindPlaceCardPosition(root: HTMLElement, card: HTMLElement, anch
   }
   function refresh(): void { if (!frame) frame = requestAnimationFrame(place); }
   const observer = new ResizeObserver(refresh);
-  for (const element of [card, root, ...root.querySelectorAll('.map-heading, #map-category-filters')]) observer.observe(element);
+  for (const element of [card, root, ...root.querySelectorAll('.map-heading, #map-category-filters, .bottom-stack')]) observer.observe(element);
   return { refresh, destroy() { observer.disconnect(); cancelAnimationFrame(frame); } };
 }

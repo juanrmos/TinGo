@@ -60,6 +60,7 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
           </div>
         </details>
         <p id="catalog-status" role="status">{text('catalogLoading')}</p>
+        <p id="connection-status" role="status"></p>
         <button id="retry-catalog" type="button" data-i18n="retryCatalog" hidden>{text('retryCatalog')}</button>
         <p id="results-status" role="status"></p>
         <details class="places-list">
@@ -90,6 +91,7 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
       </dialog>
       <div class="bottom-stack">
         <p id="map-status" class="map-status" role="status">{text('mapLoading')}</p>
+        <button id="retry-tiles" type="button" data-i18n="retryTiles" hidden>{text('retryTiles')}</button>
       </div>
         <section id="place-card" class="place-card" aria-labelledby="place-name" hidden>
           <div class="place-card-content">

@@ -116,5 +116,17 @@
   "contactCopyLabel": "Copy {channel} number: {number}",
   "contactNumberLabel": "{channel} number: {number}",
   "contactCopied": "Number copied.",
-  "contactCopyFallback": "You can select and copy this number."
+  "contactCopyFallback": "You can select and copy this number.",
+  "photoUnavailable": "The photograph could not load. Place information remains available.",
+  "photoLoading": "Loading the photograph…",
+  "retryPhoto": "Retry photograph",
+  "detailRecovery": "Place details loading",
+  "detailLoading": "Loading place details. You can cancel and keep exploring.",
+  "detailUnavailable": "We could not load the requested place details. Your map and previously opened content are preserved.",
+  "retryDetails": "Retry place details",
+  "cancelDetails": "Cancel loading",
+  "dismissDetails": "Keep exploring",
+  "retryTiles": "Retry basemap",
+  "connectionOffline": "Your browser reports no connection. You can use loaded content; other resources may fail.",
+  "connectionRestored": "Your browser reports a connection again. You can retry resources that did not load."
 }

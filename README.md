@@ -16,6 +16,11 @@ Configured public phone/WhatsApp contacts now appear in map cards and static
 place details, with selectable numbers, copy buttons and manual-copy recovery.
 Only sourced channels are configured; see the [contacts review](docs/contacts-review.md).
 
+Catalog, photo, detail and basemap failures now recover independently, preserving
+loaded content and map context with explicit retries and bounded waits. Connection
+indicators are advisory; this does not provide offline downloads or persistent
+caching. See the [recovery review](docs/recovery-review.md).
+
 Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/province-coverage-directions.md).
 
 Discovery explains live location before automatic entry on all devices. Public

@@ -50,6 +50,8 @@ button:disabled { opacity: .6; cursor: default; }
 .bottom-stack { position: absolute; z-index: 600; bottom: 40px; left: 16px; right: 16px; display: grid; gap: 8px; pointer-events: none; }
 .map-status { margin: 0; padding: 9px 14px; border-radius: 8px; background: #fff; font-size: .85rem; }
 .map-status:empty { display: none; }
+#connection-status:empty { display: none; }
+#retry-tiles { pointer-events: auto; justify-self: start; }
 .map-attribution { position: absolute; z-index: 700; bottom: 0; right: 0; max-width: 100%; padding: 5px 9px; background: #fff; font-size: 12px; line-height: 1.5; }
 .map-attribution a { color: #174a37; }
 .leaflet-top.leaflet-left { left: auto; right: 6px; }
@@ -119,6 +121,7 @@ dialog li button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid #a7470c; outline-offset: 4px; }
 @media (min-width: 1024px) { .map-heading { left: 24px; top: 24px; padding: 18px 24px; } .bottom-stack { left: auto; right: 24px; width: 380px; bottom: 48px; } }
 @media (max-width: 1023px) {
+  main:has(#retry-tiles:not([hidden])) .place-card { max-height: max(140px, calc(100dvh - 480px)); }
   .map-category-filters { left: 16px; top: auto; bottom: 130px; max-width: calc(100% - 32px); }
   .has-selection .map-category-filters { bottom: calc(45dvh + 56px); }
   .map-heading { max-height: 44dvh; }

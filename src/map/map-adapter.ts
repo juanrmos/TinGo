@@ -11,6 +11,7 @@ export interface MapAdapter {
   setVisiblePlaces(ids: readonly string[]): void;
   setRadius(radiusKm: number | null, origin: Coordinates | null): void;
   setUserLocation(fix: LocationFix | null, fresh: boolean, label: string): void;
+  retryTiles(): void;
   destroy(): void;
 }
 

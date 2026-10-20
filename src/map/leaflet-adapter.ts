@@ -4,6 +4,7 @@ import { DISCOVERY_CENTER, INITIAL_ZOOM } from '../config/discovery';
 import { provinceRegion } from '../domain/region';
 import { bindBoundedPinch, minimumViewportZoom } from './bounded-pinch';
 import { categoryIcon } from '../ui/place-presentation';
+import { RESOURCE_TIMEOUT_MS } from '../config/recovery';
 
 export function createLeafletMap(container: HTMLElement, options: MapOptions): MapAdapter {
   const { south, west, north, east } = provinceRegion.bounds;
@@ -114,10 +115,22 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
   });
   layoutLabels();
 
+  let tiles: L.TileLayer | undefined;
+  let alive = true;
+  let retryAllowed = false;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  const failedTiles = new Set<HTMLElement>();
+  const tileState = (state: 'loading' | 'ready' | 'error' | 'disabled') => {
+    if (alive) options.onTileState(state);
+  };
+  const beginTileLoad = () => {
+    clearTimeout(deadline); retryAllowed = false; tileState('loading');
+    deadline = setTimeout(() => { retryAllowed = true; tileState('error'); }, RESOURCE_TIMEOUT_MS);
+  };
   if (options.tilesEnabled) {
-    options.onTileState('loading');
+    tileState('loading');
     // Fill the rectangular viewport, including neighboring context at provincial edges.
-    const tiles = L.tileLayer(options.source.url, {
+    tiles = L.tileLayer(options.source.url, {
       tileSize: options.source.tileSize,
       maxZoom: options.source.maxZoom,
       detectRetina: false,
@@ -126,14 +139,29 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
       updateWhenZooming: false,
       noWrap: true
     });
-    let tileFailed = false;
-    tiles.on('tileerror', () => { tileFailed = true; options.onTileState('error'); });
-    tiles.on('load', () => { if (!tileFailed) options.onTileState('ready'); });
+    tiles.on('loading', beginTileLoad);
+    tiles.on('tileerror', ({ tile }) => { failedTiles.add(tile); retryAllowed = true; tileState('error'); });
+    tiles.on('tileload', ({ tile }) => failedTiles.delete(tile));
+    tiles.on('tileunload', ({ tile }) => {
+      failedTiles.delete(tile);
+      if (!tiles!.isLoading()) tileState(failedTiles.size ? 'error' : 'ready');
+    });
+    tiles.on('load', () => {
+      clearTimeout(deadline); retryAllowed = failedTiles.size > 0;
+      tileState(retryAllowed ? 'error' : 'ready');
+    });
     tiles.addTo(map);
   } else {
-    options.onTileState('disabled');
+    tileState('disabled');
   }
   return {
+    retryTiles() {
+      if (!tiles || (!retryAllowed && tiles.isLoading())) return;
+      failedTiles.clear();
+      // Leaflet may already consider a stalled layer loading and omit another loading event.
+      beginTileLoad();
+      tiles.redraw();
+    },
     getPlaceAnchor(id) {
       const element = markers.get(id)?.getElement();
       if (!element?.isConnected) return null;
@@ -202,6 +230,6 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
       }
       layoutLabels();
     },
-    destroy() { unbindPinch(); map.remove(); }
+    destroy() { alive = false; clearTimeout(deadline); unbindPinch(); map.remove(); failedTiles.clear(); }
   };
 }

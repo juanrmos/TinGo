@@ -28,6 +28,10 @@ const name = placeName(place, locale);
   </header>
   {info && <figure class="detail-photo">
     <img src={info.image} width={info.width} height={info.height} alt={info.imageAlt[locale]} decoding="async" fetchpriority="high" />
+    <figcaption data-photo-feedback hidden>
+      <p role="status"></p>
+      <button type="button" data-retry-photo>{text('retryPhoto')}</button>
+    </figcaption>
   </figure>}
   <div class="detail-body">
     {category && <p class="detail-category">{category[locale]}</p>}

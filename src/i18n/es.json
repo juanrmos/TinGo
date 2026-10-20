@@ -116,5 +116,17 @@
   "contactCopyLabel": "Copiar número de {channel}: {number}",
   "contactNumberLabel": "Número de {channel}: {number}",
   "contactCopied": "Número copiado.",
-  "contactCopyFallback": "Puedes seleccionar y copiar este número."
+  "contactCopyFallback": "Puedes seleccionar y copiar este número.",
+  "photoUnavailable": "La fotografía no pudo cargarse. La información del lugar sigue disponible.",
+  "photoLoading": "Cargando la fotografía…",
+  "retryPhoto": "Reintentar fotografía",
+  "detailRecovery": "Carga de la ficha",
+  "detailLoading": "Cargando la ficha. Puedes cancelar y seguir explorando.",
+  "detailUnavailable": "No pudimos cargar la ficha solicitada. Conservamos el mapa y el contenido que ya tenías abierto.",
+  "retryDetails": "Reintentar ficha",
+  "cancelDetails": "Cancelar carga",
+  "dismissDetails": "Seguir explorando",
+  "retryTiles": "Reintentar mapa base",
+  "connectionOffline": "El navegador indica que no hay conexión. Puedes consultar el contenido ya cargado; otros recursos pueden fallar.",
+  "connectionRestored": "El navegador vuelve a indicar conexión. Puedes reintentar los recursos que no cargaron."
 }

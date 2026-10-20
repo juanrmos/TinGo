@@ -17,6 +17,12 @@ body:has(.place-modal[open]) > main { filter: blur(6px); opacity: .72; pointer-e
 .detail-close:hover { background: #dce9dc; }
 .detail-photo { margin: 0; background: #dce9dc; }
 .detail-photo img { display: block; width: 100%; height: 280px; object-fit: cover; }
+.detail-photo figcaption { padding: 20px; font-size: .9rem; line-height: 1.5; }
+.details-recovery { position: fixed; z-index: 800; bottom: 24px; left: 50%; transform: translateX(-50%); width: min(460px, calc(100% - 24px)); padding: 16px; border: 1px solid #879d8c; border-radius: 10px; background: #fff; color: #18392d; box-shadow: 0 4px 20px #12352130; }
+.place-modal > .details-recovery { position: sticky; top: 0; left: auto; transform: none; width: auto; margin: 8px; z-index: 2; }
+.place-card .details-recovery { position: static; transform: none; width: auto; padding: 12px; margin: 10px 0; box-shadow: none; }
+.details-recovery p { font-size: .9rem; line-height: 1.5; margin: 0 0 8px; }
+.details-recovery button + button { margin-left: 8px; }
 .detail-body { padding: 28px 36px 12px; }
 .detail-category { color: #47634f; font-size: .9rem; margin: 0 0 10px; }
 .place-modal h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.025em; margin: 0 0 18px; text-wrap: balance; overflow-wrap: anywhere; }

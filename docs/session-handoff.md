@@ -4,6 +4,94 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
+## Delivery checkpoint: recovery commit and push authorized — 2026-10-19
+
+The owner requested commit, push and traceability of completed and pending work.
+This supersedes historical uncommitted/no-push statements below. Delivery targets
+`origin/develop`, including live location (`db1cfbd`), contacts (`f4ebcb1`) and the
+recovery commit containing this checkpoint:
+`feat(recovery): add independent resource retry and connectivity feedback`.
+The exact recovery hash and remote delivery state are recorded in Git history
+and the delivery response; this note records authorization rather than assuming
+a network operation has succeeded before it runs.
+
+The [progress register](project-progress.md) links each delivered increment to
+its evidence and orders remaining work. Next is INC-30 integrated acceptance.
+Native phone/WhatsApp handoff, Safari/screen-reader/GPS/battery checks, image
+publication rights, verified arrival/content details and production domain/tile/
+hosting validation remain open. Admin/authentication/persistent publication data
+and the installable PWA are later MVP implementation. Full offline downloads,
+in-app routing, analytics and visitor accounts remain deferred.
+
+The recovery verification matrix below passed on the final implementation.
+Subsequent checkpoint edits only document delivery and pending work. No deployment,
+production release or additional feature implementation was requested in this turn.
+
+## Implementation checkpoint: independent recovery implemented — 2026-10-19
+
+The owner requested committing contacts and continuing the next implementation.
+Contacts were committed on `develop` as `f4ebcb1`:
+`feat(contacts): add public phone and WhatsApp actions`. The tree was clean after
+that commit. No push was performed. The preceding live-location commit is
+`db1cfbd`; local `develop` is two commits ahead of its remote-tracking reference.
+
+Continued with INC-25 / FR-014. Resource recovery is now implemented locally and
+uncommitted. See [implementation and evidence](recovery-review.md).
+
+- Catalog retry is single-flight, owns cancellation/deadline, builds the returned
+  list and does not confuse errors with empty results. Reconnection can retry an
+  unusable initial catalog once; already loaded sessions are preserved.
+- Offline/online text is advisory. Loaded cards/articles/contacts stay readable.
+- Photo error/timeout has a readable fallback and same-URL explicit retry.
+- Detail request failure preserves map/camera/selection and any loaded article,
+  with retry/cancel instead of forced document navigation. Identity/locale/title/
+  required controls are checked before replacement. Selection/locale/history and
+  cancellation guards suppress old replies, even if a transport ignores abort.
+- Basemap failures are tracked per tile; explicit current-viewport redraw can
+  recover without replacing the map. Pending photo/tile/catalog/detail loads
+  become retryable after the shared 15-second deadline. No automatic provider
+  retries, cache-busting, background prefetch or new dependency.
+
+Verification for this increment:
+
+- `npm.cmd run check`: passed.
+- `npm.cmd test`: 57 unit tests passed.
+- `python tests/recovery-browser.py`: 23 scenarios passed, including cold/warm
+  failures, malformed/incomplete/wrong detail responses, changing returned
+  catalog size, single-flight and reconnect rules, resource deadlines, late
+  responses after locale/selection changes, history recovery and local mock tiles.
+- `python tests/contacts-browser.py`: five viewport sizes and no-JavaScript/
+  clipboard/keyboard regressions passed.
+- `python tests/public-places-browser.py`: ten no-JavaScript pages and mobile/
+  desktop modal/history/sharing passed.
+- `python tests/place-card-browser.py`, `python tests/geolocation-browser.py`
+  (18 mocked cases), `python tests/province-browser.py` (two viewports),
+  `python tests/map-panel-browser.py` (three sizes) and
+  `python tests/categories-browser.py` (four cases): passed.
+- `npm.cmd run test:dev-build`: passed, including production build and live
+  development dependency preservation.
+- `npm.cmd run test:public-content`: isolated content build/private-data scan passed.
+
+All browser checks used loopback traffic and mocked geolocation; tiles were
+disabled or served as local test SVGs. Zero external requests/page errors;
+recovery tests assert no document reloads. Failed/recovered screenshots and the
+report are ignored under `.cache/recovery-review/` and were visually inspected.
+The existing server at `http://127.0.0.1:4337/` served the checks.
+
+Testing caught mobile overlap of detail warnings with Settings and of selected
+cards with basemap retry. Warnings now live inside their card/modal and card
+placement observes bottom controls/reserves height for recovery. Fieldset and
+aria-disabled assertions and pending-language automation were adjusted to the
+actual interactions. Stalled tile recovery required explicitly arming the retry
+deadline even when Leaflet emits no new loading event; the mock also releases
+previously stalled/coalesced image transport when simulating server recovery.
+
+Next: owner review of the uncommitted recovery increment, then INC-30 integrated
+acceptance and outstanding manual/device/accessibility/content/provider evidence.
+No durable offline cache, service worker, download feature, fresh-publication
+protocol, admin/auth/database or deployment was introduced. Those remain separate
+increments. No new commit or push was requested for the recovery implementation.
+
 ## Latest checkpoint: public contacts implemented locally — 2026-10-19
 
 Subsequent owner request authorizes the local contacts commit containing this

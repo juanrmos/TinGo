@@ -18,6 +18,7 @@ import { bindPlaceDetails } from '../ui/place-details';
 import { renderPlaceButton } from '../ui/place-presentation';
 import { bindPlaceCardPosition } from '../ui/place-card-position';
 import { bindMapOptions } from '../ui/map-options';
+import { RESOURCE_TIMEOUT_MS } from '../config/recovery';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -27,6 +28,8 @@ const results = root.querySelector<HTMLElement>('#results-status')!;
 const list = root.querySelector<HTMLElement>('#place-list')!;
 const card = root.querySelector<HTMLElement>('#place-card')!;
 const retry = root.querySelector<HTMLButtonElement>('#retry-catalog')!;
+const retryTiles = root.querySelector<HTMLButtonElement>('#retry-tiles')!;
+const connectionStatus = root.querySelector<HTMLElement>('#connection-status')!;
 const controls = root.querySelector<HTMLFieldSetElement>('#discovery-controls')!;
 const controller = new AbortController();
 const mapOptions = bindMapOptions(root, controller.signal);
@@ -47,6 +50,10 @@ let categories: ReturnType<typeof bindCategoryDiscovery> | undefined;
 let loadedPlaces: readonly Place[] = [];
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
+let connectionState: MessageKey | null = navigator.onLine === false ? 'connectionOffline' : null;
+let catalogRequest: AbortController | undefined;
+let catalogReady = false;
+let catalogFailed = false;
 const cardPosition = bindPlaceCardPosition(root, card, () => {
   const place = selection?.current();
   return place ? adapter?.getPlaceAnchor(place.id) ?? null : null;
@@ -67,6 +74,7 @@ const details = bindPlaceDetails({ locale: language.current, chooseLocale: langu
 function renderStatuses(): void {
   catalogStatus.textContent = catalogState ? text(catalogState) : '';
   status.textContent = mapState ? text(mapState) : '';
+  connectionStatus.textContent = connectionState ? text(connectionState) : '';
 }
 
 function renderLanguage(): void {
@@ -75,6 +83,7 @@ function renderLanguage(): void {
   selection?.refreshLanguage();
   radius?.refreshLanguage();
   location?.refreshLanguage();
+  details.refreshLanguage();
   categories?.refreshLanguage();
   const names = new Map(loadedPlaces.map((place) => [place.id, placeName(place, language.current())]));
   list.querySelectorAll<HTMLButtonElement>('button[data-place-id]').forEach((button) => {
@@ -91,18 +100,41 @@ const unsubscribeLanguage = language.subscribe(renderLanguage);
 renderLanguage();
 
 async function start(): Promise<void> {
-  retry.hidden = true;
+  if (catalogRequest || catalogReady || controller.signal.aborted) return;
+  const request = new AbortController();
+  catalogRequest = request;
+  catalogFailed = false;
+  const abort = () => request.abort();
+  controller.signal.addEventListener('abort', abort, { once: true });
+  let deadline: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    deadline = setTimeout(() => { request.abort(); reject(new CatalogError('network')); }, RESOURCE_TIMEOUT_MS);
+  });
+  retry.setAttribute('aria-disabled', 'true');
+  retry.setAttribute('aria-busy', 'true');
   catalogState = 'catalogLoading';
   renderStatuses();
   try {
-    const places = await loadCatalog(controller.signal);
+    const places = await Promise.race([loadCatalog(request.signal), expired]);
+    if (controller.signal.aborted || request.signal.aborted) return;
     loadedPlaces = places;
-    if (controller.signal.aborted) return;
     catalogState = null;
     renderStatuses();
     list.hidden = false;
+    list.replaceChildren(...places.map((place) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button'; button.dataset.placeId = place.id;
+      button.setAttribute('aria-controls', 'place-card');
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = place.name;
+      row.append(button);
+      return row;
+    }));
     controls.disabled = false;
     if (places.length === 0) {
+      catalogReady = true;
+      retry.hidden = true;
       catalogState = 'catalogEmpty';
       mapState = null;
       renderStatuses();
@@ -111,6 +143,7 @@ async function start(): Promise<void> {
       return;
     }
     selection = bindPlaceSelection({ places, list, card, text, locale: language.current, onSelectionChange: (id) => {
+      details.selectionChanged(id);
       adapter?.setSelectedPlace(id);
       radius?.refresh();
       if (id !== null) location?.interrupt();
@@ -125,7 +158,10 @@ async function start(): Promise<void> {
     try {
       adapter = createLeafletMap(container, {
         places, source, tilesEnabled,
-        onTileState(state) { mapState = messages[state]; renderStatuses(); container.dataset.tileMode = state; },
+        onTileState(state) {
+          mapState = messages[state]; renderStatuses(); container.dataset.tileMode = state;
+          retryTiles.hidden = state !== 'error';
+        },
         onSelectPlace: selection.select,
         onViewChange: cardPosition.refresh
       });
@@ -160,6 +196,9 @@ async function start(): Promise<void> {
       }
     });
     renderLanguage();
+    catalogReady = true;
+    if (document.activeElement === retry) root.querySelector<HTMLElement>('#places-summary')!.focus();
+    retry.hidden = true;
   } catch (error) {
     if (controller.signal.aborted) return;
     catalogState = error instanceof CatalogError && error.kind === 'network' ? 'catalogNetwork' : 'catalogInvalid';
@@ -169,10 +208,24 @@ async function start(): Promise<void> {
     list.hidden = true;
     controls.disabled = true;
     retry.hidden = false;
+    catalogFailed = true;
+  } finally {
+    clearTimeout(deadline);
+    controller.signal.removeEventListener('abort', abort);
+    if (catalogRequest === request) catalogRequest = undefined;
+    retry.setAttribute('aria-disabled', 'false');
+    retry.setAttribute('aria-busy', 'false');
   }
 }
 
 retry.addEventListener('click', () => { void start(); }, { signal: controller.signal });
+retryTiles.addEventListener('click', () => adapter?.retryTiles(), { signal: controller.signal });
+window.addEventListener('offline', () => { connectionState = 'connectionOffline'; renderStatuses(); }, { signal: controller.signal });
+window.addEventListener('online', () => {
+  connectionState = 'connectionRestored'; renderStatuses();
+  // One retry for an unusable initial catalog; loaded sessions are left intact.
+  if (catalogFailed) void start();
+}, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
   controller.abort(); unsubscribeLanguage(); cardPosition.destroy(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();

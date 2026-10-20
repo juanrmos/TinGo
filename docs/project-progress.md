@@ -1,9 +1,11 @@
 # Project progress and continuation — 2026-10-19
 
-Current branch: `develop`, latest committed increment `db1cfbd` (live location).
-Public-contact changes are saved by the owner's requested local commit. Upstream repository:
-`https://github.com/paultarazona/TinGO.git`. This is local-development work; no
-deployment, merge or production release is part of this session's authorization.
+Delivery branch: `develop`. On 2026-10-19 the owner authorized committing resource
+recovery and pushing the pending increments to `origin/develop`:
+`https://github.com/paultarazona/TinGO.git`. The recovery commit containing this
+checkpoint is `feat(recovery): add independent resource retry and connectivity feedback`;
+its parent is contacts commit `f4ebcb1`. Git history records the exact delivery
+hashes. Deployment, merge and production release remain separate work.
 
 ## Completed and reviewed
 
@@ -14,8 +16,9 @@ deployment, merge or production release is part of this session's authorization.
 | Category SVGs, labels, All/Attractions/Hotels filters and synchronized selection | `6113fc6`; [category review](category-presentation-review.md) |
 | Contextual mini card beside the marker, all actions, keyboard/focus and compact fallback | `4b712d4`; [context card review](context-place-card-review.md) |
 | Compact top-left controls, progressive Settings, inline feedback and accessible gear | `d34720e`; [panel review](map-panel-review.md) |
-| Live visitor dot/accuracy, visitor-based nearby results, camera-follow separation, pause and lifecycle | Local commit checkpoint; [implementation review](live-location-review.md) |
-| Public phone/WhatsApp catalog contract, map/detail actions, selectable numbers and clipboard fallback | Local INC-24 commit checkpoint; [contacts review](contacts-review.md) |
+| Live visitor dot/accuracy, visitor-based nearby results, camera-follow separation, pause and lifecycle | `db1cfbd`; [implementation review](live-location-review.md) |
+| Public phone/WhatsApp catalog contract, map/detail actions, selectable numbers and clipboard fallback | INC-24, `f4ebcb1`; [contacts review](contacts-review.md) |
+| Catalog/photo/detail/basemap retry, advisory connectivity and preserved context | INC-25, recovery commit containing this checkpoint; [recovery review](recovery-review.md) |
 
 The real local catalog contains five records: three attractions and two hotels.
 The category minimum is one published place. Hotel prices are references, not
@@ -35,6 +38,13 @@ one-shot/map-centre implementation and crosshair have been replaced.
 See the [implementation policies and evidence](live-location-review.md).
 
 ## Verification completed
+
+Recovery increment: types and 57 unit tests passed. The new recovery browser
+suite passed 23 cold/warm/deadline/race scenarios without document reloads.
+Contact, public-place, card, location (18), province (two viewports), Settings
+(three sizes) and catalog/category (four) regressions passed. Dev/build-cache
+integration with production build and the isolated private-data/content build
+passed. Browser traffic stayed local with disabled/mock tiles and no page errors.
 
 Contact increment: types, 57 unit tests, dev/build integration with production
 build, isolated content build, contact checks at five viewport sizes, contextual
@@ -62,13 +72,20 @@ The following bullets record the preceding increment's evidence.
 - Screenshots and HTML research snapshots are ignored under `.cache/`; they are
   workstation evidence, not files expected to arrive via Git.
 
-## Pending beyond live location
+## Pending work and continuation order
 
-INC-24 public contact actions are implemented locally; actual phone/WhatsApp
-handoff and service availability still need manual verification. Independent catalog/tile recovery exists,
-but the full cold/warm image/network/reconnect acceptance matrix (INC-25) and
-integrated acceptance report (INC-30) remain incomplete. Public pages and sharing
+INC-24 public contacts and INC-25 independent resource recovery are implemented
+with a cold/warm failure and stale-response browser matrix.
+Actual phone/WhatsApp handoff, native connectivity/provider behavior and the
+integrated acceptance report (INC-30) remain pending. Public pages and sharing
 are implemented locally; production canonical/domain/crawl checks remain pending.
+
+| Priority / scope | Pending result | Completion evidence |
+| --- | --- | --- |
+| Next: INC-30 integrated acceptance | Consolidate discovery, location, contacts, details, sharing and recovery against the accepted requirements | Integrated acceptance report with requirement-to-test links and explicit manual gaps |
+| Device and accessibility validation | Verify native phone/WhatsApp handoff, Safari, screen reader, real GPS lifecycle and battery behavior | Recorded device/browser/task results; mocked browser checks alone do not close these items |
+| Before public release | Resolve photo rights, arrival/address accuracy, fresh hotel information, domain/canonical URLs, tile provider and hosting | Source/permission records, configured production environment and verified public pages |
+| Later MVP implementation | Admin/authentication, catalog and photo management, persistent drafts/publications/revisions (FR-011/012/013), installable PWA foundation (FR-015) | Scoped implementation plans, delivered functionality and acceptance checks |
 
 Later MVP implementation includes admin authentication and catalog/photo
 management, persistent draft/publication/revision data (FR-011/012/013), and the
@@ -98,9 +115,9 @@ analytics and visitor accounts remain deferred, rather than first-increment gaps
    `npm.cmd run dev -- --host 127.0.0.1 --port 4337`.
 4. Review with `http://127.0.0.1:4337/?tiles=off`; browser tests must keep external
    tile calls blocked. Never use a real user's GPS in automated fixtures.
-5. Continue from the saved contact increment with complete image/network/
-   reconnect recovery and integrated acceptance checks before broader MVP work.
+5. Review the recovery evidence, then prepare INC-30 integrated acceptance and
+   resolve remaining manual/content/provider checks before broader MVP work.
    Remaining native-device/Safari, battery and screen-reader checks require
-   separate validation. The previous commit request was fulfilled at `db1cfbd`;
-   the owner subsequently requested committing contacts and continuing recovery.
-   No push or deployment was requested.
+   separate validation. The owner authorized committing recovery and pushing the
+   pending increments on 2026-10-19. Check `git status -sb` and remote history for
+   delivery state; older no-push/uncommitted handoff entries are historical.

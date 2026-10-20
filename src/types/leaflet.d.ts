@@ -29,8 +29,10 @@ declare module 'leaflet' {
     getElement(): HTMLElement | undefined;
   }
   export interface TileLayer {
-    on(event: string, callback: () => void): this;
+    on(event: string, callback: (event: { tile: HTMLElement }) => void): this;
     addTo(map: Map): this;
+    redraw(): this;
+    isLoading(): boolean;
   }
   export interface Point { x: number; y: number; }
   export interface LatLng { lat: number; lng: number; }
