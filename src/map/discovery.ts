@@ -1,6 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 import '../styles/discovery.css';
 import source from '../config/tile-source.json';
+import { tilesEnabledForHost } from './tile-policy';
 import { CatalogError, loadCatalog } from '../data/load-catalog';
 import { createLeafletMap } from './leaflet-adapter';
 import type { MapAdapter } from './map-adapter';
@@ -38,9 +39,8 @@ const entryLocale = root.dataset.publicPlace ? root.dataset.pageLocale : entry.g
 const language = createLocaleController(navigator.languages.length ? navigator.languages : [navigator.language],
   () => window.localStorage, isLocale(entryLocale) ? entryLocale : undefined);
 const text: Translator = (key, parameters) => message(language.current(), key, parameters);
-const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 const providerFree = new URLSearchParams(window.location.search).get('tiles') === 'off';
-const tilesEnabled = !providerFree && (!source.localDevelopmentOnly || (import.meta.env.DEV && isLoopback));
+const tilesEnabled = tilesEnabledForHost(source.deployedHosts, window.location.hostname, import.meta.env.DEV, providerFree);
 
 let adapter: MapAdapter | undefined;
 let selection: ReturnType<typeof bindPlaceSelection> | undefined;

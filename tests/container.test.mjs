@@ -52,6 +52,9 @@ test('local Linux container serves the approved release under runtime restrictio
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     assert.equal(response.headers.get('permissions-policy'), 'geolocation=(self), camera=(), microphone=()');
     assert.match(response.headers.get('content-security-policy'), /script-src 'self'/);
+    const csp = response.headers.get('content-security-policy');
+    assert.ok(csp.includes("img-src 'self' data: https://tile.openstreetmap.org;"));
+    assert.ok(csp.includes("connect-src 'self';"));
     assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
   });
   await t.test('root, catalog and every bilingual direct route', async () => {
@@ -112,11 +115,13 @@ test('local Linux container serves the approved release under runtime restrictio
   assert.equal(config.StopSignal, 'SIGQUIT');
   assert.ok(!config.Env.some((value) => value.startsWith('PUBLIC_SITE_URL=')));
   if (process.env.TINGO_BROWSER_TESTS === '1') {
-    const browser = spawnSync('python', ['tests/container-browser.py', '--origin', origin], {
-      cwd: root, encoding: 'utf8', timeout: 120000
-    });
-    assert.equal(browser.status, 0, browser.error?.message || browser.stdout + browser.stderr);
-    console.log(browser.stdout.trim());
+    for (const script of ['tests/container-browser.py', 'tests/staging-map-browser.py']) {
+      const browser = spawnSync('python', [script, '--origin', origin], {
+        cwd: root, encoding: 'utf8', timeout: 120000
+      });
+      assert.equal(browser.status, 0, browser.error?.message || browser.stdout + browser.stderr);
+      console.log(browser.stdout.trim());
+    }
   }
   console.log(`Image ID: ${docker('image', 'inspect', image, '--format', '{{.Id}}')}`);
 });

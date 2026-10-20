@@ -1,9 +1,9 @@
 {
-  "id": "osmf-standard-local-development",
+  "id": "osmf-standard",
   "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   "attribution": "© OpenStreetMap contributors",
   "attributionUrl": "https://www.openstreetmap.org/copyright",
-  "localDevelopmentOnly": true,
+  "deployedHosts": ["tingo-staging.zentrycorp.dev"],
   "tileSize": 256,
   "maxZoom": 19
 }
