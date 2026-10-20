@@ -1,0 +1,6 @@
+flowchart LR
+    User[External entity: user] -->|Input data| P1((Process: validate input))
+    P1 -->|Validated data| Store[(Data store)]
+    Store -->|Stored result| P2((Process: retrieve result))
+    P2 -->|Output data| User
+    %% Mark trust boundaries and sensitive flows in accompanying documentation.

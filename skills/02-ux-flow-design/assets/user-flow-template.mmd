@@ -1,0 +1,9 @@
+flowchart TD
+    A[User starts task] --> B{Required information available?}
+    B -- Yes --> C[Perform primary action]
+    B -- No --> D[Request missing information]
+    D --> B
+    C --> E{Operation succeeds?}
+    E -- Yes --> F[Confirm result]
+    E -- No --> G[Explain error and recovery]
+    G --> C
