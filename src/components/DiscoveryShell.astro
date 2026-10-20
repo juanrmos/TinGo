@@ -4,6 +4,7 @@ import { places } from '../domain/places';
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../config/discovery';
 import { message, type MessageKey } from '../i18n/messages';
 import '../styles/discovery.css';
+import '../styles/contacts.css';
 import type { Locale } from '../i18n/locale';
 import { categories } from '../config/categories';
 import { iconPaths } from '../ui/place-presentation';
@@ -102,6 +103,7 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
             <a id="view-place" data-i18n="viewPlace">{text('viewPlace')}</a>
             <a id="get-directions" target="_blank" rel="noopener noreferrer" aria-describedby="directions-origin-help" data-i18n="directions">{text('directions')}</a>
           </div>
+          <section id="place-contacts" class="place-contacts" aria-label={text('contacts')} hidden></section>
           <button class="place-card-share" type="button" data-share-place data-i18n="sharePlace" hidden>{text('sharePlace')}</button>
           <div data-share-fallback hidden>
             <label for="map-share-url" data-i18n="shareUrl">{text('shareUrl')}</label>

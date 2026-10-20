@@ -2,6 +2,7 @@ import { isLocale, type Locale } from '../i18n/locale';
 import type { Translator } from '../i18n/messages';
 import { placePath } from '../domain/place-links';
 import { bindPlaceShare } from './share-place';
+import { bindContactActions } from './place-contacts';
 
 interface DetailsOptions {
   readonly locale: () => Locale;
@@ -16,6 +17,7 @@ export function bindPlaceDetails(options: DetailsOptions) {
   const events = new AbortController();
   const providerFree = new URLSearchParams(window.location.search).get('tiles') === 'off';
   let share: ReturnType<typeof bindPlaceShare> | undefined;
+  let contacts: ReturnType<typeof bindContactActions> | undefined;
   let pending: AbortController | undefined;
   let returnFocus: HTMLElement | null = null;
 
@@ -32,6 +34,9 @@ export function bindPlaceDetails(options: DetailsOptions) {
     const locale = content.dataset.locale;
     if (!isLocale(locale)) return;
     share?.destroy();
+    contacts?.destroy();
+    const contactsRoot = content.querySelector<HTMLElement>('[data-place-contacts]');
+    contacts = contactsRoot ? bindContactActions(contactsRoot, options.text) : undefined;
     share = bindPlaceShare(content, () => ({
       url: new URL(placePath(content.dataset.placeId!, locale), window.location.origin).href,
       title: content.querySelector('h1')!.textContent!
@@ -48,6 +53,7 @@ export function bindPlaceDetails(options: DetailsOptions) {
   function hide(): void {
     pending?.abort();
     share?.destroy();
+    contacts?.destroy();
     dialog.close();
     document.title = options.text('pageTitle');
     const trigger = returnFocus?.isConnected ? returnFocus : document.querySelector<HTMLElement>('#view-place');
@@ -66,6 +72,7 @@ export function bindPlaceDetails(options: DetailsOptions) {
       if (!content || !isLocale(content.dataset.locale) || !content.dataset.placeId) throw new Error('Invalid place details.');
       if (request.signal.aborted) return;
       share?.destroy();
+      contacts?.destroy();
       dialog.replaceChildren(document.importNode(content, true));
       options.chooseLocale(content.dataset.locale);
       options.onSelect(content.dataset.placeId);
@@ -122,5 +129,5 @@ export function bindPlaceDetails(options: DetailsOptions) {
     else hide();
   }, { signal: events.signal });
   if (article()) present();
-  return { currentId, destroy() { events.abort(); pending?.abort(); share?.destroy(); } };
+  return { currentId, destroy() { events.abort(); pending?.abort(); share?.destroy(); contacts?.destroy(); } };
 }

@@ -4,6 +4,54 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
+## Latest checkpoint: public contacts implemented locally — 2026-10-19
+
+Subsequent owner request authorizes the local contacts commit containing this
+checkpoint and continuation with image/network/reconnect recovery (INC-25).
+This supersedes the uncommitted/no-new-commit statements below. No push.
+
+The owner's preceding commit request was completed at `db1cfbd` on `develop`
+(`feat(discovery): add live visitor location and nearby filtering`). No push.
+The owner then requested continuing implementation; the next scoped increment
+is public contacts (INC-24 / FR-008/016), now implemented locally and uncommitted.
+See [contact contract, sources and verification](contacts-review.md).
+
+Optional public contacts now have stable IDs, phone/WhatsApp type, canonical
+international number and deterministic order/ID tie-breaking. Malformed data
+fails validation; extra/private evidence is stripped. The shared catalog drives
+both map-card actions and no-JavaScript public details. Numbers remain visible
+and selectable; copy has a labelled manual fallback on missing/denied clipboard.
+Late clipboard callbacks cannot steal focus after selection/locale/close changes.
+
+Retained sourced phone numbers for both hotels; added Villa Rosa's explicitly
+published WhatsApp destination. No WhatsApp inferred for Shushupe and no invented
+attraction contacts. No phone call/message was made, new dependency installed,
+or persistence/admin functionality introduced. Duplicate hotel-only phone data
+was removed in favor of the catalog contract.
+
+Executed verification: `npm.cmd run check`; `npm.cmd test` (57 passing);
+`npm.cmd run test:dev-build` (including production build); and
+`npm.cmd run test:public-content` (including private-contact sentinel exclusion).
+`tests/contacts-browser.py` passed no-JavaScript es/en pages, five viewports
+(320x568, 360x800, 1023x800, 1024x800, 1440x900), keyboard, copy success/denial/
+missing API, stale clipboard callbacks and test-only multiple/tied channels.
+Context-card, public-place/modal and all 18 mocked live-location cases passed.
+All browser checks had zero external requests/page errors, disabled tiles and
+mocked location. Screenshots visually reviewed under `.cache/contact-review/`.
+
+The first unit run needed the old catalog-key whitelist updated for optional
+contacts; original coordinate/name assertions remain. Visual review caught
+stretched copy controls from a general dialog rule; explicit 44px dimensions
+fixed it and are asserted. A brief extra server started on 4338 after a listener
+check missed the existing 4337 server; only that extra process was stopped.
+The existing 4337 server returned HTTP 200 and served all browser checks.
+
+Next: owner review, then full image/network/reconnect recovery and integrated
+acceptance (INC-25/30). Native phone/WhatsApp handoff/service availability,
+screen-reader/device/battery tests, media rights, dataset terms, production
+tiles/domain/hosting remain open. Admin/auth/persistence and installable PWA
+remain later MVP increments. No new commit/push/deployment was requested here.
+
 ## Latest checkpoint: live location implemented locally — 2026-10-19
 
 The owner requested implementation of the accepted live-location proposal.

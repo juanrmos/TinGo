@@ -12,7 +12,7 @@ test('owner-approved marker values and selected names remain unchanged', async (
     ['sample-03', 'Catarata Honolulu', -9.446819973932383, -75.98543588691507]
   ]);
   for (const place of places) assert.deepEqual(Object.keys(place).sort(), [
-    'categoryId', 'description', 'descriptionEn', 'id', 'latitude', 'longitude', 'name', 'nameEn',
+    'categoryId', ...(place.contacts === undefined ? [] : ['contacts']), 'description', 'descriptionEn', 'id', 'latitude', 'longitude', 'name', 'nameEn',
     'sourceCheckedOn', 'sources', 'visitNotes', 'visitNotesEn'
   ]);
 });

@@ -106,5 +106,15 @@
   "yourLocation": "Your location · reported accuracy {accuracy} m",
   "lastKnownLocation": "Last known location · reported accuracy {accuracy} m",
   "locationRequired": "Use Locate me for distances from you. Without a fresh position in Leoncio Prado, all places are available.",
-  "selectionOutsideResults": "This place is outside the current results. It remains open for you to inspect."
+  "selectionOutsideResults": "This place is outside the current results. It remains open for you to inspect.",
+  "contacts": "Contact",
+  "contactCall": "Call",
+  "contactPhone": "Phone",
+  "contactWhatsApp": "WhatsApp",
+  "contactCallLabel": "Call {name}: {number}",
+  "contactWhatsAppLabel": "Open WhatsApp with {name} at {number} (opens a new tab)",
+  "contactCopyLabel": "Copy {channel} number: {number}",
+  "contactNumberLabel": "{channel} number: {number}",
+  "contactCopied": "Number copied.",
+  "contactCopyFallback": "You can select and copy this number."
 }

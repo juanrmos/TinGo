@@ -40,7 +40,6 @@ body:has(.place-modal[open]) > main { filter: blur(6px); opacity: .72; pointer-e
 .detail-hotel .hotel-rate { font-size: 1.5rem; font-weight: 750; }
 .hotel-inquiry { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 16px; border: 1px solid #879d8c; border-radius: 7px; font-weight: 650; text-align: center; }
 .hotel-inquiry:hover { background: #edf4ef; }
-.hotel-contact { display: inline-flex; align-items: center; min-height: 44px; }
 .detail-reference { color: #47634f; font-size: .85rem !important; line-height: 1.5; }
 .detail-sources { font-size: .85rem; line-height: 1.55; color: #47634f; padding: 18px 0; }
 .detail-sources summary { cursor: pointer; min-height: 32px; padding: 6px 0; }

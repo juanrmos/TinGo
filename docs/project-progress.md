@@ -1,7 +1,7 @@
 # Project progress and continuation — 2026-10-19
 
-Current branch: `develop`, starting at `1cfb478` (PR #25). Live-location changes
-are saved by the owner's requested local commit. Upstream repository:
+Current branch: `develop`, latest committed increment `db1cfbd` (live location).
+Public-contact changes are saved by the owner's requested local commit. Upstream repository:
 `https://github.com/paultarazona/TinGO.git`. This is local-development work; no
 deployment, merge or production release is part of this session's authorization.
 
@@ -15,6 +15,7 @@ deployment, merge or production release is part of this session's authorization.
 | Contextual mini card beside the marker, all actions, keyboard/focus and compact fallback | `4b712d4`; [context card review](context-place-card-review.md) |
 | Compact top-left controls, progressive Settings, inline feedback and accessible gear | `d34720e`; [panel review](map-panel-review.md) |
 | Live visitor dot/accuracy, visitor-based nearby results, camera-follow separation, pause and lifecycle | Local commit checkpoint; [implementation review](live-location-review.md) |
+| Public phone/WhatsApp catalog contract, map/detail actions, selectable numbers and clipboard fallback | Local INC-24 commit checkpoint; [contacts review](contacts-review.md) |
 
 The real local catalog contains five records: three attractions and two hotels.
 The category minimum is one published place. Hotel prices are references, not
@@ -34,6 +35,11 @@ one-shot/map-centre implementation and crosshair have been replaced.
 See the [implementation policies and evidence](live-location-review.md).
 
 ## Verification completed
+
+Contact increment: types, 57 unit tests, dev/build integration with production
+build, isolated content build, contact checks at five viewport sizes, contextual
+cards, public pages and 18 mocked live-location cases passed. Browser checks made
+zero external requests and reported no page errors. See contacts-review.md.
 
 Current live-location increment: 52 unit tests, types, 18 simulated live-location
 browser scenarios, two province viewport scenarios, three Settings sizes, four
@@ -58,10 +64,8 @@ The following bullets record the preceding increment's evidence.
 
 ## Pending beyond live location
 
-First-increment functional follow-up: complete configured phone/WhatsApp actions,
-validation/order and desktop selectable/copyable contact text (INC-24,
-FR-008/016). Current hotel details provide public telephone links; they do not
-complete the general contacts contract. Independent catalog/tile recovery exists,
+INC-24 public contact actions are implemented locally; actual phone/WhatsApp
+handoff and service availability still need manual verification. Independent catalog/tile recovery exists,
 but the full cold/warm image/network/reconnect acceptance matrix (INC-25) and
 integrated acceptance report (INC-30) remain incomplete. Public pages and sharing
 are implemented locally; production canonical/domain/crawl checks remain pending.
@@ -94,7 +98,9 @@ analytics and visitor accounts remain deferred, rather than first-increment gaps
    `npm.cmd run dev -- --host 127.0.0.1 --port 4337`.
 4. Review with `http://127.0.0.1:4337/?tiles=off`; browser tests must keep external
    tile calls blocked. Never use a real user's GPS in automated fixtures.
-5. Review the committed live-location increment, then prioritize contacts and
-   remaining first-increment acceptance checks before broader MVP work.
+5. Continue from the saved contact increment with complete image/network/
+   reconnect recovery and integrated acceptance checks before broader MVP work.
    Remaining native-device/Safari, battery and screen-reader checks require
-   separate validation. The owner authorized a local commit; no push or deployment.
+   separate validation. The previous commit request was fulfilled at `db1cfbd`;
+   the owner subsequently requested committing contacts and continuing recovery.
+   No push or deployment was requested.

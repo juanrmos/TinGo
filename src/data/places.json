@@ -66,6 +66,9 @@
   },
   {
     "id": "hotel-shushupe",
+    "contacts": [
+      { "id": "reception-phone", "type": "phone", "number": "+51987604849", "order": 0 }
+    ],
     "name": "Shushupe Hotel",
     "nameEn": "Shushupe Hotel",
     "latitude": -9.2995758,
@@ -105,6 +108,10 @@
   },
   {
     "id": "hotel-villa-rosa",
+    "contacts": [
+      { "id": "reception-phone", "type": "phone", "number": "+51941656297", "order": 0 },
+      { "id": "reservations-whatsapp", "type": "whatsapp", "number": "+51941656297", "order": 1 }
+    ],
     "name": "Grand Hotel Villa Rosa",
     "nameEn": "Grand Hotel Villa Rosa",
     "latitude": -9.2956,

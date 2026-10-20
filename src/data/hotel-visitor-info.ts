@@ -19,7 +19,6 @@ export interface HotelVisitorInfo {
   readonly access: Localized;
   readonly address: string;
   readonly bookingUrl: string;
-  readonly phone: string;
   readonly services: readonly Localized[];
   readonly stayNote: Localized;
   readonly rooms: readonly HotelRoom[];
@@ -42,7 +41,7 @@ export const hotelVisitorInfo: Readonly<Record<string, HotelVisitorInfo>> = {
     credit: 'Shushupe Hotel', imageSource: 'https://shushupehotel.pe/la-terraza/',
     address: 'Av. Alameda Perú 362, Tingo María',
     access: { es: 'En la zona céntrica, cerca de la plaza de Armas. Indica al conductor el nombre del hotel y la dirección.', en: 'In the town centre, near the main square. Give your driver the hotel name and address.' },
-    bookingUrl: 'https://shushupehotel.pe/booking/', phone: '+51987604849',
+    bookingUrl: 'https://shushupehotel.pe/booking/',
     services: [
       { es: 'Piscina y terraza panorámica', en: 'Pool and panoramic terrace' },
       { es: 'Desayuno buffet', en: 'Buffet breakfast' },
@@ -63,7 +62,7 @@ export const hotelVisitorInfo: Readonly<Record<string, HotelVisitorInfo>> = {
     credit: 'Grand Hotel Villa Rosa', imageSource: 'https://www.grandhotelvillarosa.com/habitaciones',
     address: 'Av. Pimentel 223–227, Tingo María',
     access: { es: 'En la avenida Pimentel. Confirma con recepción el punto de ingreso antes de llegar.', en: 'On Avenida Pimentel. Confirm the entrance with reception before arriving.' },
-    bookingUrl: 'https://www.grandhotelvillarosa.com/habitaciones', phone: '+51941656297',
+    bookingUrl: 'https://www.grandhotelvillarosa.com/habitaciones',
     services: [
       { es: 'Wi-Fi y TV por cable', en: 'Wi-Fi and cable TV' },
       { es: 'Baño privado y aire acondicionado según habitación', en: 'Private bathroom and air conditioning depending on the room' },

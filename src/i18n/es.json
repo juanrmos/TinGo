@@ -106,5 +106,15 @@
   "yourLocation": "Tu ubicación · precisión reportada de {accuracy} m",
   "lastKnownLocation": "Última ubicación conocida · precisión reportada de {accuracy} m",
   "locationRequired": "Usa Ubicarme para ver distancias desde ti. Sin una posición reciente en Leoncio Prado, puedes explorar todos los lugares.",
-  "selectionOutsideResults": "Este lugar está fuera de los resultados actuales. Sigue abierto para que puedas consultarlo."
+  "selectionOutsideResults": "Este lugar está fuera de los resultados actuales. Sigue abierto para que puedas consultarlo.",
+  "contacts": "Contacto",
+  "contactCall": "Llamar",
+  "contactPhone": "Teléfono",
+  "contactWhatsApp": "WhatsApp",
+  "contactCallLabel": "Llamar a {name}: {number}",
+  "contactWhatsAppLabel": "Abrir WhatsApp con {name} en {number} (abre una pestaña nueva)",
+  "contactCopyLabel": "Copiar número de {channel}: {number}",
+  "contactNumberLabel": "Número de {channel}: {number}",
+  "contactCopied": "Número copiado.",
+  "contactCopyFallback": "Puedes seleccionar y copiar este número."
 }

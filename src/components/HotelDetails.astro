@@ -24,7 +24,3 @@ const rates = info.rooms.flatMap((room) => room.fromPEN === undefined ? [] : [ro
     <p class="hotel-room-rate">{room.fromPEN === undefined ? text('askRate') : `${text('priceFrom')} S/${room.fromPEN}`}<small>{text('perNight')}</small></p>
   </li>)}</ul>
 </section>
-<section class="hotel-section" aria-labelledby="hotel-booking-heading">
-  <h2 id="hotel-booking-heading">{text('availabilityAndContact')}</h2>
-  <p class="detail-access"><a class="hotel-contact" href={`tel:${info.phone}`}>{text('callHotel')}: {info.phone}</a></p>
-</section>

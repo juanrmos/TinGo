@@ -23,6 +23,8 @@ test('isolated static build escapes descriptions, identifies fallback and exclud
   delete places[0].descriptionEn;
   places[0].privateEvidence = 'PRIVATE_EVIDENCE_SENTINEL';
   places[0].sources[0].privateEvidence = 'PRIVATE_SOURCE_SENTINEL';
+  places[0].contacts = [{ id: 'test-only-phone', type: 'phone', number: '+12025550101', order: 0,
+    privateEvidence: 'PRIVATE_CONTACT_SENTINEL' }];
   delete places[1].description;
   delete places[1].descriptionEn;
   places.push({ ...places[0], id: 'test-only-draft', status: 'draft', name: 'DRAFT_NAME_SENTINEL', description: 'DRAFT_TEXT_SENTINEL' });
@@ -43,6 +45,8 @@ test('isolated static build escapes descriptions, identifies fallback and exclud
   const english = await readFile(path.join(output, 'en/places/sample-01/index.html'), 'utf8');
   assert.match(english, /This information is available in Spanish\./);
   assert.match(english, /<p lang="es">&lt;script&gt;window\.__testUnsafe=true&lt;\/script&gt;/);
+  assert.match(english, /href="tel:\+12025550101"/);
+  assert.match(english, /class="contact-number">\+12025550101</);
   const spanish = await readFile(path.join(output, 'es/places/sample-01/index.html'), 'utf8');
   assert.doesNotMatch(spanish, /This information is available in Spanish\./);
   const absent = await readFile(path.join(output, 'en/places/sample-02/index.html'), 'utf8');
@@ -53,7 +57,7 @@ test('isolated static build escapes descriptions, identifies fallback and exclud
   for (const entry of await readdir(output, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !/\.(html|json|js)$/.test(entry.name)) continue;
     const content = await readFile(path.join(entry.parentPath, entry.name), 'utf8');
-    assert.doesNotMatch(content, /PRIVATE_EVIDENCE_SENTINEL|PRIVATE_SOURCE_SENTINEL|DRAFT_NAME_SENTINEL|DRAFT_TEXT_SENTINEL/);
+    assert.doesNotMatch(content, /PRIVATE_EVIDENCE_SENTINEL|PRIVATE_SOURCE_SENTINEL|PRIVATE_CONTACT_SENTINEL|DRAFT_NAME_SENTINEL|DRAFT_TEXT_SENTINEL/);
   }
   console.log(`Isolated test build retained under ${path.relative(root, fixture)}`);
 });

@@ -8,6 +8,7 @@ import { bindPlaceShare } from './share-place';
 import type { Translator } from '../i18n/messages';
 import { placeSummary } from './place-presentation';
 import { categories } from '../config/categories';
+import { bindContactActions, renderPlaceContacts } from './place-contacts';
 
 interface SelectionOptions {
   readonly places: readonly Place[];
@@ -27,6 +28,8 @@ export function bindPlaceSelection(options: SelectionOptions) {
   const controller = new AbortController();
   let returnFocus: HTMLElement | null = null;
   const pageLink = options.card.querySelector<HTMLAnchorElement>('#view-place');
+  const contactsRoot = options.card.querySelector<HTMLElement>('#place-contacts')!;
+  const contacts = bindContactActions(contactsRoot, options.text);
   const share = bindPlaceShare(options.card, () => {
     const place = selection.current();
     return place ? { url: new URL(placePath(place.id, options.locale()), window.location.origin).href,
@@ -36,6 +39,8 @@ export function bindPlaceSelection(options: SelectionOptions) {
     const category = categories.find((item) => item.id === place.categoryId);
     options.card.querySelector('#place-category')!.textContent = category?.[options.locale()] ?? '';
     options.card.querySelector('#place-summary')!.textContent = placeSummary(place, options.locale());
+    renderPlaceContacts(contactsRoot, place, placeName(place, options.locale()), options.text);
+    contacts.refresh();
   }
 
   function select(id: string, trigger: HTMLElement): void {
@@ -62,6 +67,8 @@ export function bindPlaceSelection(options: SelectionOptions) {
     const selected = selection.current();
     if (!selected) return;
     selection.clear();
+    renderPlaceContacts(contactsRoot, null, '', options.text);
+    contacts.refresh();
     share.reset();
     options.card.hidden = true;
     delete options.card.dataset.placeId;
@@ -109,5 +116,5 @@ export function bindPlaceSelection(options: SelectionOptions) {
   }
 
   return { select, current: selection.current, clear: () => close(false), refreshLanguage,
-    destroy: () => { controller.abort(); share.destroy(); } };
+    destroy: () => { controller.abort(); share.destroy(); contacts.destroy(); } };
 }

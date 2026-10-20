@@ -1,6 +1,7 @@
 import type { Place } from './places';
 import { validCoordinates } from './radius.ts';
 import { categories } from '../config/categories.ts';
+import { parseContacts } from './contacts.ts';
 
 export function parseCatalog(value: unknown): readonly Place[] {
   if (!Array.isArray(value)) throw new TypeError('Catalog must be an array.');
@@ -40,7 +41,9 @@ export function parseCatalog(value: unknown): readonly Place[] {
       if (url.protocol !== 'https:' || url.username || url.password) throw new TypeError('Source must be a public HTTPS URL.');
       return Object.freeze({ title: source.title, url: url.href });
     });
+    const contacts = place.contacts === undefined ? undefined : parseContacts(place.contacts);
     return Object.freeze({ id: place.id, name: place.name, latitude: place.latitude, longitude: place.longitude,
+      ...(contacts !== undefined ? { contacts } : {}),
       ...(place.nameEn !== undefined ? { nameEn: place.nameEn } : {}),
       ...(place.categoryId !== undefined ? { categoryId: place.categoryId } : {}),
       ...(place.status !== undefined ? { status: place.status } : {}),
