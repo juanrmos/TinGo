@@ -65,6 +65,22 @@ language-alternate URLs. Leave it unset for local review; no domain is invented.
 Static hosting must serve unknown routes with `404.html` and HTTP 404; new builds
 must replace retired output rather than retaining withdrawn place HTML.
 
+## Private deployment preparation
+
+Container preparation is on `chore/dokploy-preparation`. The [Dokploy 0.30.8
+runbook](docs/deployment/dokploy.md) describes the pinned multi-stage build,
+unprivileged Nginx and future private staging procedure. See [local verification
+and limitations](docs/deployment/verification.md). No deployment or push is
+authorized by this preparation. Distributed builds allow only approved media;
+the four restricted originals remain evaluation material in Git/local public files.
+The [security remediation report](docs/deployment/security-remediation.md) and
+[per-advisory matrix](docs/deployment/security-findings.csv) record the updated
+pins, passing checks, scanner coverage limits and remaining build-only exceptions.
+Commit review is recommended; deployment still requires owner risk acceptance
+and verification of private ingress. The earlier security review remains historical evidence.
+The [final commit review](docs/deployment/commit-review.md) lists the exact proposed
+files, temporary exceptions and the separately authorized commit/push procedure.
+
 ## Specification
 
 - [Requirements, scope, acceptance criteria, and traceability](docs/requirements.md)

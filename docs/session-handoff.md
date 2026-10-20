@@ -1,5 +1,42 @@
 # Session handoff — updated 2026-10-19
 
+## Local commit authorization — 2026-10-20
+
+The owner approved a local commit of exactly the 24 files in the
+[final review manifest](deployment/commit-review.md), on `chore/dokploy-preparation`,
+with message `build(deploy): prepare hardened static container for Dokploy`.
+This checkpoint is included in that commit; Git history records its full SHA.
+Only this traceability note changes the approved snapshot. Earlier review-only
+and uncommitted statements below describe historical checkpoints and are superseded
+for this local commit. Push, merge, branch changes, deployment and external
+infrastructure changes remain unauthorized. Security exceptions remain pending
+owner acceptance, with proposed expiry 2026-10-27; private deployment remains blocked.
+
+## Previous review checkpoint — 2026-10-20
+
+Final [commit review](deployment/commit-review.md) completed with an exact 24-file
+manifest and fresh passing local regressions. Corrected one stale runbook sentence;
+production code is unchanged in this review. The owner authorized review only;
+security exceptions, commit, push and deployment still need their stated approvals.
+
+Latest: authorized local [security remediation](deployment/security-remediation.md)
+completed; all functional checks pass. Runtime scan: no findings. Builder and
+lockfile retain 37 distinct critical/high IDs including a manually verified Go
+coverage supplement; see the [116-row matrix](deployment/security-findings.csv).
+Node 24.22.0 / Trixie, Nginx 1.30.6 slim + zlib patch, Astro 5.18.2 and scoped
+Sharp/esbuild overrides are uncommitted. No index, commit/push or infrastructure
+changes. GO for commit review; NO-GO for deployment until owner accepts temporary
+scoped build risks (expiry 2026-10-27) and private ingress is verified. Stop for
+owner authorization; do not assume the clean native scan resolves embedded Go CVEs.
+
+Prepared uncommitted container work on `chore/dokploy-preparation` from `d94a0c9`.
+Read [Dokploy runbook](deployment/dokploy.md) and [verification](deployment/verification.md)
+before continuing. Local Linux container/HTTP/browser, unit, content, dev/build and
+release checks passed. No push, commit, deployment or homelab change authorized.
+Four unlicensed photos are excluded from build/context and rendered as unavailable;
+originals remain local/in Git. Production tiles remain disabled. Next: owner review,
+then explicit approval before source delivery or any infrastructure change.
+
 The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-19.
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.

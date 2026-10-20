@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
+import { preparePublicAssets } from './scripts/public-assets.mjs';
 
 export default defineConfig({
   output: 'static',
@@ -10,9 +11,10 @@ export default defineConfig({
   integrations: [{
     name: 'command-scoped-cache',
     hooks: {
-      'astro:config:setup': ({ command, updateConfig }) => {
+      'astro:config:setup': async ({ command, updateConfig }) => {
         // Build's internal Vite server must not invalidate a running dev server.
         updateConfig({
+          ...(command === 'build' ? { publicDir: await preparePublicAssets() } : {}),
           cacheDir: new URL(`./.cache/astro/${command}/`, import.meta.url),
           vite: { cacheDir: fileURLToPath(new URL(`./.cache/vite/${command}/`, import.meta.url)) }
         });

@@ -10,9 +10,11 @@ import { message, type MessageKey } from '../i18n/messages';
 import PlaceText from './PlaceText.astro';
 import HotelDetails from './HotelDetails.astro';
 import PlaceContacts from './PlaceContacts.astro';
+import publicMedia from '../config/public-media.json';
 interface Props { place: Place; locale: Locale; }
 const { place, locale } = Astro.props;
 const info = visitorInfo[place.id];
+const photoApproved = info && publicMedia.approvedImages.includes(info.image);
 const text = (key: MessageKey) => message(locale, key);
 const category = categories.find((item) => item.id === place.categoryId);
 const name = placeName(place, locale);
@@ -26,13 +28,14 @@ const name = placeName(place, locale);
     </nav>
     <a class="detail-close" data-close-details href={discoveryPath(place.id, locale)} aria-label={text('backToMap')}><span aria-hidden="true">×</span></a>
   </header>
-  {info && <figure class="detail-photo">
+  {photoApproved && info && <figure class="detail-photo">
     <img src={info.image} width={info.width} height={info.height} alt={info.imageAlt[locale]} decoding="async" fetchpriority="high" />
     <figcaption data-photo-feedback hidden>
       <p role="status"></p>
       <button type="button" data-retry-photo>{text('retryPhoto')}</button>
     </figcaption>
   </figure>}
+  {info && !photoApproved && <p class="detail-body" data-photo-unavailable>{text('photoUnavailable')}</p>}
   <div class="detail-body">
     {category && <p class="detail-category">{category[locale]}</p>}
     <h1 id="detail-place-name" tabindex="-1">{name}</h1>
@@ -53,7 +56,7 @@ const name = placeName(place, locale);
       <summary>{text('sourcesAndCredits')}</summary>
       <ul>{place.sources?.map((source) => <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul>
       {place.sourceCheckedOn && <p>{text('sourceCheckedOn')} <time datetime={place.sourceCheckedOn}>{place.sourceCheckedOn}</time></p>}
-      {info && <p>{text('photograph')}: <a href={info.imageSource} target="_blank" rel="noopener noreferrer">{info.credit}</a>{info.license && <> · <a href={info.license} target="_blank" rel="noopener noreferrer">{text('imageLicense')}</a></>}</p>}
+      {photoApproved && info && <p>{text('photograph')}: <a href={info.imageSource} target="_blank" rel="noopener noreferrer">{info.credit}</a>{info.license && <> · <a href={info.license} target="_blank" rel="noopener noreferrer">{text('imageLicense')}</a></>}</p>}
     </details>
     <div data-share-fallback hidden>
       <label for="detail-share-url">{text('shareUrl')}</label>
