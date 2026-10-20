@@ -1,5 +1,29 @@
 # Project progress and continuation — 2026-10-19
 
+## Container preparation checkpoint — 2026-10-20
+
+Final [commit review](deployment/commit-review.md): exact 24-file candidate, empty
+Git index and fresh passing regressions. Owner approval of commit/push is pending;
+advancing this review does not accept deployment exceptions or authorize deployment.
+
+Authorized local [security remediation](deployment/security-remediation.md) completed.
+Runtime: no scanner findings. Deduplicated critical/high IDs: 115 before, 37 after,
+including explicit supplemental scanning of esbuild's Go runtime. All functional,
+container/browser and native image-service checks pass. See the
+[116-row finding matrix](deployment/security-findings.csv) for applicability and
+open exceptions. GO for commit review; NO-GO for private deployment until owner
+risk acceptance and private-ingress verification. No staging, commit, push,
+branch switch or infrastructure change; exceptions proposed through 2026-10-27.
+
+Current preparation branch: `chore/dokploy-preparation`, based on `d94a0c9`.
+Owner authorized container files, release-media safeguards and local tests only.
+See [runbook](deployment/dokploy.md) and [executed checks](deployment/verification.md).
+No commit, push, homelab deployment, tunnel/DNS or shared-service change performed.
+Next requires review and separate approval for source delivery/private deployment;
+production basemap, real HTTPS/GPS and operational recovery remain pending.
+
+## Previous delivery checkpoint
+
 Delivery branch: `develop`. On 2026-10-19 the owner authorized committing resource
 recovery and pushing the pending increments to `origin/develop`:
 `https://github.com/paultarazona/TinGO.git`. The recovery commit containing this
