@@ -45,7 +45,10 @@ must be checked immediately before any future deployment.
   New public assets require explicit policy review; approved image additions also
   require the matching Docker context allowlist entry. Development `public/`
   still contains evaluation assets and is not an authorized public server.
-- Production tiles remain disabled. CSP permits same-origin/data images only.
+- OSMF raster tiles are now allowed on the explicit staging hostname and loopback
+  development; other deployed hosts remain disabled. CSP adds only the raster
+  image endpoint. See [staging basemap policy and verification](staging-basemap.md),
+  which supersedes earlier tile-disabled statements for this hostname only.
   This is private staging readiness, not a complete public-release approval.
 
 ## Build and local verification

@@ -19,7 +19,7 @@ export interface TileSource {
   readonly url: string;
   readonly attribution: string;
   readonly attributionUrl: string;
-  readonly localDevelopmentOnly: boolean;
+  readonly deployedHosts: readonly string[];
   readonly tileSize: number;
   readonly maxZoom: number;
 }

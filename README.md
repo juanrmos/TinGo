@@ -33,7 +33,11 @@ passed the proposed budgets. See the [performance review](docs/performance-revie
 and [reproduction method](tests/performance/README.md). Basemap/media/real-device
 performance and production capacity remain unverified.
 
-Public OSMF tiles are local-development-only. Production hosting, launch and a production tile provider remain outside the current authorization. Earlier specification and INC-11 planning documents retain historical proposal states; later authorizations and the handoff record govern the implemented local slice.
+OSMF Standard raster tiles are enabled for loopback development and the explicit
+`tingo-staging.zentrycorp.dev` hostname; other deployed hosts remain disabled.
+See the [staging basemap correction and provider restrictions](docs/deployment/staging-basemap.md).
+Public production launch remains outside the current authorization. Earlier
+specification and INC-11 documents retain historical proposal states.
 
 Category discovery now provides a catalog-wide dialog with All places and the
 Attractions and Hotels categories, a configurable minimum of one published place,

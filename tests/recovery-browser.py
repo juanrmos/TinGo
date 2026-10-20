@@ -56,7 +56,7 @@ with sync_playwright() as p:
                 external.append(route.request.url);route.abort()
             elif parsed.path=='/src/config/tile-source.json' and tiles:
                 config={'url':origin+'/test-tiles/{z}/{x}/{y}.svg','attribution':'Test-only tiles',
-                        'attributionUrl':origin+'/','localDevelopmentOnly':True,'tileSize':256,'maxZoom':19}
+                        'attributionUrl':origin+'/','deployedHosts':[],'tileSize':256,'maxZoom':19}
                 route.fulfill(content_type='application/javascript',body='export default '+json.dumps(config))
             elif parsed.path.startswith('/test-tiles/'):
                 state['tile_requests']+=1
@@ -160,12 +160,12 @@ with sync_playwright() as p:
 
     for width,height in [(320,568),(1440,900)]:
         page,state,done=scenario('photo failure, independent retry and warm reconnect '+str(width),width=width,height=height,
-                                 path='/es/places/hotel-villa-rosa/?tiles=off',images='fail')
+                                 path='/es/places/sample-01/?tiles=off',images='fail')
         modal=page.locator('#place-details')
         expect(page.locator('#place-details:modal')).to_be_visible()
         expect(modal.locator('[data-photo-feedback]')).to_be_visible()
-        expect(modal.locator('h1')).to_have_text('Grand Hotel Villa Rosa')
-        expect(modal.locator('[data-place-contacts]')).to_be_visible()
+        # Only the cave photograph is approved for distribution; hotel photos are absent.
+        expect(modal.locator('h1')).to_have_text('Cueva de las Lechuzas')
         modal.locator('[data-photo-feedback]').scroll_into_view_if_needed()
         page.screenshot(path=str(evidence/f'photo-failed-{width}.png'))
         token=page.evaluate('__documentToken')
@@ -338,7 +338,7 @@ with sync_playwright() as p:
     done()
 
     page,state,done=scenario('stalled initial image becomes retryable while details remain usable',
-                             path='/es/places/hotel-villa-rosa/?tiles=off',images='held',clock=True)
+                             path='/es/places/sample-01/?tiles=off',images='held',clock=True)
     page.wait_for_selector('#place-details:modal')
     page.clock.fast_forward(15001)
     expect(page.locator('[data-photo-feedback]')).to_be_visible()

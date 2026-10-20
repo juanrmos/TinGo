@@ -29,6 +29,7 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
           <summary aria-label={text('mapSettings')} title={text('mapSettings')} data-i18n-label="mapSettings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3-.6 2.2-1.5.9-2.2-.6-2.5 4.3 1.6 1.6v1.7l-1.6 1.6L5.2 19l2.2-.6 1.5.9.6 2.2h5l.6-2.2 1.5-.9 2.2.6 2.5-4.3-1.6-1.6v-1.7l1.6-1.6-2.5-4.3-2.2.6-1.5-.9-.6-2.2h-5Z" /><circle cx="12" cy="12.25" r="3" /></svg></summary>
           <div class="panel-settings-content">
           <p id="settings-location-help" data-i18n="locationPrivacy">{text('locationPrivacy')}</p>
+          <p><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap privacy</a> · <a href="https://osmfoundation.org/wiki/Terms_of_Use" target="_blank" rel="noopener noreferrer">Terms of use</a></p>
           <button id="pause-location" type="button" data-i18n="pauseLocation" hidden>{text('pauseLocation')}</button>
           <div class="language-control">
             <label for="language-select" data-i18n="language">{text('language')}</label>
