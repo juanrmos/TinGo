@@ -16,11 +16,13 @@ declare module 'leaflet' {
     remove(): void;
   }
   export interface Circle {
+    setStyle(style: { color: string }): this;
     addTo(map: Map): this;
     setLatLng(point: [number, number]): this;
     setRadius(meters: number): this;
   }
   export interface Marker {
+    setLatLng(point: [number, number]): this;
     setZIndexOffset(offset: number): this;
     addTo(map: Map): this;
     on(event: string, callback: () => void): this;

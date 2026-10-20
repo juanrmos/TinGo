@@ -25,7 +25,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.add_init_script('''
           Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'denied'})}});
-          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){throw Error('Unexpected location request');}}});
+          Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(){throw Error('Unexpected location request');}}});
         ''')
         source = page.request.get(origin + '/src/map/leaflet-adapter.ts').text()
         dependency = re.search(r'from\s+["\']([^"\']*/leaflet\.js\?v=[^"\']+)', source).group(1)

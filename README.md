@@ -6,17 +6,17 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
-A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Current location acquisition is one-shot and nearby filtering uses map centre. See the [project progress](docs/project-progress.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
+A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project-progress.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
 
-The owner approved a switch to live visitor-based discovery, then requested
-documentation and a session handoff before implementation. This is pending, not
-current functionality: see the [live-location proposal](docs/live-location-proposal.md).
+Live visitor-based discovery is implemented locally: camera-follow separation,
+Pause/Resume in Settings, last-known feedback and whole-catalog browsing without
+a fresh in-province position. See the [implementation review](docs/live-location-review.md).
 
 Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/province-coverage-directions.md).
 
-The latest owner revision requests location automatically on discovery entry on all
-devices, retaining fallback browsing and explicit Locate. See the
-[automatic entry update](docs/automatic-entry-location.md) for scope and verification.
+Discovery explains live location before automatic entry on all devices. Public
+place pages/shared map links remain opt-in through Locate me. Hiding the page
+suspends tracking; manual pause persists across tab visibility changes.
 
 Provider-free performance evidence is available for separate 30/100/200-record
 synthetic datasets: five mobile-profile cold runs and interaction samples per size

@@ -19,7 +19,7 @@ with sync_playwright() as p:
         context = browser.new_context(viewport={'width': width, 'height': height}, locale='es-PE')
         context.add_init_script('''
           Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'denied'})}});
-          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){throw Error('Unexpected geolocation');}}});
+          Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(){throw Error('Unexpected geolocation');}}});
         ''')
         page = context.new_page()
         errors, external = [], []

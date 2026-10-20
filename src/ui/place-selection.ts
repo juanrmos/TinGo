@@ -81,7 +81,9 @@ export function bindPlaceSelection(options: SelectionOptions) {
     } else {
       const details = options.list.closest('details');
       if (details) details.open = true;
-      options.list.querySelector<HTMLButtonElement>(`button[data-place-id="${selected.id}"]`)?.focus();
+      const button = options.list.querySelector<HTMLButtonElement>(`button[data-place-id="${selected.id}"]`);
+      const target = button && !button.closest('li')?.hidden ? button : details?.querySelector<HTMLElement>('summary');
+      target?.focus({ preventScroll: true });
     }
     returnFocus = null;
   }

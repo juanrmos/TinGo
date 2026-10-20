@@ -25,7 +25,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.add_init_script('''
           Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'denied'})}});
-          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){throw Error('Unexpected location');}}});
+          Object.defineProperty(navigator,'geolocation',{value:{clearWatch(){},watchPosition(){throw Error('Unexpected location');}}});
         ''')
         module = page.request.get(origin + '/src/map/leaflet-adapter.ts').text()
         dependency = re.search(r'from\s+["\']([^"\']*/leaflet\.js\?v=[^"\']+)', module).group(1)
@@ -54,6 +54,7 @@ with sync_playwright() as p:
             assert box['x'] + box['width'] <= width and box['y'] + box['height'] <= height, box
             assert card.locator('.place-card-content').evaluate('(node)=>node.scrollWidth <= node.clientWidth')
             for selector in ['#view-place', '#get-directions', '#close-place']:
+                expect(page.locator(selector)).to_be_visible()
                 assert page.locator(selector).bounding_box()['height'] >= 44
         for place in places:
             page.evaluate('point=>window.__cardMap.setView(point,14,{animate:false})', [place['latitude'], place['longitude']])

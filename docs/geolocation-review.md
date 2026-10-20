@@ -1,5 +1,9 @@
 # One-shot geolocation implementation review
 
+Historical checkpoint: one-shot behavior below is superseded by the implemented
+[live-location increment](live-location-review.md). Its test results describe the
+earlier code, not the current watch lifecycle or visitor-based filtering.
+
 Historical evidence for PR #21. Entry policy is superseded by the owner's
 [automatic entry revision](automatic-entry-location.md), which records new verification.
 

@@ -62,7 +62,7 @@ with sync_playwright() as p:
         page.locator('#radius-km').fill('1')
         page.locator('#radius-form button').click()
         assert not options.evaluate('(node)=>node.open')
-        expect(page.locator('#results-status')).to_contain_text('1 km')
+        expect(page.locator('#results-status')).to_contain_text('Toda la provincia')
         summary.click()
         page.locator('#language-select').select_option('en')
         page.locator('#close-map-options').click()

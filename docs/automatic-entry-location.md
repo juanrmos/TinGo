@@ -1,5 +1,9 @@
 # Automatic discovery entry location
 
+Historical checkpoint: one-shot behavior below is superseded by the implemented
+[live-location increment](live-location-review.md). Its test results describe the
+earlier code, not the current watch lifecycle or visitor-based filtering.
+
 Owner-authorized revision, 2026-10-19, on feature/automatic-entry-location from
 develop at 7f7c981 (PR #21). This supersedes the mobile-only entry policy in
 the original geolocation plan/review and D-10/A-07/FR-002.

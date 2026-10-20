@@ -112,6 +112,7 @@ async function start(): Promise<void> {
     }
     selection = bindPlaceSelection({ places, list, card, text, locale: language.current, onSelectionChange: (id) => {
       adapter?.setSelectedPlace(id);
+      radius?.refresh();
       if (id !== null) location?.interrupt();
       root.classList.toggle('has-selection', id !== null);
       if (id !== null) mapOptions.close();
@@ -126,7 +127,6 @@ async function start(): Promise<void> {
         places, source, tilesEnabled,
         onTileState(state) { mapState = messages[state]; renderStatuses(); container.dataset.tileMode = state; },
         onSelectPlace: selection.select,
-        onCenterChange: () => radius?.refresh(),
         onViewChange: cardPosition.refresh
       });
       container.dataset.markerCount = String(places.length);
@@ -147,7 +147,8 @@ async function start(): Promise<void> {
       renderStatuses();
     }
     if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text,
-      automaticEntry: !root.dataset.publicPlace });
+      automaticEntry: !root.dataset.publicPlace && !entry.has('place'),
+      onOrigin: (point) => radius?.setOrigin(point) });
     categories = bindCategoryDiscovery({ root, places, text, locale: language.current,
       onOpen: () => { location?.interrupt(); mapOptions.close(); },
       onSelect: (place, trigger) => {

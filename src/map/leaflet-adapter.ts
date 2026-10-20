@@ -58,18 +58,17 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
     }
   }
   map.on('moveend zoomend resize', layoutLabels);
-  const center = () => {
-    const point = map.getCenter();
-    return { latitude: point.lat, longitude: ((point.lng + 180) % 360 + 360) % 360 - 180 };
-  };
-  const initialCenter = center();
-  const radiusCircle = L.circle([initialCenter.latitude, initialCenter.longitude], {
+  const radiusCircle = L.circle([DISCOVERY_CENTER.latitude, DISCOVERY_CENTER.longitude], {
     radius: 0, interactive: false, color: '#175e42', weight: 2, fillOpacity: 0.06
   });
-  map.on('moveend', () => {
-    const point = center();
-    radiusCircle.setLatLng([point.latitude, point.longitude]);
-    options.onCenterChange(point);
+  const userDot = L.marker([0, 0], {
+    keyboard: false, interactive: false, zIndexOffset: 1500,
+    icon: L.divIcon({ className: 'user-location', html: '<span class="user-location-dot"></span>',
+      iconSize: [22, 22], iconAnchor: [11, 11] })
+  });
+  const accuracyCircle = L.circle([0, 0], {
+    radius: 0, interactive: false, color: '#1769c2', weight: 1, fillOpacity: 0.1,
+    className: 'user-location-accuracy'
   });
   options.places.forEach((place) => {
     const label = document.createElement('span');
@@ -160,7 +159,6 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
         control?.setAttribute('title', label);
       }
     },
-    getCenter: center,
     setCenter(point) {
       map.setView([point.latitude, point.longitude], map.getZoom(), { animate: false });
     },
@@ -172,12 +170,27 @@ export function createLeafletMap(container: HTMLElement, options: MapOptions): M
       }
       layoutLabels();
     },
-    setRadius(radiusKm) {
-      if (radiusKm === null) map.removeLayer(radiusCircle);
+    setRadius(radiusKm, origin) {
+      if (radiusKm === null || !origin) map.removeLayer(radiusCircle);
       else {
+        radiusCircle.setLatLng([origin.latitude, origin.longitude]);
         radiusCircle.setRadius(radiusKm * 1000);
         if (!map.hasLayer(radiusCircle)) radiusCircle.addTo(map);
       }
+    },
+    setUserLocation(fix, fresh, label) {
+      if (!fix) { map.removeLayer(userDot); map.removeLayer(accuracyCircle); return; }
+      const point: [number, number] = [fix.latitude, fix.longitude];
+      userDot.setLatLng(point);
+      accuracyCircle.setLatLng(point).setRadius(fix.accuracy);
+      accuracyCircle.setStyle({ color: fresh ? '#1769c2' : '#657281' });
+      if (!map.hasLayer(accuracyCircle)) accuracyCircle.addTo(map);
+      if (!map.hasLayer(userDot)) userDot.addTo(map);
+      const element = userDot.getElement();
+      element?.classList.toggle('is-last-known', !fresh);
+      element?.setAttribute('role', 'img');
+      element?.setAttribute('aria-label', label);
+      element?.setAttribute('title', label);
     },
     setSelectedPlace(id) {
       selectedId = id;

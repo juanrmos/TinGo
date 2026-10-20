@@ -76,7 +76,7 @@ with sync_playwright() as p:
           window.__geoCalls = 0;
           window.__documentToken = Math.random();
           Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'granted'})}});
-          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){window.__geoCalls++;}}});
+          Object.defineProperty(navigator,'geolocation',{value:{watchPosition(){window.__geoCalls++;return 0;},clearWatch(){}}});
           Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
           Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Test-only denied');}}});
           localStorage.setItem('tingo.locale','es');

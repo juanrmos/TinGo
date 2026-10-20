@@ -1,5 +1,5 @@
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../config/discovery';
-import { validRadius, withinRadius } from '../domain/radius';
+import { validRadius, withinRadius, type Coordinates } from '../domain/radius';
 import type { Place } from '../domain/places';
 import type { MapAdapter } from '../map/map-adapter';
 import type { bindPlaceSelection } from './place-selection';
@@ -28,13 +28,14 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
   const summary = root.querySelector<HTMLElement>('#places-summary')!;
   const controller = new AbortController();
   let radius = DEFAULT_RADIUS_KM;
+  let origin: Coordinates | null = null;
   let categoryId: string | undefined;
   root.querySelector<HTMLFieldSetElement>('#map-category-filters')!.disabled = false;
   root.querySelector<HTMLFieldSetElement>('#radius-controls')!.disabled = false;
 
   function render(): void {
-    const provinceWide = !adapter || radius === MAX_RADIUS_KM;
-    const nearby = adapter && !provinceWide ? withinRadius(places, adapter.getCenter(), radius, MAX_RADIUS_KM) : places;
+    const provinceWide = !adapter || !origin || radius === MAX_RADIUS_KM;
+    const nearby = origin && !provinceWide ? withinRadius(places, origin, radius, MAX_RADIUS_KM) : places;
     const visible = categoryPlaces(nearby, categoryId);
     root.querySelectorAll<HTMLButtonElement>('[data-map-category]').forEach((button) => {
       const id = button.dataset.mapCategory || undefined;
@@ -45,30 +46,37 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
     });
     const ids = visible.map((place) => place.id);
     const selected = selection.current();
-    if (selected && !ids.includes(selected.id)) selection.clear();
+    const outsideResults = Boolean(selected && !ids.includes(selected.id));
+    const selectionStatus = root.querySelector<HTMLElement>('#place-filter-status')!;
+    selectionStatus.hidden = !outsideResults;
+    const selectionText = outsideResults ? text('selectionOutsideResults') : '';
+    if (selectionStatus.textContent !== selectionText) selectionStatus.textContent = selectionText;
     root.querySelectorAll<HTMLButtonElement>('#place-list button[data-place-id]').forEach((button) => {
       button.closest('li')!.hidden = !ids.includes(button.dataset.placeId!);
     });
-    adapter?.setVisiblePlaces(ids);
-    adapter?.setRadius(provinceWide ? null : radius);
+    adapter?.setVisiblePlaces(selected && outsideResults ? [...ids, selected.id] : ids);
+    adapter?.setRadius(provinceWide ? null : radius, origin);
     all.setAttribute('aria-pressed', String(provinceWide));
     summary.textContent = text('placesCount', { count: visible.length });
     const countText = text(visible.length === 1 ? 'countOne' : 'countOther', { count: visible.length });
     const recovery = text('recoveryWiden');
-    results.textContent = provinceWide ? text('resultsAll', { countText }) :
+    let resultText = provinceWide ? text('resultsAll', { countText }) :
       visible.length === 0 ? text('resultsEmpty', { recovery }) :
       text('resultsNearby', { countText, radius, recovery });
     const category = categories.find((item) => item.id === categoryId);
-    if (category) results.textContent = `${category[locale()]}: ${results.textContent}`;
+    if (category) resultText = `${category[locale()]}: ${resultText}`;
+    if (results.textContent !== resultText) results.textContent = resultText;
     root.querySelector<HTMLElement>('#radius-limit')!.hidden = !provinceWide;
     widen.disabled = !adapter || radius >= MAX_RADIUS_KM;
     form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((element) => { element.disabled = !adapter; });
-    root.querySelector<HTMLElement>('#map-center-crosshair')!.hidden = provinceWide;
+    root.querySelector<HTMLElement>('#location-radius-help')!.hidden = Boolean(origin);
   }
   root.querySelector('#map-category-filters')!.addEventListener('click', (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>('[data-map-category]');
     if (!button) return;
     categoryId = button.dataset.mapCategory || undefined;
+    const selected = selection.current();
+    if (selected && categoryId && selected.categoryId !== categoryId) selection.clear();
     render();
   }, { signal: controller.signal });
 
@@ -109,6 +117,7 @@ export function bindRadiusDiscovery({ places, adapter, selection, root, text, lo
     if (input.getAttribute('aria-invalid') === 'true') error.textContent = text('radiusInvalid', { maximum: MAX_RADIUS_KM });
   }
   return { refresh: render, refreshLanguage,
+    setOrigin(point: Coordinates | null) { if (origin !== point) { origin = point; render(); } },
     revealPlace(place: Place) { if (categoryId && categoryId !== place.categoryId) { categoryId = undefined; render(); } },
     destroy: () => controller.abort() };
 }

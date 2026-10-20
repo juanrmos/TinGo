@@ -1,5 +1,9 @@
 # One-shot discovery geolocation
 
+Historical checkpoint: one-shot behavior below is superseded by the implemented
+[live-location increment](live-location-review.md). Its test results describe the
+earlier code, not the current watch lifecycle or visitor-based filtering.
+
 Entry policy superseded by the owner's [automatic entry revision](automatic-entry-location.md):
 request once on all devices, including when the Permissions API state is unknown.
 The original policy below records the earlier increment.

@@ -4,6 +4,78 @@ The 2026-10-18 session stopped at the owner's request; work resumed on 2026-10-1
 Resume from this file and AGENTS.md.
 The owner prefers Spanish conversation; project source, documentation and commits remain English.
 
+## Latest checkpoint: live location implemented locally — 2026-10-19
+
+The owner requested implementation of the accepted live-location proposal.
+Repository inspection found clean `develop` at `1cfb478`, with public-links work
+already merged in PR #25. This increment is local and uncommitted on `develop`;
+no branch switch, commit, push, merge or deployment was performed.
+
+Subsequent owner request: create the local commit and report remaining work.
+The local commit containing this checkpoint is now authorized and supersedes
+the uncommitted status above; no push, merge or deployment was requested. See
+the updated pending-work section in project-progress.md for first-increment
+contacts/recovery/acceptance gaps versus later admin/persistence/PWA work.
+
+Live location IS now implemented. One owned watch updates an actual blue visitor
+dot, reported accuracy halo and nearby origin; camera panning never changes the
+origin. Browsing/inspection pauses following; Locate me restores it without a
+second watch. Selected places remain inspectable outside the results, with a
+visible explanation and counts that exclude them. Explicit All places remains
+province-wide across subsequent fixes. The crosshair and camera-radius hooks
+were removed. See [implementation and policies](live-location-review.md).
+
+Pause/Resume is in Settings. Hidden documents/page exit clear the watch and
+reject late callbacks; returning resumes only enabled sessions. A manually paused
+session stays paused. Fixes become last known after 30 seconds; stale, paused,
+temporary-error, absent or outside-province locations offer the provincial
+catalog. Outside coordinates remain unchanged and are never substituted. Direct
+public pages/map place links remain opt-in through Locate me. No location history,
+persistence or TinGO upload was added. No new dependency or download was needed.
+
+Verification completed for this increment:
+
+- `npm.cmd run check`: passed.
+- `npm.cmd test`: 52 passing unit tests, including deterministic permission,
+  timestamp/accuracy/order, freshness, jitter, follow intent and lifecycle cases.
+- `npm.cmd run test:dev-build`: one passing integration test, including the final
+  production build and unchanged live development dependency URL.
+- `npm.cmd run test:public-content`: one passing isolated content build.
+- `python tests/geolocation-browser.py`: 18 passing mocked live-location cases,
+  including 320x568, 360x800 and 1440x900, movement, camera separation, radius and
+  categories/empty recovery, retained inspection/modal/focus, timestamps/staleness,
+  pause, visibility/page lifecycle, permissions, direct links and privacy.
+- `python tests/province-browser.py`: two viewport regressions passed.
+- `python tests/map-panel-browser.py`: three control/layout sizes passed.
+- `python tests/categories-browser.py`: four catalog/category scenarios passed.
+- `python tests/category-presentation-browser.py` and
+  `python tests/place-card-browser.py`: passed category/card regressions.
+- `python tests/public-places-browser.py`: ten no-JavaScript public pages plus
+  mobile/desktop modal/history/focus/share/image checks passed.
+
+All browser checks used mocked location and disabled/mock tiles, with zero
+external requests and no page errors. Live-location screenshots/report are
+ignored under `.cache/live-location-review/`; the compact dot, Settings, retained
+inspection and last-known screenshots were visually reviewed. Development server
+is running at `http://127.0.0.1:4337/`; inspect before starting another instance.
+
+The first browser run exposed an unbound timer call (`TypeError: Illegal
+invocation`), fixed with wrapped default clock functions. Exact label assertions
+also caught shell-pipeline accent corruption, corrected with UTF-8 patches. The
+stale test clock was moved before timer creation. Corrected suites passed.
+The final keyboard review also fixed focus return when the inspected place is
+outside nearby results: closing now focuses the places summary instead of a
+hidden row. The live-location suite verifies this. A concurrent card run once
+read an absent control bounding box (`TypeError: 'NoneType' object is not
+subscriptable`); that check now awaits each visible control before reading its
+dimensions, and the corrected standalone card suite passed.
+
+Next: owner review of the local increment. Real-device/Safari precision, jitter,
+battery and screen-reader testing remain unverified. Media rights, dataset terms,
+production tiles/hosting and broader administration/backend scope remain open.
+The earlier checkpoint's assertion that live location is unimplemented is now
+historical and superseded by this section.
+
 ## Latest checkpoint: save and push for the next session — 2026-10-19
 
 The owner explicitly asked to stop implementing live location, document the

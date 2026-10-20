@@ -1,6 +1,8 @@
 # Live location and tourist-centred discovery
 
-Status: owner-approved direction, implementation deferred to the next session.
+Status: implemented locally after the owner's continuation request on 2026-10-19.
+See [implementation and verification](live-location-review.md). The following
+records the accepted proposal and the earlier stop; it is no longer pending.
 Recorded 2026-10-19. The owner first approved implementation, then explicitly
 asked to stop, document the proposal and push the current work for continuation.
 Only existing files were inspected after approval; no live-location production

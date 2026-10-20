@@ -23,7 +23,7 @@ with sync_playwright() as p:
         page.add_init_script('''
           window.__locationCalls = 0;
           Object.defineProperty(navigator,'permissions',{value:{query:async()=>({state:'denied'})}});
-          Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition(){window.__locationCalls++;},watchPosition(){throw Error('Unexpected tracking');}}});
+          Object.defineProperty(navigator,'geolocation',{value:{watchPosition(){window.__locationCalls++;throw Error('Unexpected tracking');},clearWatch(){}}});
         ''')
         errors = []
         external = []
@@ -57,7 +57,7 @@ with sync_playwright() as p:
         assert math.isclose(state['center']['lng'], -75.99574, abs_tol=1e-10), state
         assert state['zoom'] == 14 and state['maximum'] == 19, state
         assert page.locator('#radius-km').input_value() == '15'
-        assert page.locator('#place-list li:not([hidden])').count() == 4
+        assert page.locator('#place-list li:not([hidden])').count() == 5
         assert page.locator('.province-mask, .province-outline, .leaflet-province-mask-pane').count() == 0
         settings(page).locator('#all-places').click()
         assert page.locator('#place-list li:not([hidden])').count() == 5
