@@ -25,6 +25,14 @@
     {
       "file": "1792627200005_ownership_review.sql",
       "sha256": "669befc621f762a82f3d6b38ee5ce7498180be0156ad3bd96b37110422b9324a"
+    },
+    {
+      "file": "1792627200006_content_review.sql",
+      "sha256": "d5b6e822fb8f0e28144a71b07677791084d48b155d9c4a9ff625c691fb4bbe20"
+    },
+    {
+      "file": "1792627200007_public_projection.sql",
+      "sha256": "deff2139835f6ea560088de146bd5d4e34f2b1c1f82790f9024c705ee1acea15"
     }
   ]
 }

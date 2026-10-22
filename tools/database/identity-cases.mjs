@@ -6,6 +6,8 @@ import { identitySecurity } from '../../src/infrastructure/security/identity-sec
 import { assumeMigrationRole } from './roles.mjs';
 import { runAccountCases } from './account-cases.mjs';
 import { runOwnershipCases } from './ownership-cases.mjs';
+import { runContentCases } from './content-cases.mjs';
+import { runPublicCases } from './public-cases.mjs';
 
 const code = (expected) => (error) => error.code === expected;
 
@@ -14,6 +16,8 @@ export async function runIdentityCases({ bootstrap, migrator, runtime, database,
   const passed = [];
   let accountCases;
   let ownershipCases;
+  let contentCases;
+  let publicCases;
   const opened = [];
   const connect = async (user) => {
     const client = new Client({ host: '127.0.0.1', user, database, connectionTimeoutMillis: 5000 });
@@ -70,6 +74,8 @@ export async function runIdentityCases({ bootstrap, migrator, runtime, database,
       }
     } finally { await bootstrap.query('COMMIT'); }
     const results = await attempts;
+    await secondMigrator.end();
+    opened.splice(opened.indexOf(secondMigrator),1);
     assert.equal(results.filter(({ status }) => status === 'fulfilled').length, 1);
     const failure = results.find(({ status }) => status === 'rejected');
     assert.equal(failure.reason.code, 'P0001');
@@ -187,11 +193,15 @@ export async function runIdentityCases({ bootstrap, migrator, runtime, database,
     ownershipCases = await runOwnershipCases({ bootstrap, migrator, runtime,
       secondRuntime, adminToken: winning.token,
       adminId: created.accountId, failAudit, clearAuditFailure });
+    contentCases = await runContentCases({ bootstrap, migrator, runtime,
+      secondRuntime, adminToken: winning.token,
+      adminId: created.accountId, failAudit, clearAuditFailure });
+    publicCases = await runPublicCases({ migrator,runtime,adminToken:winning.token,database,runtimeLogin });
     accountCases = await runAccountCases({ bootstrap, migrator, runtime,
       secondRuntime, adminToken: winning.token,
       adminId: created.accountId, failAudit, clearAuditFailure });
   } finally {
     for (const client of opened.reverse()) await client.end();
   }
-  return { passed, accountCases, ownershipCases };
+  return { passed, accountCases, ownershipCases, contentCases, publicCases };
 }

@@ -23,11 +23,19 @@ async function fixture(t) {
 }
 
 test('release migrations and review snapshot agree', async () => {
-  assert.equal((await verifyArtifacts()).migrations.length, 6);
+  assert.equal((await verifyArtifacts()).migrations.length, 8);
 });
 
 test('checksums remain stable across Windows and Linux line endings', () => {
   assert.equal(checksum('one\r\ntwo\r\n'), checksum('one\ntwo\n'));
+});
+
+test('database publication uses the exact approved provincial ring without simplification', async () => {
+  const migration = await readFile(resolve(root, 'database/migrations/1792627200006_content_review.sql'), 'utf8');
+  const embedded = migration.match(/CREATE FUNCTION tingo_review\.province_ring\(\)[\s\S]*?SELECT '([^']+)'::jsonb/);
+  assert.ok(embedded);
+  const geometry = JSON.parse(await readFile(resolve(root, 'src/data/leoncio-prado-boundary.json'), 'utf8'));
+  assert.deepEqual(JSON.parse(embedded[1]), geometry.coordinates[0]);
 });
 
 test('changed SQL is rejected even when its filename is unchanged', async (t) => {

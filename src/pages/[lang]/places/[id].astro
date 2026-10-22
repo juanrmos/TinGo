@@ -6,6 +6,10 @@ import type { Locale } from '../../../i18n/locale';
 import { localizedText } from '../../../domain/localized-text';
 import DiscoveryShell from '../../../components/DiscoveryShell.astro';
 import PlaceDetails from '../../../components/PlaceDetails.astro';
+import ApprovedPlaceDetails from '../../../components/ApprovedPlaceDetails.astro';
+import { getRuntime } from '../../../server/runtime';
+import { publicPlace } from '../../../application/catalog/public-catalog';
+import type { PublicCatalog, PublicDetail } from '../../../application/catalog/public-catalog';
 import '../../../styles/place-page.css';
 
 export function getStaticPaths() {
@@ -13,11 +17,21 @@ export function getStaticPaths() {
     params: { lang, id: place.id }, props: { place }
   })));
 }
-const { place } = Astro.props;
-const lang = Astro.params.lang as Locale;
-const name = placeName(place, lang);
-const canonical = Astro.site ? new URL(placePath(place.id, lang), Astro.site) : undefined;
-const description = localizedText(place.description, place.descriptionEn, lang);
+const connected=import.meta.env.TINGO_CONNECTED;
+const lang: Locale=Astro.params.lang==='en'?'en':'es';
+let catalog: PublicCatalog | undefined,detail: PublicDetail | undefined,origin=Astro.site;
+if (connected) {
+  if (!['es','en'].includes(Astro.params.lang??'') || !/^[a-z0-9][a-z0-9-]{0,127}$/.test(Astro.params.id??'')) Astro.response.status=404;
+  else try {
+    const runtime=getRuntime();origin=new URL(runtime.config.origin);catalog=await runtime.store.catalog();
+    detail=catalog.details.find((place)=>place.id===Astro.params.id);
+    if (!detail) Astro.response.status=404;
+  } catch { Astro.response.status=503; }
+}
+const place=connected ? detail?publicPlace(detail):undefined : Astro.props.place;
+const name=place?placeName(place,lang):'TinGO';
+const canonical=place&&origin?new URL(placePath(place.id,lang),origin):undefined;
+const description=place?localizedText(place.description,place.descriptionEn,lang):null;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -29,14 +43,16 @@ const description = localizedText(place.description, place.descriptionEn, lang);
     <title>{name} | TinGO</title>
     {description && <meta name="description" content={description.text} lang={description.lang} />}
     {canonical && <link rel="canonical" href={canonical} />}
-    {Astro.site && (['es', 'en'] as const).map((locale) => (
-      <link rel="alternate" hreflang={locale} href={new URL(placePath(place.id, locale), Astro.site)} />
+    {place && origin && (['es', 'en'] as const).map((locale) => (
+      <link rel="alternate" hreflang={locale} href={new URL(placePath(place.id, locale), origin)} />
     ))}
   </head>
   <body>
-    <DiscoveryShell initialPlaceId={place.id} locale={lang} />
+    {place ? <>
+    <DiscoveryShell initialPlaceId={place.id} locale={lang} connected={connected} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />
     <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name" open>
-      <PlaceDetails place={place} locale={lang} />
+      {connected && detail ? <ApprovedPlaceDetails detail={detail} category={catalog!.categories.find((category)=>category.id===detail.categoryId)!} locale={lang} /> : <PlaceDetails place={place} locale={lang} />}
     </dialog>
+    </> : <main><h1>{Astro.response.status===503?'Temporarily unavailable':'Place not found'}</h1><a href="/">TinGO</a></main>}
   </body>
 </html>

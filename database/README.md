@@ -18,6 +18,8 @@ is performed. [Plan](../docs/data-platform/migration-plan.md) and
 | `1792627200003_identity_sessions.sql` | Controlled administrator bootstrap, credential/session primitives and atomic password-change/audit; isolated `tingo_identity` schema | PLATFORM-FR-010; selected session policy |
 | `1792627200004_account_lifecycle.sql` | Administrator account projection, temporary provisioning/reset, versioned access changes and last-active-administrator protection | PLATFORM-FR-010/011; account lifecycle policy |
 | `1792627200005_ownership_review.sql` | Private business preparation, versioned ownership drafts, frozen submission, atomic approval/rejection and decision retries; isolated `tingo_review` schema | PLATFORM-FR-011/012/013 |
+| `1792627200006_content_review.sql` | Typed place/category snapshots, grouped content/ownership activation, publication validation, private logical-ID registry and fixed-search-path redaction triggers | PLATFORM-FR-011–016 |
+| `1792627200007_public_projection.sql` | Shared STABLE public catalog/detail projection, private eligibility view and current approved-media locator | Public projection/withdrawal contract |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated
@@ -103,7 +105,7 @@ run this against a shared application or maintenance database.
 | Group | Initial privileges |
 | --- | --- |
 | `tingo_migrator` | NOLOGIN, no superuser/CREATEDB/CREATEROLE/replication/BYPASSRLS; CONNECT/CREATE on the target database; owns public schema and all objects created by the migration CLI |
-| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on eleven identity/account and six ownership entry points; no raw private reads or table writes |
+| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on eleven identity/account, six ownership, four content and two public read entry points; no raw private reads or table writes |
 
 An authorized environment-specific credential step must create distinct,
 nonprivileged migration and runtime logins. Give each only its corresponding group
@@ -119,13 +121,13 @@ The migration CLI refuses privileged session users and explicitly SET ROLEs to
 `tingo_migrator` before object creation. Group-specific default privileges deny
 PUBLIC function EXECUTE before the first migration; tables/sequences have no
 runtime grants by default. The CLI's `up` grants the two reference-table reads and
-the tested identity/account/ownership function allowlists after successful migration. Those
+the tested identity/account/ownership/content function allowlists after successful migration. Those
 idempotent grants run after the migration
 transaction commits; a failure there can be retried with `up` and does not undo
 applied history. `status` does not grant privileges.
 
 Runtime cannot query raw private tables or modify catalog/audit data directly.
-Identity and ownership entry points support the server use cases described below. Add content
+Identity, ownership and content entry points support the server use cases described below. Add future
 transaction grants with their authorization,
 frozen-snapshot and atomic-audit tests; do not grant blanket table DML.
 
@@ -251,14 +253,73 @@ prevents a role change from racing a new/pending assignment. No automatic
 transaction retry occurs; callers can reread stale/conflicting requests and
 explicitly reconcile. Only decision retries are idempotent.
 
-Requests containing place/category members return `unsupported_request`: their
-whole-graph publication validation is the next slice. These services neither
-publish place content nor provide a management HTTP endpoint or public owner-page
-lookup. The current static deployment cannot execute them.
+These ownership-only functions still return `unsupported_request` for requests
+containing place/category members. Use the content entry points below for grouped
+submission/decision. The current static deployment cannot execute these services.
+
+## Typed content and grouped review
+
+[Plan and acceptance matrix](../docs/data-platform/content-review-plan.md).
+`createContentService` and its PostgreSQL adapter expose four protected operations:
+`request`, `save`, `submit`, `decide`. Create requests with the existing request
+service. Content saves replace the complete category/place set (maximum 100),
+preserve ownership members, and increment the expected request version once.
+Propose ownership before attaching content; the ownership-only save refuses mixed
+requests. Revising those ownership members currently requires explicitly saving
+an empty content set, editing ownership, and saving the reconciled content again
+against each returned version. No submitted request can take this path.
+
+Member envelopes carry `entityId`, reserved `publicId`, decimal-string
+`baseHeadVersion`, `action` and typed `snapshot`. The service creates revision IDs.
+Upsert snapshots use typed root/child records; fixed internal table allowlists
+reject unknown fields, transport type coercions and foreign revision keys.
+Money is a decimal string with at most two fractional digits, never silently
+rounded. Constraints validate child associations, PEN/USD and price shapes.
+`tingo_review.logical_ids` reserves menu/item/quote/feature UUID lineage, including
+pre-service snapshots seeded on upgrade. Legacy cross-place collisions refuse
+migration and need explicit reconciliation. Draft-member removal retains reserved
+entity/public IDs and logical lineage. No hard-delete/automatic expiry is added.
+
+Withdrawals accept a null input snapshot and copy the currently published snapshot
+in SQL, retaining the exact reviewed content and URL reservation. Submission
+freezes the member set. Approval validates every base and the final category graph,
+including unchanged public references, then activates all category/place heads and
+ownership in the same transaction and increments the catalog exactly once.
+Rejection preserves heads/catalog. Decisions require recent administrator
+reauthentication; exact retries return the original catalog revision/outcome.
+
+Publication checks Spanish names/summaries, typed subtype items/quotes, verified
+marker and arrival inside the exact existing provincial ring, source/check dates,
+approved primary image/alt/rights/dimensions, all referenced media/source payloads,
+and business address/access. Restaurants require structured named menu sections,
+named/described priced dishes and a highlighted dish. Hotels require named rooms
+with sourced night/room-night quotes. Paid attractions require sourced person/visit
+admission quotes; free admission is explicit. Missing English uses the existing
+Spanish fallback contract; this slice does not implement HTTP rendering.
+
+Media/source records must already be registered through trusted tooling; upload,
+asset/source registration and coordinated rights-revocation services remain later
+work. Approval locks/rechecks those payloads. Erased/blocked revision payloads,
+missing public mappings and identities targeted by removal operations cannot
+publish through this slice; rejection remains available. This conservative removal
+gate must be reconciled with the complete erasure service before real use.
+
+The seventh migration fixes two existing trigger bodies to qualify public tables
+and pin search paths when called inside protected transactions; published SQL
+hashes stay unchanged. Its private immutable provincial ring is copied exactly
+from the existing GeoJSON and checked by an artifact test. No geographic source
+or frontend boundary is replaced. All new helpers and the registry remain denied
+to runtime. No public catalog/HTML projection, management HTTP route, real import
+or runtime deployment is delivered by these server-only transactions.
 
 ## Rollback and removal
 
-All six Down bodies raise `0A000` intentionally. There is no blanket
+The [connected public runtime](../docs/data-platform/connected-server.md) now calls
+the eighth migration's two public read functions; public catalog/detail/HTML/media
+are tested together in isolation. This does not expose identity or management
+HTTP operations or authorize a real database migration/deployment.
+
+All eight Down bodies raise `0A000` intentionally. There is no blanket
 DROP/CASCADE or a down command in the project CLI. Before real use, correct failed
 development fixtures by removing only the disposable database/container. After
 real use, recover with a reviewed forward migration or separately validated

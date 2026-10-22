@@ -1,5 +1,13 @@
 # Revision storage and review transactions
 
+Implementation checkpoint, 2026-10-22: [ownership](ownership-workflow-plan.md)
+and [typed content transactions](content-review-plan.md) now implement protected
+drafts, frozen submission, whole-graph approval/rejection, version checks and
+decision retries. [Executed evidence](validation.md) supersedes planned-only
+backend statements below. [Public HTML/API projections](connected-server.md) and
+fresh media-rights checks are also implemented. Authentication/management HTTP/UI,
+asset registration and operational erasure/restore remain pending.
+
 Status: engineering proposal, 2026-10-21. Administrator approval for operator
 changes and review of all latest submitted changes are confirmed. The grouped
 request design below implements that requirement at the proposed contract level.

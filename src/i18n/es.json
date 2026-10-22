@@ -128,5 +128,6 @@
   "dismissDetails": "Seguir explorando",
   "retryTiles": "Reintentar mapa base",
   "connectionOffline": "El navegador indica que no hay conexión. Puedes consultar el contenido ya cargado; otros recursos pueden fallar.",
-  "connectionRestored": "El navegador vuelve a indicar conexión. Puedes reintentar los recursos que no cargaron."
+  "connectionRestored": "El navegador vuelve a indicar conexión. Puedes reintentar los recursos que no cargaron.",
+  "freeAdmission": "Entrada gratuita"
 }

@@ -8,6 +8,7 @@ export interface Place {
   readonly name: string;
   readonly latitude: number;
   readonly longitude: number;
+  readonly arrival?: { readonly latitude: number; readonly longitude: number };
   readonly nameEn?: string;
   readonly categoryId?: string;
   readonly contacts?: readonly Contact[];

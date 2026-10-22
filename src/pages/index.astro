@@ -3,6 +3,11 @@ import DiscoveryShell from '../components/DiscoveryShell.astro';
 import { message, type MessageKey } from '../i18n/messages';
 import '../styles/place-page.css';
 const text = (key: MessageKey) => message('es', key);
+import { getRuntime } from '../server/runtime';
+import type { PublicCatalog } from '../application/catalog/public-catalog';
+const connected=import.meta.env.TINGO_CONNECTED;
+let catalog: PublicCatalog | undefined;
+if (connected) try { catalog=await getRuntime().store.catalog(); } catch { Astro.response.status=503; }
 ---
 <!doctype html>
 <html lang="es">
@@ -16,7 +21,7 @@ const text = (key: MessageKey) => message('es', key);
   </head>
 
   <body>
-    <DiscoveryShell />
+    {connected && !catalog ? <main><h1>Temporarily unavailable</h1><a href="/">TinGO</a></main> : <DiscoveryShell connected={connected} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />}
     <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name"></dialog>
   </body>
 </html>

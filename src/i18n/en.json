@@ -128,5 +128,6 @@
   "dismissDetails": "Keep exploring",
   "retryTiles": "Retry basemap",
   "connectionOffline": "Your browser reports no connection. You can use loaded content; other resources may fail.",
-  "connectionRestored": "Your browser reports a connection again. You can retry resources that did not load."
+  "connectionRestored": "Your browser reports a connection again. You can retry resources that did not load.",
+  "freeAdmission": "Free admission"
 }

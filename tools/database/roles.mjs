@@ -97,6 +97,14 @@ export async function grantRuntimeAccess(client) {
     tingo_review.submit_ownership(text,uuid,bigint,uuid),
     tingo_review.decide_ownership(text,uuid,bigint,text,text,uuid)
     TO tingo_runtime`);
+  await client.query(`GRANT EXECUTE ON FUNCTION
+    tingo_review.read_content(text,uuid),
+    tingo_review.save_content(text,uuid,bigint,jsonb,uuid),
+    tingo_review.submit_content(text,uuid,bigint,uuid),
+    tingo_review.decide_content(text,uuid,bigint,text,text,uuid)
+    TO tingo_runtime`);
+  await client.query('GRANT USAGE ON SCHEMA tingo_public TO tingo_runtime');
+  await client.query('GRANT EXECUTE ON FUNCTION tingo_public.catalog(), tingo_public.media(uuid) TO tingo_runtime');
 }
 
 async function main() {
