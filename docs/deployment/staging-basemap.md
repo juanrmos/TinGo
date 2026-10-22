@@ -2,9 +2,12 @@
 
 Scope: restore the existing Leaflet/OSMF basemap at
 `https://tingo-staging.zentrycorp.dev`. No provider migration, API key,
-dependency update, infrastructure edit or deployment is included. Changes remain
-uncommitted on the existing local `chore/dokploy-preparation` branch; integration
-into `release/v1.0.0` needs separate authorization. The previous audit established
+dependency update, infrastructure edit or deployment is included. The correction
+is now recorded in local commit `2b0586477188007adf3b90a59446a921cfb7e4ee`
+on `chore/dokploy-preparation` (verified at the documentation checkpoint).
+The local remote-tracking ref matches; its live remote state and integration into
+`release/v1.0.0` were not rechecked. No commit, push, merge or deployment was
+performed by that documentation checkpoint. The previous audit established
 that release commit `903cd9fd08852ebe06e67f0a2fd78dde5ae4f9bf` has the same files
 as local base `1fb68c68a54f01770b75164b0d85d77aa2f99bb5`.
 
