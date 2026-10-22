@@ -4,12 +4,14 @@ import { createIdentityService, requireIdentityCapability } from '../../src/appl
 import { createPostgresIdentityStore } from '../../src/infrastructure/postgres/identity-store.ts';
 import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
 import { assumeMigrationRole } from './roles.mjs';
+import { runAccountCases } from './account-cases.mjs';
 
 const code = (expected) => (error) => error.code === expected;
 
 export async function runIdentityCases({ bootstrap, migrator, runtime, database, migrationLogin, runtimeLogin }) {
   if (process.env.TINGO_DISPOSABLE_TEST !== '1') throw new Error('Disposable sidecar marker required');
   const passed = [];
+  let accountCases;
   const opened = [];
   const connect = async (user) => {
     const client = new Client({ host: '127.0.0.1', user, database, connectionTimeoutMillis: 5000 });
@@ -180,8 +182,11 @@ export async function runIdentityCases({ bootstrap, migrator, runtime, database,
     assert.equal((await service.session(winning.token)).accountId, created.accountId);
     await assert.rejects(service.session(concurrentSession.token), code('session_required'));
     passed.push('I12 concurrent password changes allow one transition with one new version and no replay of the old token');
+    accountCases = await runAccountCases({ bootstrap, migrator, runtime,
+      secondRuntime, adminToken: winning.token,
+      adminId: created.accountId, failAudit, clearAuditFailure });
   } finally {
     for (const client of opened.reverse()) await client.end();
   }
-  return { passed };
+  return { passed, accountCases };
 }

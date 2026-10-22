@@ -37,7 +37,7 @@ export interface IdentitySecurity {
 }
 
 export class IdentityError extends Error {
-  readonly code: 'invalid_input' | 'invalid_credentials' | 'session_required' | 'password_change_required' | 'reauthentication_required' | 'forbidden';
+  readonly code: 'invalid_input' | 'invalid_credentials' | 'session_required' | 'password_change_required' | 'reauthentication_required' | 'forbidden' | 'not_found' | 'conflict' | 'last_administrator' | 'assignment_conflict' | 'email_in_use';
 
   constructor(code: IdentityError['code']) {
     super(code);

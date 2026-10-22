@@ -1,5 +1,40 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Account lifecycle delivery checkpoint — 2026-10-22
+
+Implementation, tests and documentation are committed as `58db09d` on
+`feature/admin-account-lifecycle`. Owner invoked `feature-finish` to close and
+push this feature to `origin` (the configured TinGO GitHub repository). Delivery
+review matched the passing disposable report against every identity/role source
+hash and verified five migration artifacts, unchanged baseline migrations and
+149 local documentation links. Database/unit/build results below are retained
+executed evidence, not newly rerun suites. Check live remote refs for push state.
+No PR merge or deployment is included; draft/review/ownership-transfer services
+and controlled HTTP/SSR remain next. Earlier uncommitted statements are historical.
+
+## Latest status: administrator account lifecycle implemented — 2026-10-22
+
+Local/uncommitted on `feature/admin-account-lifecycle` from merged PR #32
+(`develop` at `0a364a5`). Added typed account use cases and PostgreSQL adapter,
+plus the fifth versioned migration without modifying four published hashes.
+Recent administrator reauthentication protects account lookup/create/reset/access
+changes. Temporary secrets expire after 24 hours; reset and role/status changes
+revoke all target sessions. Expected versions and atomic audit protect transitions;
+serialized decisions cannot demote/disable the last active administrator.
+Incompatible current or pending ownership blocks role changes; disabled owners
+retain recovery associations. No frozen proposal is silently changed.
+
+Passed 12 new account lifecycle cases, 12 identity cases, 16 role cases, eight
+migration lifecycle cases, 96 SQL cases, two storage races, 66 unit tests, seven
+artifact tests, TypeScript and static build. Disposable resources were removed.
+[Plan](data-platform/account-lifecycle-plan.md), [runbook](../database/README.md)
+and [evidence](data-platform/validation.md) record scope and test corrections.
+
+Next: frozen draft/submission/approval and reviewed ownership transfers, then
+Node/pg HTTP/SSR integration with request/cookie/security controls and role UI.
+No real account, migration, dependency download, commit/push or deployment occurred.
+Earlier next-account-management and branch statements below are historical.
+
 ## Source delivery checkpoint — 2026-10-22
 
 At the owner's request, separated implementation into `c491039` (database role

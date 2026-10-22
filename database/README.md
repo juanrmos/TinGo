@@ -16,6 +16,7 @@ is performed. [Plan](../docs/data-platform/migration-plan.md) and
 | `1792627200001_reports_metrics_cleanup.sql` | Price reports/reviews, removal targets, transient locators/outbox, aggregate route/day counters | PLATFORM-FR-018/020/021 |
 | `1792627200002_revision_redaction_guards.sql` | Four triggers and two functions preventing marked revision-payload resurrection | PLATFORM-FR-021 |
 | `1792627200003_identity_sessions.sql` | Controlled administrator bootstrap, credential/session primitives and atomic password-change/audit; isolated `tingo_identity` schema | PLATFORM-FR-010; selected session policy |
+| `1792627200004_account_lifecycle.sql` | Administrator account projection, temporary provisioning/reset, versioned access changes and last-active-administrator protection | PLATFORM-FR-010/011; account lifecycle policy |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated
@@ -101,7 +102,7 @@ run this against a shared application or maintenance database.
 | Group | Initial privileges |
 | --- | --- |
 | `tingo_migrator` | NOLOGIN, no superuser/CREATEDB/CREATEROLE/replication/BYPASSRLS; CONNECT/CREATE on the target database; owns public schema and all objects created by the migration CLI |
-| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on seven explicitly allowlisted identity entry points; no raw private reads or table writes |
+| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on eleven explicitly allowlisted identity/account entry points; no raw private reads or table writes |
 
 An authorized environment-specific credential step must create distinct,
 nonprivileged migration and runtime logins. Give each only its corresponding group
@@ -186,13 +187,38 @@ The runtime database login is trusted server authority; password verification
 occurs in the application before credential-version-checked SQL operations.
 Do not expose credential functions or driver rows to browsers. No login HTTP
 route/cookie is implemented yet. Origin/CSRF, bounded login throttling, server
-adapter/pool/secret setup and account administration remain required before real
+adapter/pool/secret setup and administration HTTP/UI integration remain required before real
 use. The static Nginx deployment cannot run these use cases or offer first-login
 password change; do not provision real users through this local checkpoint.
 
+## Administrator account lifecycle
+
+[Account service and plan](../docs/data-platform/account-lifecycle-plan.md) add
+account lookup, creation, administrator reset and expected-version role/status
+changes. All four runtime entry points resolve an active unrestricted administrator
+and enforce recent reauthentication inside the locked transaction. Account responses
+exclude hashes. Initial/reset secrets are generated server-side and returned only
+after success for private delivery; they must never be logged or automatically
+retried after an ambiguous connection failure. There is no public registration.
+
+Creation, reset and access changes atomically append attributed `account.change`
+events with committed resource versions. Reset and role/status changes revoke all
+target sessions, including self-changes. Re-enabling an account cannot revive an old
+session. A no-op preserves version, sessions and audit; an old expected version
+still fails. Runtime cannot call the internal administrator/projection helpers.
+
+The shared bootstrap/admin advisory lock precedes sorted actor/target account
+locks and session locks. Disabling/demoting the last active administrator fails,
+including competing decisions. Disabling an owner retains associations for
+recovery; a role change with incompatible active ownership or draft/submitted
+proposals returns `assignment_conflict`. Resolve ownership through the future
+reviewed workflow before retrying; no frozen request is rewritten. Future ownership
+mutations must lock/recheck the target owner before activating an assignment.
+HTTP/UI delivery and reviewed ownership transfers remain unimplemented.
+
 ## Rollback and removal
 
-All four Down bodies raise `0A000` intentionally. There is no blanket
+All five Down bodies raise `0A000` intentionally. There is no blanket
 DROP/CASCADE or a down command in the project CLI. Before real use, correct failed
 development fixtures by removing only the disposable database/container. After
 real use, recover with a reviewed forward migration or separately validated

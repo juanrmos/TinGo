@@ -46,7 +46,8 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     report['identityInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
         for relative in ('tools/database/identity-cases.mjs', 'tools/database/bootstrap-administrator.mjs',
-                         'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
+                         'src/application/identity/account-service.ts', 'src/infrastructure/postgres/account-store.ts',
+                         'tools/database/account-cases.mjs', 'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
                          'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts',
                          'src/infrastructure/security/identity-security.mjs')
     }
@@ -63,13 +64,15 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 4:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 5:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
             raise RuntimeError('Unexpected role isolation result: ' + output)
         if len(roles.get('identityCases', {}).get('passed', [])) != 12:
             raise RuntimeError('Unexpected identity transaction result: ' + output)
+        if len(roles.get('identityCases', {}).get('accountCases', {}).get('passed', [])) != 12:
+            raise RuntimeError('Unexpected account lifecycle result: ' + output)
         report['migrationCases'] = result
         return result
     finally:

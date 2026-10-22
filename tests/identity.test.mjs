@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { hashPassword, verifyPassword, createSessionToken, sessionDigest } from '../src/infrastructure/security/identity-security.mjs';
 import { createIdentityService, requireIdentityCapability } from '../src/application/identity/identity-service.ts';
+import { createAccountService } from '../src/application/identity/account-service.ts';
+import { createPostgresAccountStore } from '../src/infrastructure/postgres/account-store.ts';
 
 test('Argon2id preserves Unicode and spaces, uses random salts and rejects a wrong secret', async () => {
   const password = '  A long password with ñ and 🌿  ';
@@ -63,4 +65,50 @@ test('known credential verification does not start an unused dummy-hash operatio
     createSessionToken: () => ({ token: 'synthetic-token', digest: 'synthetic-digest' }),
   });
   assert.equal((await service.login('synthetic@example.invalid', 'a supplied password')).principal, principal);
+});
+
+test('account service rejects invalid targets versions roles and addresses before generating secrets or writing', async () => {
+  const service = createAccountService({}, {
+    sessionDigest: (token) => token === 'valid' ? 'digest' : null,
+    generateTemporaryPassword() { throw new Error('Unexpected secret generation'); },
+  });
+  const id = '00000000-0000-4000-8000-000000000001';
+  const invalid = (error) => error.code === 'invalid_input';
+  await assert.rejects(service.account('bad', id), (error) => error.code === 'session_required');
+  await assert.rejects(service.account('valid', 'bad'), invalid);
+  for (const version of ['0', '-1', '1.0', '01', '9223372036854775808', 1, undefined, null]) {
+    await assert.rejects(service.resetPassword('valid', id, version), invalid);
+    await assert.rejects(service.changeAccess('valid', id, version, 'operator', 'active'), invalid);
+  }
+  for (const address of [' invalid@example.invalid', 'invalid', 'x@ y.invalid', null]) {
+    await assert.rejects(service.createAccount('valid', address, 'operator'), invalid);
+  }
+  await assert.rejects(service.createAccount('valid', 'valid@example.invalid', 'superuser'), invalid);
+  await assert.rejects(service.changeAccess('valid', id, '1', 'operator', 'unknown'), invalid);
+});
+
+test('account service never returns a generated reset secret when persistence fails', async () => {
+  const failure = new Error('Transaction rolled back');
+  const service = createAccountService({ resetPassword: async () => { throw failure; } }, {
+    sessionDigest: () => 'digest', generateTemporaryPassword: () => 'synthetic temporary password',
+    hashPassword: async () => 'synthetic hash', randomId: () => 'audit',
+  });
+  await assert.rejects(service.resetPassword('token', '00000000-0000-4000-8000-000000000001', '1'), (error) => error === failure);
+});
+
+test('account adapter translates only known transaction failures and never exposes driver rows or hashes', async () => {
+  const store = createPostgresAccountStore({ query: async () => ({ rows: [{ account_id: 'id', email: 'test@example.invalid',
+    role_code: 'operator', status: 'active', account_version: '4', password_change_required: true,
+    temporary_password_expires_at: new Date('2026-10-23T00:00:00Z'), password_hash: 'must not escape' }] }) });
+  const account = await store.account('digest', 'id');
+  assert.equal(account.version, '4');
+  assert.equal(account.temporaryPasswordExpiresAt, '2026-10-23T00:00:00.000Z');
+  assert.equal(JSON.stringify(account).includes('must not escape'), false);
+  for (const message of ['conflict', 'last_administrator', 'assignment_conflict', 'forbidden']) {
+    const rejected = createPostgresAccountStore({ query: async () => { throw { code: 'P0001', message }; } });
+    await assert.rejects(rejected.account('digest', 'id'), (error) => error.name === 'IdentityError' && error.code === message);
+  }
+  const auditFailure = { code: '23505', constraint: 'audit_events_pkey' };
+  const rejected = createPostgresAccountStore({ query: async () => { throw auditFailure; } });
+  await assert.rejects(rejected.account('digest', 'id'), (error) => error === auditFailure);
 });
