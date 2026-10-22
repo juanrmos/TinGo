@@ -1,7 +1,7 @@
 # Quality criteria, migration and verification
 
-Status: proposed evaluation plan plus executed isolated database checks, 2026-10-21.
-The draft DDL applied in disposable PostgreSQL 18.6 and 51 SQL cases passed; see
+Status: proposed evaluation plan plus executed isolated database checks, updated 2026-10-22.
+The draft DDL applied in disposable PostgreSQL 18.6; 96 SQL cases and two storage races passed; see
 [validation record](validation.md). No project migration, benchmark, certification
 or conformance assessment was performed. Static frontend reports and database
 constraint cases do not validate an unimplemented backend.
@@ -98,8 +98,8 @@ photo rights, freshness, operational availability or successful recovery alone.
 
 | Milestone | Work and dependencies | Reviewable completion / verification |
 | --- | --- | --- |
-| M0 Design review | Provisioning, review, owner cardinalities and content/session defaults are defined; select deployment resources and compatible PostgreSQL major, adapter/driver/migration/auth libraries | Record accepted ADR-006/007 and delivery update; pending choices visible, no implicit dependency install |
-| M1 Database foundation | Turn reviewed schema draft into versioned migrations against a new isolated database; seed locales/roles only; least-privilege migration vs runtime roles | Apply migrations to disposable test database, introspect tables/FKs/checks/indexes; runtime role cannot change schema or update/delete audit records; verify application transaction paths |
+| M0 Design review | Provisioning/review/content/session rules defined; ADR-013 selects Node/Astro adapter, PostgreSQL 18, pg and node-pg-migrate; host resources and hasher implementation remain | Selected stack, verified peer ranges and scoped tool install recorded; no deployment inference |
+| M1 Database foundation | Versioned migration/storage subset validated in disposable databases; least-privilege migration vs runtime roles and application transactions remain | Passed lifecycle/storage tests; still require runtime role cannot change schema or update/delete audit records and verify real application transaction paths |
 | M2 Import and public query slice | Dry-run all source files; explicit canonical mapping and stable IDs; reconcile missing arrivals/rights; parameterized read adapter and public projection | Exact field/count comparison, old `/catalog.json` consumer and new contract; no automatic publication of incomplete records |
 | M3 Connected public pages | Node adapter/runtime, dynamic detail routes, runtime categories and DB-backed detail/media/pricing; preserve browser map modules | Same revision/content for map and public HTML; existing es/en URLs, no-JS article, recovery, category and geolocation regressions |
 | M4 Identity and owner slice | Chosen admin provisioning, maintained password hasher, sessions, owner assignments and own-page endpoint; entry/login UI | Valid/invalid/expired/disabled sessions, role and cross-owner negative checks; owner opens exact anonymous page; no-page empty state |
@@ -185,8 +185,9 @@ RPO/RTO, backup location/frequency, retention and maintenance ownership remain o
 Initial design verification covered artifact consistency, links and whitespace.
 The subsequent [database validation](validation.md) applied the draft and checked
 51 storage/constraint cases in isolated PostgreSQL, including its known DML bypass
-boundary. The SQL still needs reviewed versioned migrations and application
-transactions. No frontend tests are presented as evidence for backend behavior.
+boundary. Versioned migrations are now implemented and validated as recorded
+below; application transactions remain. No frontend tests are presented as
+evidence for backend behavior.
 
 The earlier base-schema check counted 26 tables; that count is historical.
 Revision-design verification now checks table/column/reference/key/type structure,
@@ -211,7 +212,7 @@ not an installed SQL validation tool. Backend behavior remains untested.
 Implementation of the confirmed bootstrap/provisioning/reset and session policies;
 submission cancellation, future cleanup and operational privacy/backup retention;
 direct-link/mobile entry UX; real photo/arrival evidence and current source prices;
-production PostgreSQL major, libraries, homelab resources, backup targets and
+hasher implementation, SSR integration, homelab resources, backup targets and
 deployment topology. Owner cardinality, PEN/USD, required type content, administrator
 draft edits and latest-change review are defined in [owner decisions](owner-decisions.md). Existing $0 subscription ceiling and no visitor location
 upload remain constraints, not evidence of free operational capacity.
@@ -228,10 +229,10 @@ the draft retention choice.
 Run `python tests/postgres/validate.py --image` with the pinned digest in the
 [suite runbook](../../tests/postgres/README.md). These tests verify DDL/storage
 constraints, illustrative head reads and attribution; case 32 explicitly proves
-the lack of database-enforced freeze. Authorization, concurrency, atomic approval
+the lack of database-enforced freeze. Authorization, approval/assignment concurrency, atomic approval
 and public frontend parity remain application integration tests for a later slice.
 
-## Latest scope validation — 2026-10-21
+## Historical scope validation — 2026-10-21
 
 The extended draft passed 51 real PostgreSQL cases: current-owner uniqueness,
 multi-business owner assignment, draft/active separation, explicit PEN/USD,
@@ -241,3 +242,24 @@ checks found 32 tables, 51 compatible FK/target keys and 20 indexes. The earlier
 29-table/32-case evidence above is historical. No bootstrap, password hashing,
 idle expiry, authorization or approval service exists merely because these
 storage cases pass; current-public application behavior is unchanged.
+
+## Current storage validation — 2026-10-22
+
+The 48-table draft passed 96 SQL cases plus two actual independent-connection
+storage races. It adds report/review/aggregate/removal stores, opaque internal IDs,
+erasable typed payloads and four triggers guarding revision redaction/resurrection.
+All fixtures were rolled back or explicitly removed; the container was removed.
+See [hashes, corrections and evidence limits](validation.md). This does not close
+all PLATFORM-QR-010–016 targets or implement backend authorization, live publication,
+media serving denial, all-copy erasure, manifest durability or restoration.
+
+## Versioned migration execution — 2026-10-22
+
+[ADR-013](../adr/ADR-013-connected-platform-stack.md) selects the stack and
+[the runbook](../../database/README.md) defines versioned SQL/manifest ownership,
+explicit target verification, transaction/order/advisory-lock policy and
+forward-only recovery. Passed eight migration lifecycle checks, seven artifact
+tests, 96 SQL cases and two storage races; source hashes and the transport
+correction are in [validation](validation.md). Type checking and all 58 existing
+application unit tests passed. Runtime grants, authorization and operational
+restore remain gates; this is not full M1 or release readiness.

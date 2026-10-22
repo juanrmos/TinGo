@@ -1,5 +1,103 @@
 # Session handoff — updated 2026-10-22
 
+## Authorized commit delivery — 2026-10-22
+
+The owner requested committing all work to prepare for push. Delivery groups are:
+the connected-platform design/versioned migrations/tooling/storage evidence;
+the preexisting k6 script and historical summaries with provenance limitations;
+and the preexisting staging-basemap documentation correction. Commit hashes are
+recorded in Git history. No push, merge, deployment or real migration is performed
+by this commit-preparation request.
+
+The generated `.atl/` registry/cache contains workstation paths and is now ignored;
+its files remain on disk. node_modules, bytecode and raw `.cache/` evidence remain
+ignored. Existing performance summaries are included as supplied artifacts, not
+newly verified capacity evidence. Their script now requires an explicit target;
+syntax and both JSON summaries passed checks, with no traffic generated.
+Previous uncommitted/excluded-work notes below describe earlier checkpoints and
+are superseded only for this authorized source delivery.
+
+## Stack selection and versioned migrations — 2026-10-22
+
+The owner requested a system-appropriate scalable/maintainable stack, versioned
+migrations and full traceability. [ADR-013](adr/ADR-013-connected-platform-stack.md)
+selects the Astro/TypeScript modular monolith on Node 24, compatible Node adapter
+9.5.5 for the future SSR slice, PostgreSQL 18, pg 8.23.1 and node-pg-migrate 9.0.0.
+Compatibility metadata and official lifecycle documentation were checked; actual
+SSR build/deployment remains unimplemented. ADR-012's working frontend is retained.
+
+Implemented three [versioned migrations/runbook](../database/README.md), checksum
+manifest, exact generated review snapshot, guarded opt-in CLI and isolated
+`tools/database` package/lockfile. Authorized dependency installation added 36 tool
+packages without lifecycle scripts; app runtime dependencies are unchanged. No
+image download occurred. The [implementation plan](data-platform/migration-plan.md)
+and [validation evidence](data-platform/validation.md) distinguish delivered scope.
+
+Passed: seven artifact tests; eight actual migration lifecycle cases; 96 SQL cases;
+two real storage races; TypeScript check and all 58 existing unit tests. The full
+database run finished `2026-10-22T14:25:21.854396+00:00` on
+PostgreSQL 18.6 / Node 24.22.0. Both exact test-created containers, scratch databases
+and concurrency fixtures were cleaned up; no network, ports or host binds. The
+read-only-root Docker cp failure was corrected by streaming into tmpfs. Evidence
+is isolated in `.cache/postgres-migrations/`; earlier storage reports are retained.
+
+Branch remains `feature/access-platform-requirements`, last commit `943dfc8`;
+the implementation is uncommitted and no push was requested. Unrelated staging
+basemap, `.atl/` and performance-test work remains preserved. No real environment
+database, account provisioning, frontend/runtime behavior or deployment changed.
+Next: least-privilege migration/runtime roles and the first synthetic transactional
+backend slice with the selected pg driver, then controlled SSR adapter integration.
+Do not mark old unversioned databases as migrated or restore erased values via Down.
+
+## Revised disposable SQL and concurrency evidence — 2026-10-22
+
+On `feature/access-platform-requirements`, implemented the storage subset of the
+[report/metrics/removal design](data-platform/reports-metrics-removal-design.md):
+48 tables, 27 explicit indexes and four revision redaction guards. Internal UUIDs
+separate retained metadata from erasable public-ID mappings and typed payloads.
+The schema also models report reviews, daily counts, removal metadata, cleanup
+tasks and transient locators. Controlled rejection codes replace retained free
+text; optional explanatory notes are separately erasable.
+
+The pinned PostgreSQL 18.6 suite passed 96 SQL cases and two independent-connection
+storage races (aggregate upserts and redaction versus resurrection). Final run
+finished `2026-10-22T14:06:26.713460+00:00`; all nonseed public tables were empty and
+the exact temporary container/anonymous volumes were removed. Docker Desktop was
+started; the image was already cached. No network, binds or published ports.
+The initial SQLSTATE expectation correction and hashes are recorded in
+[validation](data-platform/validation.md). Python warning-free compilation passed.
+
+No real migration, catalog import, new dependency, backend/HTTP service, account
+provisioning, commit/push or deployment occurred in this step. Prior 51-case and
+design-only statements below are historical. Unrelated `.atl/`, performance-test
+and staging-basemap work remains preserved. Next: select runtime/driver/migration
+tooling, prepare versioned migrations and one synthetic transactional slice with
+restricted grants; complete mobile screens and validate the full assignment,
+approval, all-copy erasure and restore workflows before real use.
+
+## Scoped commit and report/metrics/removal continuation — 2026-10-22
+
+Committed the six confirmed-decision documents at `943dfc8` on
+`feature/access-platform-requirements`, based on synchronized develop `766975a`.
+No push was requested or performed. Existing staging-basemap, `.atl/` and
+`performance-tests/` changes were excluded and preserved.
+
+The new [technical proposal](data-platform/reports-metrics-removal-design.md)
+defines report/review stores and authorization/retry rules, aggregate route/day
+metrics, erasable typed payloads, metadata envelopes, removal outbox and independent
+restore manifest. It includes proposed HTTP operations, mobile/direct-entry
+acceptance, compatibility, migration sequence and planned failure/race cases.
+Optional notes are excluded from the first DTO; analytics/triage defaults remain
+engineering proposals. SQL and application files are unchanged; the previous 51
+SQL cases do not validate this extension. This continuation remains uncommitted
+after the requested decision commit unless a later checkpoint records otherwise.
+
+Next: revise disposable SQL/fixtures to reflect the proposal, validate constraints
+and transactional races, then finish screen flows and runtime/tooling selection.
+Real migration/deletion, dependency installation and deployment remain outside
+this design continuation. Serving denial, independent manifest storage and backup
+operator depend on the chosen environment.
+
 ## Shared-link and report-channel confirmation — 2026-10-22
 
 The owner confirmed that shared links open the public place directly for better

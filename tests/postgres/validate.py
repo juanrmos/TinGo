@@ -10,6 +10,9 @@ import time
 from datetime import datetime, timezone
 from uuid import uuid4
 
+from concurrency_cases import run_concurrency_cases
+from migration_cases import run_migration_cases
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -17,14 +20,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--context', default='desktop-linux')
     parser.add_argument('--image', required=True, help='Existing local official postgres image tag, digest or image ID; never pulled')
+    parser.add_argument('--migration-node-image', help='Existing local Node 24 image; enables real versioned migration lifecycle tests')
     args = parser.parse_args()
 
-    def docker(*parts, sql=None, check=True, timeout=30):
+    def docker(*parts, sql=None, stdin_bytes=None, check=True, timeout=30):
+        if sql is not None and stdin_bytes is not None:
+            raise ValueError('Provide SQL text or binary input, not both')
         result = subprocess.run(
-            ['docker', '--context', args.context, *parts], input=sql,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            encoding='utf-8', errors='replace', timeout=timeout, cwd=ROOT,
+            ['docker', '--context', args.context, *parts],
+            input=sql.encode('utf-8') if sql is not None else stdin_bytes,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, cwd=ROOT,
         )
+        result.stdout = result.stdout.decode('utf-8', errors='replace')
         if check and result.returncode:
             raise RuntimeError(result.stdout.strip())
         return result
@@ -65,10 +72,11 @@ def main():
         'imageId': image_id, 'repoDigests': image.get('RepoDigests', []),
         'schemaSha256': hashlib.sha256(schema_sql.encode()).hexdigest(),
         'casesSha256': hashlib.sha256(cases_sql.encode()).hexdigest(),
-        'scope': 'Draft DDL and database constraints; no backend, authorization or concurrency implementation',
+        'concurrencySha256': hashlib.sha256(Path(__file__).with_name('concurrency_cases.py').read_bytes()).hexdigest(),
+        'scope': 'Draft DDL, constraints and two storage races; no backend authorization or publication service',
         'containerRemoved': False,
     }
-    report_dir = ROOT / '.cache/postgres-validation'
+    report_dir = ROOT / ('.cache/postgres-migrations' if args.migration_node_image else '.cache/postgres-validation')
     report_dir.mkdir(parents=True, exist_ok=True)
 
     def psql(sql, check=True):
@@ -102,21 +110,32 @@ def main():
         empty = psql("SELECT count(*) FROM information_schema.tables WHERE table_schema='public';").stdout.strip()
         if empty != '0':
             raise RuntimeError('Test database was not empty')
-        applied = psql(schema_sql)
+        if args.migration_node_image:
+            run_migration_cases(docker, container, args.migration_node_image, report, report_dir)
+            report['scope'] = 'Versioned migration lifecycle, 96 SQL cases and two storage races; no real upgrade or backend authorization'
+            applied_output = ''
+        else:
+            applied_output = psql(schema_sql).stdout
         result = psql(cases_sql)
-        output = applied.stdout + result.stdout
+        output = applied_output + result.stdout
         (report_dir / 'output.txt').write_text(output, encoding='utf-8')
         passed = re.findall(r'NOTICE:\s+PASS ([^\r\n]+)', result.stdout)
         expected = int(re.search(r'-- EXPECTED_CASES: (\d+)', cases_sql)[1])
         if len(passed) != expected:
             raise RuntimeError(f'Expected {expected} case markers; got {len(passed)}')
-        clean = psql('SELECT (SELECT count(*) FROM accounts) + (SELECT count(*) FROM places) + '
-                     '(SELECT count(*) FROM change_requests) + (SELECT count(*) FROM media_assets);').stdout.strip()
+        report['concurrencyPassed'] = run_concurrency_cases(psql)
+        # Every fixture table must be empty, not just the four historical roots.
+        table_names = psql("SELECT tablename FROM pg_tables WHERE schemaname='public' "
+                           "AND tablename NOT IN ('locales','roles','catalog_state') ORDER BY tablename;").stdout.splitlines()
+        clean = psql('SELECT ' + ' + '.join(f'(SELECT count(*) FROM "{name}")' for name in table_names) + ';').stdout.strip()
         if clean != '0':
             raise RuntimeError('Synthetic fixtures did not roll back')
         report['fixturesRolledBack'] = True
         report.update(outcome='passed', passed=passed, caseCount=len(passed))
-        print(f"PostgreSQL {report['serverVersion']}: draft DDL applied; {len(passed)} database cases passed.")
+        print(f"PostgreSQL {report['serverVersion']}: draft DDL applied; {len(passed)} SQL cases "
+              f"and {len(report['concurrencyPassed'])} storage races passed.")
+        if args.migration_node_image:
+            print(f"Versioned migrations: {len(report['migrationCases']['passed'])} lifecycle cases passed.")
     except BaseException as error:
         report.update(outcome='failed', error=str(error))
         raise
@@ -129,7 +148,7 @@ def main():
         finally:
             report['finishedAt'] = datetime.now(timezone.utc).isoformat()
             (report_dir / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    print('Temporary container removed. Evidence: .cache/postgres-validation/report.json')
+    print(f'Temporary container removed. Evidence: {report_dir.relative_to(ROOT).as_posix()}/report.json')
 
 
 if __name__ == '__main__':

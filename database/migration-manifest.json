@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "createdOn": "2026-10-22",
+  "migrations": [
+    {
+      "file": "1792627200000_platform_core.sql",
+      "sha256": "71bd3194bb2fcc9e685d3603e35e9947996165523ffc87f09243b65cdeca7fd0"
+    },
+    {
+      "file": "1792627200001_reports_metrics_cleanup.sql",
+      "sha256": "b1a9206934419c0d5ec05ac4644df5d0753b2820ad42a3af17b67549430d56a9"
+    },
+    {
+      "file": "1792627200002_revision_redaction_guards.sql",
+      "sha256": "a7843b51fef9f9044112b52deeb854a99a9e3deda43fa8c9101a766ca79cb081"
+    }
+  ]
+}

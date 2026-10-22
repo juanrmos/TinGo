@@ -3,8 +3,10 @@
 Status: engineering proposal, 2026-10-21. Administrator approval for operator
 changes and review of all latest submitted changes are confirmed. The grouped
 request design below implements that requirement at the proposed contract level.
-The [SQL draft](schema.proposed.sql) passed isolated PostgreSQL 18.6 validation;
-it remains a review artifact, not a project migration or running backend.
+The [SQL snapshot](schema.proposed.sql) is generated from
+[versioned migrations](../../database/README.md), which passed isolated PostgreSQL
+18.6 lifecycle/storage validation. The snapshot is a review artifact, not an
+upgrade script or running backend.
 Bulk migration remains deferred.
 
 ## Review unit and lifecycle
@@ -53,15 +55,21 @@ cleanup policy must address references, retention and ID reuse before deletion.
 
 The owner's later metadata-only audit rule supersedes full retained payloads for
 explicitly removed information. [Required redaction design](landing-dashboard-alerts.md)
-must separate revision envelopes from erasable content, invalidate affected pending
-reviews and replay removals during restore. Ordinary submitted content is still
-frozen; controlled erasure is a separately audited exception. This SQL draft does
-not implement that exception, metrics or owner reports. Snapshot preservation
+separates revision envelopes from erasable content. The updated SQL includes
+payload roots, removal/report/metrics stores and guards against revision-payload
+resurrection, tested in disposable PostgreSQL. Invalidation of affected pending
+reviews, all-copy removal and restore replay remain application work. Ordinary
+submitted content is still frozen by policy; controlled erasure is a separately
+audited exception. The
+[logical/contract continuation](reports-metrics-removal-design.md) defines envelope
+separation, blocked proposals, cleanup and restore gates; see [validation](validation.md).
+Snapshot preservation
 below applies to ongoing editorial work, not permission to keep erased values.
 
 ## Identity, version and snapshot semantics
 
-`places` and `categories` reserve stable public IDs and store `head_version`,
+`places` and `categories` reserve internal UUIDs, with stable public text IDs in
+separate erasable mappings, and store `head_version`,
 `live_revision_id`, public status and first-publication time. Initially the head
 version is zero and the pointer null. Every activation increments that version,
 including withdrawal and republication. Withdrawal retains the approved pointer
@@ -69,9 +77,10 @@ and history; public reads require published status. This monotonic counter avoid
 accepting an old proposal after a withdrawal/republication cycle (an ABA race).
 
 `place_revisions` and `category_revisions` record identity, request, base head
-version, action (`upsert` or `withdraw`) and reviewed content. Composite FKs ensure
-public pointers belong to their own identities. All child rows reference a
-revision rather than a public head. Item/quote/feature IDs persist across snapshots;
+version, action (`upsert` or `withdraw`) and redaction metadata. Reviewed content
+lives in `place_revision_payloads`/`category_revision_payloads`. Composite FKs ensure
+public pointers belong to their own identities. All content child rows reference a
+revision payload rather than a public head. Item/quote/feature IDs persist across snapshots;
 composite keys/FKs keep children inside their snapshot. Application validation
 also prevents logical IDs being moved between places across history.
 

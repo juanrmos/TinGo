@@ -83,8 +83,12 @@ The owner confirmed the internal staff inbox on 2026-10-22. The optional short
 note remains an unconfirmed proposal and is not required for the initial flow.
 Detailed triage and freshness rules below remain engineering proposals:
 
+The [technical continuation](reports-metrics-removal-design.md) defines an initial
+note-free DTO, staff actions, data boundaries and planned failure/race checks.
+
 1. Owner selects an assigned business/public place and the displayed public price
-   revision; submits `unchanged` or `changed`, with an optional short text note.
+   revision; submits `unchanged` or `changed`. An optional short text note remains
+   a future proposal and is excluded from the initial contract.
    No owner attachment upload or arbitrary complete pricing replacement is added.
 2. Server derives account identity, checks current assignment, validates base and
    stable report ID, then stores a bounded report. Retrying the same report ID
@@ -175,6 +179,8 @@ Require mobile role journeys; metadata-only removal with no private-history payl
 leakage; restore with removal replay; owner report IDOR/stale base/retry tests;
 inbox isolation; analytics allowlist/no-secret tests; aggregation accuracy with
 synthetic inputs; missing-metrics recovery and no publication from a report.
-The last 51 SQL cases remain evidence only for the earlier schema snapshot.
-They do not validate these new stores, redaction, dashboards, uploads or reporting.
+The revised draft passed 96 SQL cases and two storage races; see
+[validation](validation.md). They validate selected storage constraints, cascading
+erasure and revision anti-resurrection, not dashboards, uploads, owner/session
+authorization, real cleanup, restore or the complete reporting/removal service.
 No analytics events, external messages, real deletions or account writes occurred.

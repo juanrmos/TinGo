@@ -1,4 +1,21 @@
-# Project progress and continuation — 2026-10-21
+# Project progress and continuation — updated 2026-10-22
+
+## Connected stack and versioned migration foundation — 2026-10-22
+
+Selected [ADR-013](adr/ADR-013-connected-platform-stack.md): retained Astro /
+TypeScript / Leaflet, Node 24 with compatible Astro Node adapter for future SSR,
+PostgreSQL 18, pg 8.23.1 and node-pg-migrate 9.0.0. Implemented an isolated tool
+package with lockfile, three versioned SQL migrations, source checksum manifest,
+review snapshot verification and explicit-target migration CLI. App dependencies,
+static runtime and real databases are unchanged.
+
+Passed seven source-artifact tests, eight disposable migration lifecycle checks,
+the 96-case SQL suite and two independent-connection storage races. No fixtures
+or test-created containers remain. [Plan](data-platform/migration-plan.md),
+[runbook](../database/README.md) and [evidence](data-platform/validation.md) record
+versions, hashes, correction and boundaries. No real migration/deployment or
+commit/push in this continuation. Next: restricted runtime grants and a synthetic
+backend transaction slice, then SSR integration and operational erasure/restore.
 
 ## Authorized design delivery — 2026-10-21
 

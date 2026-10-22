@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db:verify": "node tools/database/verify.mjs",
+    "db:migrate": "node tools/database/migrate.mjs",
+    "test:database-tools": "node --test tools/database/verify.test.mjs",
     "dev": "node scripts/astro.mjs dev",
     "start": "node scripts/astro.mjs dev",
     "build": "node scripts/astro.mjs build",

@@ -2,6 +2,7 @@
 /.astro/
 /dist/
 /.cache/
+/.atl/
 /tests/__pycache__/
 # Preserve local INC-11 artifacts; that work stays on feature/map-prototype.
 /prototypes/inc-11/
