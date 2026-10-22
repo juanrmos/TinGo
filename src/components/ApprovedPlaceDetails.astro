@@ -1,0 +1,70 @@
+---
+import type { PublicDetail, PublicCategory } from '../application/catalog/public-catalog';
+import { publicPlace, publicText } from '../application/catalog/public-catalog';
+import type { Locale } from '../i18n/locale';
+import { message, type MessageKey } from '../i18n/messages';
+import { placePath,discoveryPath } from '../domain/place-links';
+import PlaceContacts from './PlaceContacts.astro';
+interface Props { detail: PublicDetail; category: PublicCategory; locale: Locale }
+const { detail,category,locale }=Astro.props;
+const text=(key: MessageKey)=>message(locale,key);
+const name=publicText(detail.texts,'name',locale)!;
+const primary=detail.images.find((image)=>image.primary);
+const content=['description','visitNotes','access','hours','admission','stayNote'] as const;
+const directions=new URL('https://www.google.com/maps/dir/');
+directions.searchParams.set('api','1');
+directions.searchParams.set('destination',`${detail.arrivalLatitude},${detail.arrivalLongitude}`);
+const money=(amount: string,currency: string)=>new Intl.NumberFormat(locale==='es'?'es-PE':'en-US',{ style:'currency',currency }).format(Number(amount));
+---
+<article data-place-details data-place-id={detail.id} data-locale={locale} data-title={`${name.text} · TinGO`}>
+  <header class="detail-toolbar">
+    <span class="detail-brand">TinGO<span aria-hidden="true">.</span></span>
+    <nav aria-label={text('language')}>
+      <a data-public-place-link href={placePath(detail.id,'es')} lang="es" hreflang="es" aria-current={locale==='es'?'page':undefined}>Español</a>
+      <a data-public-place-link href={placePath(detail.id,'en')} lang="en" hreflang="en" aria-current={locale==='en'?'page':undefined}>English</a>
+    </nav>
+    <a class="detail-close" data-close-details href={discoveryPath(detail.id,locale)} aria-label={text('backToMap')}>×</a>
+  </header>
+  {primary && <figure class="detail-photo">
+    <img src={primary.src} width={primary.width} height={primary.height} lang={primary.alt[locale]?locale:'es'} alt={primary.alt[locale]??primary.alt.es??''} decoding="async" fetchpriority="high" />
+    <figcaption data-photo-feedback hidden><p role="status"></p><button type="button" data-retry-photo>{text('retryPhoto')}</button></figcaption>
+  </figure>}
+  <div class="detail-body">
+    <p class="detail-category">{category[locale]}</p>
+    <h1 id="detail-place-name" tabindex="-1" lang={name.lang}>{name.text}</h1>
+    {locale==='en' && publicText(detail.texts,'description',locale)?.lang==='es' && <p class="translation-note">{text('spanishFallback')}</p>}
+    {detail.admissionMode==='free' && <p>{text('freeAdmission')}</p>}
+    {content.map((field)=>{ const value=publicText(detail.texts,field,locale);return value && <p lang={value.lang} data-public-field={field}>{value.text}</p>; })}
+    {detail.address && <p>{detail.address}</p>}
+    {detail.items.length>0 && <section>
+      <h2>{text(detail.kind==='lodging'?'roomsAndRates':'entryPrice')}</h2>
+      <ul>{detail.items.map((item)=>{
+        const label=publicText(item.texts,'name',locale),features=publicText(item.texts,'features',locale);
+        const section=detail.menuSections.find((section)=>section.id===item.sectionId);
+        return <li>
+          {section && <p lang={section.names[locale]?locale:'es'}>{section.names[locale]??section.names.es}</p>}
+          {label && <strong lang={label.lang}>{label.text}</strong>}
+          {features && <p lang={features.lang}>{features.text}</p>}
+          <ul>{item.quotes.map((quote)=><li>
+            <span lang={quote.audience[locale]?locale:'es'}>{quote.audience[locale]??quote.audience.es}</span>{' · '}
+            {quote.min!==null && quote.currency ? <span>{quote.kind==='from'&&`${text('priceFrom')} `}{money(quote.min,quote.currency)}{quote.max!==null&&` – ${money(quote.max,quote.currency)}`}</span> : <span>{text('askRate')}</span>}
+            {['night','room_night'].includes(quote.unit)&&` · ${text(quote.unit==='night'?'perNight':'perRoomNight')}`}
+            {quote.checkedOn && <> · <time datetime={quote.checkedOn}>{quote.checkedOn}</time></>}
+          </li>)}</ul>
+        </li>;
+      })}</ul>
+      <p class="detail-reference">{text('referencePrices')}</p>
+    </section>}
+    {detail.features.length>0 && <ul>{detail.features.map((feature)=><li lang={feature[locale]?locale:'es'}>{feature[locale]??feature.es}</li>)}</ul>}
+    <PlaceContacts place={publicPlace(detail)} locale={locale} />
+    {detail.bookingUrl && <p><a href={detail.bookingUrl} target="_blank" rel="noopener noreferrer">{text('askRate')}</a></p>}
+    <details class="detail-sources"><summary>{text('sourcesAndCredits')}</summary>
+      <ul>{detail.sources.map((source)=><li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul>
+      {detail.sourceCheckedOn && <p>{text('sourceCheckedOn')} <time datetime={detail.sourceCheckedOn}>{detail.sourceCheckedOn}</time></p>}
+      {primary && <p>{primary.credit}{primary.sourceUrl && <> · <a href={primary.sourceUrl} target="_blank" rel="noopener noreferrer">{text('photograph')}</a></>}{primary.licenseUrl&&<> · <a href={primary.licenseUrl} target="_blank" rel="noopener noreferrer">{text('imageLicense')}</a></>}</p>}
+    </details>
+    <div data-share-fallback hidden><label for="detail-share-url">{text('shareUrl')}</label><input id="detail-share-url" data-share-url type="url" readonly /></div>
+    <p data-share-status role="status"></p>
+  </div>
+  <footer class="detail-actions"><a class="detail-primary" id="detail-directions" href={directions.href} target="_blank" rel="noopener noreferrer">{text('directions')}</a><button type="button" data-share-place hidden>{text('sharePlace')}</button></footer>
+</article>

@@ -8,11 +8,11 @@ const policy = JSON.parse(readFileSync(new URL('../src/config/public-media.json'
 
 // A fresh allowlisted public directory prevents local evaluation media and stale
 // files from entering a distributable build. Originals remain available locally.
-export async function preparePublicAssets() {
+export async function preparePublicAssets(includeFixtureImages = true) {
   const cache = path.join(root, '.cache', 'release-public');
   await mkdir(cache, { recursive: true });
   const directory = await mkdtemp(path.join(cache, 'build-'));
-  for (const asset of policy.approvedImages) {
+  for (const asset of includeFixtureImages ? policy.approvedImages : []) {
     if (!/^\/images\/places\/[a-z0-9-]+\.(jpg|webp|png)$/.test(asset)) {
       throw new Error('Invalid approved public asset path.');
     }

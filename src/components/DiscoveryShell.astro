@@ -1,18 +1,18 @@
 ---
 import source from '../config/tile-source.json';
-import { places } from '../domain/places';
+import { places as fixturePlaces, type Place } from '../domain/places';
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../config/discovery';
 import { message, type MessageKey } from '../i18n/messages';
 import '../styles/discovery.css';
 import '../styles/contacts.css';
 import type { Locale } from '../i18n/locale';
-import { categories } from '../config/categories';
-import { iconPaths } from '../ui/place-presentation';
-interface Props { initialPlaceId?: string; locale?: Locale; }
-const { initialPlaceId, locale = 'es' } = Astro.props;
+import { categories as fixtureCategories, type PublishedCategory } from '../config/categories';
+import { categoryIconPath } from '../ui/place-presentation';
+interface Props { initialPlaceId?: string; locale?: Locale; places?: readonly Place[]; categories?: readonly PublishedCategory[]; connected?: boolean }
+const { initialPlaceId, locale = 'es', places = fixturePlaces, categories = fixtureCategories, connected = false } = Astro.props;
 const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM });
 ---
-    <main data-public-place={initialPlaceId} data-page-locale={locale} aria-label={text('mainLabel')} data-i18n-label="mainLabel">
+    <main data-public-place={initialPlaceId} data-page-locale={locale} data-connected={connected ? 'true' : undefined} aria-label={text('mainLabel')} data-i18n-label="mainLabel">
       <div id="discovery-map" aria-label={text('mapLabel')} data-i18n-label="mapLabel"></div>
       <header class="map-heading">
         <div class="map-panel-title"><p class="brand">TinGO<span aria-hidden="true">.</span></p><h1>Tingo María</h1></div>
@@ -76,7 +76,7 @@ const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM 
       <fieldset id="map-category-filters" class="map-category-filters" disabled aria-label={text('categories')} data-i18n-label="categories">
         <legend class="sr-only" data-i18n="categories">{text('categories')}</legend>
         <button type="button" data-map-category="" aria-pressed="true"><span data-filter-label>{locale === 'es' ? 'Todos' : 'All'}</span> <span data-filter-count>{places.length}</span></button>
-        {categories.map((category) => <button type="button" data-map-category={category.id} aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={iconPaths[category.icon]} /></svg><span data-filter-label>{category[locale]}</span> <span data-filter-count>{places.filter((place) => place.categoryId === category.id).length}</span></button>)}
+        {categories.map((category) => <button type="button" data-map-category={category.id} aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={categoryIconPath(category.icon)} /></svg><span data-filter-label>{category[locale]}</span> <span data-filter-count>{places.filter((place) => place.categoryId === category.id).length}</span></button>)}
       </fieldset>
       <dialog id="catalog-discovery" aria-labelledby="discovery-title">
         <h2 id="discovery-title" data-i18n="discoveryTitle">{text('discoveryTitle')}</h2>

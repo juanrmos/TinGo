@@ -17,17 +17,27 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     archive = report_dir / 'migration-tools.tar'
     with tarfile.open(archive, 'w') as bundle:
         for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
-                         'src/domain/identity.ts',
+                         'src/domain/identity.ts', 'src/domain/region.ts', 'src/domain/radius.ts', 'src/domain/contacts.ts',
+                         'src/data/leoncio-prado-boundary.json',
                          'src/infrastructure/postgres', 'src/infrastructure/security',
-                         'docs/data-platform/schema.proposed.sql'):
+                         'docs/data-platform/schema.proposed.sql', '.cache/connected-dist', 'package.json'):
             bundle.add(ROOT / relative, arcname=relative)
+        # Stream local JS runtime dependencies only. Native build/dev packages
+        # are unnecessary for the no-op image service and are platform-specific.
+        def runtime_files(info):
+            parts = Path(info.name).parts
+            if any(part in {'.bin', '@types', '@img', '@esbuild', '@rollup',
+                            'typescript', 'sharp', 'esbuild'} for part in parts):
+                return None
+            return info
+        bundle.add(ROOT / 'node_modules', arcname='node_modules', filter=runtime_files)
     container = docker(
         'create', '--pull', 'never', '--name', f'tingo-migration-tools-{uuid4().hex}',
         '--label', 'dev.tingo.purpose=migration-validation',
         '--network', f'container:{postgres_container}', '--read-only', '--user', 'node',
         '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges=true',
-        '--memory', '384m', '--cpus', '1', '--pids-limit', '128',
-        '--tmpfs', '/work:rw,noexec,nosuid,size=128m,mode=1777',
+        '--memory', '512m', '--cpus', '1', '--pids-limit', '128',
+        '--tmpfs', '/work:rw,noexec,nosuid,size=256m,mode=1777',
         '--tmpfs', '/tmp:rw,noexec,nosuid,size=32m,mode=1777',
         '--env', 'TINGO_DISPOSABLE_TEST=1', '--workdir', '/work',
         image_id, 'node', '-e', 'setInterval(() => {}, 1000)',
@@ -57,6 +67,22 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                          'src/application/catalog/ownership-service.ts',
                          'src/infrastructure/postgres/ownership-store.ts')
     }
+    report['contentInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('tools/database/content-cases.mjs',
+                         'src/application/catalog/content-service.ts',
+                         'src/infrastructure/postgres/content-store.ts',
+                         'src/domain/region.ts', 'src/domain/radius.ts',
+                         'src/data/leoncio-prado-boundary.json')
+    }
+    report['publicInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('tools/database/public-cases.mjs', 'src/application/catalog/public-catalog.ts',
+                         'src/infrastructure/postgres/public-store.ts', 'src/server/runtime.ts',
+                         'src/server/http.ts', 'src/server/media.ts', 'src/middleware.ts',
+                         'src/server/routes/api.ts', 'src/server/routes/media.ts',
+                         'src/components/ApprovedPlaceDetails.astro', 'astro.config.mjs', 'package-lock.json')
+    }
     try:
         docker('start', container)
         state = json.loads(docker('inspect', container).stdout)[0]
@@ -70,7 +96,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 6:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 8:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
@@ -81,6 +107,11 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
             raise RuntimeError('Unexpected account lifecycle result: ' + output)
         if len(roles.get('identityCases', {}).get('ownershipCases', {}).get('passed', [])) != 17:
             raise RuntimeError('Unexpected ownership workflow result: ' + output)
+        if len(roles.get('identityCases', {}).get('contentCases', {}).get('passed', [])) != 18:
+            raise RuntimeError('Unexpected content review result: ' + output)
+        public_cases = roles.get('identityCases', {}).get('publicCases', {})
+        if len(public_cases.get('passed', [])) != 7 or not public_cases.get('serverStopped'):
+            raise RuntimeError('Unexpected connected public server result: ' + output)
         report['migrationCases'] = result
         return result
     finally:

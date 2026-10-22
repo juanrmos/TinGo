@@ -16,7 +16,8 @@ import { placeName } from '../domain/categories';
 import type { Place } from '../domain/places';
 import { linkedPlace } from '../domain/place-links';
 import { bindPlaceDetails } from '../ui/place-details';
-import { renderPlaceButton } from '../ui/place-presentation';
+import { renderPlaceButton,categoryIcon } from '../ui/place-presentation';
+import { categories as publishedCategories } from '../config/categories';
 import { bindPlaceCardPosition } from '../ui/place-card-position';
 import { bindMapOptions } from '../ui/map-options';
 import { RESOURCE_TIMEOUT_MS } from '../config/recovery';
@@ -115,9 +116,19 @@ async function start(): Promise<void> {
   catalogState = 'catalogLoading';
   renderStatuses();
   try {
-    const places = await Promise.race([loadCatalog(request.signal), expired]);
+    const places = await Promise.race([loadCatalog(request.signal, fetch, root.dataset.connected === 'true'), expired]);
     if (controller.signal.aborted || request.signal.aborted) return;
     loadedPlaces = places;
+    if (root.dataset.connected === 'true') {
+      const filters=root.querySelector('#map-category-filters')!;
+      filters.querySelectorAll<HTMLButtonElement>('button[data-map-category]').forEach((button)=>{ if (button.dataset.mapCategory) button.remove(); });
+      for (const category of publishedCategories) {
+        const button=document.createElement('button');button.type='button';button.dataset.mapCategory=category.id;button.setAttribute('aria-pressed','false');
+        const label=document.createElement('span');label.dataset.filterLabel='';label.textContent=category[language.current()];
+        const count=document.createElement('span');count.dataset.filterCount='';count.textContent=String(places.filter((place)=>place.categoryId===category.id).length);
+        button.append(categoryIcon(category.id),label,' ',count);filters.append(button);
+      }
+    }
     catalogState = null;
     renderStatuses();
     list.hidden = false;
