@@ -112,7 +112,7 @@ def main():
             raise RuntimeError('Test database was not empty')
         if args.migration_node_image:
             run_migration_cases(docker, container, args.migration_node_image, report, report_dir)
-            report['scope'] = 'Versioned migration lifecycle, 96 SQL cases and two storage races; no real upgrade or backend authorization'
+            report['scope'] = 'Versioned migrations, 16 role cases, 12 identity transaction cases, 96 SQL cases and two storage races; no real upgrade or HTTP authorization'
             applied_output = ''
         else:
             applied_output = psql(schema_sql).stdout
@@ -136,6 +136,8 @@ def main():
               f"and {len(report['concurrencyPassed'])} storage races passed.")
         if args.migration_node_image:
             print(f"Versioned migrations: {len(report['migrationCases']['passed'])} lifecycle cases passed.")
+            print(f"Database roles: {len(report['migrationCases']['roleCases']['passed'])} permission cases passed.")
+            print(f"Identity: {len(report['migrationCases']['roleCases']['identityCases']['passed'])} transaction cases passed.")
     except BaseException as error:
         report.update(outcome='failed', error=str(error))
         raise

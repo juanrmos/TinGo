@@ -1,6 +1,152 @@
 # Isolated database validation — updated 2026-10-22
 
-## Current result: versioned migration lifecycle
+## Current result: first identity transaction slice
+
+Delivery preparation: the owner subsequently authorized commits per implementation
+and branch push. Role-only commit `c491039` was independently validated from an
+isolated export before committing: 16 permission cases, eight migration lifecycle
+cases, 96 SQL cases and two storage races passed against the three baseline
+migrations, with scratch resources removed. Export/evidence stay ignored under
+`.cache/role-commit-check/`; the working implementation was not replaced. The
+identity and documentation commits follow this role checkpoint. Earlier no-commit/
+no-push statements describe the validation operation, not this later authorization.
+
+Implemented [the identity plan](identity-implementation-plan.md) locally on
+`feature/database-role-isolation`: pure password policy, typed identity use cases,
+PostgreSQL adapter, native asynchronous Node Argon2id and an offline private-TTY
+administrator bootstrap CLI. The fourth migration adds restricted identity
+entry points; the first three files/hashes remain unchanged. The migration CLI
+grants seven explicit identity functions to runtime, never offline bootstrap or
+internal helpers, and still grants no raw private-table read or table writes.
+
+Final PostgreSQL run finished **2026-10-22T15:56:34.203708+00:00** on PostgreSQL
+18.6 / Node 24.22.0 with the existing cached images. Passed **12 identity
+transaction cases, 16 role cases, 8 migration lifecycle cases, 96 SQL cases and
+2 storage races**. Separately, **63 application unit tests** (five new identity/
+cryptography/capability cases), **7 artifact tests**, TypeScript, Node syntax,
+warning-as-error Python compilation and the static production build passed.
+Build produced 12 pages; no HTTP backend or browser acceptance run is implied.
+
+| Identity cases | Observed behavior |
+| --- | --- |
+| I01–I03 | Runtime cannot execute bootstrap/internal context; injected bootstrap-audit fault leaves no account; two independently observed advisory-lock waiters yield exactly one administrator and one actorless bootstrap audit |
+| I04–I05 | Generic failed login, case-insensitive address, random temporary password/Argon2id, restricted first-login session, eight-hour absolute expiry and 24-hour temporary-credential enforcement |
+| I06–I07 | Failed password-change audit rolls back all transitions; invalid new password preserves current session; successful change clears restriction, increments version, revokes all old tokens and commits attributed audit |
+| I08–I09 | Passive reads do not renew activity; interaction preserves absolute expiry; idle/absolute deadlines deny; correct-password reauthentication refreshes assurance without extending expiry |
+| I10–I12 | Current role/status and stale credential versions enforced; repeated bootstrap refused even for disabled admin; relogin/logout revoke tokens; two connections can commit only one competing password change |
+| Unit regression | Known-account verification starts no unused dummy-hash operation; unknown-account dummy hash is awaited and reset on derivation failure |
+
+Executed commands include:
+
+```powershell
+node --test tests/identity.test.mjs
+node --check tools/database/identity-cases.mjs
+node --check tools/database/bootstrap-administrator.mjs
+node tools/database/verify.mjs
+node --test tools/database/verify.test.mjs
+python -W error -m py_compile tests/postgres/validate.py tests/postgres/migration_cases.py
+npm.cmd run check
+npm.cmd test
+npm.cmd run build
+python tests/postgres/validate.py --image postgres@sha256:83148c0bc09eac4d598b70a61e1404d0212b76c95c504bfd6c81a4c59ec91792 --migration-node-image tingo-build-review:security-remediation
+```
+
+| Artifact | SHA-256 |
+| --- | --- |
+| New migration, normalized LF | `555ee6d38c97243384de1a7cabb4fa2fb20ba865ed9dce1ab95a376787f3d885` |
+| Generated review snapshot, normalized LF | `62fb54e61e6f7a06246dbd0a2d3fef5b2c686cec948d6f420fa257ca9e2550ed` |
+
+The ignored `.cache/postgres-migrations/report.json` records exact source hashes,
+case names, images and cleanup. The first PostgreSQL attempt failed at snapshot
+equivalence because older functions retained CRLF in migration source while the
+regenerated snapshot used LF. The comparison now normalizes LF/CRLF consistently
+with manifest verification, checking all remaining definitions including the new
+identity schema functions. Its failed report is preserved as
+`identity-line-ending-failure.json`; subsequent runs passed, including after the
+final verifier correction. A prior artifact-generation shell invocation failed
+with `SyntaxError: Unexpected identifier 'node'` before execution; a local ignored
+script generated the new manifest entry/snapshot correctly. Neither failure
+changed a real database or an existing migration.
+
+All exact test-created role/identity fixtures, roles, scratch databases and both
+containers were removed; main SQL fixture tables were empty. No dependency/image
+downloads, published ports, host binds, external network, real account/migration,
+commit, push or deployment occurred. Static delivery/app dependencies are retained.
+
+Boundary: this is tested server use-case/storage code, not exposed authentication.
+The runtime database credential is trusted server authority; native Argon2id
+password proof occurs in the service, not through plaintext verification in SQL.
+Cookie/origin/CSRF/throttle/request limits, account/IP privacy handling, real CLI
+terminal interaction and host cost/concurrency measurements remain gates. The
+CLI's shared bootstrap use case is covered synthetically; no real interactive
+administrator was created. Account creation/reset/role management and last-active-
+administrator safeguards remain next, then frozen draft/submission/approval,
+Node/pg SSR integration and the remaining operational erasure/restore work.
+
+## Previous result: migration/runtime role isolation
+
+Implemented the [role plan](database-role-plan.md) on
+`feature/database-role-isolation`, created from `develop` at `0b71b48` after a
+fresh fetch showed zero divergence. Existing local handoff/progress edits were
+preserved. Baseline SQL migrations, their manifest and generated snapshot were
+not modified. Role setup is separate explicit-target administrative tooling;
+the migration CLI now requires a nonprivileged login and the migration group.
+
+The disposable run finished **2026-10-22T15:28:32.813216+00:00** on PostgreSQL
+18.6 / Node 24.22.0 using the same cached PostgreSQL and Node images recorded below.
+Passed **16 role cases, 8 migration lifecycle cases, 96 SQL cases and 2 storage
+races**. Separately, **7 artifact tests, TypeScript and 58 application unit tests**
+passed. Node syntax and warning-as-error Python compilation passed.
+
+| Permission cases | Observed result |
+| --- | --- |
+| R01–R05 | Wrong/nonempty targets and reused group names refused; groups are NOLOGIN and unprivileged; superuser migration session refused |
+| R06–R08 | Distinct login migrates all 48 tables/history under migration-group ownership; runtime reads only lookup seeds and cannot create/alter/drop objects; unrelated login cannot connect |
+| R09–R11 | Audit forgery/update/delete/truncate and frozen submitted-request/category-payload/translation edits refused; no runtime table/column writes on all 48 tables |
+| R12–R14 | History access, escalation, trigger bypass and grants refused; new tables/sequences/routines remain denied, including default function EXECUTE |
+| R15–R16 | Actual CLI status/repeated up works for restricted migrator and rejects runtime/superuser; frozen fixture, audit and history unchanged |
+
+Executed commands:
+
+```powershell
+node --check tools/database/roles.mjs
+node --check tools/database/role-cases.mjs
+node tools/database/verify.mjs
+node --test tools/database/verify.test.mjs
+python -W error -m py_compile tests/postgres/validate.py tests/postgres/migration_cases.py
+python tests/postgres/validate.py --image postgres@sha256:83148c0bc09eac4d598b70a61e1404d0212b76c95c504bfd6c81a4c59ec91792 --migration-node-image tingo-build-review:security-remediation
+npm.cmd run check
+npm.cmd test
+```
+
+The first restricted runner attempt could not read Docker config/context files
+(`Access is denied`) before creating any container. The authorized outside-sandbox
+run passed. No image or dependency download occurred. Current ignored evidence:
+`.cache/postgres-migrations/report.json`, including role input hashes and cleanup
+flags. SQL schema/case normalized content remains unchanged; historical raw-file
+hashes below can differ with checkout line endings. The current report records
+the exact bytes used for this run.
+
+| Role source (raw bytes in this run) | SHA-256 |
+| --- | --- |
+| `tools/database/roles.mjs` | `dfedc3367fd4962709870baebea88ee3b11ed388fc7d821b721937c58b106f19` |
+| `tools/database/role-cases.mjs` | `4f7d0a938eafa152b33cb01e87c81f12da5d26894e2f7947aac2c1df21d56e44` |
+| `tools/database/migrate.mjs` | `f27ac84a03876761f522b340209f66e05f9f3b4b1f378c2c4f3f3f765cc153a4` |
+| `tools/database/disposable-cases.mjs` | `6c0c116d63ba411d04df55078370b932637ab7f02cd513d36edfc46aa63d6e5b` |
+
+Role scratch database/fixtures and all exact test-created login/group roles were
+removed. Main fixture tables were empty; migration scratch databases and both
+containers/own anonymous volumes were removed. No bind mounts, published ports,
+external network, real database, application account or deployment was used.
+
+Boundary: runtime is deliberately closed except for reference reads. Tests prove
+it cannot mutate frozen data; they do not prove an authorized editing/approval
+service exists. Next: narrowly granted transactional entry points, controlled
+administrator provisioning/session rules and draft/submission/approval with
+atomic audit/current-role checks/safe retries. No app-runtime dependency,
+SSR integration, browser/build result, commit or push is implied.
+
+## Previous result: versioned migration lifecycle
 
 The [versioned migration plan](migration-plan.md) and
 [ADR-013 stack decision](../adr/ADR-013-connected-platform-stack.md) are implemented

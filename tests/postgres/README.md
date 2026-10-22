@@ -27,7 +27,7 @@ Missing image/engine or any failed assertion exits nonzero rather than skipping.
 
 For the canonical versioned migration path, add
 `--migration-node-image tingo-build-review:security-remediation` (or an existing
-local Node 24 image). This uses the pinned Node tool package and three versioned
+local Node 24 image). This uses the pinned Node tool package and four versioned
 SQL files instead of applying the snapshot directly, then runs the same 96 SQL
 cases/two races. Eight additional lifecycle cases verify clean/staged install,
 snapshot equivalence, repeat safety, batch rollback, refused destructive Down,
@@ -36,6 +36,44 @@ The Node sidecar shares only the networkless PostgreSQL namespace; source files
 and installed dependencies are streamed into tmpfs, with no host bind or external
 network. Both containers and their own test databases are removed. Migration
 evidence goes to `.cache/postgres-migrations/`; the storage-only report is preserved.
+
+The versioned path also runs **16 role-isolation cases** in a separate scratch
+database. It creates actual non-superuser migration/runtime logins, applies the
+same baseline as the migration group and tests the CLI. The one-time bootstrap
+rejects wrong/nonempty targets and reused role names. Runtime reads the two
+reference tables only; all 48 tables have no runtime write privileges. Actual DDL,
+private reads, audit tampering, populated submitted-category/request writes,
+migration-history edits, role escalation and future table/sequence/function access
+are refused with SQLSTATE 42501. The unchanged frozen fixture/audit/history are
+checked afterward. This is a closed permissions baseline, not an implemented
+authorized draft/approval service. Owner/migration credentials can still alter
+data; the old direct-DML limitation cases intentionally continue as owner.
+
+The scratch role database, fixtures and exact test-created login/group roles are
+removed in `finally`. The report records their cleanup and SHA-256 hashes of the
+four role/CLI/suite source files. No shared/real roles or credentials are adopted.
+
+The same scratch database also runs **12 identity transaction cases** through
+`src/application/identity` and the PostgreSQL adapter with actual runtime/migration
+logins. I01 denies runtime bootstrap/internal helpers; I02 injects bootstrap-audit
+failure and observes rollback; I03 observes two advisory-lock waiters before
+releasing two independent bootstrap transactions and gets one administrator.
+I04–I05 cover generic credential failures, case-insensitive email, restricted
+temporary login and temporary expiry. I06–I07 cover password-change audit rollback,
+invalid new-password rejection, token rotation/revocation and audit attribution.
+I08–I09 cover passive/active activity, idle/absolute expiry and recent password
+reauthentication without extending absolute expiry. I10 resolves current role/
+status and rejects stale credential versions. I11 covers relogin/logout; I12
+allows only one concurrent password-change transition across two connections.
+
+Only seven narrow identity functions receive runtime EXECUTE after migration;
+raw identity/catalog/audit reads/writes remain denied. The runtime credential is
+trusted server authority; SQL does not independently verify plaintext passwords.
+Hashes remain internal to the server verifier. These are service/SQL tests, not
+HTTP/cookie/CSRF/throttle or real account-provisioning evidence. The synthetic
+identity fixtures are removed with their scratch database and test-only roles.
+Input hashes for all identity sources are included in the report. Five standalone
+cryptography/capability tests are also part of `npm test` (63 tests in total).
 
 The runner resolves the local image ID, creates its own uniquely named container,
 disables its network, publishes no ports and attaches no host directory or named
@@ -98,6 +136,7 @@ atomic activation/audit failure, media revocation, HTML/API/owner parity and
 decision retries require real application transactions and adapter tests. A series
 of manually issued SQL updates is not evidence that those use cases exist.
 The two tested storage races do not cover the full approval/assignment/removal
-protocol, real HTTP retries, restricted runtime roles or all-copy erasure/restore.
+protocol, real HTTP retries or all-copy erasure/restore. The separate role cases
+cover the closed initial runtime profile, not future transaction grants.
 
 Executed results and remaining gates: [validation record](../../docs/data-platform/validation.md).

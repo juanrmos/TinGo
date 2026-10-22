@@ -3,6 +3,7 @@ import { runner } from 'node-pg-migrate';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { migrationsDir, verifyArtifacts } from './verify.mjs';
+import { assumeMigrationRole, checkDatabase, grantRuntimeAccess } from './roles.mjs';
 
 const silentLogger = { info() {}, warn() {}, error() {}, debug() {} };
 
@@ -51,11 +52,12 @@ async function main() {
   const client = new Client({ connectionString, connectionTimeoutMillis: 5000, application_name: 'tingo_migrations' });
   try {
     await client.connect();
-    const { rows: [identity] } = await client.query('SELECT current_database() AS name');
-    if (identity.name !== expectedDatabase) throw new Error('Connected database differs from the explicit expected database');
+    await checkDatabase(client, expectedDatabase);
+    await assumeMigrationRole(client);
     await client.query("SET lock_timeout = '5s'; SET statement_timeout = '30s'");
     if (action === 'up') {
       const applied = await applyMigrations(client);
+      await grantRuntimeAccess(client);
       console.log(JSON.stringify({ applied: applied.map(({ name }) => name) }));
     } else {
       const { rows: [table] } = await client.query("SELECT to_regclass('tingo_meta.pgmigrations') AS name");

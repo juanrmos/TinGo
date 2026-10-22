@@ -1,5 +1,14 @@
 # Connected application architecture
 
+Implementation continuation, 2026-10-22: the first identity service now exists in
+`src/application/identity`, with pure password policy in `src/domain/identity.ts`
+and PostgreSQL/security adapters in `src/infrastructure`. Four versioned migrations
+include narrowly granted session/password entry points and offline administrator
+bootstrap. See [identity plan](identity-implementation-plan.md) and
+[executed evidence](validation.md). The service is tested with synthetic data;
+HTTP routes, runtime pool/adapter, account administration, UI and deployment are
+still pending. Folder descriptions below remain the target for other capabilities.
+
 Status: runtime/driver/migration selection recorded in
 [ADR-013](../adr/ADR-013-connected-platform-stack.md), 2026-10-22. Select Node 24,
 Astro's compatible Node adapter, PostgreSQL 18, pg and node-pg-migrate. Versioned

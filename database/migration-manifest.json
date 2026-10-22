@@ -13,6 +13,10 @@
     {
       "file": "1792627200002_revision_redaction_guards.sql",
       "sha256": "a7843b51fef9f9044112b52deeb854a99a9e3deda43fa8c9101a766ca79cb081"
+    },
+    {
+      "file": "1792627200003_identity_sessions.sql",
+      "sha256": "555ee6d38c97243384de1a7cabb4fa2fb20ba865ed9dce1ab95a376787f3d885"
     }
   ]
 }
