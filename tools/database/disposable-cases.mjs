@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { applyMigrations, runnerOptions } from './migrate.mjs';
 import { migrationsDir, root, verifyArtifacts } from './verify.mjs';
+import { runRoleCases } from './role-cases.mjs';
 
 if (process.env.TINGO_DISPOSABLE_TEST !== '1') throw new Error('Disposable sidecar marker required');
 
@@ -109,7 +110,8 @@ try {
     await main.query("UPDATE tingo_meta.pgmigrations SET name=$1 WHERE name='unknown_release_version'", [original]);
   }
   passed.push('M08 unknown database history is rejected before applying SQL');
-  console.log(JSON.stringify({ passed, versions: (await history(main)).map(({ name }) => name), nodeVersion: process.version }));
+  const roleCases = await runRoleCases(main);
+  console.log(JSON.stringify({ passed, roleCases, versions: (await history(main)).map(({ name }) => name), nodeVersion: process.version }));
 } finally {
   for (const client of opened.reverse()) await client.end();
   for (const name of databases.reverse()) await main.query(`DROP DATABASE "${name}"`);

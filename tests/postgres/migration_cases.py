@@ -35,6 +35,11 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     report['migrationSidecarRemoved'] = False
     report['migrationManifestSha256'] = hashlib.sha256((ROOT / 'database/migration-manifest.json').read_bytes()).hexdigest()
     report['migrationLockfileSha256'] = hashlib.sha256((ROOT / 'tools/database/package-lock.json').read_bytes()).hexdigest()
+    report['roleInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('tools/database/roles.mjs', 'tools/database/role-cases.mjs',
+                         'tools/database/migrate.mjs', 'tools/database/disposable-cases.mjs')
+    }
     try:
         docker('start', container)
         state = json.loads(docker('inspect', container).stdout)[0]
@@ -50,6 +55,9 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         result = json.loads(output)
         if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 3:
             raise RuntimeError('Unexpected migration case result: ' + output)
+        roles = result.get('roleCases', {})
+        if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
+            raise RuntimeError('Unexpected role isolation result: ' + output)
         report['migrationCases'] = result
         return result
     finally:

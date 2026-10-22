@@ -1,0 +1,103 @@
+import { Client } from 'pg';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const migrationRole = 'tingo_migrator';
+export const runtimeRole = 'tingo_runtime';
+const identifier = (value) => '"' + value.replaceAll('"', '""') + '"';
+
+export async function checkDatabase(client, expectedDatabase) {
+  if (!expectedDatabase) throw new Error('An explicit expected database is required');
+  const { rows: [database] } = await client.query('SELECT current_database() AS name');
+  if (database.name !== expectedDatabase) throw new Error('Connected database differs from the explicit expected database');
+}
+
+// Administrative, one-time bootstrap for a new dedicated database only. Cluster
+// roles are deliberately not schema migrations and no login/password is created.
+export async function provisionRoles(client, expectedDatabase) {
+  await checkDatabase(client, expectedDatabase);
+  await client.query('BEGIN');
+  try {
+    const { rows: [existing] } = await client.query(`
+      SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname IN ($1, $2)) AS roles,
+        EXISTS(SELECT 1 FROM pg_namespace WHERE nspname NOT IN ('public', 'information_schema')
+          AND nspname !~ '^pg_') OR
+        EXISTS(SELECT 1 FROM pg_class WHERE relnamespace = 'public'::regnamespace) OR
+        EXISTS(SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace) OR
+        EXISTS(SELECT 1 FROM pg_type WHERE typnamespace = 'public'::regnamespace) AS objects
+    `, [migrationRole, runtimeRole]);
+    if (existing.roles || existing.objects) {
+      throw new Error('Bootstrap requires an empty dedicated database and unused TinGO role names');
+    }
+    for (const role of [migrationRole, runtimeRole]) {
+      await client.query(`CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
+    }
+    const database = identifier(expectedDatabase);
+    await client.query(`REVOKE ALL ON DATABASE ${database} FROM PUBLIC`);
+    await client.query(`GRANT CONNECT ON DATABASE ${database} TO ${migrationRole}, ${runtimeRole}`);
+    await client.query(`GRANT CREATE ON DATABASE ${database} TO ${migrationRole}`);
+    await client.query(`ALTER SCHEMA public OWNER TO ${migrationRole}`);
+    await client.query('REVOKE ALL ON SCHEMA public FROM PUBLIC');
+    await client.query(`GRANT USAGE ON SCHEMA public TO ${runtimeRole}`);
+    // Function EXECUTE is public by default. A schema-scoped REVOKE cannot undo
+    // that global default; set it for the actual object-creating role instead.
+    await client.query(`ALTER DEFAULT PRIVILEGES FOR ROLE ${migrationRole} REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC`);
+    await client.query(`ALTER DEFAULT PRIVILEGES FOR ROLE ${migrationRole} REVOKE ALL ON TABLES FROM PUBLIC`);
+    await client.query(`ALTER DEFAULT PRIVILEGES FOR ROLE ${migrationRole} REVOKE ALL ON SEQUENCES FROM PUBLIC`);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  }
+}
+
+// Run before the CLI creates any objects: inherited membership alone would make
+// the login (rather than the migration group) own them and use its own defaults.
+export async function assumeMigrationRole(client) {
+  const { rows: [login] } = await client.query(`
+    SELECT rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls AS privileged
+    FROM pg_roles WHERE rolname = session_user
+  `);
+  if (!login || login.privileged) throw new Error('Migration login must not have cluster administration privileges');
+  await client.query(`SET ROLE ${migrationRole}`);
+  const { rows: [role] } = await client.query(`
+    SELECT rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls AS unsafe,
+      EXISTS(SELECT 1 FROM pg_auth_members WHERE member = pg_roles.oid) AS memberships
+    FROM pg_roles WHERE rolname = current_user
+  `);
+  if (role.unsafe || role.memberships) throw new Error('Migration group must be unprivileged, NOLOGIN and have no parent roles');
+}
+
+export async function grantRuntimeAccess(client) {
+  const { rows: [identity] } = await client.query('SELECT current_user AS name');
+  if (identity.name !== migrationRole) throw new Error('Runtime grants require the effective migration role');
+  // No broad DML or raw private reads. Future transaction entry points must add
+  // explicit grants together with their authorization and immutability tests.
+  await client.query('GRANT SELECT ON public.locales, public.roles TO tingo_runtime');
+
+}
+
+async function main() {
+  if (process.argv.length !== 3 || process.argv[2] !== 'bootstrap') {
+    throw new Error('Usage: node tools/database/roles.mjs bootstrap');
+  }
+  const connectionString = process.env.TINGO_BOOTSTRAP_DATABASE_URL;
+  const expectedDatabase = process.env.TINGO_BOOTSTRAP_DATABASE;
+  if (!connectionString || !expectedDatabase) throw new Error('Set TINGO_BOOTSTRAP_DATABASE_URL and TINGO_BOOTSTRAP_DATABASE explicitly');
+  const client = new Client({ connectionString, connectionTimeoutMillis: 5000, application_name: 'tingo_role_bootstrap' });
+  try {
+    await client.connect();
+    await client.query("SET lock_timeout = '5s'; SET statement_timeout = '30s'");
+    await provisionRoles(client, expectedDatabase);
+    console.log('Provisioned migration/runtime NOLOGIN groups; no login credentials or application accounts created.');
+  } finally {
+    await client.end();
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error.code ? `Role bootstrap failed (${error.code}); see database/README.md.` : error.message);
+    process.exitCode = 1;
+  });
+}
