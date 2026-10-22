@@ -1,4 +1,168 @@
-# Project progress and continuation — 2026-10-19
+# Project progress and continuation — 2026-10-21
+
+## Authorized design delivery — 2026-10-21
+
+The owner requested a separate branch, scoped commits and push. Created
+`feature/access-data-platform-design` from `develop` at `f1c238c`; a fresh
+`git fetch origin` confirmed local/remote develop had zero divergence before
+branch creation. This supersedes historical no-commit/no-push restrictions for
+the scoped design/test delivery only; no merge, deployment or real database
+migration is requested.
+
+Commit groups: requirements/owner decisions (`91b3008`), PostgreSQL architecture/
+revision/contracts (`f70d2dd`), then isolated SQL tests, evidence/quality and this
+continuation record. Git history records the third commit's hash. The authorized
+push target is `origin/feature/access-data-platform-design`; remote success is
+verified after push rather than assumed by this pre-push checkpoint.
+
+Checks for delivery: static structure (32 tables, 51 compatible FKs, 20 indexes),
+local documentation links and whitespace passed. The recorded PostgreSQL 18.6
+51-case inputs/hashes are unchanged and match the successful fixture rollback/
+container cleanup report; SQL was not rerun for documentation-only edits. New
+dashboard/report/redaction scope remains unimplemented and outside that result.
+Two UI/report clarifications remain pending as recorded below.
+
+Excluded preexisting local work is preserved: `.atl/`, `performance-tests/` and
+`docs/deployment/staging-basemap.md`. Ignored `.cache/` helpers and raw workstation
+reports are not part of source delivery. No production application files changed.
+
+## Landing, dashboard, owner alerts and audit retention — 2026-10-21
+
+Owner answered the closure review: common initial landing/login over existing map
+for every role/tourist; administrator catalog overview and website metrics;
+operator category/item/content/image tasks on mobile; owner changed/unchanged
+price alerts; audit metadata only for removed information; quality delegated.
+The [extension](data-platform/landing-dashboard-alerts.md) defines PLATFORM-FR-017–021,
+data flows, minimal aggregate-metric proposal, owner alert handling and redaction
+implications. PLATFORM-QR-010–016 select measurable initial quality targets.
+
+Two asynchronous clarifications remain: direct shared-link welcome behavior and
+internal alert inbox/optional note. Recommendations remain proposals until answered.
+Owner reporting supersedes absolute read-only language, but gives no direct
+catalog editing/publication or admin analytics access. The 51-case SQL snapshot
+has no report/metric stores and retains payloads; redesign is required for the
+new metadata-only policy before complete migration readiness. No SQL/app test,
+account, telemetry collection, real deletion, source delivery or deployment occurred.
+
+Next: incorporate the pending answers, then design the added stores/contracts,
+erasable revision payloads and mobile journeys. Bulk migration remains deferred.
+
+## Requirements closure review — 2026-10-21
+
+Owner explicitly requested `01-requirements-engineering` review of remaining
+definitions. The [assessment](data-platform/requirements-review.md) finds the
+backend foundation sufficiently defined, but not the full access UI/public
+release. Remaining gaps: entry/direct-link lifecycle, role destinations/mobile
+flows, stale-content behavior, private history/contact/backup retention and
+measurable operating acceptance. Submitted-request cancellation may be deferred.
+Technical library choices and missing real content/device evidence are engineering
+or validation work, not reasons to reopen confirmed business rules. Corrected
+stale access-document open-rule text and the quality record's old 50-case sentence.
+This review changes documents only; no new SQL/app tests or implementation.
+
+## Confirmed access/content decisions and extended SQL validation — 2026-10-21
+
+The [owner decision record](data-platform/owner-decisions.md) is authoritative over
+earlier proposals: first admin via controlled database bootstrap; admin creates
+operators/owners; operator proposes owner-business/place-business assignments for
+administrator activation; one owner per business, several businesses per owner.
+Administrator has full application authority, including self-approval and audited
+editing of others' drafts; submitted snapshots remain frozen.
+
+Required content: name/primary image and relevant description, room prices for
+hotels, accessible restaurant menu/highlighted dishes, explicit free/paid entry
+and prices when charged. PEN/USD are explicit quote currencies, not tied to locale
+or automatically converted. Delegated policies select image/location evidence,
+30-minute idle/8-hour absolute sessions, recent reauthentication, Argon2id and
+admin-managed expiring temporary credentials. No real account/bootstrap was run.
+
+Updated draft SQL has 32 tables, 51 typed/keyed FKs and 20 indexes; all 51 SQL cases
+passed on the pinned disposable PostgreSQL 18.6 image. Fixtures rolled back and
+the exact test container/database was removed. The [validation record](data-platform/validation.md)
+records the current hashes. Earlier 29-table/32-case checkpoints below are history.
+No public runtime, production database, real catalog migration, dependency,
+commit/push or deployment changed. This remains schema/design/test work.
+
+Next: implementation planning for versioned migrations, the selected runtime/driver
+and transactional account/review slices. Mobile/direct-link entry UX and environment
+resources still need resolution. Bulk migration remains deferred.
+
+## Isolated PostgreSQL validation and confirmed policies — 2026-10-21
+
+The owner confirmed administrator self-approval with recorded authorship/decision,
+and draft retention without automatic deletion. Requirements and contracts now
+reflect both choices; editing other authors' drafts and provisioning remain open.
+
+The new [database suite](../tests/postgres/README.md) applies the SQL draft to a
+fresh PostgreSQL 18.6 container and passed 32 SQL cases. This includes actual
+constraint failures, illustrative approved-head queries and an explicit direct-DML
+freeze bypass demonstration. It does not deliver or validate backend authorization,
+approval transactions, concurrent writers or frontend integration. See the
+[validation record](data-platform/validation.md) for environment and scope.
+
+Docker initially required sandbox elevation and its engine was stopped. Docker
+Desktop was started, and the official pinned PostgreSQL image was downloaded
+with command approval. Test execution used no network, published ports, host bind
+or named volume. Temporary fixtures rolled back and the created container/database
+was removed. Docker Desktop and the cached test image remain available.
+No existing project database, runtime package, real catalog import, commit/push
+or deployment was changed. Bulk migration remains deferred. Branch is `develop`.
+
+Next: select migration/driver/runtime tooling and provisioning; prepare versioned
+migrations and one synthetic transactional slice. Keep current public behavior
+while building the backend. Prior design-only statements below are historical.
+
+## Revision design continuation — 2026-10-21
+
+The owner asked to continue from the PostgreSQL/access design. Updated the SQL
+review artifact with change requests, typed place/category revisions, public head
+pointers and revision-scoped children (including prices and media alt text).
+The [revision design](data-platform/revision-design.md) records grouped submissions,
+frozen snapshots, base-version conflicts, atomic activation/rejection, decision
+retry attribution, deletion/recovery and planned acceptance. Management HTTP
+contracts now target proposals instead of live rows. No application/runtime,
+database, migration, import, dependency, commit, push or deployment was changed.
+
+Current local branch is `develop`, HEAD `f1c238c` (merge PR #28). Earlier staging
+branch/integration checkpoints below are historical. Existing local documentation,
+`.atl/` and `performance-tests/` work was preserved. Conversation is Spanish by
+owner request; engineering artifacts remain English.
+
+Static verification: 29 tables, 42 typed/keyed FKs, 19 indexes and 25 local file
+links passed; obsolete live-write contract routes are absent and whitespace checks
+passed. PostgreSQL syntax/execution, backend behavior and concurrency remain
+unverified. Existing application test reports do not validate this design.
+
+Next: review grouped requests, administrator direct-edit/self-approval and draft
+retention; resolve account provisioning and PostgreSQL/runtime/tool choices before
+isolated migration validation. Bulk migration remains deferred. The SQL describes
+storage constraints; application enforcement and backend tests are not delivered.
+
+## Current checkpoint: staging basemap correction — 2026-10-20
+
+Implementation is recorded in commit
+`2b0586477188007adf3b90a59446a921cfb7e4ee` on the current local
+`chore/dokploy-preparation` branch. HEAD and its local remote-tracking ref match;
+live remote/release integration was not rechecked in this documentation turn.
+See [cause, provider policy, tests and Dokploy procedure](deployment/staging-basemap.md)
+and the [continuation checkpoint](session-handoff.md#staging-basemap-continuation-checkpoint--2026-10-20).
+
+| Item | Current state |
+| --- | --- |
+| Original provider | OSMF Standard raster retained; no API key or dependency change |
+| Staging tiles | Exact hostname allowlist plus loopback development; opt-out retained |
+| Security | Only tile image origin added to CSP; other directives, attribution and media safeguards preserved |
+| Verification | Final checks passed: TypeScript, 58 units, release builds, image/content/cache isolation, five container results and production browser regressions |
+| Broader browser checks | Two province viewports, 18 geolocation, four category and 23 recovery scenarios passed; synthetic/disabled tiles only |
+| Release integration | Needs authorization and current branch-tip verification; not performed in this checkpoint |
+| Live staging | Owner-reported deployment; fix application, provider availability/cache, real GPS and private access remain unverified |
+| Delivery decision | GO for scoped integration review; deployment requires separate authorization and existing release gates |
+
+The owner requested documenting progress only. This checkpoint changes documents,
+not application code, Git history or infrastructure; prior test results are linked,
+not claimed as newly executed. Earlier container-preparation entries below are
+historical and their uncommitted/tile-disabled descriptions are superseded for the
+specific staging correction. Public production approval remains outside scope.
 
 ## Container preparation checkpoint — 2026-10-20
 
