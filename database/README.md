@@ -2,8 +2,10 @@
 
 Architecture: [ADR-013](../docs/adr/ADR-013-connected-platform-stack.md).
 Scope: PostgreSQL 18, versioned clean installation and upgrades between these
-versions. No real catalog import, first-admin account, runtime grants or deployment
-is performed by these files. [Plan](../docs/data-platform/migration-plan.md) and
+versions. Separate role bootstrap and restricted identity transaction grants are
+available in the tooling. An offline first-administrator CLI is implemented but
+has not been run against a real environment; no real catalog import or deployment
+is performed. [Plan](../docs/data-platform/migration-plan.md) and
 [executed evidence](../docs/data-platform/validation.md) record traceability.
 
 ## Sources and versions
@@ -13,6 +15,7 @@ is performed by these files. [Plan](../docs/data-platform/migration-plan.md) and
 | `1792627200000_platform_core.sql` | Identity, ownership, catalog envelopes/erasable payloads, base removal metadata and audit; locales/roles/catalog singleton seeds only | PLATFORM-FR-010–016/021 |
 | `1792627200001_reports_metrics_cleanup.sql` | Price reports/reviews, removal targets, transient locators/outbox, aggregate route/day counters | PLATFORM-FR-018/020/021 |
 | `1792627200002_revision_redaction_guards.sql` | Four triggers and two functions preventing marked revision-payload resurrection | PLATFORM-FR-021 |
+| `1792627200003_identity_sessions.sql` | Controlled administrator bootstrap, credential/session primitives and atomic password-change/audit; isolated `tingo_identity` schema | PLATFORM-FR-010; selected session policy |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated
@@ -70,11 +73,59 @@ All test-created resources are removed in cleanup. Evidence lives under ignored
 ## Applying to a separately authorized environment
 
 No real database was configured or migrated in this increment. Before a real
-application, identify the target, provision a dedicated migration role and a
-separate restricted runtime role, verify the release artifact/manifest, and have
+application, identify the target, provision the separate roles below,
+verify the release artifact/manifest, and have
 an environment-specific backup/removal-manifest recovery procedure. An old
 unversioned review database is not supported by silently marking baseline files
 as applied; it needs its own reviewed reconciliation/import plan.
+
+### One-time role bootstrap
+
+The [role-isolation plan](../docs/data-platform/database-role-plan.md) defines the
+closed initial runtime profile. Supply `TINGO_BOOTSTRAP_DATABASE_URL` as a protected
+administrative process secret and `TINGO_BOOTSTRAP_DATABASE` as the exact expected
+name of a **new dedicated empty database**. Then:
+
+```powershell
+node tools/database/roles.mjs bootstrap
+```
+
+Bootstrap is transactional and rejects a wrong database, existing user objects or
+either existing cluster-wide role name. It never adopts/reassigns a populated or
+previously migrated database. Fixed names support one installation per cluster;
+another installation requires a separate cluster or a reviewed naming extension,
+not silent reuse of existing groups. No login, password or application account is
+created. Database CONNECT/TEMP/CREATE defaults are revoked from PUBLIC; do not
+run this against a shared application or maintenance database.
+
+| Group | Initial privileges |
+| --- | --- |
+| `tingo_migrator` | NOLOGIN, no superuser/CREATEDB/CREATEROLE/replication/BYPASSRLS; CONNECT/CREATE on the target database; owns public schema and all objects created by the migration CLI |
+| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on seven explicitly allowlisted identity entry points; no raw private reads or table writes |
+
+An authorized environment-specific credential step must create distinct,
+nonprivileged migration and runtime logins. Give each only its corresponding group
+membership, with INHERIT enabled so database CONNECT works. The migration login
+also needs membership SET enabled. Never give a runtime login migration membership,
+object ownership, cluster administration, extra direct grants or membership in
+other privileged groups. Keep bootstrap credentials out of application secrets.
+Passwords, TLS/authentication configuration and login lifecycle are not implemented
+by this bootstrap. The password-free test logins run only inside the fresh,
+networkless trust-authenticated disposable container.
+
+The migration CLI refuses privileged session users and explicitly SET ROLEs to
+`tingo_migrator` before object creation. Group-specific default privileges deny
+PUBLIC function EXECUTE before the first migration; tables/sequences have no
+runtime grants by default. The CLI's `up` grants the two reference-table reads and
+the tested identity function allowlist after successful migration. Those
+idempotent grants run after the migration
+transaction commits; a failure there can be retried with `up` and does not undo
+applied history. `status` does not grant privileges.
+
+Runtime cannot query raw private tables or modify catalog/audit data directly.
+Identity entry points support the server use cases described below. Add catalog
+and account-administration transaction grants with their authorization,
+frozen-snapshot and atomic-audit tests; do not grant blanket table DML.
 
 Supply `TINGO_MIGRATION_DATABASE_URL` through a protected process secret and set
 `TINGO_MIGRATION_DATABASE` to the exact expected database name. Do not put a real
@@ -99,16 +150,57 @@ history entries. The runner may create an empty metadata schema/table before its
 DDL batch; that alone does not indicate an applied migration. Never use fake,
 no-lock, no-order, no-transaction or history-editing options to force a release.
 
+### Offline first-administrator bootstrap
+
+After an environment is separately authorized, migrated and given its dedicated
+migration login, supply the same protected migration URL/expected database and
+run this command in a private interactive terminal:
+
+```powershell
+node tools/database/bootstrap-administrator.mjs
+```
+
+It refuses command arguments or redirected input/output, prompts for email,
+generates a 24-byte random temporary password, hashes with native Node Argon2id
+and commits the account plus actorless `account.bootstrap` audit atomically.
+It shows the temporary password once after commit for private manual delivery;
+do not record/share terminal output. Never put a password in command arguments.
+The password expires after 24 hours and its session is restricted until own
+password change. Existing administrator/bootstrap history refuses rebootstrap,
+including disabled administrators. No overwrite/recovery mode is provided.
+This operation is distinct from role bootstrap and from schema migration; it is
+not a public endpoint and was executed only through synthetic test use cases.
+
+SQL bootstrap and future administrator creation/demotion must share advisory
+transaction lock `(846207,1)` before taking account locks. Session transitions
+lock account before session; own password change atomically revokes all old
+sessions, changes the hash/flags/version, creates a replacement and audits its
+actor. The server stores only SHA-256 token digests, never raw session tokens.
+The current verifier supports the selected PHC Argon2id floor exactly; a future
+parameter increase needs a deliberate rehash/compatibility change. Node's async
+Argon2 requires Node >=24.7 within the selected Node 24 line; checked locally on
+24.15.0 and in the cached Node 24.22.0 sidecar, without a new package.
+
+See [identity plan and trust boundaries](../docs/data-platform/identity-implementation-plan.md).
+The runtime database login is trusted server authority; password verification
+occurs in the application before credential-version-checked SQL operations.
+Do not expose credential functions or driver rows to browsers. No login HTTP
+route/cookie is implemented yet. Origin/CSRF, bounded login throttling, server
+adapter/pool/secret setup and account administration remain required before real
+use. The static Nginx deployment cannot run these use cases or offer first-login
+password change; do not provision real users through this local checkpoint.
+
 ## Rollback and removal
 
-All three baseline Down bodies raise `0A000` intentionally. There is no blanket
+All four Down bodies raise `0A000` intentionally. There is no blanket
 DROP/CASCADE or a down command in the project CLI. Before real use, correct failed
 development fixtures by removing only the disposable database/container. After
 real use, recover with a reviewed forward migration or separately validated
 restore that replays the independent removal manifest before access. Restoring
 erased content from an older snapshot is not an acceptable rollback.
 
-The current migrations are not runtime grants, HTTP authorization or an erasure
-service. Snapshot eligibility, current owner assignment, blocked approval, complete
+The current SQL migrations do not contain environment role bootstrap or runtime
+grants; the separate tools above supply the restricted profile. They are
+not HTTP authorization or an erasure service. Snapshot eligibility, current owner assignment, blocked approval, complete
 copy coverage, serving denial, physical cleanup and backup restore require the
 application/operations slices described in [the design](../docs/data-platform/reports-metrics-removal-design.md).

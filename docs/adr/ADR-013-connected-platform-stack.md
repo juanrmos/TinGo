@@ -1,5 +1,15 @@
 # ADR-013: Connected platform runtime, driver and migration stack
 
+Implementation continuation, 2026-10-22: select native asynchronous Node Argon2id
+for the initial identity slice, available from Node 24.7 and verified on existing
+24.15.0/24.22.0 installations. Preserve m=19456 KiB, t=2, p=1 with random 16-byte
+salt and 32-byte tag; PHC v19 storage/verification is implemented. This supplies
+the previously pending hashing implementation without another dependency.
+Target-host cost/concurrency and HTTP throttling remain exposure gates. The
+[identity plan](../data-platform/identity-implementation-plan.md) records the
+server trust boundary, implementation and tests. App dependencies/SSR delivery
+remain unchanged; no production deployment is implied.
+
 Status: **Selected engineering decision**, 2026-10-22, under the owner's direction
 to choose for system needs, scalability and maintenance and implement versioned
 migrations. This selects technology; it does not authorize real migration or

@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { root } from './verify.mjs';
 import { applyMigrations } from './migrate.mjs';
 import { assumeMigrationRole, grantRuntimeAccess, provisionRoles } from './roles.mjs';
+import { runIdentityCases } from './identity-cases.mjs';
 
 const execute = promisify(execFile);
 const denied = (operation) => assert.rejects(operation, (error) => error.code === '42501');
@@ -23,6 +24,7 @@ export async function runRoleCases(admin) {
   const createdLogins = [];
   const passed = [];
   let groupsCreated = false;
+  let identityCases;
   const connect = async (user) => {
     const client = new Client({ host: '127.0.0.1', port: 5432, user, database, connectionTimeoutMillis: 5000 });
     opened.push(client);
@@ -75,7 +77,7 @@ export async function runRoleCases(admin) {
     await admin.query(`GRANT tingo_runtime TO ${runtimeLogin}`);
     const migrator = await connect(migrationLogin);
     await assumeMigrationRole(migrator);
-    assert.equal((await applyMigrations(migrator)).length, 3);
+    assert.equal((await applyMigrations(migrator)).length, 4);
     await grantRuntimeAccess(migrator);
     assert.deepEqual(await applyMigrations(migrator), []);
     const owned = (await migrator.query(`SELECT schemaname, tablename, tableowner FROM pg_tables
@@ -104,6 +106,8 @@ export async function runRoleCases(admin) {
       "CREATE FUNCTION public.permission_escape() RETURNS integer LANGUAGE sql AS 'SELECT 1'",
     ]) await denied(runtime.query(sql));
     passed.push('R08 runtime cannot create schema table temporary table or function or alter/drop tables');
+
+    identityCases = await runIdentityCases({ bootstrap, migrator, runtime, database, migrationLogin, runtimeLogin });
 
     const [actor, request, category, revision, audit] = Array.from({ length: 5 }, () => randomUUID());
     await migrator.query(`INSERT INTO accounts(id,email,password_hash,role_code) VALUES($1,$2,'synthetic-only','administrator')`, [actor, `${actor}@example.invalid`]);
@@ -164,7 +168,7 @@ export async function runRoleCases(admin) {
     passed.push('R14 future tables sequences functions and existing guard functions deny runtime access by default');
 
     assert.deepEqual(JSON.parse((await cli(migrationLogin, 'up')).stdout), { applied: [] });
-    assert.equal(JSON.parse((await cli(migrationLogin, 'status')).stdout).applied.length, 3);
+    assert.equal(JSON.parse((await cli(migrationLogin, 'status')).stdout).applied.length, 4);
     await assert.rejects(cli(runtimeLogin, 'up'), (error) => /Migration failed \(42501\)/.test(error.stderr));
     await assert.rejects(cli('postgres', 'up'), (error) => /must not have cluster administration/.test(error.stderr));
     passed.push('R15 actual CLI supports restricted migrator status/up and refuses runtime and superuser');
@@ -173,7 +177,7 @@ export async function runRoleCases(admin) {
     assert.equal((await migrator.query('SELECT icon_key FROM category_revision_payloads WHERE id=$1', [revision])).rows[0].icon_key, 'synthetic');
     assert.equal((await migrator.query('SELECT name FROM category_translations WHERE category_revision_id=$1', [revision])).rows[0].name, 'Frozen synthetic category');
     assert.equal((await migrator.query('SELECT action FROM audit_events WHERE id=$1', [audit])).rows[0].action, 'catalog.edit');
-    assert.equal((await migrator.query('SELECT count(*)::int AS n FROM tingo_meta.pgmigrations')).rows[0].n, 3);
+    assert.equal((await migrator.query('SELECT count(*)::int AS n FROM tingo_meta.pgmigrations')).rows[0].n, 4);
     passed.push('R16 frozen data audit and migration history survive all denied operations unchanged');
   } finally {
     for (const client of opened.reverse()) await client.end();
@@ -181,5 +185,5 @@ export async function runRoleCases(admin) {
     for (const login of createdLogins.reverse()) await admin.query(`DROP ROLE ${login}`);
     if (groupsCreated) await admin.query('DROP ROLE tingo_runtime, tingo_migrator');
   }
-  return { passed, databaseRemoved: true, rolesRemoved: true };
+  return { passed, identityCases, databaseRemoved: true, rolesRemoved: true };
 }

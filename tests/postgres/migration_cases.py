@@ -16,7 +16,10 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         raise RuntimeError('Unexpected migration Node image ID')
     archive = report_dir / 'migration-tools.tar'
     with tarfile.open(archive, 'w') as bundle:
-        for relative in ('tools/database', 'database', 'docs/data-platform/schema.proposed.sql'):
+        for relative in ('tools/database', 'database', 'src/application/identity',
+                         'src/domain/identity.ts',
+                         'src/infrastructure/postgres', 'src/infrastructure/security',
+                         'docs/data-platform/schema.proposed.sql'):
             bundle.add(ROOT / relative, arcname=relative)
     container = docker(
         'create', '--pull', 'never', '--name', f'tingo-migration-tools-{uuid4().hex}',
@@ -40,6 +43,13 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         for relative in ('tools/database/roles.mjs', 'tools/database/role-cases.mjs',
                          'tools/database/migrate.mjs', 'tools/database/disposable-cases.mjs')
     }
+    report['identityInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('tools/database/identity-cases.mjs', 'tools/database/bootstrap-administrator.mjs',
+                         'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
+                         'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts',
+                         'src/infrastructure/security/identity-security.mjs')
+    }
     try:
         docker('start', container)
         state = json.loads(docker('inspect', container).stdout)[0]
@@ -53,11 +63,13 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 3:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 4:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
             raise RuntimeError('Unexpected role isolation result: ' + output)
+        if len(roles.get('identityCases', {}).get('passed', [])) != 12:
+            raise RuntimeError('Unexpected identity transaction result: ' + output)
         report['migrationCases'] = result
         return result
     finally:

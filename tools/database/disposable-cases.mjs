@@ -6,7 +6,7 @@ import { cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { applyMigrations, runnerOptions } from './migrate.mjs';
-import { migrationsDir, root, verifyArtifacts } from './verify.mjs';
+import { migrationsDir, normalize, root, verifyArtifacts } from './verify.mjs';
 import { runRoleCases } from './role-cases.mjs';
 
 if (process.env.TINGO_DISPOSABLE_TEST !== '1') throw new Error('Disposable sidecar marker required');
@@ -29,13 +29,13 @@ const signature = async (client) => (await client.query(`
   UNION ALL SELECT 'constraint', c.relname || '.' || x.conname, pg_get_constraintdef(x.oid)
   FROM pg_constraint x JOIN pg_class c ON c.oid=x.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'
   UNION ALL SELECT 'index', indexname, indexdef FROM pg_indexes WHERE schemaname='public'
-  UNION ALL SELECT 'function', p.proname, pg_get_functiondef(p.oid)
-  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public'
+  UNION ALL SELECT 'function', n.nspname || '.' || p.proname, pg_get_functiondef(p.oid)
+  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','tingo_identity')
   UNION ALL SELECT 'trigger', c.relname || '.' || t.tgname, pg_get_triggerdef(t.oid)
   FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
   WHERE n.nspname='public' AND NOT t.tgisinternal
   ORDER BY kind, identity;
-`)).rows;
+`)).rows.map((row) => ({ ...row, definition: normalize(row.definition) }));
 
 const main = await connect();
 const databases = [];
@@ -55,9 +55,9 @@ const scratch = async (label) => {
 try {
   const manifest = await verifyArtifacts();
   assert.equal((await main.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public'")).rows[0].n, 0);
-  assert.equal((await applyMigrations(main)).length, 3);
+  assert.equal((await applyMigrations(main)).length, 4);
   assert.deepEqual((await history(main)).map(({ name }) => name), manifest.migrations.map(({ file }) => file.slice(0, -4)));
-  passed.push('M01 clean install records all three ordered migration versions');
+  passed.push('M01 clean install records all four ordered migration versions');
   const before = await signature(main);
   assert.deepEqual(await applyMigrations(main), []);
   assert.equal((await main.query('SELECT count(*)::int AS n FROM roles')).rows[0].n, 3);
@@ -67,7 +67,7 @@ try {
   assert.equal((await applyMigrations(stage, { count: 1 })).length, 1);
   const sentinel = randomUUID();
   await stage.query('INSERT INTO places(id) VALUES($1)', [sentinel]);
-  assert.equal((await applyMigrations(stage)).length, 2);
+  assert.equal((await applyMigrations(stage)).length, 3);
   assert.deepEqual(await signature(stage), before);
   assert.equal((await stage.query('SELECT count(*)::int AS n FROM places WHERE id=$1', [sentinel])).rows[0].n, 1);
   passed.push('M03 staged upgrade preserves an existing identity and reaches the clean-install schema');
@@ -79,15 +79,15 @@ try {
 
   const injected = await mkdtemp('/tmp/tingo-migration-failure-');
   await cp(migrationsDir, injected, { recursive: true });
-  await writeFile(resolve(injected, '1792627200003_probe.sql'), '-- Up Migration\nCREATE TABLE migration_failure_probe(id integer);\n');
-  await writeFile(resolve(injected, '1792627200004_failure.sql'), '-- Up Migration\nSELECT missing_column FROM migration_failure_probe;\n');
+  await writeFile(resolve(injected, '1792627200004_probe.sql'), '-- Up Migration\nCREATE TABLE migration_failure_probe(id integer);\n');
+  await writeFile(resolve(injected, '1792627200005_failure.sql'), '-- Up Migration\nSELECT missing_column FROM migration_failure_probe;\n');
   await assert.rejects(runner(runnerOptions(main, injected)), sqlState('42703'));
   assert.equal((await main.query("SELECT to_regclass('public.migration_failure_probe') AS name")).rows[0].name, null);
-  assert.equal((await history(main)).length, 3);
+  assert.equal((await history(main)).length, 4);
   passed.push('M05 a later failure rolls back both pending migrations and their history entries');
 
   await assert.rejects(runner({ ...runnerOptions(main), direction: 'down', count: 1 }), sqlState('0A000'));
-  assert.equal((await history(main)).length, 3);
+  assert.equal((await history(main)).length, 4);
   assert.deepEqual(await signature(main), before);
   passed.push('M06 destructive down is refused without schema or history loss');
 

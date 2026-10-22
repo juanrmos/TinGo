@@ -71,10 +71,19 @@ export async function assumeMigrationRole(client) {
 export async function grantRuntimeAccess(client) {
   const { rows: [identity] } = await client.query('SELECT current_user AS name');
   if (identity.name !== migrationRole) throw new Error('Runtime grants require the effective migration role');
-  // No broad DML or raw private reads. Future transaction entry points must add
-  // explicit grants together with their authorization and immutability tests.
+  // No broad DML or raw private reads. Grant only tested server entry points;
+  // offline bootstrap and internal hash-bearing context helpers stay private.
   await client.query('GRANT SELECT ON public.locales, public.roles TO tingo_runtime');
-
+  await client.query('GRANT USAGE ON SCHEMA tingo_identity TO tingo_runtime');
+  await client.query(`GRANT EXECUTE ON FUNCTION
+    tingo_identity.login_credential(text),
+    tingo_identity.session_credential(text),
+    tingo_identity.open_session(uuid,text,bigint,text,text),
+    tingo_identity.session_principal(text,boolean),
+    tingo_identity.revoke_session(text),
+    tingo_identity.reauthenticate_session(text,text,bigint),
+    tingo_identity.change_own_password(text,text,bigint,text,text,uuid)
+    TO tingo_runtime`);
 }
 
 async function main() {
