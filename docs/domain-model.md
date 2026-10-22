@@ -1,5 +1,36 @@
 # Conceptual domain model — draft
 
+## Landing/dashboard/price-report scope — 2026-10-21
+
+The [latest owner answers](data-platform/landing-dashboard-alerts.md) add common
+entry, administrator aggregate usage dashboard, mobile operator catalog/media
+management, owner-submitted price-status alerts and metadata-only audit for removed
+payloads. These supersede earlier analytics deferral, absolute read-only-owner
+and full historical-payload retention statements. SQL/contract extensions and
+implementation remain pending; the existing 51 SQL cases cover the earlier schema.
+
+## Current ownership and content model — 2026-10-21
+
+The [confirmed owner decisions and delegated policies](data-platform/owner-decisions.md)
+supersede conflicting historical scope below: database bootstrap/admin account
+provisioning, operator-proposed relationships with administrator approval, one
+owner per business and several businesses per owner, required room/menu/admission
+content, PEN/USD, and selected session/media/location controls. Business owners
+cannot edit catalog content directly; the later extension adds scoped price-status
+reports. Administrators have full application authority, self-approval
+and versioned/audited draft editing; integrity and submitted-version checks remain.
+This updates design, not running application behavior or real accounts.
+
+2026-10-21 access/data extension: administrator has full control; operator manages
+catalog content/categories/prices; business owner identifies and opens the public
+page TinGO shows for their assigned business. PostgreSQL is owner-selected.
+The [relational model](data-platform/relational-model.md) and
+[data-flow model](data-platform/data-flow.md) define the proposed account,
+business, ownership, place, media and price relationships for this increment.
+They supersede the deferral of operator/business-owner identities and ownership
+below; customer accounts, bookings and promotions remain deferred. Proposed
+cardinalities and lifecycle rules are distinguished from confirmed role goals.
+
 Status: proposal, not a database schema. No future concept below requires an MVP table, API, or UI. References: [requirements](requirements.md), [architecture candidates](architecture.md).
 
 ## Shared language and concepts

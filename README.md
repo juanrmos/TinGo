@@ -6,6 +6,12 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
+New scope under design: email/password access for administrator, operator and
+business owner, with anonymous discovery preserved. PostgreSQL is selected;
+the [data platform design](docs/data-platform/README.md) provides architecture,
+DFDs, normalized tables, SQL draft, API contracts and a migration/quality plan.
+The backend, database migrations and login UI are not implemented yet.
+
 A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project-progress.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
 
 Live visitor-based discovery is implemented locally: camera-follow separation,

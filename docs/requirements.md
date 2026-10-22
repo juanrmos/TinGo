@@ -1,5 +1,49 @@
 # TinGO requirements baseline — draft 0.4
 
+## Landing/dashboard/price-report scope — 2026-10-21
+
+The [latest owner answers](data-platform/landing-dashboard-alerts.md) add common
+entry, administrator aggregate usage dashboard, mobile operator catalog/media
+management, owner-submitted price-status alerts and metadata-only audit for removed
+payloads. These supersede earlier analytics deferral, absolute read-only-owner
+and full historical-payload retention statements. SQL/contract extensions and
+implementation remain pending; the existing 51 SQL cases cover the earlier schema.
+
+## Current access and publication decisions — 2026-10-21
+
+The [confirmed owner decisions and delegated policies](data-platform/owner-decisions.md)
+supersede conflicting historical scope below: database bootstrap/admin account
+provisioning, operator-proposed relationships with administrator approval, one
+owner per business and several businesses per owner, required room/menu/admission
+content, PEN/USD, and selected session/media/location controls. Business owners
+cannot edit catalog content directly; the later extension adds scoped price-status
+reports. Administrators have full application authority, self-approval
+and versioned/audited draft editing; integrity and submitted-version checks remain.
+This updates design, not running application behavior or real accounts.
+
+2026-10-21 access scope addition: the owner requests an initial blurred map with
+a right-side email/password login modal and a left-side `Descubre` action that
+reveals the existing anonymous discovery experience. Administrator, operator and
+business-owner roles now enter scope, superseding the earlier operator/provider
+account deferral in the actor table, F-08 and Deferred section below. The owner
+clarified that the administrator has absolute control; the operator can add,
+delete and modify catalog content, including places, restaurants, categories
+and prices. Business owners have consultation access. This supersedes the
+earlier attribution of absolute control to the operator. The owner subsequently
+specified that business owners see the public page TinGO displays for their
+business, and selected PostgreSQL. Subsequent decisions define account provisioning
+and role destinations in the linked current scope. Architecture, normalized schema and integration are
+documented in the [data platform proposal](data-platform/README.md).
+Price management enters scope without deciding additional public price display. See
+[confirmed scope, flows and open decisions](access-entry-requirements.md).
+This entry qualifies FR-001 without making authentication a requirement for
+public discovery. No implementation is delivered by this requirements revision.
+
+2026-10-21 approval decision: operator changes require administrator approval
+before publication. Keep the previous approved content public while changes are
+pending. See [review/versioning implications](data-platform/approval-workflow.md).
+Bulk migration is deferred until the revised model and migration are ready.
+
 2026-10-19 FR-009 revision: the owner approved category SVG markers, localized
 names, visible All/Attractions/Hotels map filters and synchronized selection.
 The configurable category minimum is now 1 published place, superseding default

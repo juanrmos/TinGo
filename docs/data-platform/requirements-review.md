@@ -1,0 +1,74 @@
+# Requirements closure review — 2026-10-21
+
+Method: `01-requirements-engineering`. Sources: [access requirements](../access-entry-requirements.md),
+[owner decisions](owner-decisions.md), [review model](revision-design.md),
+[API](api-contract.md), [baseline UX](../ux.md), [quality plan](quality-and-rollout.md)
+and [quality/risk register](../quality-and-risks.md). Current owner decisions take
+precedence over historical baseline exclusions. No new behavior is approved here.
+
+## Current verdict after owner answers
+
+The owner answered the five closure topics: common initial landing, administrator
+catalog/usage dashboard, mobile operator editing, owner price-status alerts,
+metadata-only audit for removed payloads and delegated quality targets. See the
+[authoritative extension](landing-dashboard-alerts.md) and selected PLATFORM-QR-010–016
+in the [quality plan](quality-and-rollout.md). Analytics and owner reporting are
+new scope, superseding their previous deferral/read-only labels.
+
+Identity/core catalog rules are sufficient for foundation planning. Complete
+database migration readiness is **not** established: the existing SQL lacks the
+report/metrics stores and retains content that now needs erasable payloads. Its
+51 passing cases cover only the previous schema. Two pending clarifications concern
+direct shared links and report channel/detail, not the already confirmed roles,
+currencies or administrator powers. No implementation occurs in this review.
+
+## Confirmed scope and traceability
+
+| Requirement source | Defined behavior | Acceptance evidence still needed |
+| --- | --- | --- |
+| ACCESS-FR-001/002 | Blurred-map entry, login and anonymous discovery | Entry lifecycle/mobile/focus details below and actual UI tests |
+| ACCESS-FR-003/004; PLATFORM-FR-010 | Email/password, three roles, direct database first-admin bootstrap, admin provisions operators/owners | Real bootstrap, login, provisioning and negative authorization cases |
+| ACCESS-FR-008; PLATFORM-FR-011/012 | Administrator reviews latest frozen changes, may self-approve, has all application capabilities; operator proposes relationships | Atomic activation, stale bases, actor audit and permission tests |
+| PLATFORM-FR-013; ACCESS-FR-007 | One current owner per business, multiple businesses per owner; owner reads public pages and may report price status | Authenticated assignment/page lookup and reassignment tests |
+| PLATFORM-FR-014/015 | Name/image/relevant content, room prices, restaurant menu/highlighted dishes and applicable attraction admission prices | Publication validator, real content evidence and public rendering |
+| PLATFORM-FR-016 | Explicit PEN/USD; language does not imply currency conversion | Localized price rendering; SQL allowlist already tested |
+| ACCESS-FR-009 | Keep drafts without automatic deletion; no hard-delete route | Lifecycle/API acceptance |
+| Delegated identity/media/location policies | Session bounds, reauthentication, temporary credentials, hashing and photo/location validation policies selected | Server enforcement, image processing and actual evidence; SQL only tests field shape |
+
+Visitor accounts, direct business-owner catalog editing, booking/payments,
+automatic conversion and full offline downloads are not missing requirements to add by inference.
+
+## Closure status
+
+| Earlier gap | Current status | Remaining work |
+| --- | --- | --- |
+| GAP-01 Entry | Common initial landing for every role/tourist confirmed; no repeated welcome between internal screens | Pending answer: direct shared article/map links. Specify focus, navigation and returning-session behavior in UX |
+| GAP-02 Role destinations | Administrator overview/usage dashboard, mobile operator catalog/content/images and owner assigned pages/reporting defined | Choose initial aggregate metric definitions as scoped engineering defaults; design/test responsive tasks |
+| GAP-03 Freshness | Owner sends changed/unchanged price reports; no direct catalog publication | Pending answer: internal staff inbox and optional note. Review stale-base handling, follow-up and proposed 30-day staff warning/explicit expired-price display |
+| GAP-04 Removed data | Audit metadata only is confirmed | Redesign revision envelopes/erasable payloads, report redaction, media cleanup and restore removal replay before claiming schema compliance |
+| GAP-05 Quality | Owner delegated initial targets; selected measurable PLATFORM-QR-010–016 now recorded | Verify target host, storage/operator, actual performance/device/accessibility/security and recovery evidence before public operation |
+| GAP-06 Cancellation | Optional submitted-request cancellation remains outside the initial implementation | Keep immutable submissions/admin rejection/new draft; add a cancellation state only if requested |
+
+The mobile visual composition is UX design work, not a request for owner-selected
+CSS breakpoints. Page-view counts are an initial aggregate metric proposal, not
+an approved promise of unique-person measurement or historical statistics.
+
+## Engineering work and evidence, not more business questions
+
+Select compatible runtime/adapter, PostgreSQL driver, migration/auth libraries and
+production topology through implementation planning. Implement authorization,
+frozen proposals and atomic review; their absence is implementation work, not an
+undefined requirement. Real media rights/prices/location evidence and native
+device/provider checks are also verification work, not new feature decisions.
+Bulk migration and deployment remain deferred/separately scoped.
+
+Some baseline files retain older price exclusions, admin-only editing and UX
+flows, with precedence notes pointing at current decisions. Reconcile them when
+producing the implementation baseline. This review corrects stale open-rule text
+in the access document and an older 50-case sentence in the quality record.
+
+The next technical design increment must accommodate reports, aggregate metrics
+and metadata-only removal. Do not apply the previous SQL as if it covered the new
+scope. Pending UI/report clarifications are presented to the owner asynchronously;
+unanswered recommendations remain proposals. This documentation-only continuation
+does not rerun SQL tests or establish implementation/release readiness.
