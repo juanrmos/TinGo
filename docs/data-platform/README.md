@@ -1,9 +1,11 @@
 # PostgreSQL, backend and access foundation
 
-Current implementation checkpoint, 2026-10-22: six versioned migrations and
+Current implementation checkpoint, 2026-10-22: eight versioned migrations and
 identity/account services plus [reviewed ownership transactions](ownership-workflow-plan.md)
-are implemented and tested locally. Place/category approval services and connected
-HTTP/UI remain pending. [Executed evidence](validation.md) supersedes historical
+plus [grouped content review](content-review-plan.md) are implemented and tested
+locally. An opt-in [connected public server](connected-server.md) now delivers
+approved catalog/details/HTML/media; identity/management HTTP and role UI remain pending.
+[Executed evidence](validation.md) supersedes historical
 implementation-status statements below; no real migration/deployment has occurred.
 
 Prepared 2026-10-21. Requirements and engineering design, not a deployed backend.

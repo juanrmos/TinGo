@@ -1,5 +1,106 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Content and public server delivery checkpoint - 2026-10-22
+
+The owner authorized commits and push for the implemented content review and
+connected public server on `feature/catalog-content-review`, tracking
+`origin/feature/catalog-content-review`. Ownership commit `35bdf37` is already
+included in `origin/develop` through PR #34 (`e7c0ce7`); the remote trees were
+identical before this delivery. This delivery adds the subsequent implementation
+and its documentation. Implementation commit: `009104f`
+(`feat(catalog): add content review and connected public server`).
+Earlier local/uncommitted and no-push entries below
+describe historical checkpoints. Verify the live remote ref for push status.
+
+Delivery checks reran successfully: 78 unit tests, TypeScript, eight migration
+checksums/review snapshot, eight artifact tests, two static release checks and
+one isolated public-content build test. The prior successful PostgreSQL/HTTP run
+was reused after checking all 35 recorded source hashes, 911 archived non-Markdown
+files and 35 built files against the current files. It was not rerun during this
+delivery. Sensitive filename and credential-pattern checks found no matches in
+the delivery files. See [validation](data-platform/validation.md) for evidence and
+the [handoff](session-handoff.md) for remaining work. No deployment occurred.
+
+## Latest continuation: connected public Node runtime - 2026-10-22
+
+Continued on `feature/catalog-content-review`, preserving its uncommitted content
+review slice. Last commit remains ownership `35bdf37`; no new commit/push/branch
+switch was requested. Installed pinned app `@astrojs/node` 9.5.5, `pg` 8.23.1 and
+dev `@types/pg` 8.23.1 after explicit dependency download approval, without scripts.
+
+Delivered opt-in isolated server build, bounded runtime pg pool with explicit
+target/privilege/TLS checks, eighth migration/public projection, anonymous catalog
+and detail JSON, shared localized SSR articles, authorized local derivatives,
+content-derived revalidation, generic 404/503 and dynamic approved categories.
+Connected browser bundles/public output exclude static visitor prices and fixture
+photographs; approved arrival is used for directions. Default static build and
+existing Nginx deployment remain available. No authentication or management HTTP
+operation is exposed. The existing backend identity/review services remain trusted
+server primitives awaiting their complete HTTP controls.
+
+Final PostgreSQL 18.6 / Node 24.22.0 disposable run finished
+`2026-10-22T21:45:13.483012+00:00`: **7 public DB/HTTP cases**, 18 content cases,
+17 ownership cases, 12 account cases, 12 identity cases, 16 role cases, eight
+migration lifecycle cases, 96 SQL cases and two storage races passed. The real
+built Node process ran only in the networkless test namespace and was stopped;
+both containers, scratch databases, fixtures and test roles were removed. All
+reported source hashes and **35 built files** were matched to the executed archive.
+Also passed **78 unit tests**, **8 artifact tests**, TypeScript, artifact verification,
+static/server builds and **2 static release checks**. No browser/device acceptance
+or capacity result is claimed. [Runbook](data-platform/connected-server.md),
+[plan](data-platform/public-server-plan.md) and [evidence](data-platform/validation.md).
+
+Next: secure HTTP identity (session cookies, origin/CSRF validation, shared atomic
+throttle/body/time limits), then login/role UI and protected account/review/report
+routes. Media registration/processing, erasure worker/manifests/restore, production
+Node image/ingress/secrets/resources and real-device/performance checks remain.
+Do not provision real users or migrate/import a real catalog at this checkpoint.
+All new content/server work remains local/uncommitted; no image download, real
+account/database migration/import, public ingress or deployment occurred.
+
+## Latest continuation: typed content and grouped review ? 2026-10-22
+
+Owner requested committing the ownership slice and continuing on another branch.
+Created `35bdf37` (`feat(catalog): add reviewed ownership transactions`) on
+`feature/ownership-review-workflow`, then created dependent branch
+`feature/catalog-content-review` at that commit. No push or merge was requested.
+Earlier no-commit/next-content statements below are historical.
+
+Implemented locally: typed content service/port and PostgreSQL adapter, seventh
+forward-only migration, private logical-ID registry and four narrow runtime
+functions. Draft saves normalize complete category/place snapshots and preserve
+ownership members. Submission freezes a validated complete set; administrator
+approval atomically activates exact reviewed category/place heads and ownership
+with one catalog increment and audit. Rejection and decision retries preserve
+public state/history. Stable public IDs, category dependencies, subtype PEN/USD
+prices, required media/source evidence, verified provincial marker/arrival,
+stale/ABA bases, removal blocks and cross-place logical IDs are enforced.
+The six prior migration hashes remain unchanged. Trigger search-path fixes are
+contained in the new migration; private ring coordinates exactly match the
+existing GeoJSON. Pre-service item lineage is seeded during upgrades.
+
+Final disposable PostgreSQL 18.6 / Node 24.22.0 run finished
+`2026-10-22T20:42:58.086749+00:00`: **18 content cases**, 17 ownership cases,
+12 account lifecycle cases, 12 identity cases, 16 role cases, eight migration
+lifecycle cases, 96 SQL cases and two storage races passed. Both containers,
+scratch databases, test roles and fixtures were removed. Final source hashes
+match the report; six baseline hashes were independently checked. Also passed
+**72 unit tests**, **8 artifact tests**, TypeScript, artifact verification, Node
+syntax, warning-as-error Python compilation and the final static build (12 pages).
+[Plan](data-platform/content-review-plan.md), [runbook](../database/README.md),
+[evidence](data-platform/validation.md) and test guide record limits.
+
+Next: scoped Astro Node/pg integration and shared approved public projections,
+with cookie/origin/CSRF/throttle/body limits before exposing authentication; then
+role/mobile screens, media/source registration, reports/metrics and operational
+erasure/restore. Content services reference pre-registered assets/sources only.
+Ownership editing in mixed drafts still uses the explicit reconciliation sequence
+in the runbook. No HTTP/browser/real content verification is claimed. The current
+static deployment cannot execute these backend services.
+
+Content changes remain local/uncommitted on the new branch. No dependency/image
+download, real bootstrap/account/migration/import or deployment occurred.
+
 ## Latest continuation: reviewed ownership transactions ? 2026-10-22
 
 Implemented locally on `feature/ownership-review-workflow`, from clean `develop`

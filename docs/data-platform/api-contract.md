@@ -1,5 +1,11 @@
 # HTTP and frontend integration contract
 
+Implementation checkpoint, 2026-10-22: [connected public runtime](connected-server.md)
+implements approved catalog, detail, localized HTML, authorized derivatives and
+readiness only. Its detail DTO retains bilingual fields for field-level fallback.
+Authentication/management/report HTTP inventory below remains planned; the trusted
+server identity/review services are not exposed as browser endpoints.
+
 Status: reviewable contract draft, 2026-10-21; not OpenAPI-validated or implemented.
 Revision-aware continuation: all operator content writes now target draft
 change requests. Submission freezes the reviewed set; only administrator decision

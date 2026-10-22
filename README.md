@@ -11,15 +11,22 @@ business owner, with anonymous discovery preserved. PostgreSQL is selected;
 the [data platform design](docs/data-platform/README.md) provides architecture,
 DFDs, normalized tables, SQL draft, API contracts and a migration/quality plan.
 The [connected stack decision](docs/adr/ADR-013-connected-platform-stack.md) selects
-Astro/TypeScript + Node, PostgreSQL, pg and node-pg-migrate. Six
+Astro/TypeScript + Node, PostgreSQL, pg and node-pg-migrate. Eight
 [versioned migrations](database/README.md) pass eight lifecycle checks, 16 role
-cases, 12 identity cases, 12 administrator account cases, 17 ownership review cases, the 96-case SQL suite
+cases, 12 identity cases, 12 administrator account cases, 17 ownership review cases,
+18 content review cases, seven connected public DB/HTTP cases, the 96-case SQL suite
 and two storage races in disposable containers. Identity/account services include
 temporary credentials, sessions, versioned administration and last-active-admin
 protection. [Reviewed ownership services](docs/data-platform/ownership-workflow-plan.md)
 now support private business preparation, versioned drafts, frozen submission,
-atomic administrator approval/rejection and safe decision retries. Place/category
-revision services, HTTP/SSR integration and login UI remain unimplemented;
+atomic administrator approval/rejection and safe decision retries.
+[Content review services](docs/data-platform/content-review-plan.md) now add typed
+place/category snapshots and grouped publication, withdrawal/republication,
+subtype pricing, provincial eligibility, media/source checks and retained logical
+IDs. An opt-in [connected public server](docs/data-platform/connected-server.md)
+now serves shared approved catalog/detail JSON, localized HTML and authorized
+image derivatives with a bounded pg pool and mandatory revalidation. Default
+static output is preserved. Auth/management HTTP, asset registration and login UI remain pending;
 no real account, database migration or backend deployment occurred.
 
 A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project-progress.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
