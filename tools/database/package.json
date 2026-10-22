@@ -1,0 +1,16 @@
+{
+  "name": "tingo-database-tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "test": "node --test verify.test.mjs",
+    "verify": "node verify.mjs",
+    "migrate": "node migrate.mjs"
+  },
+  "dependencies": {
+    "node-pg-migrate": "9.0.0",
+    "pg": "8.23.1"
+  }
+}

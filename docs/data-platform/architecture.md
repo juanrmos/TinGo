@@ -1,7 +1,10 @@
 # Connected application architecture
 
-Status: proposed, 2026-10-21. PostgreSQL selection is confirmed; runtime and
-deployment changes remain design decisions. This expands ADR-006 (access),
+Status: runtime/driver/migration selection recorded in
+[ADR-013](../adr/ADR-013-connected-platform-stack.md), 2026-10-22. Select Node 24,
+Astro's compatible Node adapter, PostgreSQL 18, pg and node-pg-migrate. Versioned
+migration tooling is implemented and tested; runtime integration/deployment remain
+future work. This expands ADR-006 (access),
 ADR-007 (persistence), ADR-008 (content) and ADR-011 (page delivery); it does not
 silently mark the existing ADR candidates accepted or replace ADR-012's frontend.
 
@@ -11,8 +14,9 @@ See [landing/dashboard/reporting requirements](landing-dashboard-alerts.md): add
 scoped owner price reporting, private staff inbox, administrator-only aggregate
 usage queries and a metadata-only redaction path. Metrics/reporting belong to
 separate application capabilities; neither can bypass catalog approval. The
-current SQL/runtime does not implement these stores or the required erasable
-revision payload model. This supersedes historical absolute read-only-owner and
+updated SQL draft models these stores and erasable revision payloads; the runtime
+does not yet implement them. See [executed storage checks](validation.md).
+This supersedes historical absolute read-only-owner and
 deferred-analytics assumptions. No vendor/service installation is selected.
 
 ## Responsibilities and dependency direction
@@ -49,8 +53,8 @@ and render database-backed public place routes on demand. Assets remain static.
 Replace `getStaticPaths()` for place delivery with runtime stable-ID lookup;
 public HTML must remain readable without JavaScript. Both HTML and JSON query
 the same public projection and use allowlisted fields, never raw database rows.
-This is feasible with Astro's documented adapter-based rendering; confirm adapter
-compatibility with the pinned Astro 5 version before installing anything.
+Adapter 9.5.5 peer metadata accepts the pinned Astro 5.18.2. The selected standalone
+runtime still needs installation, build and end-to-end validation in its SSR slice.
 [Astro 5 Node adapter documentation](https://v5.docs.astro.build/en/guides/integrations-guide/node/).
 
 Keep `/catalog.json` as a compatibility route for the existing array consumer.
@@ -107,6 +111,7 @@ Public atomic-write behavior applies at approval.
 | Decision | Recommendation and rationale | Alternative / trade-off / revisit trigger |
 | --- | --- | --- |
 | Runtime | Astro Node modular monolith; reuse components and type language, one policy boundary | Separate API plus static UI introduces another deployable and build/publication synchronization. Revisit for independent teams, incompatible runtime needs or measured scaling bottlenecks. |
+| Driver/migrations | pg 8.23.1 and node-pg-migrate 9.0.0 with explicit SQL, order checks, advisory locking and shared transactions; see ADR-013 | An ORM or external migration platform can be revisited for measured mapping/operational needs. No custom migration engine is maintained. |
 | Persistence | Owner-selected PostgreSQL; relational integrity and transactions fit categories, owners and published content | JSON-only content cannot safely coordinate concurrent roles/writes. Document store would shift relationship integrity into code. No database capacity claim is implied. |
 | Public HTML | Dynamic place rendering and shared projections remove per-edit rebuild dependency | Keep static rendering with a durable publication/build queue; stronger static availability but requires revision activation, failed-build recovery and withdrawal handling. Revisit if SSR cost/availability fails measured needs. |
 | Sessions | Opaque random cookie token, server-side session record and revocation | Stateless bearer/JWT requires a revocation/role-change strategy and is unnecessary for same-origin web access. |

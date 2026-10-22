@@ -1,20 +1,23 @@
 # Relational model and normalization
 
-Status: proposed physical design for owner-selected PostgreSQL, 2026-10-21.
+Status: proposed physical design for owner-selected PostgreSQL, updated 2026-10-22.
 The [SQL dictionary](schema.proposed.sql) now separates live heads from proposed
 revisions. The draft applied successfully in disposable PostgreSQL 18.6; no
-project/production migration was applied. Production PostgreSQL major, driver, migration tool
-remain for implementation selection. See [revision design](revision-design.md)
+project/production database was changed. [ADR-013](../adr/ADR-013-connected-platform-stack.md)
+now selects PostgreSQL 18, pg and node-pg-migrate; versioned sources and runbook
+are in [database](../../database/README.md). See [revision design](revision-design.md)
 for transitions, concurrency, deletion, public reads and planned acceptance.
 
-## Scope limitation after latest owner answers
+## Current storage extension and remaining boundary
 
 The [landing/dashboard/reporting extension](landing-dashboard-alerts.md) requires
-new owner-report/aggregate-metric stores and metadata-only removal of historical
-payloads. The schema below retains payload facts and cannot yet satisfy that
-removal rule. Keep its 51-case result scoped to the earlier snapshot; redesign
-revision envelopes/payloads before versioned migration approval. No new SQL is
-claimed tested by this documentation continuation.
+owner-report/aggregate-metric stores and metadata-only removal of historical
+payloads. The SQL now has 48 tables, 27 explicitly declared indexes and four
+redaction guards; 96 SQL cases and two storage races passed in disposable
+PostgreSQL 18.6. [Validation](validation.md) scopes that result: no backend policy,
+real upgrade migration, complete erasure workflow or restore implementation is
+delivered. The [extension dictionary](reports-metrics-removal-design.md) describes
+the report, metrics, cleanup and removal stores.
 
 ## Domain, cardinalities and ownership
 
@@ -47,28 +50,30 @@ erDiagram
   CHANGE_REQUESTS ||--o{ CATEGORY_REVISIONS : contains
   CHANGE_REQUESTS ||--o{ PLACE_REVISIONS : contains
   CATEGORIES ||--o{ CATEGORY_REVISIONS : versions
-  CATEGORIES ||--o{ PLACE_REVISIONS : classifies
-  CATEGORY_REVISIONS ||--o{ CATEGORY_TRANSLATIONS : names
+  CATEGORIES ||--o{ PLACE_REVISION_PAYLOADS : classifies
+  CATEGORY_REVISIONS ||--o| CATEGORY_REVISION_PAYLOADS : contains_erasable
+  CATEGORY_REVISION_PAYLOADS ||--o{ CATEGORY_TRANSLATIONS : names
   PLACES ||--o{ PLACE_REVISIONS : versions
-  BUSINESSES o|--o{ PLACE_REVISIONS : presents
-  PLACE_REVISIONS ||--o{ PLACE_TRANSLATIONS : describes
-  PLACE_REVISIONS ||--o{ PLACE_CONTACTS : exposes
-  PLACE_REVISIONS ||--o{ PLACE_MEDIA : displays
+  BUSINESSES o|--o{ PLACE_REVISION_PAYLOADS : presents
+  PLACE_REVISIONS ||--o| PLACE_REVISION_PAYLOADS : contains_erasable
+  PLACE_REVISION_PAYLOADS ||--o{ PLACE_TRANSLATIONS : describes
+  PLACE_REVISION_PAYLOADS ||--o{ PLACE_CONTACTS : exposes
+  PLACE_REVISION_PAYLOADS ||--o{ PLACE_MEDIA : displays
   MEDIA_ASSETS ||--o{ PLACE_MEDIA : supplies
   PLACE_MEDIA ||--o{ PLACE_MEDIA_TRANSLATIONS : describes
-  PLACE_REVISIONS ||--o{ PLACE_SOURCES : cites
+  PLACE_REVISION_PAYLOADS ||--o{ PLACE_SOURCES : cites
   SOURCES ||--o{ PLACE_SOURCES : supports
-  PLACE_REVISIONS ||--o{ MENU_SECTIONS : organizes_menu
+  PLACE_REVISION_PAYLOADS ||--o{ MENU_SECTIONS : organizes_menu
   MENU_SECTIONS ||--o{ MENU_SECTION_TRANSLATIONS : names
   MENU_SECTIONS o|--o{ PRICE_ITEMS : groups_dishes
-  PLACE_REVISIONS ||--o{ PRICE_ITEMS : offers_reference
+  PLACE_REVISION_PAYLOADS ||--o{ PRICE_ITEMS : offers_reference
   PRICE_ITEMS ||--o{ PRICE_ITEM_TRANSLATIONS : names
   PRICE_ITEMS ||--o{ PRICE_QUOTES : has_reference
   PRICE_QUOTES ||--o{ PRICE_QUOTE_TRANSLATIONS : labels
   SOURCES o|--o{ PRICE_QUOTES : substantiates
-  PLACE_REVISIONS ||--o| LODGING_DETAILS : specializes
+  PLACE_REVISION_PAYLOADS ||--o| LODGING_DETAILS : specializes
   LODGING_DETAILS ||--o{ LODGING_TRANSLATIONS : explains
-  PLACE_REVISIONS ||--o{ PLACE_FEATURES : lists
+  PLACE_REVISION_PAYLOADS ||--o{ PLACE_FEATURES : lists
   PLACE_FEATURES ||--o{ PLACE_FEATURE_TRANSLATIONS : explains
   CHANGE_REQUESTS o|--o{ AUDIT_EVENTS : attributes
 ```
@@ -79,7 +84,8 @@ revision. The singleton public revision has no entity FK.
 
 ## Dictionary
 
-All UUIDs are application-generated. Public place/category text IDs stay stable.
+All UUIDs are application-generated. Place/category identities are internal UUIDs;
+public text IDs use separate erasable mappings. Surviving public URLs stay stable.
 Bigint versions use decimal strings over HTTP. Source/validity dates are `date`;
 event times use `timestamptz`. The SQL specifies all fields, defaults and nullability.
 
@@ -88,19 +94,20 @@ event times use `timestamptz`. The SQL specifies all fields, defaults and nullab
 | `locales`, `roles` | Code PK; es/en and three fixed roles seeded | Reference; no configurable grant editor |
 | `accounts` | UUID; unique lower(email), hash, temporary password expiry/change-required flag, role/status/version/times | Identity; temporary expiry requires password-change restriction; no plaintext password; protect last administrator in policy |
 | `sessions` | Token digest PK, account, creation/last-seen/reauthentication/expiry/revocation | Identity; temporal bounds; 30-minute idle/8-hour absolute policy is enforced by application, not merely these timestamps |
-| `businesses`, `business_owners` | Business UUID/name/version; business PK for single current owner, proposal actor/approver/time/revision | Ownership; many businesses per account; no whole-business cascade; current assignment is the approved projection |
+| `businesses`, `business_payloads`, `business_owners` | Business UUID/version; separately erasable name; business PK for single current owner, proposal actor/approver/time/revision | Ownership; many businesses per account; no whole-business cascade; current assignment is the approved projection |
 | `business_ownership_revisions` | UUID, business/request/base business version, nullable proposed owner; unique request/business | Ownership review; null means reviewed unassignment; own-business composite FK from active mapping |
-| `change_requests` | UUID, author, state/version, submitted version/actor/time, decision actor/time/reason | Catalog review; local field combinations checked; state transitions are application rules |
+| `change_requests`, `request_review_notes` | UUID, author, state/version, submitted version/actor/time, decision actor/time/reason code, optional removal block; explanatory text in separate erasable note | Catalog review; local field combinations checked; state transitions and blocked-approval denial are application rules |
 | `categories`, `places` | Stable ID; nullable head pointer, head version, public status, first publication/time | Publication; never-published has null head/zero version; other states retain head |
-| `category_revisions` | UUID; category/request/base/action/icon; unique (request,category) | Catalog; stable category FK; own-identity composite head FK |
+| `place_public_ids`, `category_public_ids` | Internal identity FK/PK and unique public text ID | Public compatibility; delete mapping when the text is in removal scope |
+| `category_revisions`, `category_revision_payloads` | Envelope UUID/category/request/base/action/redaction marker; separate payload UUID/icon; unique (request,category) | Catalog; own-identity composite head FK; payload deletion cascades translations, preserving envelope |
 | `category_translations` | (category revision,locale), nonblank name | Catalog localization; reviewed snapshot |
-| `place_revisions` | UUID; place/request/base/action, category/kind/coordinates; optional business/arrival/address/verification | Catalog; unique (request,place); bounds and paired arrival; publication validation is separate |
+| `place_revisions`, `place_revision_payloads` | Envelope UUID/place/request/base/action/redaction marker; separate payload category/kind/coordinates and optional business/arrival/address/verification | Catalog; unique (request,place); payload FK matches its place/envelope; payload deletion cascades content children; public eligibility requires service checks |
 | `place_translations` | (place revision,locale), name and optional public prose | Catalog localization; no public fallback to unapproved text |
 | `place_contacts` | (place revision,contact ID), channel/number/order | Catalog; canonical number syntax, stable logical IDs scoped to place history |
-| `media_assets` | UUID, immutable storage/public metadata, rights state/evidence/date | Media; approved rights require evidence/date; no claim of legal verification from a URL alone |
+| `media_assets`, `media_asset_payloads` | Stable UUID/time; separately erasable storage/public metadata, rights state/evidence/date | Media; approved rights require evidence/date; shared usage/serving cleanup must be checked by service |
 | `place_media` | (place revision,media), order/primary flag | Catalog/media; at most one primary per revision |
 | `place_media_translations` | (place revision,media,locale), alt text | Catalog localization; composite FK to the reviewed media association |
-| `sources`, `place_sources` | Source UUID/immutable URL/title; (place revision,source), checked date/order | Editorial; same URL may have multiple immutable metadata versions |
+| `sources`, `source_payloads`, `place_sources` | Source UUID; separate erasable URL/title; (place revision,source), checked date/order | Editorial; same URL may have multiple immutable metadata versions |
 | `menu_sections`, `menu_section_translations` | (place revision,section UUID), order; plus locale/name | Restaurant catalog; composite parent keys preserve reviewed menu snapshots |
 | `price_items` | (place revision,item UUID), kind/guests/order; optional menu section/featured flag | Catalog; dish requires same-revision section, only dishes are featured; guest count only for rooms; not inventory |
 | `price_item_translations` | (place revision,item,locale), name/features | Catalog localization; composite parent FK |
@@ -149,17 +156,22 @@ retained admission prose must not contradict them.
 - DBR-06: IDs/URLs never change on name/locale edits. Stable logical child IDs
   cannot be stolen from another place; revision IDs are new when forking.
 - DBR-07: Withdrawal retains approved history; restoration is a new approved
-  revision. Owner-confirmed retention has no automatic cleanup or hard-delete route.
+  revision. Explicit removal supersedes payload retention and requires controlled
+  erasure; an erased payload cannot be restored from history. Ordinary drafts have
+  no automatic cleanup or hard-delete HTTP route.
 
 Database CHECKs cannot prove other rows satisfy these application rules. See
 [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html).
 The [transaction protocol](revision-design.md) specifies lock order, decision
-retries and consistent public snapshots. No triggers/grants/runtime are delivered.
+retries and consistent public snapshots. Four triggers guard revision-payload
+redaction and resurrection; runtime authorization, general editorial freeze and
+restricted database grants are not delivered. Direct-DML limitation cases remain.
 
 ## Queries, indexes and import mapping
 
-Public lookup starts at published `places`, joins its own live revision and
-approved request, then revision-scoped children. Owner lookup uses live revision
+Public lookup resolves the public-ID mapping, starts at published `places`, joins
+its own nonredacted live revision, intact payload and approved request, then
+revision-scoped children. Owner lookup uses live payload
 business -> assigned account; pending reassignment cannot change owner results.
 Category joins use approved category heads. Index candidates cover request queue/
 author, revision request+identity, revision identity, category/business, owner,

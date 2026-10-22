@@ -1,6 +1,6 @@
 # Landing, dashboards, owner alerts and audit-only retention
 
-Status: requirements continuation, 2026-10-21. This record supersedes older
+Status: requirements continuation, updated 2026-10-22. This record supersedes older
 read-only-owner, deferred-analytics and complete historical-content retention
 statements. It changes scope/design only, not application behavior or data.
 
@@ -8,10 +8,10 @@ statements. It changes scope/design only, not application behavior or data.
 
 | ID | Requirement | Planned acceptance |
 | --- | --- | --- |
-| PLATFORM-FR-017 | All roles and anonymous tourists share the initial landing with login and the existing map behind it. The welcome belongs to entry, not each internal screen. | Ordinary entry displays the same composition for tourists/admin/operator/owner. Discovery remains anonymous; login resolves trusted role. Do not request visitor GPS while the landing is active. Existing valid sessions can offer Continue to role destination without requiring another password. Direct shared-link behavior is awaiting the owner's pending answer. |
+| PLATFORM-FR-017 | All roles and anonymous tourists share the initial landing with login and the existing map behind it. The welcome belongs to entry, not each internal screen. | Ordinary entry displays the same composition for tourists/admin/operator/owner. Discovery remains anonymous; login resolves trusted role. Do not request visitor GPS while the landing is active. Existing valid sessions can offer Continue to role destination without requiring another password. Shared links open the public place directly without a welcome/login gate for anonymous and authenticated visitors; preserve target/locale and do not automatically request GPS. |
 | PLATFORM-FR-018 | Administrator lands on a dashboard with catalog summaries and website usage statistics. | Summaries distinguish published attractions/restaurants/hotels, drafts and pending reviews. Usage panels show defined metric name, date range, timezone, last update and unavailable/empty states. No fabricated figures or counts of distinct people derived from page views. Unauthorized roles cannot read dashboard metrics. |
 | PLATFORM-FR-019 | Operator works primarily on mobile to add categories and category items such as hotels/restaurants, enter information and upload images. | Mobile catalog -> category -> place -> type-specific fields/media -> draft -> submission works with keyboard, touch, interruption, validation and retry. Saves preserve submitted-version rules; operator cannot approve. Same capabilities remain available to administrator. |
-| PLATFORM-FR-020 | Business owners may send price-status alerts indicating whether their prices changed or remain the same. | Active owner can report only for an assigned business/place and the public price revision they inspected. Receiver, optional detail and internal-channel proposal await the pending answer. A report never directly changes a tariff, source-verification date or publication. Old-base reports cannot silently confirm newer prices. |
+| PLATFORM-FR-020 | Business owners may send price-status alerts indicating whether their prices changed or remain the same. | Active owner can report only for an assigned business/place and the public price revision they inspected. Reports go to the internal staff inbox, confirmed by the owner on 2026-10-22; the optional note remains a proposal. A report never directly changes a tariff, source-verification date or publication. Old-base reports cannot silently confirm newer prices. |
 | PLATFORM-FR-021 | Retain only audit metadata for removed information. | Removal retains opaque resource/version IDs, action, actor reference, timestamp and controlled reason/field codes, not deleted names, contacts, images, menus, old/new prices or full request bodies as audit payload. Removed content cannot be recovered through management history or a review preview. Live/draft data still needed for ongoing work is not an audit copy. |
 
 Owner can still consult the public pages for their businesses. The new reporting
@@ -29,8 +29,11 @@ the common starting point regardless of role. Do not show the landing on every
 dashboard navigation or on closing a detail. An authenticated landing offers a
 role Continue action and sign-out; it does not destroy the session. Returning
 from anonymous discovery exposes a sign-in action preserving map/locale context.
-Direct links are a pending owner choice; preserve their target across any entry
-flow and preserve the existing no-automatic-GPS public-article rule.
+Owner confirmation, 2026-10-22: shared links open the target public place directly,
+without a welcome or login gate, for anonymous and authenticated visitors. Preserve
+the target and locale; do not redirect an authenticated visitor to their dashboard.
+Public place pages do not automatically request GPS. Missing or withdrawn targets
+show the public unavailable state without exposing private or draft content.
 
 Administrator destination: overview/dashboard, then pending changes/owner alerts,
 catalog, accounts and relationships. Operator destination: mobile catalog workspace
@@ -76,10 +79,16 @@ proxy/access-log settings before claiming end-to-end minimization.
 
 ## Price reports and freshness proposal
 
-Proposed internal workflow, subject to the pending channel/detail answer:
+The owner confirmed the internal staff inbox on 2026-10-22. The optional short
+note remains an unconfirmed proposal and is not required for the initial flow.
+Detailed triage and freshness rules below remain engineering proposals:
+
+The [technical continuation](reports-metrics-removal-design.md) defines an initial
+note-free DTO, staff actions, data boundaries and planned failure/race checks.
 
 1. Owner selects an assigned business/public place and the displayed public price
-   revision; submits `unchanged` or `changed`, with an optional short text note.
+   revision; submits `unchanged` or `changed`. An optional short text note remains
+   a future proposal and is excluded from the initial contract.
    No owner attachment upload or arbitrary complete pricing replacement is added.
 2. Server derives account identity, checks current assignment, validates base and
    stable report ID, then stores a bounded report. Retrying the same report ID
@@ -170,6 +179,8 @@ Require mobile role journeys; metadata-only removal with no private-history payl
 leakage; restore with removal replay; owner report IDOR/stale base/retry tests;
 inbox isolation; analytics allowlist/no-secret tests; aggregation accuracy with
 synthetic inputs; missing-metrics recovery and no publication from a report.
-The last 51 SQL cases remain evidence only for the earlier schema snapshot.
-They do not validate these new stores, redaction, dashboards, uploads or reporting.
+The revised draft passed 96 SQL cases and two storage races; see
+[validation](validation.md). They validate selected storage constraints, cascading
+erasure and revision anti-resurrection, not dashboards, uploads, owner/session
+authorization, real cleanup, restore or the complete reporting/removal service.
 No analytics events, external messages, real deletions or account writes occurred.

@@ -7,6 +7,13 @@ No project database, runtime package or application behavior was changed. The
 draft now passes [isolated PostgreSQL validation](../../tests/postgres/README.md);
 its temporary test database/container was removed afterward.
 
+2026-10-22: [ADR-013](../adr/ADR-013-connected-platform-stack.md) selects the
+connected stack: Astro/TypeScript + Node 24, compatible Node adapter, PostgreSQL
+18, pg 8.23.1 and node-pg-migrate 9.0.0. Three [versioned SQL migrations](../../database/README.md)
+and isolated tooling are implemented and tested. The runtime/login UI and real
+environment migration are not delivered. See [plan](migration-plan.md) and
+[validation](validation.md) for eight lifecycle cases plus the storage suite.
+
 ## Current scope extension and schema limitation
 
 [Landing, dashboards, owner price reports and audit-only retention](landing-dashboard-alerts.md)
@@ -14,9 +21,14 @@ records the latest answers. Administrator starts at an overview with usage metri
 operator catalog/media tasks must work on mobile; owners can report price status.
 Removed content leaves audit metadata only. These supersede earlier analytics
 deferral, absolute read-only-owner and retained-full-snapshot statements.
-The current tested SQL does not yet model reports/counters or erasable revision
-payloads. Its 51-case result is not validation of the new scope. Physical-model,
-contract and UX continuation is required before migration readiness.
+The updated SQL models reports/counters, internal UUIDs with erasable public-ID
+mappings and erasable revision payloads. It passes 96 SQL cases plus two storage
+races in disposable PostgreSQL; see [validation](validation.md). Backend policy,
+serving cleanup, restore and UX work remain before migration/release readiness.
+The [report, metrics and removal proposal](reports-metrics-removal-design.md)
+now defines the logical stores, transaction boundaries, HTTP extension, mobile
+acceptance flows and migration checks. Its storage subset is reflected in the
+draft SQL; HTTP operations and operational erasure are not implemented.
 
 ## Owner-confirmed outcome
 
@@ -44,7 +56,7 @@ contract and UX continuation is required before migration readiness.
 | [Architecture and decisions](architecture.md) | Module ownership, dependencies, runtime, scalability and alternatives |
 | [Data-flow model](data-flow.md) | Context/level-1 DFD, trust boundaries, sensitive data and failure paths |
 | [Relational model](relational-model.md) | ERD, normalization, dictionary, integrity, indexes and transactions |
-| [PostgreSQL schema draft](schema.proposed.sql) | Concrete tables, keys, nullability and database constraints; not an executable project migration |
+| [PostgreSQL schema snapshot](schema.proposed.sql) | Generated review view of versioned migrations; never apply over a migrated database |
 | [API contract](api-contract.md) | Public/private contracts and compatibility with the current frontend |
 | [Approval workflow](approval-workflow.md) | Confirmed administrator review gate |
 | [Revision storage and review transactions](revision-design.md) | Typed snapshots, grouped requests, public pointers, concurrency and acceptance |
@@ -117,4 +129,6 @@ The diagram is a component overview; the [DFDs](data-flow.md) detail data moveme
 Items explicitly marked owner-confirmed are requirements; delegated engineering
 policies are selected defaults with their rationale recorded. Initial account
 creation and grouped review are now defined; actual runtime libraries, deployment
-resources, mobile/direct-link entry behavior and future cleanup remain to settle.
+resources, detailed mobile interactions and future cleanup remain to settle.
+Shared links open public places directly and reports use an internal staff inbox,
+as confirmed on 2026-10-22; see the [entry/report extension](landing-dashboard-alerts.md).

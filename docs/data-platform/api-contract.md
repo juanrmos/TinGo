@@ -8,17 +8,19 @@ immediate-edit/delete/publication routes, which were never implemented.
 Same-origin JSON `/api/v1`, UTF-8. Existing stable place HTML paths remain
 `/{es|en}/places/{id}/`. No browser/database connection or ORM entities in responses.
 
-## Latest contract extension pending design
+## Latest contract extension
 
 [PLATFORM-FR-017–021](landing-dashboard-alerts.md) adds common landing/admin
 dashboard/mobile operator journeys, scoped owner price-status reports and
 metadata-only removal. The inventory below is the earlier catalog contract;
-it needs separate owner report/inbox/aggregate dashboard/redaction contracts and
-permission/retry/error tests. Do not expose a raw analytics event stream or allow
+The [report, metrics and removal extension](reports-metrics-removal-design.md)
+proposes those operations and permission/retry/error tests. Do not expose a raw analytics event stream or allow
 an owner report to mutate catalog content. Prior owner read-only statements now
 mean no direct catalog editing, not prohibition of price-status reports.
-The owner's pending answers determine direct-link handling and report channel/
-optional detail. Do not invent implemented endpoints or finalized DTOs here.
+Owner confirmation, 2026-10-22: shared links open the public place directly without
+a welcome/login gate; price reports use an internal staff inbox. An optional note
+remains a proposal and is excluded from the initial report DTO. The extension is
+a reviewable contract proposal, not implemented endpoints or validated OpenAPI.
 
 ## Shared rules and types
 
@@ -32,7 +34,10 @@ Server time/principal determines all activity and authorization fields; clients
 cannot extend sessions or assign their own roles. Restricted first-login sessions
 can only change their own password or log out.
 
-`PlaceId`/`CategoryId` are existing immutable nonblank strings. New IDs use an
+`PlaceId`/`CategoryId` in public URLs/DTOs are existing immutable nonblank strings.
+Persistence uses separate internal UUIDs and erasable public-ID mappings; resolve
+those mappings at the service boundary, not by exposing database entities.
+New public IDs use an
 allowlisted safe format while preserving all legacy IDs. Account/business/item/
 quote IDs are UUIDs. `Version`/`Revision` are decimal strings for PostgreSQL bigint.
 Dates use ISO calendar dates, timestamps use UTC RFC3339. Locale is es/en initially;
@@ -85,7 +90,7 @@ stack trace, passwords, tokens, owner email or existence-revealing auth detail.
 | `POST /api/v1/manage/businesses` | Operator/admin | `{id,name}` stable UUID and internal name | 201 unassigned identity/version; identity reservation only, relationships need approval; 400/401/403/409/422/503 |
 | `GET /api/v1/manage/owner-candidates` | Operator/admin assignment task | Bounded cursor/search | 200 `{items:[{id,email}],nextCursor}` active owner-role accounts only; private no-store, no unrelated role/hash/session fields; 400/401/403/503 |
 | `POST /api/v1/manage/change-requests/{id}/submission` | Request author with operator or administrator role | `{version}` | 200 `{state:"submitted",version,submittedVersion}` after nonempty-set validation; 400/401/403/404/409/422/503 |
-| `POST /api/v1/manage/change-requests/{id}/decision` | Administrator reviewer; self-approval allowed with attribution | `{version,submittedVersion,outcome:"approved"\|"rejected",reason?}` | 200 `{state,version,submittedVersion,decision,catalogRevision}` after atomic decision; 400/401/403/404/409/422/503; rejection requires reason |
+| `POST /api/v1/manage/change-requests/{id}/decision` | Administrator reviewer; self-approval allowed with attribution | `{version,submittedVersion,outcome:"approved"\|"rejected",reasonCode?,reason?}` | 200 `{state,version,submittedVersion,decision,catalogRevision,removalOperationId?}` after atomic decision; 400/401/403/404/409/422/503; rejection requires controlled reasonCode; reason is optional erasable text |
 
 Private list default/proposed maximum limits are deployment settings to choose
 before implementation; enforce finite positive capped values and opaque cursor
@@ -186,11 +191,18 @@ preconditions yield 400; stale request/base, frozen_request, duplicate IDs and
 decision_conflict yield 409 with distinct stable codes. Field/publication graph
 violations yield 422. Inaccessible requests yield 404 after authentication.
 
+Rejected decisions use reasonCode `content_invalid`, `source_missing`, `conflict`
+or `other`; optional `reason` is stored only in an erasable review note. Approval
+omits both reason fields. No retained decision/audit record copies the note.
+
 After an ambiguous decision timeout, retry the identical submittedVersion,
-outcome and reason. Once decided, return the original stored decision before
+outcome, reasonCode and still-intact optional reason. Once decided, return the original stored decision before
 checking the now-stale expected request version, after current authorization;
 its catalogRevision is the activation's revision recorded in the decision audit event.
-A different outcome/reason/submission conflicts. Repeated submission with the
+A different outcome/reasonCode/submission conflicts. If removal has erased the
+note, never reconstruct it from a retry, hash or original response cache. Return
+only the metadata receipt on a metadata-only retry; a retry carrying text for
+that removed request fails with 409 `redacted_content`. Repeated submission with the
 same pre-submission version returns the existing submitted result while state is
 submitted; otherwise refresh with GET. Draft PUT/DELETE retries re-read after
 ambiguity rather than automatically reapplying a new expected version. Creates

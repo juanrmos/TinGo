@@ -157,5 +157,7 @@ No certification or performance improvement is claimed.
 The owner's final clarification reaffirms administrator authority; it does not
 select a Node driver/migration library or production topology. Those engineering
 choices and deployment resources remain for the implementation plan. Role
-destinations/mobile priorities are now defined by the later extension; direct-link
-entry and price-report channel/details await the pending clarification. No dependency installation or real bootstrap is inferred.
+destinations/mobile priorities are now defined by the later extension. On 2026-10-22,
+the owner confirmed that shared links open the public place directly without the
+welcome/login gate and that price reports use the internal staff inbox. The optional
+note remains a proposal. No dependency installation or real bootstrap is inferred.
