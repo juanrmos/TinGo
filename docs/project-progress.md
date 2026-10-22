@@ -1,5 +1,17 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Account lifecycle delivery checkpoint — 2026-10-22
+
+Implementation, tests and documentation are committed as `58db09d` on
+`feature/admin-account-lifecycle`. Owner invoked `feature-finish` to close and
+push this feature to `origin` (the configured TinGO GitHub repository). Delivery
+review matched the passing disposable report against every identity/role source
+hash and verified five migration artifacts, unchanged baseline migrations and
+149 local documentation links. Database/unit/build results below are retained
+executed evidence, not newly rerun suites. Check live remote refs for push state.
+No PR merge or deployment is included; draft/review/ownership-transfer services
+and controlled HTTP/SSR remain next. Earlier uncommitted statements are historical.
+
 ## Latest status: administrator account lifecycle implemented — 2026-10-22
 
 Local/uncommitted on `feature/admin-account-lifecycle` from merged PR #32

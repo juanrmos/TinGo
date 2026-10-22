@@ -1,5 +1,18 @@
 # Session handoff — updated 2026-10-22
 
+## Feature finish checkpoint — 2026-10-22
+
+Owner invoked global `feature-finish` after committing implementation/tests/docs
+as `58db09d` on `feature/admin-account-lifecycle`. Documentation review retains
+the accepted reference/runbook structure and completed/pending scope. Current
+identity/role source hashes match the passing disposable report; five migration
+artifacts and 149 local links were reverified. Unit/build/database suites below
+are prior executed results for the unchanged source, not a fresh test execution.
+This documentation checkpoint records the requested normal push to configured
+`origin`; verify live remote refs when resuming. No force, PR merge, real account,
+real migration or deployment is included. Next remains frozen draft/submission/
+approval with reviewed ownership transfers, then controlled HTTP/SSR integration.
+
 ## Account lifecycle source delivery — 2026-10-22
 
 Owner requested committing the completed account lifecycle implementation, tests
