@@ -1,5 +1,107 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Source delivery checkpoint — 2026-10-22
+
+At the owner's request, separated implementation into `c491039` (database role
+isolation) and `c30546f` (administrator bootstrap/identity/session transactions)
+on `feature/database-role-isolation`, followed by this documentation checkpoint.
+The owner also requested branch push; verify live remote refs when resuming.
+Earlier uncommitted/no-push entries below are historical. No PR merge, real
+account/database migration or deployment is part of source delivery.
+
+The role-only commit independently passed the three-migration permission/storage
+suite. Final identity source hashes match its passing report; all previously
+recorded checks remain valid. Next: administrator-controlled account lifecycle
+and last-administrator safeguards, then frozen draft/submission/approval and
+controlled HTTP/SSR integration. Broader UI/operations/content gaps remain open.
+
+## Latest status: first identity service implemented locally — 2026-10-22
+
+On `feature/database-role-isolation`, added typed identity use cases and ports,
+pure password policy, PostgreSQL/native Node Argon2id adapters, offline first-admin
+CLI and the fourth versioned migration. Three previous migration hashes remain
+unchanged. Bootstrap/password changes atomically audit and update account/session
+state. Runtime receives only seven explicit identity entry points, no raw private
+table reads or writes. No new dependency, real account or deployment was added.
+
+Passed: 12 PostgreSQL identity cases, 16 role cases, eight migration lifecycle
+cases, 96 SQL cases, two storage races, 63 unit tests, seven artifact tests,
+TypeScript and static build. All test-created databases/roles/containers were
+removed. [Identity plan](data-platform/identity-implementation-plan.md),
+[runbook](../database/README.md) and [evidence](data-platform/validation.md) record
+details, corrections and trust boundaries. All changes remain local/uncommitted.
+
+Next: administrator-controlled account creation/reset/status/role management,
+last-active-administrator protection and assignment reconciliation; then frozen
+draft/submission/approval transactions. Node/pg runtime integration and HTTP
+cookie/CSRF/throttle controls remain required before exposing authentication.
+Role/mobile UI, owner reports, metrics and full erasure/restore remain pending.
+
+## Latest status: database role isolation implemented locally — 2026-10-22
+
+Created `feature/database-role-isolation` from `develop` at `0b71b48` after a
+fresh fetch confirmed zero divergence, preserving the prior local documentation
+notes. Implemented explicit-target one-time NOLOGIN migration/runtime groups,
+restricted CLI identity and owner-specific default privileges. Runtime reads only
+the two reference tables; direct private reads, schema edits, audit changes,
+submitted-content writes, migration-history access and role escalation are denied.
+The three published migrations and application dependencies are unchanged.
+
+Passed: 16 role permission cases with separate actual logins, eight migration
+lifecycle cases, 96 SQL cases, two storage races, seven artifact tests, TypeScript
+and 58 application unit tests. All exact test-created roles, scratch databases
+and containers were removed. See [role plan](data-platform/database-role-plan.md),
+[runbook](../database/README.md) and [evidence](data-platform/validation.md).
+
+Next: controlled synthetic administrator provisioning/session rules, followed by
+narrowly granted draft/submission/approval transactions with atomic audit,
+current-role/assignment checks and safe retries. The closed runtime profile
+protects frozen data but does not yet implement those services. SSR/runtime
+integration and operational erasure/restore remain subsequent work. All changes
+are local/uncommitted; no real credentials/accounts, migration, import, commit,
+push or deployment was performed. Earlier synchronized-develop statements below
+record the preceding checkpoint.
+
+## Latest status: platform foundation integrated into develop — 2026-10-22
+
+The four commits `943dfc8`, `45ff294`, `c0993a7` and `aaaf96e` were pushed to
+`feature/access-platform-requirements`. Live feature-ref verification matched
+`aaaf96e`. A fresh fetch subsequently confirmed
+[PR #31](https://github.com/paultarazona/TinGO/pull/31) merged the branch; local
+develop was fast-forwarded to `0b71b48`, matching fetched `origin/develop`.
+The earlier uncommitted/push-pending statements below are historical.
+
+Delivered: direct shared-place entry/internal price inbox requirements; connected
+stack selection in [ADR-013](adr/ADR-013-connected-platform-stack.md); normalized
+report/metrics/removal model; three versioned migrations with hashes and history;
+isolated pg/node-pg-migrate tools and CLI; migration/storage/concurrency tests and
+runbooks. Prior k6 artifacts are archived with explicit provenance limitations;
+the staging-basemap note was corrected. No real database or deployment changed.
+
+Validation recorded: seven artifact tests, eight migration lifecycle checks,
+96 SQL cases, two storage races, TypeScript and 58 unit tests passed. See
+[the evidence](data-platform/validation.md); tests were not rerun by this
+documentation-only checkpoint.
+
+Pending delivery, in dependency order:
+
+1. Separate least-privilege migration/runtime roles and synthetic transactional
+   identity/provisioning, session and catalog approval slices with atomic audit.
+2. Astro Node/pg runtime integration and shared approved HTML/API projections,
+   preserving current anonymous map behavior, public URLs and no-JS articles.
+3. Entry/login, mobile staff workflows, owner price reporting/internal inbox and
+   administrator aggregate dashboard with authorization and failure tests.
+4. Complete operational erasure/serving cleanup, independent removal manifests,
+   backups and restore verification; SQL guards alone do not deliver this.
+5. Host/resource configuration and measured performance/device/accessibility/
+   security acceptance before real use. Bulk catalog migration and deployment
+   remain separate steps; deferred source/license investigations stay deferred.
+
+The [session handoff](session-handoff.md) records the exact next-session order and
+boundaries. Current checkpoint notes are local/uncommitted on synchronized develop;
+preserve them when creating the next feature branch. No additional commit or push
+is performed by this save/synchronization request.
+
 ## Connected stack and versioned migration foundation — 2026-10-22
 
 Selected [ADR-013](adr/ADR-013-connected-platform-stack.md): retained Astro /

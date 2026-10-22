@@ -1,5 +1,191 @@
 # Session handoff — updated 2026-10-22
 
+## Source delivery checkpoint — 2026-10-22
+
+The owner requested one commit per implementation followed by branch push.
+Created these source commits on `feature/database-role-isolation`:
+
+- `c491039` — `feat(database): isolate migration and runtime roles`.
+- `c30546f` — `feat(identity): add administrator bootstrap and session transactions`.
+
+The role commit was independently tested from an isolated export against the
+three baseline migrations: 16 role cases, eight migration lifecycle cases, 96 SQL
+cases and two storage races passed. The final identity source matches the passing
+four-migration report (12 identity cases plus the retained suite). Also verified
+63 unit tests, seven artifact tests, TypeScript, static build, preserved baseline
+hashes, 14 public output files and 112 local documentation links. No raw reports,
+dependencies, credentials or cache exports are included in source delivery.
+
+This documentation commit preserves the previously pending checkpoint notes and
+records continuation. Earlier local/uncommitted/no-push statements below describe
+their original implementation steps and are superseded by this source delivery.
+Check live Git refs for remote synchronization when resuming; no PR merge or
+deployment is included. No real database, administrator or other account was
+provisioned. Next remains administrator account lifecycle/last-admin safeguards,
+then frozen draft/submission/approval and controlled HTTP/SSR integration.
+
+## Latest continuation: identity use cases and session transactions — 2026-10-22
+
+The owner requested continuing pending backend work after discussing the modular
+architecture. Continued on `feature/database-role-isolation`, preserving all
+earlier local work. Source is local/uncommitted; no new branch/commit/push or real
+database/account/deployment was performed.
+
+Delivered: `src/application/identity` use cases/ports, pure password policy,
+PostgreSQL/security adapters and a private-TTY offline first-administrator CLI.
+Native async Node Argon2id supplies the selected floor without a new dependency.
+The new fourth versioned migration isolates identity functions, denies PUBLIC
+and allows runtime only seven explicit credential/session/password entry points;
+bootstrap/internal context helpers remain denied. No raw runtime table writes,
+private SELECT or catalog mutation grant was added. All three baseline hashes
+are preserved. See [identity plan](data-platform/identity-implementation-plan.md),
+[runbook](../database/README.md) and [evidence](data-platform/validation.md).
+
+Validated bootstrap/audit atomicity and observed competing bootstrap locks,
+temporary password restriction/expiry, token digest storage, idle/absolute expiry,
+current role/status, credential-version checks, reauthentication, password-change
+audit rollback, all-session revocation/token rotation and concurrent password
+change. Final run finished `2026-10-22T15:56:34.203708+00:00`: 12 identity cases,
+16 role cases, eight migration lifecycle cases, 96 SQL cases and two storage
+races passed on PostgreSQL 18.6 / Node 24.22.0. Also passed 63 unit tests, seven
+artifact tests, TypeScript, Node syntax, Python compilation and static build.
+Temporary databases/test roles/fixtures/containers were removed. Initial shell
+quoting and LF/CRLF comparison failures/corrections are recorded in validation.
+
+Resume with:
+
+1. Finish administrator-controlled operator/owner provisioning, password reset,
+   status/role changes, assignment reconciliation and last-active-administrator
+   safeguards. Use advisory lock `(846207,1)` before account locks; reuse existing
+   account/session/audit transactions and narrow grants. No public registration.
+2. Implement frozen draft/submission/approval with atomic audit, current-role/
+   assignment checks, optimistic bases, reviewed versions and safe retries.
+3. Integrate Astro Node/pg runtime and approved shared HTML/API projections;
+   implement cookie/origin/CSRF/throttle/body-limit controls before exposing login.
+   Preserve anonymous map behavior, stable localized URLs and no-JS public pages.
+4. Continue the role/mobile screens, owner inbox, metrics and full operational
+   erasure/restore/host/device gates already recorded in prior checkpoints.
+
+Trust boundary: runtime is a trusted server credential and can call the granted
+identity functions; the application verifies passwords before SQL. Database
+privileges do not protect identity from a compromised server. Previously resolved
+principals must not replace current session/role checks inside future mutations.
+No real administrator bootstrap or HTTP route/cookie exists in the current static
+deployment; the CLI must not be used for real onboarding at this checkpoint.
+No downloads or runtime dependency installation occurred. Existing source/media,
+license/currency, device and production-validation gaps remain open.
+
+## Latest continuation: database role isolation — 2026-10-22
+
+The owner requested a fresh branch after synchronization, then confirmed Docker
+was running and authorized continuation. A fresh fetch verified `develop` and
+`origin/develop` had zero divergence at `0b71b48`; created
+`feature/database-role-isolation` and carried the two existing uncommitted
+documentation edits forward. This section supersedes the next-step role work and
+current-branch statements in earlier checkpoints below.
+
+Delivered locally: transactional explicit-target bootstrap of `tingo_migrator` and
+`tingo_runtime` NOLOGIN groups; owner-specific default privileges before migrations;
+CLI enforcement of a restricted login and effective migration-group ownership.
+Bootstrap rejects nonempty databases, reused cluster role names and wrong expected
+database names. Runtime has reference-table reads only, no private reads or raw
+writes. Future scoped transaction grants must be added with service tests.
+Published SQL migrations/manifest/snapshot and app dependencies are unchanged.
+See [plan](data-platform/database-role-plan.md), [runbook](../database/README.md)
+and [executed evidence](data-platform/validation.md).
+
+Passed on PostgreSQL 18.6 / Node 24.22.0: 16 actual separate-login role/permission
+cases, eight migration lifecycle cases, 96 SQL cases and two storage races. Run
+finished `2026-10-22T15:28:32.813216+00:00`. Seven artifact tests, TypeScript and
+58 existing unit tests also passed; Node syntax and warning-as-error Python
+compilation passed. The initial sandbox Docker config/context read failed with
+Access is denied; the authorized outside-sandbox run passed. Role test database,
+all created login/group roles, migration scratch databases and both containers
+were removed. No network, image/dependency downloads, binds or published ports.
+
+Next: controlled synthetic administrator provisioning/session policy and the first
+draft/submission/approval transaction slice. Choose narrowly scoped database entry
+points/grants that preserve frozen submissions and audit rather than granting
+runtime blanket table DML. Validate current role/assignment, optimistic bases,
+atomic audit, retries and concurrent decisions before enabling backend writes.
+Then proceed with scoped Astro Node/pg integration and approved public projections.
+
+Current changes are local and uncommitted on `feature/database-role-isolation`;
+no commit/push, real migration/login/application account, catalog import or
+deployment was performed. Existing source/license/media/manual-device and
+operational erasure/restore gaps remain open. Raw reports stay ignored under
+`.cache/postgres-migrations/`; the runbook/evidence retain reproducible commands.
+
+## Latest continuation: delivered, merged and develop synchronized — 2026-10-22
+
+This is the current checkpoint; earlier uncommitted, push-pending and branch
+statements below describe historical steps. The owner requested documentation
+of completed/pending work and synchronization of local develop with the remote.
+
+Delivered source commits on `feature/access-platform-requirements`:
+
+- `943dfc8`: shared links open public places directly; price alerts use an internal
+  staff inbox. Optional report notes remain outside the initial contract.
+- `45ff294`: stack ADR, report/metrics/removal design, versioned SQL migrations,
+  isolated tool package, tests and traceability documentation.
+- `c0993a7`: preexisting k6 summaries and script, explicit target configuration and
+  provenance limits. No live performance run was performed in this work.
+- `aaaf96e`: preexisting staging-basemap documentation checkpoint correction.
+
+Push completed and the live remote feature ref was verified at
+`aaaf96e36c5d5f45ec9cc734827ff91ec463ec7a`. A subsequent fresh `git fetch origin`
+confirmed [PR #31](https://github.com/paultarazona/TinGO/pull/31) merged the work.
+Switched to clean local `develop` and fast-forwarded it from `766975a` to
+`0b71b48` (the PR merge). Local and fetched remote develop are synchronized;
+this session did not perform the remote PR merge or a deployment.
+
+Completed scope: Astro/TypeScript/Leaflet retained; Node 24 + compatible Astro
+Node adapter selected for the future server; PostgreSQL 18, pg 8.23.1 and
+node-pg-migrate 9.0.0 selected. Three versioned migrations, normalized checksum
+manifest, generated review snapshot, explicit-target CLI and isolated lockfile
+are implemented. The 48-table schema supports report/review metadata, aggregates,
+erasable typed content, internal UUIDs/public-ID mappings and redaction guards.
+See [ADR-013](adr/ADR-013-connected-platform-stack.md),
+[runbook](../database/README.md) and [evidence](data-platform/validation.md).
+
+Recorded checks: seven artifact tests, eight migration lifecycle cases, 96 SQL
+cases, two independent-connection storage races, TypeScript and 58 existing unit
+tests passed. Temporary containers/scratch databases/fixtures were removed.
+These are prior executed results; this documentation/synchronization checkpoint
+does not rerun the database suite or claim a new performance/browser result.
+
+Resume in this order:
+
+1. Verify Git state and create the next feature branch from synchronized develop
+   when starting implementation. Preserve these local documentation edits.
+2. Implement and test separate migration/runtime database roles with least
+   privilege, including protection of schema, audit and frozen submissions.
+3. Build the first synthetic backend transaction slice: controlled administrator
+   provisioning/session policy, then draft/submission/approval with atomic audit,
+   current-role/assignment checks, stale bases and safe retries. No real account
+   bootstrap or catalog migration has been performed.
+4. Integrate the selected Astro Node adapter/pg into the application in a scoped
+   server-rendering change. Preserve anonymous discovery, stable localized URLs,
+   readable no-JS place pages and identical approved HTML/API projections. Current
+   Nginx/static deployment cannot execute the planned backend.
+5. Implement the confirmed entry/login and mobile role journeys, owner inbox,
+   report workflows and administrator dashboard/aggregate collection. Proposed
+   analytics/freshness/triage defaults still need engineering validation; do not
+   claim unique visitors or invent historical metrics.
+6. Finish all-copy erasure, blocked-approval enforcement, shared-media handling,
+   immediate serving denial, cleanup worker, independently durable removal
+   manifest and a restore drill before enabling removal on real content.
+7. Validate host resources, deployment secrets/proxy/CSP/cookies, actual device/
+   accessibility behavior and measured performance. Real catalog import and
+   deployment remain separate authorized steps; boundary-source terms/currency
+   investigation remains deferred and existing source/media gaps remain open.
+
+This checkpoint edits only `docs/session-handoff.md` and
+`docs/project-progress.md`, locally and uncommitted on develop. No new source
+commit/push, branch deletion, dependency installation, real migration or deployment
+is included. `.atl/`, dependencies and raw `.cache/` evidence remain ignored and
+preserved on disk. Next feature work must carry these notes forward safely.
+
 ## Authorized commit delivery — 2026-10-22
 
 The owner requested committing all work to prepare for push. Delivery groups are:
