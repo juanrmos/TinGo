@@ -18,9 +18,10 @@ new scope, superseding their previous deferral/read-only labels.
 Identity/core catalog rules are sufficient for foundation planning. Complete
 database migration readiness is **not** established: the existing SQL lacks the
 report/metrics stores and retains content that now needs erasable payloads. Its
-51 passing cases cover only the previous schema. Two pending clarifications concern
-direct shared links and report channel/detail, not the already confirmed roles,
-currencies or administrator powers. No implementation occurs in this review.
+51 passing cases cover only the previous schema. On 2026-10-22 the owner confirmed
+direct public-place entry from shared links and an internal staff inbox for price
+reports. Optional report notes remain a proposal; roles, currencies and administrator
+powers are unchanged. No implementation occurs in this review.
 
 ## Confirmed scope and traceability
 
@@ -42,9 +43,9 @@ automatic conversion and full offline downloads are not missing requirements to 
 
 | Earlier gap | Current status | Remaining work |
 | --- | --- | --- |
-| GAP-01 Entry | Common initial landing for every role/tourist confirmed; no repeated welcome between internal screens | Pending answer: direct shared article/map links. Specify focus, navigation and returning-session behavior in UX |
+| GAP-01 Entry | Common ordinary landing; shared links open the public place directly without a welcome/login gate (owner confirmed 2026-10-22) | Specify focus, navigation and returning-session behavior in UX; verify direct entry across session states and unavailable targets |
 | GAP-02 Role destinations | Administrator overview/usage dashboard, mobile operator catalog/content/images and owner assigned pages/reporting defined | Choose initial aggregate metric definitions as scoped engineering defaults; design/test responsive tasks |
-| GAP-03 Freshness | Owner sends changed/unchanged price reports; no direct catalog publication | Pending answer: internal staff inbox and optional note. Review stale-base handling, follow-up and proposed 30-day staff warning/explicit expired-price display |
+| GAP-03 Freshness | Owner sends changed/unchanged price reports to an internal staff inbox (owner confirmed 2026-10-22); no direct catalog publication | Optional note remains a proposal. Review stale-base handling, follow-up and proposed 30-day staff warning/explicit expired-price display |
 | GAP-04 Removed data | Audit metadata only is confirmed | Redesign revision envelopes/erasable payloads, report redaction, media cleanup and restore removal replay before claiming schema compliance |
 | GAP-05 Quality | Owner delegated initial targets; selected measurable PLATFORM-QR-010–016 now recorded | Verify target host, storage/operator, actual performance/device/accessibility/security and recovery evidence before public operation |
 | GAP-06 Cancellation | Optional submitted-request cancellation remains outside the initial implementation | Keep immutable submissions/admin rejection/new draft; add a cancellation state only if requested |
@@ -69,6 +70,6 @@ in the access document and an older 50-case sentence in the quality record.
 
 The next technical design increment must accommodate reports, aggregate metrics
 and metadata-only removal. Do not apply the previous SQL as if it covered the new
-scope. Pending UI/report clarifications are presented to the owner asynchronously;
+scope. Direct-link entry and internal report delivery are now confirmed;
 unanswered recommendations remain proposals. This documentation-only continuation
 does not rerun SQL tests or establish implementation/release readiness.

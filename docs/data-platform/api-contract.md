@@ -17,8 +17,9 @@ it needs separate owner report/inbox/aggregate dashboard/redaction contracts and
 permission/retry/error tests. Do not expose a raw analytics event stream or allow
 an owner report to mutate catalog content. Prior owner read-only statements now
 mean no direct catalog editing, not prohibition of price-status reports.
-The owner's pending answers determine direct-link handling and report channel/
-optional detail. Do not invent implemented endpoints or finalized DTOs here.
+Owner confirmation, 2026-10-22: shared links open the public place directly without
+a welcome/login gate; price reports use an internal staff inbox. An optional note
+remains a proposal. Do not invent implemented endpoints or finalized DTOs here.
 
 ## Shared rules and types
 

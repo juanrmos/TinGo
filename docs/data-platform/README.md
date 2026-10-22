@@ -117,4 +117,6 @@ The diagram is a component overview; the [DFDs](data-flow.md) detail data moveme
 Items explicitly marked owner-confirmed are requirements; delegated engineering
 policies are selected defaults with their rationale recorded. Initial account
 creation and grouped review are now defined; actual runtime libraries, deployment
-resources, mobile/direct-link entry behavior and future cleanup remain to settle.
+resources, detailed mobile interactions and future cleanup remain to settle.
+Shared links open public places directly and reports use an internal staff inbox,
+as confirmed on 2026-10-22; see the [entry/report extension](landing-dashboard-alerts.md).

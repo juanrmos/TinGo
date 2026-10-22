@@ -1,4 +1,25 @@
-# Session handoff — updated 2026-10-21
+# Session handoff — updated 2026-10-22
+
+## Shared-link and report-channel confirmation — 2026-10-22
+
+The owner confirmed that shared links open the public place directly for better
+visitor experience, bypassing the ordinary welcome/login gate, and accepted the
+internal staff inbox for owner price-status reports. Optional short notes remain
+a proposal, not an owner-confirmed requirement. These answers supersede the
+pending direct-link/channel statements in historical checkpoints below.
+
+Updated the entry/report requirements, decision record, closure review and contract
+context. Direct-entry acceptance covers anonymous/authenticated sessions, preserved
+target/locale, no automatic public-page GPS and unavailable-target privacy.
+Gitflow continuation: fetched origin, verified PR #30 merged the previous design,
+fast-forwarded local develop to `766975a` and created
+`feature/access-platform-requirements` from that commit. All pending tracked and
+untracked work was restored without conflicts. The owner subsequently authorized
+a scoped commit of these decisions and continued design; push is not requested.
+Next: design report/aggregate stores and contracts, erasable revision payloads and
+mobile journeys. This checkpoint changes documentation only; no application/SQL
+changes, SQL test rerun or deployment is claimed. Unrelated staging-basemap,
+`.atl/` and `performance-tests/` work is excluded from the scoped commit.
 
 ## Authorized design delivery — 2026-10-21
 
