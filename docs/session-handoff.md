@@ -1,5 +1,42 @@
 # Session handoff — updated 2026-10-22
 
+## Latest continuation: reviewed ownership transactions ? 2026-10-22
+
+Implemented locally on `feature/ownership-review-workflow`, from clean `develop`
+at merged PR #33 (`efcabda`). Earlier next-ownership statements below are historical.
+Typed service/port, PostgreSQL adapter and sixth forward-only migration now support
+private business preparation, ownership request creation/read, expected-version
+full-set draft saves, frozen submission, administrator approval/rejection and exact
+decision retries. Transfers/releases resolve account ownership conflicts without
+rewriting frozen proposals. Operators access their own requests; administrators
+can edit drafts with separate author/actual-actor attribution. Approval rechecks
+active owner roles and every business base, then atomically changes assignments,
+business versions, catalog revision and audit. Mixed place/category requests fail
+closed until their whole-graph validator is implemented. Six explicit runtime
+entry points; four helpers and raw private tables remain denied.
+
+Final disposable run finished `2026-10-22T20:19:12.450407+00:00` on PostgreSQL
+18.6 / Node 24.22.0: **17 ownership cases**, 12 account cases, 12 identity cases,
+16 role cases, eight migration lifecycle cases, 96 SQL cases and two storage races
+passed. Both containers, scratch databases, fixture data and test roles were
+removed. Report source hashes and all five prior migration hashes were verified.
+Also passed 69 unit tests, seven artifact tests, TypeScript, artifact verification
+and the final static build (12 pages). Node syntax, warning-as-error Python
+compilation and `git diff --check` passed. No browser/HTTP acceptance run.
+See [plan](data-platform/ownership-workflow-plan.md),
+[runbook](../database/README.md) and [evidence](data-platform/validation.md).
+
+Next: typed place/category draft snapshots and grouped content+ownership review,
+including final-graph subtype/pricing, media-rights, geographic/arrival, source,
+removal and dependency checks. Replace the ownership-only mixed-member guard
+only with that complete validator. Then integrate Node/pg HTTP/SSR and security
+controls, public approved projections, role/mobile screens, reports/metrics and
+operational erasure/restore. Current static deployment cannot run these services.
+
+No real account/database migration/import, dependency/image download, commit,
+push or deployment occurred. Changes remain local/uncommitted on the feature
+branch. The user requested continued implementation; commits/push are not inferred.
+
 ## Feature finish checkpoint — 2026-10-22
 
 Owner invoked global `feature-finish` after committing implementation/tests/docs

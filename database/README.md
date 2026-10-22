@@ -17,6 +17,7 @@ is performed. [Plan](../docs/data-platform/migration-plan.md) and
 | `1792627200002_revision_redaction_guards.sql` | Four triggers and two functions preventing marked revision-payload resurrection | PLATFORM-FR-021 |
 | `1792627200003_identity_sessions.sql` | Controlled administrator bootstrap, credential/session primitives and atomic password-change/audit; isolated `tingo_identity` schema | PLATFORM-FR-010; selected session policy |
 | `1792627200004_account_lifecycle.sql` | Administrator account projection, temporary provisioning/reset, versioned access changes and last-active-administrator protection | PLATFORM-FR-010/011; account lifecycle policy |
+| `1792627200005_ownership_review.sql` | Private business preparation, versioned ownership drafts, frozen submission, atomic approval/rejection and decision retries; isolated `tingo_review` schema | PLATFORM-FR-011/012/013 |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated
@@ -102,7 +103,7 @@ run this against a shared application or maintenance database.
 | Group | Initial privileges |
 | --- | --- |
 | `tingo_migrator` | NOLOGIN, no superuser/CREATEDB/CREATEROLE/replication/BYPASSRLS; CONNECT/CREATE on the target database; owns public schema and all objects created by the migration CLI |
-| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on eleven explicitly allowlisted identity/account entry points; no raw private reads or table writes |
+| `tingo_runtime` | Same restricted group attributes; CONNECT, schema USAGE, SELECT on `locales`/`roles`, EXECUTE on eleven identity/account and six ownership entry points; no raw private reads or table writes |
 
 An authorized environment-specific credential step must create distinct,
 nonprivileged migration and runtime logins. Give each only its corresponding group
@@ -118,14 +119,14 @@ The migration CLI refuses privileged session users and explicitly SET ROLEs to
 `tingo_migrator` before object creation. Group-specific default privileges deny
 PUBLIC function EXECUTE before the first migration; tables/sequences have no
 runtime grants by default. The CLI's `up` grants the two reference-table reads and
-the tested identity function allowlist after successful migration. Those
+the tested identity/account/ownership function allowlists after successful migration. Those
 idempotent grants run after the migration
 transaction commits; a failure there can be retried with `up` and does not undo
 applied history. `status` does not grant privileges.
 
 Runtime cannot query raw private tables or modify catalog/audit data directly.
-Identity entry points support the server use cases described below. Add catalog
-and account-administration transaction grants with their authorization,
+Identity and ownership entry points support the server use cases described below. Add content
+transaction grants with their authorization,
 frozen-snapshot and atomic-audit tests; do not grant blanket table DML.
 
 Supply `TINGO_MIGRATION_DATABASE_URL` through a protected process secret and set
@@ -211,14 +212,53 @@ The shared bootstrap/admin advisory lock precedes sorted actor/target account
 locks and session locks. Disabling/demoting the last active administrator fails,
 including competing decisions. Disabling an owner retains associations for
 recovery; a role change with incompatible active ownership or draft/submitted
-proposals returns `assignment_conflict`. Resolve ownership through the future
-reviewed workflow before retrying; no frozen request is rewritten. Future ownership
-mutations must lock/recheck the target owner before activating an assignment.
-HTTP/UI delivery and reviewed ownership transfers remain unimplemented.
+proposals returns `assignment_conflict`. Resolve ownership through reviewed
+release/transfer and reject obsolete submitted proposals before retrying; edit
+draft membership explicitly. No frozen request is rewritten. Ownership mutations
+lock/recheck the proposed owner before activating an assignment.
+HTTP/UI delivery remains unimplemented.
+
+## Reviewed ownership service
+
+[Plan and acceptance matrix](../docs/data-platform/ownership-workflow-plan.md).
+`src/application/catalog/ownership-service.ts` exposes `createBusiness`,
+`createRequest`, `request`, `save`, `submit` and `decide` through a narrow store.
+The PostgreSQL adapter calls exactly six `tingo_review` functions with bound
+parameters. Helpers `actor`, `lock_request`, `projection` and `validate_ownership`
+are private. No private table read/write grant is added.
+
+`save` replaces a draft's complete member set (maximum 100), using explicit
+business versions serialized as decimal strings. A null owner proposes release.
+Operators access their own requests; administrators can edit any draft, retaining
+original author and actual actor audit. Each save increments once. Empty drafts
+can be retained but cannot be submitted. Submission freezes membership and stores
+the new request version as `submittedVersion`. A decision requires that exact
+reviewed version, not the post-decision version.
+
+Business creation and ownership save/submission require recent reauthentication;
+approval/rejection additionally require administrator role. The SQL validates
+current sessions and roles within each transaction. Approval increments every
+affected business and the catalog once; rejection changes neither. Exact decision
+retries return the original result/catalog revision even after unrelated approvals.
+Changing the requested outcome or rejection reason conflicts. Blocked/removed
+business content cannot be approved; it can be rejected. Rejection reasons are
+controlled codes, never arbitrary retained content.
+
+Lock order is advisory `(846207,1)`, sorted affected accounts, actor session,
+catalog singleton for approval, request, sorted businesses. Account administration
+shares that advisory lock. This deliberately serializes the initial slice and
+prevents a role change from racing a new/pending assignment. No automatic
+transaction retry occurs; callers can reread stale/conflicting requests and
+explicitly reconcile. Only decision retries are idempotent.
+
+Requests containing place/category members return `unsupported_request`: their
+whole-graph publication validation is the next slice. These services neither
+publish place content nor provide a management HTTP endpoint or public owner-page
+lookup. The current static deployment cannot execute them.
 
 ## Rollback and removal
 
-All five Down bodies raise `0A000` intentionally. There is no blanket
+All six Down bodies raise `0A000` intentionally. There is no blanket
 DROP/CASCADE or a down command in the project CLI. Before real use, correct failed
 development fixtures by removing only the disposable database/container. After
 real use, recover with a reviewed forward migration or separately validated

@@ -27,7 +27,7 @@ Missing image/engine or any failed assertion exits nonzero rather than skipping.
 
 For the canonical versioned migration path, add
 `--migration-node-image tingo-build-review:security-remediation` (or an existing
-local Node 24 image). This uses the pinned Node tool package and five versioned
+local Node 24 image). This uses the pinned Node tool package and six versioned
 SQL files instead of applying the snapshot directly, then runs the same 96 SQL
 cases/two races. Eight additional lifecycle cases verify clean/staged install,
 snapshot equivalence, repeat safety, batch rollback, refused destructive Down,
@@ -46,7 +46,8 @@ private reads, audit tampering, populated submitted-category/request writes,
 migration-history edits, role escalation and future table/sequence/function access
 are refused with SQLSTATE 42501. The unchanged frozen fixture/audit/history are
 checked afterward. This is a closed permissions baseline, not an implemented
-authorized draft/approval service. Owner/migration credentials can still alter
+content draft/approval service. The ownership transaction slice is covered below.
+Owner/migration credentials can still alter
 data; the old direct-DML limitation cases intentionally continue as owner.
 
 The scratch role database, fixtures and exact test-created login/group roles are
@@ -66,7 +67,7 @@ reauthentication without extending absolute expiry. I10 resolves current role/
 status and rejects stale credential versions. I11 covers relogin/logout; I12
 allows only one concurrent password-change transition across two connections.
 
-Eleven narrow identity/account functions receive runtime EXECUTE after migration;
+Eleven narrow identity/account and six ownership functions receive runtime EXECUTE after migration;
 raw identity/catalog/audit reads/writes remain denied. The runtime credential is
 trusted server authority; SQL does not independently verify plaintext passwords.
 Hashes remain internal to the server verifier. These are service/SQL tests, not
@@ -150,6 +151,33 @@ decision retries require real application transactions and adapter tests. A seri
 of manually issued SQL updates is not evidence that those use cases exist.
 The two tested storage races do not cover the full approval/assignment/removal
 protocol, real HTTP retries or all-copy erasure/restore. The separate role cases
-cover the closed initial runtime profile, not future transaction grants.
+cover the restricted runtime profile; ownership grants have the service tests below.
+
+## Ownership transaction cases
+
+The versioned path runs 17 cases from `tools/database/ownership-cases.mjs` through
+the typed service and actual runtime PostgreSQL adapter, before the retained
+account lifecycle suite. W01 denies internal helpers/owner/missing sessions;
+W02 tests private business preparation, nonempty submission and author scoping;
+W03 observes two concurrent draft-save waiters and checks administrator edit
+attribution; W04 freezes submitted members and denies operator decisions/wrong
+versions. W05 activates several businesses for one owner with one catalog change
+and idempotent decisions; W06 rejects with an immutable reason/outcome; W07
+self-approves a transfer and aborts a stale multi-business approval completely.
+W08 rechecks active owner eligibility and releases ownership to permit a role
+change; W09 observes competing approve/reject waiters and one outcome/audit.
+W10 injects save/submission/approval audit failures and checks full rollback;
+W11 denies blocked/removed content while allowing rejection; W12 rejects mixed
+content requests; W13 rechecks fresh authority after an observed wait; W14 repeats
+SQL payload bounds and denies restricted sessions. W15 observes approval racing
+account disable and verifies session revocation; W16 races two proposals against
+one business base and preserves the original catalog revision on historical retry;
+W17 injects rejection/business-creation audit failures. The observed barriers use
+two actual independent runtime connections, never timing-only success assumptions.
+
+This proves ownership transactions only. Content publication validation,
+HTTP/CSRF controls, HTML/API/owner-page parity, media safety and operational
+erasure/restore remain separate acceptance gates. See
+[the scoped plan](../../docs/data-platform/ownership-workflow-plan.md).
 
 Executed results and remaining gates: [validation record](../../docs/data-platform/validation.md).

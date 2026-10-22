@@ -21,6 +21,10 @@
     {
       "file": "1792627200004_account_lifecycle.sql",
       "sha256": "0f703ce82d766491de9e1a17324b50d57a11436858839c0feb60a603ed886672"
+    },
+    {
+      "file": "1792627200005_ownership_review.sql",
+      "sha256": "669befc621f762a82f3d6b38ee5ce7498180be0156ad3bd96b37110422b9324a"
     }
   ]
 }

@@ -88,6 +88,15 @@ export async function grantRuntimeAccess(client) {
     tingo_identity.reset_account_password(text,uuid,bigint,text,uuid),
     tingo_identity.change_account_access(text,uuid,bigint,text,text,uuid)
     TO tingo_runtime`);
+  await client.query('GRANT USAGE ON SCHEMA tingo_review TO tingo_runtime');
+  await client.query(`GRANT EXECUTE ON FUNCTION
+    tingo_review.create_business(text,uuid,text,uuid),
+    tingo_review.create_request(text,uuid,uuid),
+    tingo_review.read_request(text,uuid),
+    tingo_review.save_ownership(text,uuid,bigint,jsonb,uuid),
+    tingo_review.submit_ownership(text,uuid,bigint,uuid),
+    tingo_review.decide_ownership(text,uuid,bigint,text,text,uuid)
+    TO tingo_runtime`);
 }
 
 async function main() {
