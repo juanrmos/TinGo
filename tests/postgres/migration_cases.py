@@ -16,7 +16,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         raise RuntimeError('Unexpected migration Node image ID')
     archive = report_dir / 'migration-tools.tar'
     with tarfile.open(archive, 'w') as bundle:
-        for relative in ('tools/database', 'database', 'src/application/identity',
+        for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
                          'src/domain/identity.ts',
                          'src/infrastructure/postgres', 'src/infrastructure/security',
                          'docs/data-platform/schema.proposed.sql'):
@@ -51,6 +51,12 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                          'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts',
                          'src/infrastructure/security/identity-security.mjs')
     }
+    report['ownershipInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('tools/database/ownership-cases.mjs',
+                         'src/application/catalog/ownership-service.ts',
+                         'src/infrastructure/postgres/ownership-store.ts')
+    }
     try:
         docker('start', container)
         state = json.loads(docker('inspect', container).stdout)[0]
@@ -64,7 +70,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 5:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 6:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
@@ -73,6 +79,8 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
             raise RuntimeError('Unexpected identity transaction result: ' + output)
         if len(roles.get('identityCases', {}).get('accountCases', {}).get('passed', [])) != 12:
             raise RuntimeError('Unexpected account lifecycle result: ' + output)
+        if len(roles.get('identityCases', {}).get('ownershipCases', {}).get('passed', [])) != 17:
+            raise RuntimeError('Unexpected ownership workflow result: ' + output)
         report['migrationCases'] = result
         return result
     finally:
