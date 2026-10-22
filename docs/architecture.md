@@ -1,5 +1,13 @@
 # Architecture and ADR candidates — draft
 
+2026-10-21 extension: the owner selected PostgreSQL and requested a connected
+backend, role access and normalized data design. The [data platform package](data-platform/README.md)
+contains current proposed module boundaries, runtime alternatives, DFDs, schema,
+contracts and rollout. It supersedes statements that persistence/access modeling
+are outside the current design scope; PostgreSQL selection is confirmed, while
+the schema/runtime proposal is unimplemented and remaining ADRs are not silently
+accepted. Historical first-increment restrictions below describe that increment.
+
 ADR-012 is **Accepted** by written owner approval dated 2026-10-18: Astro + TypeScript browser modules with pre-rendered public pages. All other ADRs, including ADR-011 and ADR-001/002, remain **Proposed**. No provider, datastore or hosting topology has been selected; implementation remains unauthorized. Evaluate them using the [quality targets and risks](quality-and-risks.md).
 
 ## Context and minimal proposed responsibilities
