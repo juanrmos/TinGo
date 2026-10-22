@@ -27,7 +27,7 @@ Missing image/engine or any failed assertion exits nonzero rather than skipping.
 
 For the canonical versioned migration path, add
 `--migration-node-image tingo-build-review:security-remediation` (or an existing
-local Node 24 image). This uses the pinned Node tool package and four versioned
+local Node 24 image). This uses the pinned Node tool package and five versioned
 SQL files instead of applying the snapshot directly, then runs the same 96 SQL
 cases/two races. Eight additional lifecycle cases verify clean/staged install,
 snapshot equivalence, repeat safety, batch rollback, refused destructive Down,
@@ -66,14 +66,27 @@ reauthentication without extending absolute expiry. I10 resolves current role/
 status and rejects stale credential versions. I11 covers relogin/logout; I12
 allows only one concurrent password-change transition across two connections.
 
-Only seven narrow identity functions receive runtime EXECUTE after migration;
+Eleven narrow identity/account functions receive runtime EXECUTE after migration;
 raw identity/catalog/audit reads/writes remain denied. The runtime credential is
 trusted server authority; SQL does not independently verify plaintext passwords.
 Hashes remain internal to the server verifier. These are service/SQL tests, not
 HTTP/cookie/CSRF/throttle or real account-provisioning evidence. The synthetic
 identity fixtures are removed with their scratch database and test-only roles.
-Input hashes for all identity sources are included in the report. Five standalone
-cryptography/capability tests are also part of `npm test` (63 tests in total).
+Input hashes for all identity/account sources are included in the report. Eight
+standalone identity/account tests are also part of `npm test` (66 tests in total).
+
+The same runtime adapters execute **12 administrator account cases**: A01 denies
+private helpers and invalid sessions; A02 checks temporary provisioning, unique
+email identity and restricted/other-role denials; A03 enforces recent reauthentication;
+A04 injects audit faults for create/reset/access with full rollback; A05 checks
+reset expiry, all-session revocation and stale replay; A06 checks disable/re-enable,
+role revocation and no-op semantics; A07 protects the last active administrator;
+A08 rejects incompatible draft/submitted/current ownership while preserving owner
+disable recovery; A09 permits exactly one competing reset; A10 observes two admin
+lock waiters and permits only one demotion/disable; A11 verifies self-change audit;
+A12 rejects revoked/idle/disabled actors and rechecks a waiting actor's current role.
+All fixtures are synthetic. These tests reuse the existing second runtime connection
+to stay within the disposable server's connection budget.
 
 The runner resolves the local image ID, creates its own uniquely named container,
 disables its network, publishes no ports and attaches no host directory or named

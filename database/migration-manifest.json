@@ -17,6 +17,10 @@
     {
       "file": "1792627200003_identity_sessions.sql",
       "sha256": "555ee6d38c97243384de1a7cabb4fa2fb20ba865ed9dce1ab95a376787f3d885"
+    },
+    {
+      "file": "1792627200004_account_lifecycle.sql",
+      "sha256": "0f703ce82d766491de9e1a17324b50d57a11436858839c0feb60a603ed886672"
     }
   ]
 }

@@ -1,5 +1,40 @@
 # Isolated database validation — updated 2026-10-22
 
+## Current result: administrator account lifecycle
+
+Implemented [the account lifecycle plan](account-lifecycle-plan.md) locally on
+`feature/admin-account-lifecycle`, from `develop` at merged PR #32 (`0a364a5`).
+The fifth migration adds four allowlisted account entry points and two private
+helpers. All four previous migration files/hashes are preserved. Runtime has eleven
+identity/account entry points, no raw private reads/writes or catalog mutation grants.
+Role changes with incompatible current/pending ownership fail explicitly without
+editing frozen history; disabling an owner retains recovery associations.
+
+Final disposable run finished **2026-10-22T16:21:38.626192+00:00** on PostgreSQL
+18.6 / Node 24.22.0: **12 account lifecycle cases, 12 identity cases, 16 role cases,
+8 migration lifecycle cases, 96 SQL cases and 2 storage races passed**. The runner
+confirms both containers, scratch databases, test roles and fixtures were removed.
+Exact cases are documented in [the test guide](../../tests/postgres/README.md).
+Also passed TypeScript, **66 unit tests**, **7 artifact tests**, Node syntax,
+warning-as-error Python compilation, artifact verification and static build (12
+pages). No HTTP/browser acceptance result is claimed for this server-only slice.
+Delivery review matched every reported identity/role source hash, verified four
+unchanged published migrations and 149 local documentation links, checked public
+output for identity internals, and passed `git diff --check`.
+
+Executed the existing commands below with the same cached images, plus
+`node --check tools/database/account-cases.mjs`. The final report and source hashes
+remain ignored in `.cache/postgres-migrations/report.json`; normalized snapshot
+SHA-256 is `20b46bace763018dd46139c8299fe44ff70b9ddb5905c35f6dbc533bc300274f`.
+
+Two preliminary test runs failed and cleaned up: the first exhausted the disposable
+connection budget (`53300`); the new suite now reuses the existing second runtime
+connection. The second reached the old role-suite history assertion (`5 !== 4`)
+after account cases; it now expects five versions. The complete final run passed.
+No dependency/image downloads, real bootstrap/accounts, real migration, commit,
+push or deployment were performed. HTTP security/SSR, ownership transfer/review
+transactions and operational gates remain pending.
+
 ## Current result: first identity transaction slice
 
 Delivery preparation: the owner subsequently authorized commits per implementation

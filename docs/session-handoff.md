@@ -1,5 +1,51 @@
 # Session handoff — updated 2026-10-22
 
+## Account lifecycle source delivery — 2026-10-22
+
+Owner requested committing the completed account lifecycle implementation, tests
+and documentation on `feature/admin-account-lifecycle`. This commit supersedes
+the local/uncommitted statements in the continuation below. Validation results
+remain those recorded there; no new database test run, push, merge, real account
+or deployment is part of this delivery. Next remains frozen draft/submission/
+approval and reviewed ownership transfers, followed by controlled HTTP/SSR.
+
+## Latest continuation: administrator account lifecycle — 2026-10-22
+
+Owner requested a branch and continuation after PR #32 was merged. Current work
+is local/uncommitted on `feature/admin-account-lifecycle`, created from clean
+`develop` at `0a364a5`. Older source delivery statements below are historical.
+
+Delivered typed account service/port, PostgreSQL adapter and fifth forward-only
+migration: protected account lookup, temporary account creation/reset, versioned
+role/status changes, all-session revocation, atomic attributed audit and concurrent
+last-active-administrator protection. Eleven explicit runtime identity/account
+entry points; internal administrator/projection helpers and raw private tables
+remain denied. All four published migration hashes are preserved. Incompatible
+current/draft/submitted ownership blocks role changes with `assignment_conflict`;
+no frozen request is rewritten. Owner disabling retains recovery associations.
+See [plan](data-platform/account-lifecycle-plan.md), [runbook](../database/README.md)
+and [evidence](data-platform/validation.md).
+
+Final disposable PostgreSQL 18.6 / Node 24.22.0 run finished
+`2026-10-22T16:21:38.626192+00:00`: 12 new account cases, 12 identity cases,
+16 role cases, eight migration lifecycle cases, 96 SQL cases and two storage
+races passed. Also passed 66 unit tests, seven artifact tests, TypeScript,
+artifact/syntax checks, Python compilation and static build. Both containers,
+scratch databases, test roles and fixtures were removed. Preliminary test-budget
+and stale-history-assertion failures/corrections are recorded in validation.
+
+Next: frozen draft/submission/approval transactions, including reviewed ownership
+assignment/transfer needed to resolve account role conflicts. Preserve atomic audit,
+current role/assignment checks, optimistic bases, frozen versions and safe retries.
+Ownership activation must lock/recheck owner account before writing; follow the
+documented lock ordering when combining identity and business mutations. Then
+integrate Astro Node/pg and HTTP cookie/origin/CSRF/throttle/body-limit controls
+before exposing authentication, followed by role/mobile screens and operations.
+
+No new dependency/download, real account/migration/import, HTTP route, commit,
+push or deployment occurred. Existing static deployment cannot execute these
+services; do not provision real users yet. Runtime remains trusted server authority.
+
 ## Source delivery checkpoint — 2026-10-22
 
 The owner requested one commit per implementation followed by branch push.

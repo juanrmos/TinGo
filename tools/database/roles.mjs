@@ -82,7 +82,11 @@ export async function grantRuntimeAccess(client) {
     tingo_identity.session_principal(text,boolean),
     tingo_identity.revoke_session(text),
     tingo_identity.reauthenticate_session(text,text,bigint),
-    tingo_identity.change_own_password(text,text,bigint,text,text,uuid)
+    tingo_identity.change_own_password(text,text,bigint,text,text,uuid),
+    tingo_identity.managed_account(text,uuid),
+    tingo_identity.create_account(text,uuid,text,text,text,uuid),
+    tingo_identity.reset_account_password(text,uuid,bigint,text,uuid),
+    tingo_identity.change_account_access(text,uuid,bigint,text,text,uuid)
     TO tingo_runtime`);
 }
 
