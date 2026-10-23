@@ -1,4 +1,165 @@
-# Isolated database validation — updated 2026-10-22
+# Isolated database validation — updated 2026-10-23
+
+## Latest HTTP identity run — 2026-10-23
+
+Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
+mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
+and shared PostgreSQL throttling. Default public behavior remains unchanged.
+See [runbook and evidence](http-identity.md). Login/role UI, protected management HTTP and
+trusted proxy integration remain pending. Work is uncommitted on `develop`, base
+`f1f329b`; no push, deployment, real migration or account provisioning occurred.
+
+Final disposable run: `2026-10-23T17:05:15.278044+00:00`, PostgreSQL 18.6/Node
+24.22.0. Passed 96 SQL cases, two races, eight lifecycle cases over nine migration
+versions, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+DB/HTTP and 12 new HTTP identity/throttle cases. All 44 source hashes and 35 built
+files match; fixtures rolled back, both HTTP servers stopped and both containers
+removed. TypeScript, 93 Node tests, artifact/build/release/content/verifier checks
+and static-preview browser smoke passed. All 19 static files retain prior hashes.
+The first forwarded-IP integration test exposed adapter header trust; the fixed
+implementation rejects forwarded-peer headers. Browser-native secure-cookie and
+trusted-ingress acceptance remain pending. Evidence: `.cache/http-identity-20261023/`.
+
+## Development SSR baseline remediation - 2026-10-23
+
+The owner's continuation authorized the identified B0-01/B0-02 fixes. Astro now
+externalizes pg for Node loading; the installed packages and runtime database
+policy are unchanged. The full disposable PostgreSQL/HTTP command recorded below
+was rerun using existing images and finished at
+`2026-10-23T16:41:55.120537+00:00` on PostgreSQL 18.6.
+
+Passed: 96 SQL, two races, eight migration lifecycle, 16 role, 12 identity,
+12 account, 17 ownership, 18 content and seven public DB/HTTP cases. All 39
+recorded source hashes (including the updated Astro config) and 35 executed
+built files matched afterward; fixtures were rolled back and both containers
+removed. Fresh/prior reports and the comparison summary are preserved under
+`.cache/baseline-remediation-20261023/`.
+
+Dev/build integration, TypeScript, 81 Node tests, eight artifact tests, migration
+verification, builds, release/content checks, ten-page HTML verification, three
+Python verifier regression cases and all nine development-browser suites also
+passed. All 19 static files match pre-fix output. B0-01/B0-02 are locally closed;
+real-device and production acceptance retain their documented limits. See
+[remediation scope/evidence](../baseline-remediation.md). No real database/account,
+dependency download, commit/push or deployment occurred.
+
+## Modular organization stage 10 verification - 2026-10-23
+
+The owner's continuation request moved the unchanged pg pool/identity/query/close
+implementation into `src/infrastructure/postgres/runtime-database.ts`, leaving
+server runtime to compose configuration/database/public store. Public integration
+hashes now track the new adapter; the existing PostgreSQL directory archive entry
+includes it. No SQL/schema, privilege, timeout or connection-limit change occurred.
+
+The full disposable command shown in the stage-4 record below was rerun using
+existing local images. It finished at `2026-10-23T16:29:54.161244+00:00` on
+PostgreSQL 18.6. Passed: 96 SQL, two races, eight migration lifecycle, 16 role,
+12 identity, 12 account, 17 ownership, 18 content and seven public DB/HTTP cases.
+All 39 recorded source hashes and 35 built archive files matched afterward;
+fixtures were rolled back and both test containers removed. Report/comparison
+and the prior report are retained in `.cache/modularity-baseline/stage-10-20261023/`.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, builds
+and static release/content checks passed. All 19 static files match stage 9
+exactly. No real account/database, deployment, commit/push or new browser/device
+acceptance is included. B0-01/B0-02 remain unresolved. See
+[stage-10 limits](../quality-and-risks.md#modular-organization-stage-10-2026-10-23).
+
+## Modular organization stage 9 verification - 2026-10-23
+
+The owner's continuation request extracted the unchanged shared query interface
+as `PostgresDatabase` in `src/infrastructure/postgres/database.ts`, replacing
+identity-owned type imports in all five adapters. The existing archive directory
+entry includes it; the identity-input hash record now tracks it explicitly.
+
+The full disposable command shown in the stage-4 record below was rerun using
+existing local images. It finished at `2026-10-23T16:25:50.544043+00:00` on
+PostgreSQL 18.6. Passed: 96 SQL, two races, eight migration lifecycle, 16 role,
+12 identity, 12 account, 17 ownership, 18 content and seven public DB/HTTP cases.
+All 38 recorded source hashes and 35 built archive files matched afterward;
+fixtures were rolled back and both containers removed. Report/comparison and
+the preserved prior report are under `.cache/modularity-baseline/stage-9-20261023/`.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, builds
+and static release/content checks also passed. All five adapters emit unchanged
+JS; all 19 static files match stage 8 exactly. Whole connected-build byte equality
+is not claimed; see [stage-9 limits](../quality-and-risks.md#modular-organization-stage-9-2026-10-23).
+B0-01/B0-02 remain unresolved. No real account/database, deployment, commit/push
+or new browser/device acceptance is included.
+
+## Modular organization stage 8 verification - 2026-10-23
+
+After the owner's continuation request, pure configuration validation moved to
+`src/config/server.ts`, with unchanged rules/body. Runtime/test imports and
+integration archive/input hashes were updated; SQL/schema are unchanged.
+
+Reran the full disposable command shown in the stage-4 record below using existing
+local images. It finished at `2026-10-23T16:21:56.406051+00:00` on PostgreSQL 18.6.
+Passed: 96 SQL, two races, eight migration lifecycle, 16 role, 12 identity,
+12 account, 17 ownership, 18 content and seven public database/HTTP cases.
+All 37 recorded source hashes and 35 built archive files matched the checkout;
+fixtures were rolled back and both containers removed. The fresh report and
+comparison are copied under `.cache/modularity-baseline/stage-8-20261023/`, with
+the prior report preserved separately.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, connected
+build and static release/content checks passed. All 19 static files match stage 7
+byte for byte. No browser/device acceptance, real account/database, deployment
+or commit/push is included. B0-01/B0-02 remain unresolved. See
+[stage-8 scope and limits](../quality-and-risks.md#modular-organization-stage-8-2026-10-23).
+
+## Modular organization stage 7 verification - 2026-10-23
+
+The owner requested continued modular implementation. The byte-identical approved
+image reader moved to `src/infrastructure/media/approved-images.ts`; the media
+route/test imports, explicit integration archive and public-input hashes now use
+that location. No SQL/schema, image policy or HTTP behavior changed.
+
+Reran the full disposable command shown in the stage-4 record below, using
+existing local images. The run finished at `2026-10-23T16:17:57.133223+00:00` on
+PostgreSQL 18.6. Passed: 96 SQL cases, two races, eight migration lifecycle,
+16 role, 12 identity, 12 account, 17 ownership, 18 content and seven public
+database/HTTP cases. Fixtures were rolled back and both containers removed.
+Afterward, all 36 recorded source hashes and 35 built archive files matched the
+current checkout. Evidence is in `.cache/postgres-migrations/report.json` and
+copied under `.cache/modularity-baseline/stage-7-20261023/`, alongside the
+comparison summary and preserved prior report.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, connected
+build and static release/content checks also passed. All 19 static files match
+stage 6 byte for byte. No browser/device acceptance, real database/account,
+deployment, commit or push is included. B0-01/B0-02 remain unresolved. See
+[stage-7 scope and limits](../quality-and-risks.md#modular-organization-stage-7-2026-10-23).
+
+## Modular organization stage 4 verification - 2026-10-23
+
+The owner requested continued modular implementation on `develop`, base
+`f1f329b`. The geographic algorithm now lives independently of the province
+instance. Integration tooling includes `src/data/province-region.ts` in the
+source archive and recorded content-input hashes. No SQL/schema change occurred.
+
+Executed against existing local images, without downloads:
+
+```powershell
+python tests/postgres/validate.py --image postgres@sha256:83148c0bc09eac4d598b70a61e1404d0212b76c95c504bfd6c81a4c59ec91792 --migration-node-image tingo-build-review:security-remediation
+```
+
+The run finished at `2026-10-23T16:06:48.374461+00:00` on PostgreSQL 18.6.
+Passed: 96 SQL cases, two storage races, eight migration lifecycle cases,
+16 role cases, 12 identity cases, 12 account cases, 17 ownership cases,
+18 content cases (including SQL/JavaScript geographic equivalence), and seven
+connected public database/HTTP cases. The report confirms fixture rollback and
+removal of both containers. All 36 recorded source hashes and 35 built archive
+files were compared to the current checkout and matched after the run.
+
+Evidence is local in `.cache/postgres-migrations/report.json` and copied into
+`.cache/modularity-baseline/stage-4-20261023/` with the input/build comparison
+summary and prior report. TypeScript, 81 unit tests, eight artifact tests,
+migration verification, static release/content checks and the connected build
+also passed; all 19 static files match stage 3 byte for byte.
+See [scope and limits](../quality-and-risks.md#modular-organization-stage-4-2026-10-23).
+No real database, account, deployment, commit/push or browser/device acceptance
+is included. B0-01/B0-02 remain unresolved.
 
 ## Delivery verification - 2026-10-22
 

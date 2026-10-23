@@ -1,5 +1,77 @@
 # Quality priorities, risks, and approval — draft
 
+## HTTP identity verification and remaining gates — 2026-10-23
+
+Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
+mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
+and shared PostgreSQL throttling. Default public behavior remains unchanged.
+See [runbook and evidence](data-platform/http-identity.md). Login/role UI, protected management HTTP and
+trusted proxy integration remain pending. Work is uncommitted on `develop`, base
+`f1f329b`; no push, deployment, real migration or account provisioning occurred.
+
+Final disposable run: `2026-10-23T17:05:15.278044+00:00`, PostgreSQL 18.6/Node
+24.22.0. Passed 96 SQL cases, two races, eight lifecycle cases over nine migration
+versions, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+DB/HTTP and 12 new HTTP identity/throttle cases. All 44 source hashes and 35 built
+files match; fixtures rolled back, both HTTP servers stopped and both containers
+removed. TypeScript, 93 Node tests, artifact/build/release/content/verifier checks
+and static-preview browser smoke passed. All 19 static files retain prior hashes.
+The first forwarded-IP integration test exposed adapter header trust; the fixed
+implementation rejects forwarded-peer headers. Browser-native secure-cookie and
+trusted-ingress acceptance remain pending. Evidence: `.cache/http-identity-20261023/`.
+
+## Baseline failure remediation, 2026-10-23
+
+The owner continued after the consolidated review named B0-01/B0-02 as concrete
+follow-up. Both failures are resolved in local verification; the historical
+baseline descriptions below remain preserved. See the
+[remediation report](baseline-remediation.md) for cause, changes, commands,
+regression cases and deployment limits. pg now loads externally through Node
+instead of Vite SSR transformation. HTML/browser media assertions honor the
+unchanged approval allowlist and explicit unavailable states.
+
+Passed: dev/build integration, TypeScript, 81 Node tests, eight artifact tests,
+migration verification, connected build, two release tests, one isolated content
+build, ten-page HTML verification, three Python verifier cases and all nine
+development-browser suites, including 18 mocked location and 23 recovery cases.
+Direct root/catalog/detail requests returned 200. All 19 static files match
+pre-fix output. Full PostgreSQL/HTTP integration finished successfully at
+`2026-10-23T16:41:55.120537+00:00`; 39 source hashes and 35 executed built files
+match, with fixture rollback and both containers removed. Python compilation and
+`git diff --check` passed. The owned dev server was stopped.
+
+Evidence is in `.cache/baseline-remediation-20261023/`. These results close the
+two named local baseline failures, not real-device, screen-reader, native app,
+production CSP/container, performance/capacity or production Node release gates.
+No dependency download, schema/content/instruction change, commit/push or
+deployment occurred. External pg requires the existing production dependencies
+alongside the connected runtime.
+
+## Consolidated modular organization review, 2026-10-23
+
+The owner's continuation request led to a scoped quality review rather than
+another unproven source move. See the [consolidated report](modular-organization-review.md)
+for module ownership, severity-ranked findings, retained boundaries and detailed
+limits. Fresh AST-based analysis covered 75 source modules and 153 resolved
+relative runtime edges, finding no cycles/unresolved imports and no domain
+runtime imports outside domain or browser imports into server/database/filesystem
+code. Framework/package internals and build aliases are outside this graph check.
+
+Fresh static-preview browser smoke passed ten no-JavaScript routes and discovery/
+selection/modal/catalog recovery, with zero external requests/page errors.
+An independent dev probe without a concurrent build reproduced B0-01: adapter
+source 200, root 500, server log `require is not defined` from pg. B0-02 remains
+unresolved and was not rerun. Temporary servers were stopped and ports checked
+closed. Recomparison of the stage-10 report matched 39 source hashes/35 built
+files; no database suite or type/unit/build suite was rerun in this review.
+
+Evidence: `.cache/modularity-baseline/final-review-20261023/` contains the source
+graph helper/summary and development probe/log. `git diff --check` passed.
+Documentation summaries were corrected, with no production source, configuration
+values, dependency, schema, test, instruction, commit/push or deployment change.
+The reorganization is at a review checkpoint, not an all-green release gate;
+further work should target the concrete baseline failures and acceptance gaps.
+
 ## Modular organization stage 10, 2026-10-23
 
 Owner request: continue after stage 9. Objective: keep pg driver/pool behavior in

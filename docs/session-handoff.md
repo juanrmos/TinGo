@@ -1,6 +1,103 @@
-# Session handoff — updated 2026-10-22
+# Session handoff — updated 2026-10-23
 
-## Implementation checkpoint: modular organization stage 10 - 2026-10-23
+## Source delivery: ordered commits on a new branch — 2026-10-23
+
+The owner authorized committing all accumulated implementations in order and
+creating a new branch. Delivery branch: `feature/modular-refactor-http-identity`,
+from `develop` at `f1f329b`. The sequence contains 14 commits: baseline, ten
+modular increments, baseline corrections, HTTP identity and consolidated delivery
+documentation. Earlier uncommitted/develop statements below record their original
+checkpoints and are superseded by this source delivery.
+
+Each reconstructed checkpoint passed TypeScript and its full Node test suite in
+an isolated copy: 78 tests before category extraction, 81 afterward and 93 with
+HTTP identity. The last two checkpoints also passed migration verification and
+all eight database artifact tests. Logs: `.cache/ordered-implementation-commits/`.
+Previous actual PostgreSQL/HTTP evidence remains valid; production code is
+unchanged by this delivery. No push, merge, deployment, real migration or account
+provisioning is included. Continue with login and mandatory password-change UI;
+direct-Node-only auth and trusted-ingress limitations remain in force.
+
+## Current handoff: opt-in HTTP identity — 2026-10-23
+
+Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
+mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
+and shared PostgreSQL throttling. Default public behavior remains unchanged.
+See [runbook and evidence](data-platform/http-identity.md). Login/role UI, protected management HTTP and
+trusted proxy integration remain pending. Work is uncommitted on `develop`, base
+`f1f329b`; no push, deployment, real migration or account provisioning occurred.
+
+Final disposable run: `2026-10-23T17:05:15.278044+00:00`, PostgreSQL 18.6/Node
+24.22.0. Passed 96 SQL cases, two races, eight lifecycle cases over nine migration
+versions, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+DB/HTTP and 12 new HTTP identity/throttle cases. All 44 source hashes and 35 built
+files match; fixtures rolled back, both HTTP servers stopped and both containers
+removed. TypeScript, 93 Node tests, artifact/build/release/content/verifier checks
+and static-preview browser smoke passed. All 19 static files retain prior hashes.
+The first forwarded-IP integration test exposed adapter header trust; the fixed
+implementation rejects forwarded-peer headers. Browser-native secure-cookie and
+trusted-ingress acceptance remain pending. Evidence: `.cache/http-identity-20261023/`.
+
+## Historical handoff: baseline failures resolved - 2026-10-23
+
+The owner's continuation request after the named baseline follow-up authorized
+the scoped B0-01/B0-02 fixes. Both pass locally; see
+[remediation and evidence](baseline-remediation.md). Astro now externalizes pg
+for SSR so Node loads its installed CommonJS/ESM package normally. The HTML
+verifier and public-place browser assertions match the approved-media policy.
+Three separate Python verifier regression cases cover valid output, an existing
+unapproved photo and a missing unavailable state. Publication rights are unchanged.
+
+Passed: dev/build cache integration, TypeScript, 81 Node tests, eight artifact
+tests, migration verification, connected build, two release tests, isolated
+content build, the ten-page verifier, three verifier regression cases and all nine
+development-browser suites. Root/catalog/detail probes returned 200. All 19
+static files match the pre-fix output. Fresh full PostgreSQL/HTTP integration
+passed at `2026-10-23T16:41:55.120537+00:00`; 39 source hashes/35 built files match,
+fixtures were rolled back and both test containers removed. The owned dev server
+was stopped and port 4338 checked closed. Evidence:
+`.cache/baseline-remediation-20261023/`.
+
+The ten implementation increments, review and fixes remain local on `develop`,
+base `f1f329b`, without commit/push or deployment. No packages were downloaded,
+no schema/content/configured values/instructions changed, and no real account
+or database was provisioned. Connected Node output now loads pg externally and
+must run with the existing pinned production dependencies installed. Physical
+device/accessibility/native handoff, production CSP/container, performance and
+production Node release acceptance retain their documented limits. Older stop/
+unresolved-baseline notes below describe their original checkpoints.
+
+## Historical handoff: consolidated modular organization review - 2026-10-23
+
+The owner's continuation request was used to review the accumulated ten increments
+instead of adding unsupported file moves. See the
+[consolidated review](modular-organization-review.md) for the current module map,
+ranked findings, retained boundaries and verification limits. No additional
+production-code change was justified; stale architecture/platform summaries were
+corrected in documentation only. All prior source work remains preserved.
+
+Fresh source analysis covered 75 TS/MJS/Astro modules and 153 relative runtime
+edges: no cycles/unresolved imports, no domain runtime dependency outside domain,
+and no server/database/filesystem dependency reachable from the browser entry.
+Static-preview browser smoke passed ten no-JavaScript pages and discovery/modal/
+catalog recovery with zero external requests/page errors. Development root still
+returns 500 with pg `require is not defined`; B0-01 was reproduced without a
+concurrent build. B0-02 remains unchanged and was not rerun. Both temporary
+servers were stopped; ports 4338/4339 were checked closed.
+
+Stage-10 integration evidence still matches all 39 source hashes/35 built files;
+this was comparison only, not another database execution. The last successful
+full run remains `2026-10-23T16:29:54.161244+00:00`. Current review evidence lives
+under `.cache/modularity-baseline/final-review-20261023/`.
+
+The ten implementation increments and consolidated review are ready for owner
+review locally on `develop`, base `f1f329b`, without commit/push or deployment.
+This is not an all-green release gate. Concrete follow-up is a scoped B0-01
+compatibility fix, B0-02 verifier alignment, then development-browser acceptance.
+Do not invent additional architecture layers or install permanent instructions
+merely to continue the stage numbering. No such fix/instruction change occurred.
+
+## Historical handoff: modular organization stage 10 - 2026-10-23
 
 The owner's continuation request extracted pg pool ownership into
 `src/infrastructure/postgres/runtime-database.ts`. The adapter owns pool options,
@@ -23,7 +120,7 @@ deployment. B0-01/B0-02 remain unresolved. No new browser/device/performance run
 dependency, schema, content, configured value or permanent instruction change is
 included. This completes the selected runtime-composition increment.
 
-## Implementation checkpoint: modular organization stage 9 - 2026-10-23
+## Historical handoff: modular organization stage 9 - 2026-10-23
 
 The owner's continuation request extracted the existing query interface into
 `src/infrastructure/postgres/database.ts` as `PostgresDatabase`. All five adapters
@@ -47,7 +144,7 @@ deployment. B0-01/B0-02 remain unresolved. No new browser/device/performance run
 dependency, schema, content, configured value or permanent instruction change is
 included. This completes the selected PostgreSQL type-ownership increment.
 
-## Implementation checkpoint: modular organization stage 8 - 2026-10-23
+## Historical handoff: modular organization stage 8 - 2026-10-23
 
 The owner requested continuation. `serverConfig` moved to `src/config/server.ts`,
 with its validator text unchanged and no driver/process-state dependency.
@@ -67,7 +164,7 @@ deployment. B0-01/B0-02 remain unresolved. Configuration rules/defaults, databas
 schema, dependencies, content and permanent instructions are unchanged. No new
 browser, device or performance result is claimed. The selected increment is complete.
 
-## Implementation checkpoint: modular organization stage 7 - 2026-10-23
+## Historical handoff: modular organization stage 7 - 2026-10-23
 
 The owner's continuation request moved approved derivative file reading from
 `src/server/media.ts` to `src/infrastructure/media/approved-images.ts`. The file
@@ -90,7 +187,7 @@ schema, content, configured values or permanent instructions were introduced.
 No browser/device/performance rerun is claimed for this storage relocation.
 This completes the selected filesystem/HTTP separation increment.
 
-## Implementation checkpoint: modular organization stage 6 - 2026-10-23
+## Historical handoff: modular organization stage 6 - 2026-10-23
 
 The owner requested continuation. The screen entry moved from `src/map/discovery.ts`
 to `src/ui/discovery.ts`; its Astro import and live-location/staging references
@@ -108,7 +205,7 @@ deployment. B0-01/B0-02 remain unresolved. No dependencies, schema, content,
 configured values or permanent instructions changed. This completes the selected
 screen-orchestration increment; preserve prior stage work when continuing.
 
-## Implementation checkpoint: modular organization stage 5 - 2026-10-23
+## Historical handoff: modular organization stage 5 - 2026-10-23
 
 The owner's continuation request produced a focused presentation split:
 `src/ui/category-icons.ts` now owns the unchanged SVG paths, allowlisted path
@@ -133,7 +230,7 @@ database/HTTP report applies to its own archived build; that suite was not rerun
 for stage 5. No production CSP, development-browser, device or performance
 acceptance is implied. This completes the selected presentation increment.
 
-## Implementation checkpoint: modular organization stage 4 - 2026-10-23
+## Historical handoff: modular organization stage 4 - 2026-10-23
 
 The owner requested continuation. Stage 4 separates the pure polygon algorithm
 and geographic types in `src/domain/region.ts` from the approved provincial
@@ -161,7 +258,7 @@ or performance acceptance run is claimed; the development browser script's
 updated import was syntax-checked, not executed against the blocked dev server.
 The selected increment is complete; continue only with justified module changes.
 
-## Implementation checkpoint: modular organization stage 3 - 2026-10-23
+## Historical handoff: modular organization stage 3 - 2026-10-23
 
 After the owner's request to continue, the next selected increment separates
 catalog/category validation from configuration. `parseCatalog(value, categories)`
@@ -188,7 +285,7 @@ browser or PostgreSQL/HTTP integration rerun is claimed. Temporary preview port
 4339 was stopped. The selected increment is complete; further changes should
 continue to demonstrate a concrete modularity benefit and preserve both modes.
 
-## Implementation checkpoint: modular organization stage 2 - 2026-10-23
+## Historical handoff: modular organization stage 2 - 2026-10-23
 
 The owner requested continuing implementation after stage 1. The selected next
 increment is complete locally: move the browser HTTP catalog loader from
@@ -211,7 +308,7 @@ or fix for B0-01/B0-02 was performed. No new browser, PostgreSQL/HTTP or device
 acceptance run is claimed. This checkpoint completes the selected increment;
 further moves require a concrete benefit and a bounded verification plan.
 
-## Implementation checkpoint: modular organization stage 1 - 2026-10-23
+## Historical handoff: modular organization stage 1 - 2026-10-23
 
 The owner authorized stage 1 after reviewing the baseline. It is complete locally
 on `develop` at base `f1f329b`, without commit or push. This authorization
@@ -237,7 +334,7 @@ Existing stage-0 documentation edits were preserved. Architecture references now
 describe the separated modules. No dependencies, configuration, database files,
 tests, skills or `AGENTS.md` changed. Next: owner review of this checkpoint.
 
-## Implementation checkpoint: modular organization baseline - 2026-10-23
+## Historical handoff: modular organization baseline - 2026-10-23
 
 The active owner request is incremental modular organization, not the historical
 authentication implementation next steps below. A hybrid modular monolith is

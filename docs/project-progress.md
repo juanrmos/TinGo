@@ -1,4 +1,62 @@
-# Project progress and continuation — updated 2026-10-22
+# Project progress and continuation — updated 2026-10-23
+
+## Ordered implementation source delivery — 2026-10-23
+
+The owner authorized a new branch and ordered commits for all accumulated work.
+Branch `feature/modular-refactor-http-identity` preserves baseline, ten modular
+increments, baseline fixes, HTTP identity and final documentation in 14 commits.
+Every reconstructed checkpoint passed TypeScript and its full Node suite;
+authentication checkpoints also passed migration/artifact checks. See
+[delivery handoff](session-handoff.md#source-delivery-ordered-commits-on-a-new-branch--2026-10-23).
+Previous local/uncommitted statements below are historical. No remote push,
+merge, deployment, real migration or account provisioning is included.
+
+## HTTP identity increment — 2026-10-23
+
+Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
+mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
+and shared PostgreSQL throttling. Default public behavior remains unchanged.
+See [runbook and evidence](data-platform/http-identity.md). Login/role UI, protected management HTTP and
+trusted proxy integration remain pending. Work is uncommitted on `develop`, base
+`f1f329b`; no push, deployment, real migration or account provisioning occurred.
+
+Final disposable run: `2026-10-23T17:05:15.278044+00:00`, PostgreSQL 18.6/Node
+24.22.0. Passed 96 SQL cases, two races, eight lifecycle cases over nine migration
+versions, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+DB/HTTP and 12 new HTTP identity/throttle cases. All 44 source hashes and 35 built
+files match; fixtures rolled back, both HTTP servers stopped and both containers
+removed. TypeScript, 93 Node tests, artifact/build/release/content/verifier checks
+and static-preview browser smoke passed. All 19 static files retain prior hashes.
+The first forwarded-IP integration test exposed adapter header trust; the fixed
+implementation rejects forwarded-peer headers. Browser-native secure-cookie and
+trusted-ingress acceptance remain pending. Evidence: `.cache/http-identity-20261023/`.
+
+## Baseline failures resolved - 2026-10-23
+
+The owner requested continuation after the B0-01/B0-02 follow-up was identified.
+Externalizing pg fixes development SSR; approved-media-aware HTML/browser checks
+replace the obsolete every-place-photo assumption. Publication policy is unchanged.
+Dev/build integration, TypeScript, 81 Node tests, eight artifact tests, migration
+verification, connected/static release/content checks, ten-page HTML verification,
+three Python verifier regression cases and all nine dev-browser suites passed.
+All 19 static files match pre-fix output; the complete PostgreSQL/HTTP suite also
+passed with 39 source hashes/35 build files matched and fixture/container cleanup.
+See [remediation evidence and remaining limits](baseline-remediation.md).
+The local development/media gates are now passing; remaining production/device/
+accessibility/performance acceptance is not implied. All changes remain local,
+without commit/push or deployment.
+
+## Modular organization: consolidated review - 2026-10-23
+
+The owner's continuation request produced a
+[consolidated review](modular-organization-review.md) of the ten implementation
+increments. No further production-code move was justified. The 75-module runtime
+graph has no cycles/unresolved relative imports; domain dependencies and browser
+separation meet the scoped checks. Static-preview browser smoke passed. A fresh
+development probe reproduces B0-01's 500/pg error; B0-02 remains unresolved.
+Stage-10 source/build hashes still match its executed integration evidence.
+Stale architecture/platform summaries were corrected. All work remains local
+without commit/push or deployment; the full acceptance gate is not green.
 
 ## Modular organization: stage 10 completed - 2026-10-23
 

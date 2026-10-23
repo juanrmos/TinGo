@@ -26,8 +26,10 @@ selection, preserving existing modals. This supersedes the three-place default.
   keyboard selection, map-failure catalog access, direct links and sharing remain.
 
 Category names and icon choices live in `config/categories.ts`. Shared SVG paths,
-safe DOM row rendering and visitor-data summaries are in
-`ui/place-presentation.ts`. No dependency or remote asset was introduced.
+allowlisted path selection and icon DOM rendering live in `ui/category-icons.ts`.
+Safe DOM row rendering and visitor-data summaries remain in
+`ui/place-presentation.ts`, which imports the icon module. Icon-only consumers
+no longer depend on visitor fixtures. No dependency or remote asset was introduced.
 
 ## Quality acceptance
 

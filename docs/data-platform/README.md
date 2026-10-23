@@ -1,10 +1,12 @@
 # PostgreSQL, backend and access foundation
 
-Current implementation checkpoint, 2026-10-22: eight versioned migrations and
+Current implementation checkpoint, 2026-10-23: nine versioned migrations and
 identity/account services plus [reviewed ownership transactions](ownership-workflow-plan.md)
 plus [grouped content review](content-review-plan.md) are implemented and tested
 locally. An opt-in [connected public server](connected-server.md) now delivers
-approved catalog/details/HTML/media; identity/management HTTP and role UI remain pending.
+approved catalog/details/HTML/media. Opt-in [HTTP identity](http-identity.md) now
+provides login/session/password/reauthentication/logout for direct Node connections;
+management HTTP, role UI and trusted proxy integration remain pending.
 [Executed evidence](validation.md) supersedes historical
 implementation-status statements below; no real migration/deployment has occurred.
 
@@ -76,16 +78,25 @@ draft SQL; HTTP operations and operational erasure are not implemented.
 
 ## Current implementation evidence
 
-`astro.config.mjs` uses static output. `src/pages/catalog.json.ts` generates the
-read-only array consumed by `src/data/load-catalog.ts`. `src/domain/places.ts`
-imports `src/data/places.json`; `src/domain/catalog.ts` validates against categories
-imported from `src/config/categories.ts`. `src/data/place-visitor-info.ts` and
+`astro.config.mjs` defaults to static output and supports an opt-in connected
+Node build. In static mode, `src/pages/catalog.json.ts` generates the
+read-only array consumed by `src/infrastructure/http/load-catalog.ts`. `src/domain/places.ts`
+contains the pure `Place` type; `src/data/static-catalog.ts` loads
+`src/data/places.json` and retains publication/province filtering.
+`src/data/province-region.ts` composes the approved boundary using the pure
+polygon algorithm in `src/domain/region.ts`.
+`src/domain/catalog.ts` validates against explicitly supplied category definitions;
+static composition and the HTTP loader obtain the active definitions from
+`src/config/categories.ts`. The published category type/parser live in
+`src/domain/categories.ts`. `src/data/place-visitor-info.ts` and
 `hotel-visitor-info.ts` add admission, rooms, rates, services and media details.
 `PlaceDetails.astro` combines these sources with `src/config/public-media.json`.
 `src/pages/[lang]/places/[id].astro` builds HTML using `getStaticPaths()`;
 `src/domain/place-links.ts` establishes `/{locale}/places/{id}/` URLs.
-The Docker runtime currently serves static output with Nginx, without Node API
-or PostgreSQL connectivity. A database connection alone cannot update that HTML.
+In connected mode, public routes query the approved PostgreSQL projection; see
+the [runtime runbook](connected-server.md). The existing Docker/Nginx deployment
+serves static output and does not execute this Node build. A database connection
+alone cannot update static HTML.
 
 ## Proposed connected system
 

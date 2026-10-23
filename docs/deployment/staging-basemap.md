@@ -14,7 +14,8 @@ as local base `1fb68c68a54f01770b75164b0d85d77aa2f99bb5`.
 ## Cause and correction
 
 `src/config/tile-source.json` previously set `localDevelopmentOnly: true`.
-`src/map/discovery.ts` required both `import.meta.env.DEV` and a loopback hostname.
+The discovery entry (now `src/ui/discovery.ts`, formerly `src/map/discovery.ts`)
+required both `import.meta.env.DEV` and a loopback hostname.
 Astro production builds substitute false for DEV, so Leaflet never created the
 tile layer. Independently, Nginx CSP allowed only self/data images and would have
 blocked the provider even if the layer were enabled. Markers use local Leaflet
