@@ -1,5 +1,101 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization baseline: stage 0, 2026-10-23
+
+The owner authorized baseline verification only before an incremental hybrid
+modular-monolith reorganization. No source moves, import changes, dependency
+installation, business-rule changes, permanent agent-instruction changes, commits
+or push were performed. Stages 1 and later require separate authorization.
+
+Baseline revision: `f1f329b61e71e28223c0796f2c9717efef457da4` on `develop`.
+The working tree was initially clean. SHA-256 comparison of all 270 tracked files
+confirmed no changes after the test runs, before this documentation update.
+Host: Windows, Node `v24.15.0`, npm `11.12.1`, Python `3.12.10`, Playwright Chromium
+`147.0.7727.15`. PostgreSQL integration used the already-installed PostgreSQL 18.6
+image and the existing `tingo-build-review:security-remediation` Node image.
+
+Local commands, exit codes, timestamps, logs and before/after source hashes are
+retained under `.cache/modularity-baseline/stage-0-20261022/`. The directory name
+reflects the start date; execution continued into 2026-10-23. Previous integration
+and browser evidence was copied into its `prior-evidence/` directory before suites
+that overwrite fixed evidence paths. This ignored directory is local evidence,
+not a substitute for this checked-in baseline description.
+
+### Executed checks
+
+| Command or suite | Observed result |
+| --- | --- |
+| `npm run check` | Passed; `tsc --noEmit` |
+| `npm test` | 78 passed, zero failed/skipped |
+| `npm run db:verify` | Eight migration checksums, ordering and review snapshot passed |
+| `npm run test:database-tools` | Eight tests passed |
+| `npm run test:image-service` | One test passed; JPEG/WebP/AVIF transforms with Sharp 0.35.5 |
+| `npm run build:server` | Passed; connected server/client output produced |
+| `npm run test:release` | Two tests passed, including two static builds, canonical URLs, approved media and stale-output removal |
+| `npm run test:public-content` | One isolated build test passed: escaped text, fallback and exclusion of drafts/private fields |
+| `npm run test:dev-build` | Failed on final root-page request: HTTP 500 instead of 200; see B0-01 |
+| Nine existing development-browser scripts | Blocked/failed against development HTTP 500; see B0-01 |
+| `python tests/container-browser.py --origin http://127.0.0.1:4339` | Passed against Astro preview of the static build: ten no-JavaScript routes, discovery/modal and catalog failure/retry, zero external requests/page errors |
+| `python tests/public-places-output.py --site https://tingo.example` | Failed on a one-image-per-page assertion incompatible with the approved-media release; see B0-02 |
+| `git diff --check` | Passed after recording this baseline |
+
+The nine development-browser scripts were `map-panel-browser.py`,
+`place-card-browser.py`, `categories-browser.py`,
+`category-presentation-browser.py`, `contacts-browser.py`,
+`public-places-browser.py`, `geolocation-browser.py`, `province-browser.py` and
+`recovery-browser.py`. Their failures are not nine independently demonstrated
+functional defects: the development page fails before the required UI exists.
+
+The complete isolated PostgreSQL/connected-HTTP suite was executed with:
+
+```powershell
+python tests/postgres/validate.py --image postgres@sha256:83148c0bc09eac4d598b70a61e1404d0212b76c95c504bfd6c81a4c59ec91792 --migration-node-image tingo-build-review:security-remediation
+```
+
+Passed: 96 SQL cases, two storage races, eight migration lifecycle cases, 16 role
+cases, 12 identity cases, 12 account cases, 17 ownership cases, 18 content cases
+and seven connected public database/HTTP cases. The run completed at
+`2026-10-23T06:48:29.061808+00:00`. Its report confirms rollback/cleanup of synthetic
+fixtures, removal of the PostgreSQL container and migration sidecar, and shutdown
+of the built connected test server. No real database or account was used.
+The three temporary host Astro servers were stopped and ports 4338, 4339 and
+4340 were confirmed closed. Docker Desktop was started for these checks and left
+running; unrelated containers were not stopped or modified.
+
+### Known baseline failures and verification limits
+
+- **B0-01: development SSR fails while loading pg.** The development server logs
+  `ReferenceError: require is not defined` at `node_modules/pg/lib/index.js:3:16`.
+  Reproduced on a separately started server at port 4340, with no concurrent build;
+  `GET /?tiles=off` returned 500. The dev/build test reaches its final root-page
+  assertion, so this result does not demonstrate invalidation of the Leaflet
+  dependency URL. The static preview smoke and built connected runtime pass their
+  stated checks. No configuration or compatibility fix was attempted.
+- **B0-02: legacy HTML verifier assumes all fixture photographs are published.**
+  `tests/public-places-output.py:62` requires an image for every place. The release
+  intentionally publishes only the approved photograph; current release checks
+  verify unavailable-photo output for the other places and pass. No media policy
+  or assertion was changed to obtain a passing result.
+- Astro warns that `getStaticPaths()` is ignored for the connected dynamic place
+  route. The build succeeds; this is recorded as a warning, not a failing check.
+- TypeScript checking does not establish equivalent template checking for Astro
+  or JavaScript checking for the security MJS file. No tools were installed.
+- The static browser script ran against Astro preview, not Nginx. Its success does
+  not verify production CSP headers or container restrictions, despite wording in
+  its console summary. `test:container`, live staging, physical devices, other
+  browser engines and performance/capacity measurements were not executed.
+- The local evidence helper initially could not print Unicode test-summary marks
+  through the Windows console. The underlying unit/artifact commands returned
+  zero and their complete logs were preserved; only the ignored helper's console
+  encoding was corrected. A direct Astro CLI diagnostic attempt also hit disabled
+  filesystem access for telemetry; the documented telemetry-disabled wrapper was
+  used for the actual independent HTTP reproduction.
+
+These failures precede any reorganization and must remain distinguishable from
+future regressions. This baseline records current behavior; it is not an all-green
+release gate. Review B0-01 before claiming development-browser acceptance for a
+later stage. Permanent architecture rules and `AGENTS.md` remain unchanged.
+
 ## Basis and evidence limits
 
 2026-10-19 measurement update: the owner authorized and the agent executed the

@@ -1,5 +1,36 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 0 completed - 2026-10-23
+
+The owner accepted a hybrid modular-monolith direction: retain useful technical
+layers and group cohesive functional responsibilities. The proposed target tree
+is a reference, not a requirement to move every file. Preserve current locations
+when a move has no demonstrated benefit; avoid speculative abstractions and
+unimplemented feature folders.
+
+Only stage 0, establishing the verification baseline, was authorized and executed.
+Baseline source: `develop` at `f1f329b61e71e28223c0796f2c9717efef457da4`.
+See the [canonical baseline, commands and limitations](quality-and-risks.md#modular-organization-baseline-stage-0-2026-10-23).
+The PostgreSQL/HTTP integration was rerun for this baseline; earlier delivery
+entries below describe older runs and authorization scopes.
+
+| Stage or decision | Current status |
+| --- | --- |
+| Hybrid modular-monolith direction | Accepted as architectural reference |
+| Stage 0: baseline | Completed, with preexisting failures recorded; not an all-green gate |
+| B0-01: development HTTP 500 while loading pg | Reproduced; blocks development-browser acceptance; not fixed |
+| B0-02: legacy HTML photo assertion | Incompatible with approved-media release; not changed |
+| Stage 1: separate model and static catalog | Subsequently authorized and completed; see checkpoint above |
+| Later reorganization stages and baseline fixes | Require separate authorization |
+| Permanent Codex/architecture rules | Deferred until reorganization is completed and validated |
+
+No application source, imports, exports, routes, HTTP contracts, styles,
+configuration, dependency manifests, skills or `AGENTS.md` changed. All 270 tracked
+files matched their initial hashes after tests, before baseline documentation.
+Subsequent traceability edits affect documentation only. No commit, push,
+deployment, real database migration or account provisioning was authorized or
+performed in this stage. See [handoff](session-handoff.md) before continuing.
+
 ## Content and public server delivery checkpoint - 2026-10-22
 
 The owner authorized commits and push for the implemented content review and

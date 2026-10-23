@@ -1,5 +1,43 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization baseline - 2026-10-23
+
+The active owner request is incremental modular organization, not the historical
+authentication implementation next steps below. A hybrid modular monolith is
+accepted as a direction; moves remain conditional on a concrete benefit.
+**Stop after stage 0. Do not begin stage 1, fix baseline failures, change permanent
+instructions, commit or push without separate owner authorization.**
+
+Stage 0 is complete on `develop`, baseline revision
+`f1f329b61e71e28223c0796f2c9717efef457da4`. The
+[baseline report](quality-and-risks.md#modular-organization-baseline-stage-0-2026-10-23)
+is the source for exact commands, environment, results and evidence limits;
+[project progress](project-progress.md#modular-organization-stage-0-completed---2026-10-23)
+records the architecture agreement and stage status. Local raw evidence is in
+`.cache/modularity-baseline/stage-0-20261022/summary.json` and adjacent logs/hashes;
+it is ignored and may not exist in another checkout.
+
+TypeScript, 78 Node tests, migration/artifact checks, image transforms, static and
+connected builds, isolated public-content verification, static-preview browser
+smoke and the full disposable PostgreSQL/connected-HTTP suite passed their stated
+checks. Development-browser acceptance is blocked by **B0-01**, HTTP 500 with
+`require is not defined` from pg, reproduced without a concurrent build. The
+legacy generated-HTML verifier has **B0-02**, an image assertion inconsistent with
+the approved-media release. Neither issue was fixed; do not report an all-green
+baseline or count their failures as new reorganization regressions.
+
+Source/configuration/dependencies/skills/`AGENTS.md` are unchanged. The existing
+baseline edit in `docs/quality-and-risks.md` is intentionally preserved; this
+traceability update also changes `docs/project-progress.md` and this file.
+Temporary Astro ports 4338/4339/4340 were closed, test containers were removed,
+and Docker Desktop remains running. Unrelated containers were left untouched.
+
+Next action: present this checkpoint for owner review and wait for the selected
+next scope. If a stage is authorized, preserve public behavior and both execution
+modes, update every affected reference, distinguish baseline defects from new
+regressions, and report checks and remaining risks before requesting the next
+stage. Do not treat older commit/push approvals in this file as new authorization.
+
 ## Content and public server delivery checkpoint - 2026-10-22
 
 The owner authorized commits and push of the content review and connected public
