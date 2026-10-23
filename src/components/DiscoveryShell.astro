@@ -9,7 +9,7 @@ import '../styles/contacts.css';
 import type { Locale } from '../i18n/locale';
 import { categories as fixtureCategories } from '../config/categories';
 import type { PublishedCategory } from '../domain/categories';
-import { categoryIconPath } from '../ui/place-presentation';
+import { categoryIconPath } from '../ui/category-icons';
 interface Props { initialPlaceId?: string; locale?: Locale; places?: readonly Place[]; categories?: readonly PublishedCategory[]; connected?: boolean }
 const { initialPlaceId, locale = 'es', places = fixturePlaces, categories = fixtureCategories, connected = false } = Astro.props;
 const text = (key: MessageKey) => message(locale, key, { maximum: MAX_RADIUS_KM });

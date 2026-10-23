@@ -1,5 +1,45 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 5, 2026-10-23
+
+Owner request: continue after stage 4. Selected benefit: icon-only consumers no
+longer import visitor-data summaries/fixtures and their translations. Plan:
+snapshot stage-4 static output, extract shared icons, update direct callers,
+verify preserved SVG/function text, types/tests/builds, compare output and smoke
+test the generated browser bundle.
+
+`src/ui/category-icons.ts` owns `iconPaths`, `categoryIconPath` and `categoryIcon`;
+it imports only category configuration. Icon/path consumers use it directly,
+including the discovery shell and map adapter. `src/ui/place-presentation.ts`
+keeps visitor summaries and row rendering, importing the icon renderer. No
+compatibility re-export, new abstraction, dependency, UI content or styling was
+introduced. Rollback is limited to restoring the extracted definitions/imports.
+
+| Executed verification | Result |
+| --- | --- |
+| `npm.cmd run check` / `npm.cmd test` | Passed; 81 tests, zero failures/skips |
+| `npm.cmd run build:server` | Passed; existing dynamic-route warning retained |
+| `npm.cmd run test:release` / `npm.cmd run test:public-content` | Two release tests including static rebuilds and one isolated content test passed |
+| Static output comparison | 18 non-JS files match stage 4 after normalizing generated JS references only; JS bytes/name changed |
+| Extracted SVG/function text comparison | Matches the original source exactly |
+| Direct Node import and path lookup assertions | Imports without a DOM; configured paths retained; undefined/empty/unknown/prototype/HTML-like names use the pin fallback |
+| `python tests/container-browser.py --origin http://127.0.0.1:4339` against Astro preview | Ten no-JavaScript routes, discovery/selection/modal and catalog recovery passed; zero external requests/page errors |
+| `git diff --check` | Passed |
+
+Local evidence is in `.cache/modularity-baseline/stage-5-20261023/`: npm command
+logs/timestamps/exit codes in `checks.json`, static snapshot and comparison, and
+the helper. Browser/lookup/text checks ran directly outside that helper. Content
+fixture: `.cache/public-place-review/content-fixture-lLB3aj`. No permanent tests
+were added for the mechanical extraction. The temporary preview was stopped.
+
+The browser script ran against preview, so its production-CSP wording is not
+header/CSP evidence. Full static byte equality is not claimed; normalized HTML
+and other non-JS resources match. The stage-4 database report remains evidence
+for its archived build; database/HTTP integration was not rerun for stage 5.
+B0-01/B0-02 remain unresolved. No new development-browser, real-device,
+performance, deployment, commit/push, schema, configured-value or instruction
+change is included. Prior stage changes are preserved.
+
 ## Modular organization stage 4, 2026-10-23
 
 Owner request: continue after stage 3. Objective: make the polygon algorithm

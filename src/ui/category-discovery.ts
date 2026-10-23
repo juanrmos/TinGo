@@ -3,7 +3,8 @@ import { categoryPlaces, placeName, visibleCategories } from '../domain/categori
 import type { Place } from '../domain/places';
 import type { Locale } from '../i18n/locale';
 import type { Translator } from '../i18n/messages';
-import { categoryIcon, renderPlaceButton } from './place-presentation';
+import { renderPlaceButton } from './place-presentation';
+import { categoryIcon } from './category-icons';
 
 interface CategoryDiscoveryOptions {
   readonly root: HTMLElement;

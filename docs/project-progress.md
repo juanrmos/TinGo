@@ -1,5 +1,21 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 5 completed - 2026-10-23
+
+The owner requested continuation. Shared category icon definitions, allowlisted
+lookup and DOM rendering now live in `src/ui/category-icons.ts`; icon consumers
+import it directly instead of depending on visitor-data presentation. Place
+summaries/row rendering remain in their existing module. SVG/function bodies,
+configured icons and fallback behavior are unchanged.
+
+TypeScript, 81 unit tests, connected build, two static release checks, isolated
+public-content build and static-preview browser smoke passed. The 18 non-JS
+static files match stage 4 after normalizing generated script references;
+JS bytes/name changed. See [stage-5 verification](quality-and-risks.md#modular-organization-stage-5-2026-10-23).
+The combined changes remain local on `develop`, without commit/push. B0-01/B0-02
+remain unresolved. Stage-4 integration evidence is retained for its archived
+build; no stage-5 database/HTTP integration run is claimed.
+
 ## Modular organization: stage 4 completed - 2026-10-23
 
 After the owner's continuation request, the province instance moved to

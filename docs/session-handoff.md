@@ -1,5 +1,30 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 5 - 2026-10-23
+
+The owner's continuation request produced a focused presentation split:
+`src/ui/category-icons.ts` now owns the unchanged SVG paths, allowlisted path
+lookup and icon DOM rendering. The discovery shell, map entry/adapter and category
+UI import it directly. Place summaries/row rendering stay in
+`src/ui/place-presentation.ts`, using the icon module. Icon-only imports no longer
+pull in visitor fixture summaries, prices or translation code. DOM access remains
+inside the renderer; server-side path lookup imports safely without a DOM.
+
+Passed: TypeScript, 81 unit tests, connected build, two release tests and isolated
+public-content build. Static-preview browser smoke passed ten no-JavaScript
+pages, discovery/selection/modal and catalog recovery with zero external requests
+or page errors. All 18 non-JS output files match stage 4 after normalizing only
+generated JS references in HTML; JS bytes/name changed. The extraction text and
+safe fallback lookup were separately checked. Preview port 4339 was stopped.
+See [stage-5 evidence](quality-and-risks.md#modular-organization-stage-5-2026-10-23).
+
+Changes remain local on `develop`, base `f1f329b`, preserving prior stages.
+No commit/push, deployment, new dependency, content, schema, configuration value
+or instruction change occurred. B0-01/B0-02 remain unresolved. The stage-4
+database/HTTP report applies to its own archived build; that suite was not rerun
+for stage 5. No production CSP, development-browser, device or performance
+acceptance is implied. This completes the selected presentation increment.
+
 ## Implementation checkpoint: modular organization stage 4 - 2026-10-23
 
 The owner requested continuation. Stage 4 separates the pure polygon algorithm
