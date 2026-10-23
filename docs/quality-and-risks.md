@@ -1,5 +1,56 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 3, 2026-10-23
+
+Owner request: continue implementation after stage 2. Selected objective: remove
+the configuration dependency from catalog validation and keep published-category
+types/validation in the domain. Plan: preserve prior work, snapshot stage-2 static
+output, move the category parser/type, require explicit catalog category definitions,
+update callers, add independent-scope/validation tests, verify release and both
+execution modes, then review changes and record remaining limits.
+
+`parseCatalog(value, categories)` now accepts a required readonly collection of
+category IDs (`Pick<Category, 'id'>[]`) rather than reading global configuration.
+All production/direct test callers pass their existing definitions. There is no
+default argument or compatibility wrapper hiding that dependency. The unchanged
+`parsePublishedCategories` implementation and `PublishedCategory` type now live
+in `src/domain/categories.ts`. Configuration keeps its original values, minimum,
+active collection and setter. No new repository/service/interface was introduced.
+HTTP category installation still occurs before place validation; changing its
+failure/atomicity behavior is outside this refactor. Rollback requires restoring
+the previous imports/signature/callers, without data/schema operations.
+
+| Acceptance/risk | Executed verification | Observed result |
+| --- | --- | --- |
+| Every caller supplies definitions and type imports resolve | `npm.cmd run check` | Passed |
+| Validation is scoped to the supplied catalog | New independent-definition test within `npm.cmd test` | Accepts only supplied IDs, interleaved scopes remain independent, empty definitions reject categorized records but permit uncategorized records |
+| Category boundary preserves validation and public fields | Two new parser tests within `npm.cmd test` | Immutable allowlisted output, unchanged input, duplicate/invalid ID, translation and icon rejection |
+| Existing static/connected, contact, location and catalog behavior | `npm.cmd test` | 81 passed, zero failures/skips |
+| Public routes, canonical origin and approved media remain correct | `npm.cmd run test:release` | Two passed, including two static builds |
+| Text escaping, fallback and private/draft exclusion | `npm.cmd run test:public-content` | One isolated build test passed |
+| Connected compilation remains available | `npm.cmd run build:server` | Passed; existing dynamic-route warning retained |
+| Existing public markup/data/assets remain equivalent | Compare stage-2 snapshot with static release output | 18 non-JS files match after normalizing HTML canonical/alternate links and generated JS references |
+| Browser catalog/selection/modal/recovery still work | `python tests/container-browser.py --origin http://127.0.0.1:4339` against Astro preview | Passed ten no-JavaScript routes and interactive smoke; zero external requests/page errors |
+| Whitespace/increment review | `git diff --check` | Passed |
+
+The ignored `.cache/modularity-baseline/stage-3-20261023/` directory retains
+`static-before/`, `static-comparison.json`, the build/release/content logs,
+`checks.json` with their exit codes/timestamps, and the local helper. TypeScript,
+unit tests and browser smoke were run directly; those command logs are not in
+the helper's record. Isolated content fixture:
+`.cache/public-place-review/content-fixture-ITn7kM`.
+
+JavaScript bytes and generated script names changed with the explicit argument
+and module relocation. The comparison excludes JS bytes, removes canonical/
+alternate link tags (stage 2 had no site origin; release tests use
+`https://tingo.example`), and normalizes generated JS references in HTML. It is
+not a complete byte-equality claim. Browser smoke used Astro preview, not Nginx;
+the script's production-CSP wording does not establish header/CSP verification.
+The temporary preview server was stopped. No PostgreSQL/HTTP integration,
+development-browser, real-device or performance result is claimed. B0-01/B0-02
+remain unresolved. No dependency, schema, configured value, content, permanent
+instruction, commit, push or deployment change was performed.
+
 ## Modular organization stage 2, 2026-10-23
 
 The owner requested continuing after stage 1. Selected scope: relocate browser

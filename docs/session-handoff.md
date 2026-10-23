@@ -1,5 +1,32 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 3 - 2026-10-23
+
+After the owner's request to continue, the next selected increment separates
+catalog/category validation from configuration. `parseCatalog(value, categories)`
+now requires explicit category definitions and no longer imports configuration.
+Static composition, the HTTP loader and every direct test caller supply them.
+`PublishedCategory` and its unchanged parser moved to `src/domain/categories.ts`.
+Defaults, threshold and active-category state/setter remain in configuration;
+the HTTP loader retains its existing category update order and error behavior.
+
+Passed: TypeScript, 81 unit tests (three new category tests), two release tests
+including static rebuilds, one isolated public-content build test and the
+connected build. A static-preview browser smoke passed ten no-JavaScript pages,
+discovery/selection/modal and catalog failure/retry with zero external requests
+or page errors. This ran against Astro preview, not production Nginx/CSP.
+All 18 non-JS static files match stage 2 after normalizing HTML canonical/
+alternate links (release tests use an explicit origin) and generated JS names.
+JS bytes changed as expected; complete byte equality is not claimed for stage 3.
+See [verification](quality-and-risks.md#modular-organization-stage-3-2026-10-23).
+
+Prior changes remain preserved on `develop` at base `f1f329b`, without commit,
+push or deployment. No schema, dependency, configuration values, content, skills
+or instruction changes were made. B0-01/B0-02 remain unresolved; no development
+browser or PostgreSQL/HTTP integration rerun is claimed. Temporary preview port
+4339 was stopped. The selected increment is complete; further changes should
+continue to demonstrate a concrete modularity benefit and preserve both modes.
+
 ## Implementation checkpoint: modular organization stage 2 - 2026-10-23
 
 The owner requested continuing implementation after stage 1. The selected next

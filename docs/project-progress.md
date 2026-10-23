@@ -1,5 +1,21 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 3 completed - 2026-10-23
+
+The owner requested continued implementation. Catalog validation now takes category
+definitions explicitly; its domain module no longer reads configuration. The
+published category type/parser live with category rules, while configured values
+and active-category state remain in configuration. Static and HTTP callers pass
+their existing category definitions, preserving public behavior and update order.
+
+TypeScript, 81 unit tests, two release tests, one isolated content build and the
+connected build passed. Static-preview browser checks passed ten no-JavaScript
+pages, discovery/modal and catalog recovery without external requests/page errors.
+The 18 non-JS static files match stage 2 after normalizing release-origin links
+and generated script references; JS bytes are not claimed identical.
+See [verification and limits](quality-and-risks.md#modular-organization-stage-3-2026-10-23).
+All work remains local on `develop`, without commit/push. B0-01/B0-02 remain open.
+
 ## Modular organization: stage 2 completed - 2026-10-23
 
 After the owner's request to continue implementation, the next selected increment

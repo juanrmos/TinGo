@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCatalog } from '../src/domain/catalog.ts';
+import { categories } from '../src/config/categories.ts';
 import { localizedText } from '../src/domain/localized-text.ts';
 import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { readFile } from 'node:fs/promises';
@@ -34,27 +35,27 @@ test('public text uses its requested language, with an identified Spanish fallba
 test('catalog retains optional public descriptions and strips private evidence even inside source objects', () => {
   const [place] = parseCatalog([{ ...record, description: '<script>Test-only text</script>', descriptionEn: 'English',
     visitNotes: 'Access reference', visitNotesEn: 'Access reference EN', sourceCheckedOn: '2026-10-19',
-    privateEvidence: 'PRIVATE', sources: [{ title: 'Test source', url: 'https://example.test/source', privateEvidence: 'PRIVATE' }] }]);
+    privateEvidence: 'PRIVATE', sources: [{ title: 'Test source', url: 'https://example.test/source', privateEvidence: 'PRIVATE' }] }], categories);
   assert.equal(place.description, '<script>Test-only text</script>');
   assert.equal(place.visitNotesEn, 'Access reference EN');
   assert.equal(place.sourceCheckedOn, '2026-10-19');
   assert.equal(JSON.stringify(place).includes('PRIVATE'), false);
   assert.ok(Object.isFrozen(place.sources));
   assert.ok(Object.isFrozen(place.sources[0]));
-  assert.equal(parseCatalog([record])[0].description, undefined);
+  assert.equal(parseCatalog([record], categories)[0].description, undefined);
 });
 
 test('malformed public text, unsafe sources and impossible review dates fail validation', () => {
   for (const field of ['description', 'descriptionEn', 'visitNotes', 'visitNotesEn']) {
-    for (const value of ['', '  ', null, 123, {}]) assert.throws(() => parseCatalog([{ ...record, [field]: value }]), TypeError);
+    for (const value of ['', '  ', null, 123, {}]) assert.throws(() => parseCatalog([{ ...record, [field]: value }], categories), TypeError);
   }
   for (const sources of [null, {}, [], [null], [{ title: '', url: 'https://example.test' }],
     [{ title: 'Bad', url: 'javascript:alert(1)' }], [{ title: 'Bad', url: 'data:text/html,test' }],
     [{ title: 'Bad', url: 'https://user:secret@example.test' }], [{ title: 'Bad', url: '/relative' }]]) {
-    assert.throws(() => parseCatalog([{ ...record, sources }]), TypeError);
+    assert.throws(() => parseCatalog([{ ...record, sources }], categories), TypeError);
   }
   for (const sourceCheckedOn of [null, 2026, '', '2026-02-30', '2026-13-01', '19/10/2026']) {
-    assert.throws(() => parseCatalog([{ ...record, sourceCheckedOn }]), TypeError);
+    assert.throws(() => parseCatalog([{ ...record, sourceCheckedOn }], categories), TypeError);
   }
 });
 

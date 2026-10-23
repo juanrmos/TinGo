@@ -1,6 +1,7 @@
 import { parseCatalog } from '../../domain/catalog.ts';
 import { provinceRegion } from '../../domain/region.ts';
-import { parsePublishedCategories,usePublishedCategories } from '../../config/categories.ts';
+import { parsePublishedCategories } from '../../domain/categories.ts';
+import { categories,usePublishedCategories } from '../../config/categories.ts';
 
 export class CatalogError extends Error {
   readonly kind: 'network' | 'catalog';
@@ -15,7 +16,7 @@ export async function loadCatalog(signal: AbortSignal, fetcher: typeof fetch = f
   try {
     const value=await response.json();
     if (connected) usePublishedCategories(parsePublishedCategories(value.categories));
-    return Object.freeze(parseCatalog(connected ? value.places : value).filter((place) => place.status !== 'draft' && provinceRegion.contains(place)));
+    return Object.freeze(parseCatalog(connected ? value.places : value, categories).filter((place) => place.status !== 'draft' && provinceRegion.contains(place)));
   }
   catch { throw new CatalogError('catalog'); }
 }

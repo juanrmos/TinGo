@@ -1,12 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { categoryPlaces, visibleCategories, placeName } from '../src/domain/categories.ts';
+import { categoryPlaces, visibleCategories, placeName, parsePublishedCategories } from '../src/domain/categories.ts';
 import { parseCatalog } from '../src/domain/catalog.ts';
 import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { categories, MINIMUM_CATEGORY_PLACES } from '../src/config/categories.ts';
 
 const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
+
+test('catalog category validation uses the supplied definitions independently of configured categories', () => {
+  const first = Object.freeze([{ id: 'test-only-first' }]);
+  const second = Object.freeze([{ id: 'test-only-second' }]);
+  const record = { ...places[0], categoryId: first[0].id };
+  assert.equal(parseCatalog([record], first)[0].categoryId, first[0].id);
+  assert.throws(() => parseCatalog([record], second), TypeError);
+  assert.equal(parseCatalog([{ ...record, categoryId: second[0].id }], second)[0].categoryId, second[0].id);
+  assert.equal(parseCatalog([record], first)[0].categoryId, first[0].id);
+  assert.throws(() => parseCatalog([places[0]], first), TypeError);
+  assert.throws(() => parseCatalog([record], []), TypeError);
+  assert.equal(parseCatalog([{ ...record, categoryId: undefined }], []).length, 1);
+  assert.equal(categories.some((category) => category.id === first[0].id), false);
+});
+
+test('published category parsing returns immutable public fields without changing the input', () => {
+  const input = [{ id: 'test-only', es: 'Synthetic ES', en: 'Synthetic EN', icon: 'pin', privateEvidence: 'PRIVATE' }];
+  const parsed = parsePublishedCategories(input);
+  assert.deepEqual(parsed, [{ id: 'test-only', es: 'Synthetic ES', en: 'Synthetic EN', icon: 'pin' }]);
+  assert.ok(Object.isFrozen(parsed) && Object.isFrozen(parsed[0]));
+  assert.equal(input[0].privateEvidence, 'PRIVATE');
+  assert.deepEqual(parsePublishedCategories([]), []);
+});
+
+test('published category parsing rejects duplicates and invalid identities, translations and icons', () => {
+  const category = { id: 'test-only', es: 'Synthetic ES', en: 'Synthetic EN', icon: 'pin' };
+  for (const value of [null, {}, [null], [category, category]]) {
+    assert.throws(() => parsePublishedCategories(value), TypeError);
+  }
+  for (const patch of [{ id: '' }, { id: 'Bad ID' }, { es: ' ' }, { en: null },
+    { icon: '<svg/>' }, { icon: '' }]) {
+    assert.throws(() => parsePublishedCategories([{ ...category, ...patch }]), TypeError);
+  }
+});
 
 test('confirmed category and translations cover all three unchanged marker IDs', () => {
   assert.equal(MINIMUM_CATEGORY_PLACES, 1);
@@ -44,6 +78,6 @@ test('drafts never count or reach the client catalog; malformed metadata fails v
   const loaded = await loadCatalog(new AbortController().signal, async () => new Response(JSON.stringify(records)));
   assert.deepEqual(loaded, places.slice(0, 2));
   for (const patch of [{ nameEn: '' }, { categoryId: 'unknown' }, { status: 'unknown' }]) {
-    assert.throws(() => parseCatalog([{ ...places[0], ...patch }]), TypeError);
+    assert.throws(() => parseCatalog([{ ...places[0], ...patch }], categories), TypeError);
   }
 });
