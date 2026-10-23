@@ -55,9 +55,9 @@ const scratch = async (label) => {
 try {
   const manifest = await verifyArtifacts();
   assert.equal((await main.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public'")).rows[0].n, 0);
-  assert.equal((await applyMigrations(main)).length, 8);
+  assert.equal((await applyMigrations(main)).length, 9);
   assert.deepEqual((await history(main)).map(({ name }) => name), manifest.migrations.map(({ file }) => file.slice(0, -4)));
-  passed.push('M01 clean install records all eight ordered migration versions');
+  passed.push('M01 clean install records all nine ordered migration versions');
   const before = await signature(main);
   assert.deepEqual(await applyMigrations(main), []);
   assert.equal((await main.query('SELECT count(*)::int AS n FROM roles')).rows[0].n, 3);
@@ -74,7 +74,7 @@ try {
   await stage.query("INSERT INTO place_revisions(id,place_id,change_request_id,base_head_version,action) VALUES($1,$2,$3,0,'upsert')", [legacyRevision,sentinel,legacyRequest]);
   await stage.query("INSERT INTO place_revision_payloads(id,place_id,category_id,kind,latitude,longitude) VALUES($1,$2,$3,'lodging',-9.295,-75.995)", [legacyRevision,sentinel,legacyCategory]);
   await stage.query("INSERT INTO price_items(id,place_revision_id,kind) VALUES($1,$2,'room')", [legacyItem,legacyRevision]);
-  assert.equal((await applyMigrations(stage)).length, 7);
+  assert.equal((await applyMigrations(stage)).length, 8);
   assert.deepEqual(await signature(stage), before);
   assert.equal((await stage.query('SELECT count(*)::int AS n FROM places WHERE id=$1', [sentinel])).rows[0].n, 1);
   assert.equal((await stage.query("SELECT place_id FROM tingo_review.logical_ids WHERE kind='price_items' AND id=$1", [legacyItem])).rows[0].place_id,sentinel);
@@ -91,11 +91,11 @@ try {
   await writeFile(resolve(injected, '1792627200009_failure.sql'), '-- Up Migration\nSELECT missing_column FROM migration_failure_probe;\n');
   await assert.rejects(runner(runnerOptions(main, injected)), sqlState('42703'));
   assert.equal((await main.query("SELECT to_regclass('public.migration_failure_probe') AS name")).rows[0].name, null);
-  assert.equal((await history(main)).length, 8);
+  assert.equal((await history(main)).length, 9);
   passed.push('M05 a later failure rolls back both pending migrations and their history entries');
 
   await assert.rejects(runner({ ...runnerOptions(main), direction: 'down', count: 1 }), sqlState('0A000'));
-  assert.equal((await history(main)).length, 8);
+  assert.equal((await history(main)).length, 9);
   assert.deepEqual(await signature(main), before);
   passed.push('M06 destructive down is refused without schema or history loss');
 

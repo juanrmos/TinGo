@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createLocationController, LOCATION_FRESH_MS, CAMERA_DEADBAND_METERS } from '../src/location/location-controller.ts';
 import { createBrowserLocation, LOCATION_OPTIONS } from '../src/location/browser-location.ts';
-import { provinceRegion } from '../src/domain/region.ts';
+import { provinceRegion } from '../src/data/province-region.ts';
 
 const inside = { latitude: -9.3289, longitude: -76.0274 };
 const outside = { latitude: -12.05, longitude: -77.03 };

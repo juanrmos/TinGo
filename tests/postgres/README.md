@@ -1,5 +1,18 @@
 # Isolated PostgreSQL draft validation
 
+## Latest HTTP identity coverage — 2026-10-23
+
+The suite now applies nine migrations and adds 12 actual built-server HTTP
+identity/throttle cases after the seven default-disabled public cases. Two
+runtime connections verify concurrent admission and private-schema access denial;
+HTTP checks cover cookies, CSRF, password rotation, passive session, reauth/logout,
+forwarded-header rejection and revoked-grant fail-closed behavior. Both spawned
+servers are stopped. There are 48 public tables plus two private `tingo_http`
+tables; the eight migration lifecycle cases remain eight, independent of versions.
+Cookie checks use a manual Node jar, not browser-native cookie enforcement.
+See [runbook and evidence](../../docs/data-platform/http-identity.md). Older scope
+limits below describe their named historical suites, not this added coverage.
+
 This suite applies `docs/data-platform/schema.proposed.sql` to a **new disposable
 database**, then executes 96 synthetic SQL cases and two storage races using
 independent connections. It is not a project migration,
@@ -27,7 +40,7 @@ Missing image/engine or any failed assertion exits nonzero rather than skipping.
 
 For the canonical versioned migration path, add
 `--migration-node-image tingo-build-review:security-remediation` (or an existing
-local Node 24 image). This uses the pinned Node tool package and eight versioned
+local Node 24 image). This uses the pinned Node tool package and nine versioned
 SQL files instead of applying the snapshot directly, then runs the same 96 SQL
 cases/two races. Eight additional lifecycle cases verify clean/staged install,
 snapshot equivalence, repeat safety, batch rollback, refused destructive Down,
@@ -36,6 +49,19 @@ The Node sidecar shares only the networkless PostgreSQL namespace; source files
 and installed dependencies are streamed into tmpfs, with no host bind or external
 network. Both containers and their own test databases are removed. Migration
 evidence goes to `.cache/postgres-migrations/`; the storage-only report is preserved.
+The archive includes `src/data/province-region.ts` alongside the pure
+`src/domain/region.ts` and unchanged boundary JSON. Content-case input hashes
+include all three so geographic equivalence evidence follows this separation.
+The archive also includes `src/infrastructure/media/`; the public-input hash
+record names `approved-images.ts` at that location rather than its former
+`src/server/media.ts` path.
+The archive and public-input hashes also include `src/config/server.ts`, which
+contains the pure configuration validator used by runtime composition.
+The PostgreSQL directory archive includes the shared `database.ts` query type;
+the identity-input hash record tracks that file alongside its adapter consumers.
+The public-input hash record also tracks `runtime-database.ts`, which owns pool
+construction and the runtime identity gate; it is included by the same directory
+archive entry.
 
 The versioned path now also requires installed root application dependencies and
 a fresh `npm.cmd run build:server`. Its archive streams the built connected output

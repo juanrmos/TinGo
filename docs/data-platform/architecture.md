@@ -1,19 +1,23 @@
 # Connected application architecture
 
-Implementation continuation, 2026-10-22: the first identity service now exists in
-`src/application/identity`, with pure password policy in `src/domain/identity.ts`
-and PostgreSQL/security adapters in `src/infrastructure`. Four versioned migrations
-include narrowly granted session/password entry points and offline administrator
-bootstrap. See [identity plan](identity-implementation-plan.md) and
-[executed evidence](validation.md). The service is tested with synthetic data;
-HTTP routes, runtime pool/adapter, account administration, UI and deployment are
-still pending. Folder descriptions below remain the target for other capabilities.
+Implementation checkpoint, 2026-10-23: nine versioned migrations support the
+identity/account, reviewed ownership and grouped content services. An opt-in
+connected public Node runtime serves approved catalog/detail JSON, localized HTML
+and authorized image derivatives through PostgreSQL adapters. Default static
+output and its existing Nginx deployment remain available. Opt-in
+[HTTP identity](http-identity.md) composes identity/security/throttle adapters only
+when enabled, using private PostgreSQL reservations shared across instances.
+Management HTTP, role UI, trusted ingress, media registration/processing and production Node
+deployment remain pending. See [executed evidence](validation.md), the
+[runtime runbook](connected-server.md) and the
+[modular organization review](../modular-organization-review.md). Folder
+descriptions for unimplemented capabilities below remain architectural references.
 
 Status: runtime/driver/migration selection recorded in
 [ADR-013](../adr/ADR-013-connected-platform-stack.md), 2026-10-22. Select Node 24,
 Astro's compatible Node adapter, PostgreSQL 18, pg and node-pg-migrate. Versioned
-migration tooling is implemented and tested; runtime integration/deployment remain
-future work. This expands ADR-006 (access),
+migration tooling and the connected public runtime are implemented and tested in
+isolated environments; production Node deployment remains future work. This expands ADR-006 (access),
 ADR-007 (persistence), ADR-008 (content) and ADR-011 (page delivery); it does not
 silently mark the existing ADR candidates accepted or replace ADR-012's frontend.
 
@@ -41,15 +45,55 @@ database, distinct capabilities. Logical separation does not require microservic
 | `src/application/ownership/` | Business associations and owner's published-page lookup | Identity policy, ownership persistence and public catalog queries |
 | `src/application/media/` | Media metadata, usage approval and public asset eligibility | Metadata persistence and media storage interface |
 | `src/infrastructure/postgres/` | Parameterized SQL, bounded connection pool, transaction implementation | Database driver; implements use-case persistence interfaces |
+| `src/infrastructure/http/` | Browser catalog fetching, cancellation and transport errors | Fetch API, public catalog validation, category configuration and province rules; no Node or database dependencies |
+| `src/infrastructure/media/` | Read approved local image derivatives with path, size and format checks | Node filesystem/path APIs; no Astro or HTTP request/response code |
 | `src/infrastructure/security/` | Password hashing and opaque session tokens | Selected maintained crypto/auth library; no custom cryptographic algorithm |
 | `src/pages/api/v1/` and middleware | HTTP parsing, session extraction, CSRF/origin check, DTOs and errors | Application use cases; no direct SQL or domain bypass |
 | `src/components/`, `src/map/`, `src/ui/`, `src/location/` | Existing rendering and browser interactions; new entry and role screens | HTTP contracts and public types; no database credentials or private entities |
 | Public place Astro route | HTML from the same published projection as API | Catalog application query, existing article components |
 
-The current `places.ts` imports a fixture: split pure place types from repository
-selection as an incremental refactor. `parseCatalog` also imports configured
-categories: inject runtime category definitions rather than keep a static list
-that would reject operator-created categories. Preserve marker icon selection
+Stage 1 of the modular organization separates the pure `Place` type in
+`src/domain/places.ts` from static fixture loading, validation and publication/
+province filtering in `src/data/static-catalog.ts`. Static rendering consumers
+import the latter; type consumers retain the domain import. Stage 2 moves browser
+catalog fetching into `src/infrastructure/http/load-catalog.ts`, retaining the
+same transport and validation behavior while separating it from local data.
+Stage 3 makes `parseCatalog(value, categories)` independent of category
+configuration: static composition and the HTTP loader supply the definitions
+explicitly. `PublishedCategory` and `parsePublishedCategories` belong to
+`src/domain/categories.ts`; configured defaults, the minimum threshold and the
+existing active-category state remain in `src/config/categories.ts`. Moving
+validation does not remove that application state or change when it is updated.
+Stage 4 leaves the polygon algorithm and geographic types in
+`src/domain/region.ts` and composes the approved Leoncio Prado geometry in
+`src/data/province-region.ts`. Application/browser consumers of that fixed
+province import the data module; consumers of `createRegion` import the domain.
+Stage 5 separates shared category icon paths/lookup/rendering into
+`src/ui/category-icons.ts`, depending only on category configuration. The shell
+and map icon consumers import it directly. `src/ui/place-presentation.ts` retains
+visitor summaries and row rendering, and imports the icon module. This removes
+the icon-only dependency on visitor fixtures without adding a barrel or wrapper.
+Stage 6 places screen-level orchestration in `src/ui/discovery.ts`, alongside
+the UI controllers it coordinates. The Astro shell imports that entry directly;
+map adapters, tile policy and bounded pinch remain in `src/map/`. This is a
+location/import change only; initialization, recovery and teardown are unchanged.
+Stage 7 places filesystem derivative reading in
+`src/infrastructure/media/approved-images.ts`. The media route retains eligibility
+lookup and HTTP response/ETag handling, then calls the unchanged file adapter.
+Stage 8 places pure environment-map validation in `src/config/server.ts`.
+`src/server/runtime.ts` imports that validator before constructing its pool/store;
+configuration validation itself imports no driver and reads no process state.
+Stage 9 places the existing structural query boundary in
+`src/infrastructure/postgres/database.ts` as `PostgresDatabase`. All five adapters
+import that type directly instead of using an identity-owned type. This changes
+type ownership only; the query signature, SQL and adapter implementations remain
+unchanged. It is not a generic repository or a replacement for application ports.
+Stage 10 places pool construction, connection limits, runtime database identity
+checks and pool shutdown in `src/infrastructure/postgres/runtime-database.ts`.
+`src/server/runtime.ts` composes validated configuration, that database adapter
+and the public store. Pool/query/identity behavior and lazy singleton ownership
+remain unchanged; only infrastructure imports the pg driver.
+Preserve marker icon selection
 with an allowlisted icon registry and fallback; do not accept executable SVG/HTML.
 UI translation dictionaries remain source-controlled; editable place/category
 translations move to the database. Avoid a universal generic repository or a

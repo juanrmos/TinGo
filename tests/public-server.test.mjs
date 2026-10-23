@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { resolve,sep } from 'node:path';
-import { serverConfig } from '../src/server/runtime.ts';
+import { serverConfig } from '../src/config/server.ts';
 import { jsonResponse,failure } from '../src/server/http.ts';
-import { readApprovedImage } from '../src/server/media.ts';
+import { readApprovedImage } from '../src/infrastructure/media/approved-images.ts';
 import { parsePublicCatalog,publicText } from '../src/application/catalog/public-catalog.ts';
-import { loadCatalog } from '../src/data/load-catalog.ts';
+import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { categories,usePublishedCategories } from '../src/config/categories.ts';
 import { ALL } from '../src/server/routes/api.ts';
 import { directionsUrl } from '../src/domain/directions.ts';
@@ -52,7 +52,10 @@ test('connected discovery accepts approved dynamic categories without leaking un
     assert.equal(places[0].categoryId,'dynamic-category');assert.equal('private' in places[0],false);
   } finally { usePublishedCategories(previous); }
 });
-test('public router exposes no login or management operations and rejects unsupported queries',async()=>{
+test('public-only router exposes no login or management operations and rejects unsupported queries',async(t)=>{
+  const enabled=process.env.TINGO_AUTH_ENABLED;
+  process.env.TINGO_AUTH_ENABLED='0';
+  t.after(()=>{ if(enabled===undefined)delete process.env.TINGO_AUTH_ENABLED;else process.env.TINGO_AUTH_ENABLED=enabled; });
   const route=(path,method='GET')=>ALL({ request:new Request(`https://tingo.example/api/v1/${path}`,{ method }),params:{ path } });
   assert.equal((await route('auth/session')).status,404);
   assert.equal((await route('auth/login','POST')).status,405);

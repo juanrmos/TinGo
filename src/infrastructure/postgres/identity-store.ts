@@ -1,10 +1,5 @@
 import type { AccountRole, Credential, IdentityStore, Principal } from '../../application/identity/contracts.ts';
-
-// Structural driver boundary: pg is currently installed only in database tools.
-// Runtime pool construction belongs to the later Node/SSR integration slice.
-export interface IdentityDatabase {
-  query(sql: string, values: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
-}
+import type { PostgresDatabase } from './database.ts';
 
 const timestamp = (value: unknown): string => value instanceof Date ? value.toISOString() : String(value);
 const credential = (row?: Record<string, unknown>): Credential | null => row ? {
@@ -15,7 +10,7 @@ const principal = (row?: Record<string, unknown>): Principal | null => row ? {
   restricted: row.restricted === true, reauthenticatedAt: timestamp(row.reauthenticated_at), expiresAt: timestamp(row.expires_at),
 } : null;
 
-export function createPostgresIdentityStore(database: IdentityDatabase): IdentityStore {
+export function createPostgresIdentityStore(database: PostgresDatabase): IdentityStore {
   const first = async (sql: string, values: unknown[]) => (await database.query(sql, values)).rows[0];
   return {
     async loginCredential(email) {

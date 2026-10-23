@@ -70,7 +70,7 @@ shared link. The existing blurred-map modal and place content are unchanged.
 
 Primary files: `src/location/browser-location.ts`,
 `src/location/location-controller.ts`, `src/ui/location-discovery.ts`,
-`src/ui/radius-discovery.ts`, `src/map/discovery.ts`,
+`src/ui/radius-discovery.ts`, `src/ui/discovery.ts`,
 `src/map/map-adapter.ts`, `src/map/leaflet-adapter.ts`,
 `src/components/DiscoveryShell.astro`, `src/styles/discovery.css`, both i18n JSONs
 and the location/browser regression suites.

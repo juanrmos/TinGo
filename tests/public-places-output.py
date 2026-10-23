@@ -35,6 +35,7 @@ class Document(HTMLParser):
 root = Path(__file__).resolve().parents[1]
 build = root / args.directory
 places = json.loads((root / 'src/data/places.json').read_text(encoding='utf-8'))
+approved_images = set(json.loads((root / 'src/config/public-media.json').read_text(encoding='utf-8'))['approvedImages'])
 for lang in ('es', 'en'):
     generated = sorted(path.parent.name for path in (build / lang / 'places').glob('*/index.html'))
     assert generated == sorted(place['id'] for place in places)
@@ -59,7 +60,13 @@ for lang in ('es', 'en'):
         assert any(tag == 'dialog' and 'open' in attrs for tag, attrs in document.modal_tags)
         assert not any(tag == 'dd' or tag == 'script' for tag, attrs in document.modal_tags)
         images = [attrs for tag, attrs in document.modal_tags if tag == 'img']
-        assert len(images) == 1 and images[0].get('alt')
-        assert (build / images[0]['src'].lstrip('/')).is_file()
+        unavailable = any('data-photo-unavailable' in attrs for tag, attrs in document.modal_tags)
+        if images:
+            assert len(images) == 1 and images[0].get('alt', '').strip()
+            assert images[0]['src'] in approved_images, 'Unapproved photo in public output'
+            assert (build / images[0]['src'].lstrip('/')).is_file()
+            assert not unavailable
+        else:
+            assert unavailable, 'Missing photo must have the unavailable state'
 assert (build / '404.html').exists()
 print(f'Passed: all {len(places) * 2} generated locale pages contain raw names, correct canonical/alternate policy and no unintended noindex; public ID set matches catalog.')

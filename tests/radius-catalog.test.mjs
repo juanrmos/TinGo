@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { distanceKm, validRadius, withinRadius } from '../src/domain/radius.ts';
 import { parseCatalog } from '../src/domain/catalog.ts';
-import { CatalogError, loadCatalog } from '../src/data/load-catalog.ts';
+import { categories } from '../src/config/categories.ts';
+import { CatalogError, loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../src/config/discovery.ts';
-import { provinceRegion } from '../src/domain/region.ts';
+import { provinceRegion } from '../src/data/province-region.ts';
 
 const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
 
@@ -63,10 +64,10 @@ test('the province-derived ceiling covers every boundary vertex from all navigat
 });
 
 test('catalog validation retains marker precision and rejects invalid or duplicate records', () => {
-  assert.deepEqual(parseCatalog(places), places);
-  assert.deepEqual(parseCatalog([]), []);
+  assert.deepEqual(parseCatalog(places, categories), places);
+  assert.deepEqual(parseCatalog([], categories), []);
   for (const value of [null, {}, [null], [places[0], places[0]], [{ ...places[0], name: '' }], [{ ...places[0], latitude: 'invalid' }]]) {
-    assert.throws(() => parseCatalog(value), TypeError);
+    assert.throws(() => parseCatalog(value, categories), TypeError);
   }
 });
 

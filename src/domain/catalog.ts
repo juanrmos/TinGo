@@ -1,9 +1,9 @@
 import type { Place } from './places';
 import { validCoordinates } from './radius.ts';
-import { categories } from '../config/categories.ts';
+import type { Category } from './categories';
 import { parseContacts } from './contacts.ts';
 
-export function parseCatalog(value: unknown): readonly Place[] {
+export function parseCatalog(value: unknown, categories: readonly Pick<Category, 'id'>[]): readonly Place[] {
   if (!Array.isArray(value)) throw new TypeError('Catalog must be an array.');
   const ids = new Set<string>();
   return Object.freeze(value.map((record: unknown) => {

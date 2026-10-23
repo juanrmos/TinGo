@@ -20,6 +20,7 @@ is performed. [Plan](../docs/data-platform/migration-plan.md) and
 | `1792627200005_ownership_review.sql` | Private business preparation, versioned ownership drafts, frozen submission, atomic approval/rejection and decision retries; isolated `tingo_review` schema | PLATFORM-FR-011/012/013 |
 | `1792627200006_content_review.sql` | Typed place/category snapshots, grouped content/ownership activation, publication validation, private logical-ID registry and fixed-search-path redaction triggers | PLATFORM-FR-011–016 |
 | `1792627200007_public_projection.sql` | Shared STABLE public catalog/detail projection, private eligibility view and current approved-media locator | Public projection/withdrawal contract |
+| `1792627200008_http_identity.sql` | Private shared authentication reservations/cooldowns and two narrow runtime function grants | HTTP identity throttle policy |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated
@@ -188,11 +189,12 @@ Argon2 requires Node >=24.7 within the selected Node 24 line; checked locally on
 See [identity plan and trust boundaries](../docs/data-platform/identity-implementation-plan.md).
 The runtime database login is trusted server authority; password verification
 occurs in the application before credential-version-checked SQL operations.
-Do not expose credential functions or driver rows to browsers. No login HTTP
-route/cookie is implemented yet. Origin/CSRF, bounded login throttling, server
-adapter/pool/secret setup and administration HTTP/UI integration remain required before real
-use. The static Nginx deployment cannot run these use cases or offer first-login
-password change; do not provision real users through this local checkpoint.
+Do not expose credential functions or driver rows to browsers. The opt-in
+[HTTP identity backend](../docs/data-platform/http-identity.md) implements secure
+cookies, Origin/CSRF and shared bounded throttling for direct Node connections.
+Login/password-change UI, trusted ingress and administration HTTP/UI integration
+remain pending. The static Nginx deployment cannot execute these use cases;
+do not provision real users through this local checkpoint.
 
 ## Administrator account lifecycle
 
@@ -316,10 +318,11 @@ or runtime deployment is delivered by these server-only transactions.
 
 The [connected public runtime](../docs/data-platform/connected-server.md) now calls
 the eighth migration's two public read functions; public catalog/detail/HTML/media
-are tested together in isolation. This does not expose identity or management
-HTTP operations or authorize a real database migration/deployment.
+are tested together in isolation. The ninth migration supports separately enabled
+[HTTP identity](../docs/data-platform/http-identity.md). Management HTTP remains
+pending; these checks do not authorize a real database migration/deployment.
 
-All eight Down bodies raise `0A000` intentionally. There is no blanket
+All nine Down bodies raise `0A000` intentionally. There is no blanket
 DROP/CASCADE or a down command in the project CLI. Before real use, correct failed
 development fixtures by removing only the disposable database/container. After
 real use, recover with a reviewed forward migration or separately validated

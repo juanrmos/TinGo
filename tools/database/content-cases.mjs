@@ -9,7 +9,7 @@ import { createPostgresAccountStore } from '../../src/infrastructure/postgres/ac
 import { createIdentityService } from '../../src/application/identity/identity-service.ts';
 import { createPostgresIdentityStore } from '../../src/infrastructure/postgres/identity-store.ts';
 import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
-import { provinceRegion } from '../../src/domain/region.ts';
+import { provinceRegion } from '../../src/data/province-region.ts';
 
 const code=(expected)=>(error)=>error.code===expected;
 export async function runContentCases({ bootstrap,migrator,runtime,secondRuntime,adminToken,adminId,failAudit,clearAuditFailure }) {

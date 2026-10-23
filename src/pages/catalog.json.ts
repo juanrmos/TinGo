@@ -1,4 +1,4 @@
-import { places } from '../domain/places';
+import { places } from '../data/static-catalog';
 import { categoryPlaces } from '../domain/categories';
 import type { APIRoute } from 'astro';
 import { getRuntime } from '../server/runtime.ts';

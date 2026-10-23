@@ -10,7 +10,7 @@ export default defineConfig({
   ...(connected ? { adapter: node({ mode: 'standalone' }), outDir: './.cache/connected-dist/' } : {}),
   ...(connected ? { image: { service: { entrypoint: 'astro/assets/services/noop' } } } : {}),
   vite: {
-    define: { 'import.meta.env.TINGO_CONNECTED': JSON.stringify(connected) }, ssr: { noExternal: ['pg'] },
+    define: { 'import.meta.env.TINGO_CONNECTED': JSON.stringify(connected) }, ssr: { external: ['pg'] },
     ...(connected ? { resolve: { alias: [{ find: /^.*\/data\/place-visitor-info(?:\.ts)?$/, replacement: fileURLToPath(new URL('./src/server/empty-visitor-info.ts', import.meta.url)).replaceAll('\\','/') }] } } : {})
   },
   site: process.env.PUBLIC_SITE_URL || undefined,

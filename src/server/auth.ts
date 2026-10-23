@@ -1,0 +1,196 @@
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
+import { IdentityError, type AuthThrottle, type Principal } from '../application/identity/contracts.ts';
+import type { createIdentityService } from '../application/identity/identity-service.ts';
+import { publicHeaders } from './http.ts';
+
+const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
+const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
+const operations=new Set(['auth/csrf','auth/login','auth/session','auth/password','auth/reauthenticate','auth/logout']);
+type Identity = Pick<ReturnType<typeof createIdentityService>,'login'|'session'|'logout'|'reauthenticate'|'changeOwnPassword'>;
+interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; now?: ()=>number }
+
+class AuthHttpError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly retryAfter?: number;
+  constructor(status: number,code: string,retryAfter?: number) {
+    super(code);this.status=status;this.code=code;this.retryAfter=retryAfter;
+  }
+}
+
+function cookies(request: Request) {
+  const source=request.headers.get('Cookie')??'';
+  if (source.length>8192) throw new AuthHttpError(400,'invalid_input');
+  const found=new Map<string,string>();
+  for (const part of source.split(';')) {
+    const separator=part.indexOf('='),name=part.slice(0,separator).trim();
+    if (separator<0 || ![sessionName,csrfName].includes(name)) continue;
+    const value=part.slice(separator+1).trim();
+    if (found.has(name) || !value || value.length>200 || !/^[A-Za-z0-9_.-]+$/.test(value)) throw new AuthHttpError(400,'invalid_input');
+    found.set(name,value);
+  }
+  const session=found.get(sessionName);
+  if (session && !/^[A-Za-z0-9_-]{43}$/.test(session)) throw new AuthHttpError(400,'invalid_input');
+  return { session,csrf:found.get(csrfName) };
+}
+
+function response(status: number,value?: unknown) {
+  const headers=publicHeaders();
+  headers.set('Cache-Control','no-store');
+  headers.set('Pragma','no-cache');
+  if (value!==undefined) headers.set('Content-Type','application/json; charset=utf-8');
+  return new Response(value===undefined?null:JSON.stringify(value),{status,headers});
+}
+
+async function jsonBody(request: Request,fields: readonly string[]) {
+  if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')??'')) throw new AuthHttpError(415,'unsupported_media_type');
+  if (request.headers.has('Content-Encoding') && request.headers.get('Content-Encoding')!=='identity') throw new AuthHttpError(415,'unsupported_media_type');
+  const length=request.headers.get('Content-Length');
+  if (length!==null && (!/^\d+$/.test(length) || Number(length)>8192)) throw new AuthHttpError(413,'body_too_large');
+  if (!request.body) throw new AuthHttpError(400,'invalid_input');
+  const reader=request.body.getReader();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline=new Promise<never>((_,reject)=>{ timer=setTimeout(()=>reject(new AuthHttpError(408,'request_timeout')),5000); });
+  try {
+    let size=0;
+    const chunks: Uint8Array[]=[];
+    while (true) {
+      const chunk=await Promise.race([reader.read(),deadline]);
+      if (chunk.done) break;
+      size+=chunk.value.byteLength;
+      if (size>8192) throw new AuthHttpError(413,'body_too_large');
+      chunks.push(chunk.value);
+    }
+    let value: unknown;
+    try { value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks))); }
+    catch { throw new AuthHttpError(400,'invalid_input'); }
+    if (!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).length!==fields.length ||
+        Object.keys(value).some((field)=>!fields.includes(field)) ||
+        fields.some((field)=>typeof (value as Record<string,unknown>)[field]!=='string' ||
+          !(value as Record<string,string>)[field].length || (value as Record<string,string>)[field].length>(field==='email'?254:256))) {
+      throw new AuthHttpError(400,'invalid_input');
+    }
+    return value as Record<string,string>;
+  } finally {
+    clearTimeout(timer);
+    void reader.cancel().catch(()=>{});
+  }
+}
+
+const account=(principal: Principal)=>({ id:principal.accountId,role:principal.role,passwordChangeRequired:principal.restricted });
+const same=(left: string,right: string)=>{
+  if (left.length!==right.length) return false;
+  const a=Buffer.from(left),b=Buffer.from(right);
+  return a.length===b.length && timingSafeEqual(a,b);
+};
+
+export function createAuthHttp({origin,secret,identity,throttle,now=Date.now}: AuthDependencies) {
+  if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret)) throw new Error('Invalid authentication secret');
+  const key=Buffer.from(secret,'base64url');
+  const mac=(scope: string,value: string)=>createHmac('sha256',key).update(scope+'\0'+value).digest('base64url');
+  const binding=(session?: string)=>session?createHash('sha256').update(session).digest('hex'):'';
+  const sign=(payload: string,session?: string)=>mac('csrf',payload+'.'+binding(session));
+  function csrfToken(session?: string) {
+    const payload=Math.floor(now()/1000)+'.'+randomBytes(32).toString('base64url');
+    return payload+'.'+sign(payload,session);
+  }
+  function originCheck(request: Request,mutation: boolean) {
+    // The installed Astro Node adapter trusts X-Forwarded-For when constructing
+    // clientAddress. Until a trusted ingress policy exists, reject forwarded
+    // authentication requests instead of accepting an attacker-selected bucket.
+    if (['X-Forwarded-For','Forwarded','X-Real-IP'].some((name)=>request.headers.has(name))) throw new AuthHttpError(403,'untrusted_proxy');
+    const source=request.headers.get('Origin'),site=request.headers.get('Sec-Fetch-Site');
+    if ((mutation && source!==origin) || (source!==null && source!==origin) ||
+        (site!==null && !['same-origin','none'].includes(site))) throw new AuthHttpError(403,'csrf_failed');
+  }
+  function csrfCheck(request: Request,values: ReturnType<typeof cookies>) {
+    const token=request.headers.get('X-CSRF-Token')??'';
+    if (!values.csrf || !same(token,values.csrf) || !/^\d{1,12}\.[A-Za-z0-9_-]{43}\.[A-Za-z0-9_-]{43}$/.test(token)) throw new AuthHttpError(403,'csrf_failed');
+    const [issued,nonce,signature]=token.split('.'),age=now()/1000-Number(issued);
+    if (age<0 || age>=900 || !same(signature,sign(issued+'.'+nonce,values.session))) throw new AuthHttpError(403,'csrf_failed');
+  }
+  function sessionResponse(principal: Principal,token: string) {
+    const csrf=csrfToken(token),result=response(200,{account:account(principal),csrfToken:csrf});
+    result.headers.append('Set-Cookie',`${sessionName}=${token}; ${cookieOptions}`);
+    result.headers.append('Set-Cookie',`${csrfName}=${csrf}; ${cookieOptions}; Max-Age=900`);
+    return result;
+  }
+  let costly=0;
+  async function limited<T>(accountIdentity: string,peer: string,operation: ()=>Promise<T>) {
+    if (!isIP(peer)) throw new AuthHttpError(503,'temporarily_unavailable');
+    if (costly>=4) throw new AuthHttpError(429,'rate_limited',1);
+    costly++;
+    try {
+      const accountKey=createHmac('sha256',key).update('auth-account\0'+accountIdentity).digest('hex');
+      const ipKey=createHmac('sha256',key).update('auth-ip\0'+peer).digest('hex');
+      const attempt=await throttle.begin(accountKey,ipKey);
+      if (!attempt.id) throw new AuthHttpError(429,'rate_limited',Math.max(1,attempt.retryAfter));
+      let value: T;
+      try { value=await operation(); }
+      catch (error) {
+        // Count password failures. Non-credential failures release reservations.
+        await throttle.finish(attempt.id,error instanceof IdentityError && error.code==='invalid_credentials'?false:true);
+        throw error;
+      }
+      await throttle.finish(attempt.id,true);
+      return value;
+    } finally { costly--; }
+  }
+  return {
+    async handle(request: Request,path: string,peer: string) {
+      try {
+        if (!operations.has(path)) return response(404,{error:{code:'not_found'}});
+        const read=path==='auth/csrf'||path==='auth/session',method=read?'GET':'POST';
+        if (request.method!==method) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
+        if (new URL(request.url).search) throw new AuthHttpError(400,'invalid_input');
+        originCheck(request,!read);
+        const values=cookies(request);
+        if (path==='auth/csrf') {
+          const csrf=csrfToken(values.session),result=response(200,{csrfToken:csrf});
+          result.headers.append('Set-Cookie',`${csrfName}=${csrf}; ${cookieOptions}; Max-Age=900`);
+          return result;
+        }
+        if (path==='auth/session') {
+          if (!values.session) throw new IdentityError('session_required');
+          return response(200,{account:account(await identity.session(values.session,'passive'))});
+        }
+        csrfCheck(request,values);
+        if (path==='auth/logout') {
+          await jsonBody(request,[]);
+          if (values.session) await identity.logout(values.session);
+          const result=response(204);
+          for (const name of [sessionName,csrfName]) result.headers.append('Set-Cookie',`${name}=; ${cookieOptions}; Max-Age=0`);
+          return result;
+        }
+        if (path==='auth/login') {
+          const body=await jsonBody(request,['email','password']);
+          const canonical=await throttle.canonicalEmail(body.email);
+          const result=await limited('email:'+canonical,peer,()=>identity.login(body.email,body.password,values.session));
+          return sessionResponse(result.principal,result.token);
+        }
+        if (!values.session) throw new IdentityError('session_required');
+        const body=await jsonBody(request,path==='auth/password'?['currentPassword','newPassword']:['password']);
+        const principal=await identity.session(values.session,'passive');
+        if (path==='auth/reauthenticate' && principal.restricted) throw new IdentityError('password_change_required');
+        if (path==='auth/password') {
+          const result=await limited('account:'+principal.accountId,peer,()=>identity.changeOwnPassword(values.session!,body.currentPassword,body.newPassword));
+          return sessionResponse(result.principal,result.token);
+        }
+        await limited('account:'+principal.accountId,peer,()=>identity.reauthenticate(values.session!,body.password));
+        return response(204);
+      } catch (error) {
+        if (error instanceof AuthHttpError) {
+          const result=response(error.status,{error:{code:error.code}});
+          if (error.retryAfter) result.headers.set('Retry-After',String(error.retryAfter));
+          return result;
+        }
+        if (error instanceof IdentityError) {
+          const status=error.code==='invalid_input'?422:['session_required','invalid_credentials'].includes(error.code)?401:403;
+          return response(status,{error:{code:error.code}});
+        }
+        return response(503,{error:{code:'temporarily_unavailable'}});
+      }
+    },
+  };
+}

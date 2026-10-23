@@ -1,12 +1,12 @@
 # HTTP and frontend integration contract
 
-Implementation checkpoint, 2026-10-22: [connected public runtime](connected-server.md)
-implements approved catalog, detail, localized HTML, authorized derivatives and
-readiness only. Its detail DTO retains bilingual fields for field-level fallback.
-Authentication/management/report HTTP inventory below remains planned; the trusted
-server identity/review services are not exposed as browser endpoints.
+Implementation checkpoint, 2026-10-23: [connected public runtime](connected-server.md)
+implements approved catalog/detail/HTML/media/readiness. The opt-in
+[HTTP identity backend](http-identity.md) implements the six auth operations below
+for direct Node connections. Management/report operations and role UI remain
+planned. This mixed implementation/design inventory is not OpenAPI-validated.
 
-Status: reviewable contract draft, 2026-10-21; not OpenAPI-validated or implemented.
+Historical design baseline: reviewable contract draft, 2026-10-21.
 Revision-aware continuation: all operator content writes now target draft
 change requests. Submission freezes the reviewed set; only administrator decision
 can activate it. See [review mechanics](revision-design.md). This replaces earlier
@@ -32,13 +32,18 @@ a reviewable contract proposal, not implemented endpoints or validated OpenAPI.
 
 Public responses allowlist published data. Private/session responses are no-store.
 Authenticated mutations require a validated session cookie, same-origin/CSRF
-protection and capability checks. Proposed cookie: `__Host-tingo_session`, Secure,
+protection and capability checks. Implemented identity cookie: `__Host-tingo_session`, Secure,
 HttpOnly, Path=/, SameSite=Lax, no Domain. The [selected identity/session policy](owner-decisions.md)
 defines 30-minute idle/8-hour absolute expiry, recent reauthentication, temporary
 password changes, revocation and throttling. Login/logout also validate origin/CSRF.
 Server time/principal determines all activity and authorization fields; clients
 cannot extend sessions or assign their own roles. Restricted first-login sessions
-can only change their own password or log out.
+can inspect their session, change their own password or log out.
+Enabled auth mutations require JSON, exact Origin and `X-CSRF-Token` matching the
+signed HttpOnly CSRF cookie from `GET /api/v1/auth/csrf/`. Bodies are limited to
+8 KiB/five seconds; 408/413/415 report timeout/size/type failures respectively.
+All auth endpoints reject queries and forwarded-peer headers. See the identity
+runbook for opt-in configuration and direct-connection restriction.
 
 `PlaceId`/`CategoryId` in public URLs/DTOs are existing immutable nonblank strings.
 Persistence uses separate internal UUIDs and erasable public-ID mappings; resolve
@@ -73,14 +78,15 @@ stack trace, passwords, tokens, owner email or existence-revealing auth detail.
 | `GET /api/v1/public/catalog` | New anonymous discovery | Optional `If-None-Match` | 200 `{revision,categories,places}`, ETag; 304 or 503. All provincial published records initially, no visitor location input. |
 | `GET /api/v1/public/places/{id}?locale=es` | Public article/client | Stable ID and locale | 200 public detail DTO; 404 for absent/withdrawn/draft, 503. Same projection as HTML. |
 | `GET /{locale}/places/{id}/` | Public visitor or business owner | Existing URL | 200 readable article HTML without map JS; existing unknown/withdrawn recovery, 404/503. No automatic geolocation. |
-| `POST /api/v1/auth/login` | Account browser; origin/CSRF policy | `{email,password}` | 200 `{account:{id,role}}` and Set-Cookie; 400/401/403/422/429/503. Never return hash or token in JSON. |
-| `POST /api/v1/auth/password` | Authenticated account, including password-change-required session; current password/CSRF | `{currentPassword,newPassword}` | 200 account + rotated Set-Cookie, revoke other sessions; clears temporary restriction only after success; 400/401/403/422/429/503 |
+| `GET /api/v1/auth/csrf` | Browser, optional session | No query/body | 200 `{csrfToken}` and signed CSRF cookie; no-store |
+| `POST /api/v1/auth/login` | Account browser; origin/CSRF policy | `{email,password}` | 200 `{account:{id,role,passwordChangeRequired},csrfToken}` and rotated Set-Cookie; 400/401/403/422/429/503. Never return hash or token in JSON. |
+| `POST /api/v1/auth/password` | Authenticated account, including password-change-required session; current password/CSRF | `{currentPassword,newPassword}` | 200 `{account:{id,role,passwordChangeRequired},csrfToken}` + rotated Set-Cookie, revoke other sessions; clears temporary restriction only after success; 400/401/403/422/429/503 |
 | `POST /api/v1/auth/reauthenticate` | Active nonrestricted account, CSRF | `{password}` | 204 updated server-side assurance time; absolute session deadline unchanged; 400/401/403/429/503 |
 | `POST /api/v1/admin/accounts` | Administrator, CSRF, recent reauthentication | `{id,email,role}` operator/business_owner initially | 201 `{account,temporaryPassword,temporaryPasswordExpiresAt}`; one-time no-store secret for manual private delivery; 400/401/403/409/422/429/503 |
 | `PATCH /api/v1/admin/accounts/{id}` | Administrator, CSRF, recent reauthentication | `{version,status?,role?}` | 200 new account version; protect last admin, revoke sessions/reconcile owner mappings; 400/401/403/404/409/422/503 |
 | `POST /api/v1/admin/accounts/{id}/password-reset` | Administrator, CSRF, recent reauthentication | `{version}` | 200 new version + temporary credential/expiry; revoke all target sessions and require change; 400/401/403/404/409/422/429/503 |
-| `GET /api/v1/auth/session` | Account browser | Cookie | 200 current `{account:{id,role}}`; 401/503; no-store |
-| `POST /api/v1/auth/logout` | Account browser; origin/CSRF | Cookie | 204 revoke if present and expire cookie; idempotent for already absent session; 403/503 |
+| `GET /api/v1/auth/session` | Account browser | Cookie | 200 current `{account:{id,role,passwordChangeRequired}}`, passive read; 401/503; no-store |
+| `POST /api/v1/auth/logout` | Account browser; origin/CSRF | Cookie and JSON `{}` | 204 revoke if present and expire both cookies; idempotent for already absent session; 403/503 |
 | `GET /api/v1/owner/pages?locale=es` | Business owner; admin for own assigned lookup | Session identity, no client owner ID | 200 `{pages:[{businessId,placeId,name,url}],revision}`; empty array when none published; 401/403/503 |
 | `GET /api/v1/manage/places` | Operator/admin | Bounded cursor/filter query | 200 `{items,nextCursor}` identity/public-head summaries; private proposals are explicitly separate; 400/401/403/503 |
 | `GET /api/v1/manage/places/{id}` | Operator/admin | Stable ID | 200 approved management snapshot/headVersion or never-published identity; 401/403/404/503 |

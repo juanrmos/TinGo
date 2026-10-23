@@ -18,8 +18,8 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     with tarfile.open(archive, 'w') as bundle:
         for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
                          'src/domain/identity.ts', 'src/domain/region.ts', 'src/domain/radius.ts', 'src/domain/contacts.ts',
-                         'src/data/leoncio-prado-boundary.json',
-                         'src/infrastructure/postgres', 'src/infrastructure/security',
+                         'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json', 'src/config/server.ts',
+                         'src/infrastructure/postgres', 'src/infrastructure/security', 'src/infrastructure/media',
                          'docs/data-platform/schema.proposed.sql', '.cache/connected-dist', 'package.json'):
             bundle.add(ROOT / relative, arcname=relative)
         # Stream local JS runtime dependencies only. Native build/dev packages
@@ -58,7 +58,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         for relative in ('tools/database/identity-cases.mjs', 'tools/database/bootstrap-administrator.mjs',
                          'src/application/identity/account-service.ts', 'src/infrastructure/postgres/account-store.ts',
                          'tools/database/account-cases.mjs', 'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
-                         'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts',
+                         'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts', 'src/infrastructure/postgres/database.ts',
                          'src/infrastructure/security/identity-security.mjs')
     }
     report['ownershipInputSha256'] = {
@@ -73,15 +73,23 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                          'src/application/catalog/content-service.ts',
                          'src/infrastructure/postgres/content-store.ts',
                          'src/domain/region.ts', 'src/domain/radius.ts',
-                         'src/data/leoncio-prado-boundary.json')
+                         'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json')
     }
     report['publicInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
         for relative in ('tools/database/public-cases.mjs', 'src/application/catalog/public-catalog.ts',
-                         'src/infrastructure/postgres/public-store.ts', 'src/server/runtime.ts',
-                         'src/server/http.ts', 'src/server/media.ts', 'src/middleware.ts',
+                         'src/infrastructure/postgres/public-store.ts', 'src/infrastructure/postgres/runtime-database.ts',
+                         'src/server/runtime.ts', 'src/config/server.ts',
+                         'src/server/http.ts', 'src/infrastructure/media/approved-images.ts', 'src/middleware.ts',
                          'src/server/routes/api.ts', 'src/server/routes/media.ts',
                          'src/components/ApprovedPlaceDetails.astro', 'astro.config.mjs', 'package-lock.json')
+    }
+    report['authInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('src/server/auth.ts', 'src/infrastructure/postgres/auth-throttle.ts',
+                         'src/infrastructure/security/identity-security.d.mts',
+                         'tools/database/http-identity-cases.mjs',
+                         'database/migrations/1792627200008_http_identity.sql')
     }
     try:
         docker('start', container)
@@ -96,7 +104,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 8:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 9:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
@@ -112,6 +120,9 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         public_cases = roles.get('identityCases', {}).get('publicCases', {})
         if len(public_cases.get('passed', [])) != 7 or not public_cases.get('serverStopped'):
             raise RuntimeError('Unexpected connected public server result: ' + output)
+        auth_cases = public_cases.get('authCases', {})
+        if len(auth_cases.get('passed', [])) != 12 or not auth_cases.get('serverStopped'):
+            raise RuntimeError('Unexpected HTTP identity result: ' + output)
         report['migrationCases'] = result
         return result
     finally:

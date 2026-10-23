@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRegion, provinceRegion } from '../src/domain/region.ts';
+import { createRegion } from '../src/domain/region.ts';
+import { provinceRegion } from '../src/data/province-region.ts';
 import { DISCOVERY_CENTER } from '../src/config/discovery.ts';
-import { loadCatalog } from '../src/data/load-catalog.ts';
+import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 
 const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
 const point = (longitude, latitude) => ({ latitude, longitude });

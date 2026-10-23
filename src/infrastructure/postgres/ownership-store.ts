@@ -1,11 +1,11 @@
 import { OwnershipError, type OwnershipFailure, type OwnershipRequest, type OwnershipStore, type PreparedBusiness } from '../../application/catalog/ownership-service.ts';
-import type { IdentityDatabase } from './identity-store.ts';
+import type { PostgresDatabase } from './database.ts';
 
 const failures = new Set<OwnershipFailure>(['invalid_input', 'session_required', 'password_change_required',
   'reauthentication_required', 'forbidden', 'not_found', 'conflict', 'stale_public_base',
   'invalid_owner', 'empty_request', 'blocked_request', 'unsupported_request']);
 
-export function createPostgresOwnershipStore(database: IdentityDatabase): OwnershipStore {
+export function createPostgresOwnershipStore(database: PostgresDatabase): OwnershipStore {
   const call = async <T>(sql: string, values: unknown[]): Promise<T> => {
     try {
       const row = (await database.query(sql, values)).rows[0];

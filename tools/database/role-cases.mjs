@@ -77,7 +77,7 @@ export async function runRoleCases(admin) {
     await admin.query(`GRANT tingo_runtime TO ${runtimeLogin}`);
     const migrator = await connect(migrationLogin);
     await assumeMigrationRole(migrator);
-    assert.equal((await applyMigrations(migrator)).length, 8);
+    assert.equal((await applyMigrations(migrator)).length, 9);
     await grantRuntimeAccess(migrator);
     assert.deepEqual(await applyMigrations(migrator), []);
     const owned = (await migrator.query(`SELECT schemaname, tablename, tableowner FROM pg_tables
@@ -168,7 +168,7 @@ export async function runRoleCases(admin) {
     passed.push('R14 future tables sequences functions and existing guard functions deny runtime access by default');
 
     assert.deepEqual(JSON.parse((await cli(migrationLogin, 'up')).stdout), { applied: [] });
-    assert.equal(JSON.parse((await cli(migrationLogin, 'status')).stdout).applied.length, 8);
+    assert.equal(JSON.parse((await cli(migrationLogin, 'status')).stdout).applied.length, 9);
     await assert.rejects(cli(runtimeLogin, 'up'), (error) => /Migration failed \(42501\)/.test(error.stderr));
     await assert.rejects(cli('postgres', 'up'), (error) => /must not have cluster administration/.test(error.stderr));
     passed.push('R15 actual CLI supports restricted migrator status/up and refuses runtime and superuser');
@@ -177,7 +177,7 @@ export async function runRoleCases(admin) {
     assert.equal((await migrator.query('SELECT icon_key FROM category_revision_payloads WHERE id=$1', [revision])).rows[0].icon_key, 'synthetic');
     assert.equal((await migrator.query('SELECT name FROM category_translations WHERE category_revision_id=$1', [revision])).rows[0].name, 'Frozen synthetic category');
     assert.equal((await migrator.query('SELECT action FROM audit_events WHERE id=$1', [audit])).rows[0].action, 'catalog.edit');
-    assert.equal((await migrator.query('SELECT count(*)::int AS n FROM tingo_meta.pgmigrations')).rows[0].n, 8);
+    assert.equal((await migrator.query('SELECT count(*)::int AS n FROM tingo_meta.pgmigrations')).rows[0].n, 9);
     passed.push('R16 frozen data audit and migration history survive all denied operations unchanged');
   } finally {
     for (const client of opened.reverse()) await client.end();

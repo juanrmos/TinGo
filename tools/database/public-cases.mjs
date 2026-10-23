@@ -10,8 +10,9 @@ import { createPostgresOwnershipStore } from '../../src/infrastructure/postgres/
 import { createContentService } from '../../src/application/catalog/content-service.ts';
 import { createPostgresContentStore } from '../../src/infrastructure/postgres/content-store.ts';
 import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
+import { runHttpIdentityCases } from './http-identity-cases.mjs';
 
-export async function runPublicCases({ migrator,runtime,adminToken,database,runtimeLogin }) {
+export async function runPublicCases({ migrator,runtime,secondRuntime,adminToken,database,runtimeLogin }) {
   if (process.env.TINGO_DISPOSABLE_TEST!=='1') throw new Error('Disposable sidecar marker required');
   const passed=[],store=createPublicStore(runtime);
   const ownership=createOwnershipService(createPostgresOwnershipStore(runtime),identitySecurity);
@@ -57,7 +58,7 @@ export async function runPublicCases({ migrator,runtime,adminToken,database,runt
     await import('./.cache/connected-dist/server/entry.mjs');`;
   const server=spawn(process.execPath,['--input-type=module','-e',startup],{ env:{ ...process.env,
     HOST:'127.0.0.1',PORT:'4399',TINGO_ORIGIN:origin,TINGO_DATABASE_URL:`postgresql://${runtimeLogin}@127.0.0.1:5432/${database}`,
-    TINGO_DATABASE_NAME:database,TINGO_POOL_MAX:'1',TINGO_MEDIA_ROOT:mediaRoot },stdio:['ignore','pipe','pipe'] });
+    TINGO_DATABASE_NAME:database,TINGO_POOL_MAX:'1',TINGO_MEDIA_ROOT:mediaRoot,TINGO_AUTH_ENABLED:'0' },stdio:['ignore','pipe','pipe'] });
   let logs='';server.stdout.on('data',(data)=>{ logs+=data; });server.stderr.on('data',(data)=>{ logs+=data; });
   const get=(path,options)=>fetch(origin+path,options);
   try {
@@ -124,5 +125,6 @@ export async function runPublicCases({ migrator,runtime,adminToken,database,runt
   } finally {
     if (server.exitCode===null && server.signalCode===null) { server.kill('SIGTERM');await once(server,'close'); }
   }
-  return { passed,serverStopped:true };
+  const authCases=await runHttpIdentityCases({migrator,runtime,secondRuntime,database,runtimeLogin});
+  return { passed,serverStopped:true,authCases };
 }

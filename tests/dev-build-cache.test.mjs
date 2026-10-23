@@ -75,6 +75,6 @@ test('building preserves the exact Leaflet dependency URL served by a running de
   assert.equal(after.status, 200, `Build invalidated a live dependency.\n${dev.output()}`);
   assert.equal(await after.text(), contents);
   const page = await request('/?tiles=off');
-  assert.equal(page.status, 200);
+  assert.equal(page.status, 200, dev.output());
   assert.match(await page.text(), /id="discovery-map"/);
 });

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseContacts, contactUrl } from '../src/domain/contacts.ts';
 import { parseCatalog } from '../src/domain/catalog.ts';
-import { loadCatalog } from '../src/data/load-catalog.ts';
+import { categories } from '../src/config/categories.ts';
+import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 
 // Reserved NANP fictional numbers; these are never part of the published fixture.
 const phone = { id: 'phone-main', type: 'phone', number: '+12025550101', order: 0 };
@@ -48,13 +49,13 @@ test('contact destinations contain only the configured number, never a message o
 
 test('catalog strips private contact evidence and exposes only immutable public channels', async () => {
   const record = { ...place, contacts: [{ ...phone, privateEvidence: 'CONTACT_PRIVATE', url: 'https://unsafe.test', verifiedBy: 'PRIVATE_OWNER' }] };
-  const [parsed] = parseCatalog([record]);
+  const [parsed] = parseCatalog([record], categories);
   assert.deepEqual(parsed.contacts, [phone]);
   assert.doesNotMatch(JSON.stringify(parsed), /CONTACT_PRIVATE|PRIVATE_OWNER|unsafe/);
   assert.ok(Object.isFrozen(parsed.contacts));
-  assert.equal(parseCatalog([place])[0].contacts, undefined);
-  assert.deepEqual(parseCatalog([{ ...place, contacts: [] }])[0].contacts, []);
-  assert.throws(() => parseCatalog([{ ...place, contacts: null }]), TypeError);
+  assert.equal(parseCatalog([place], categories)[0].contacts, undefined);
+  assert.deepEqual(parseCatalog([{ ...place, contacts: [] }], categories)[0].contacts, []);
+  assert.throws(() => parseCatalog([{ ...place, contacts: null }], categories), TypeError);
   const loaded = await loadCatalog(new AbortController().signal, async () => new Response(JSON.stringify([
     record, { ...record, id: 'test-only-draft-contact', status: 'draft' }
   ])));
@@ -64,7 +65,7 @@ test('catalog strips private contact evidence and exposes only immutable public 
 });
 
 test('real hotel contacts retain sourced phone numbers and only explicit WhatsApp configuration', async () => {
-  const records = parseCatalog(JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8')));
+  const records = parseCatalog(JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8')), categories);
   const shushupe = records.find((item) => item.id === 'hotel-shushupe');
   const villa = records.find((item) => item.id === 'hotel-villa-rosa');
   assert.deepEqual(shushupe.contacts.map(contactUrl), ['tel:+51987604849']);

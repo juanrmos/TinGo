@@ -6,15 +6,22 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
+The incremental modular organization has a
+[consolidated review](docs/modular-organization-review.md) covering the ten local
+implementation increments, current module ownership and verification evidence.
+The subsequent [baseline fixes](docs/baseline-remediation.md) resolve development
+SSR and align the photo verifier with approved media; dev/browser and connected
+checks pass locally. This checkpoint is not production release approval.
+
 Connected platform scope: email/password access for administrator, operator and
 business owner, with anonymous discovery preserved. PostgreSQL is selected;
 the [data platform design](docs/data-platform/README.md) provides architecture,
 DFDs, normalized tables, SQL draft, API contracts and a migration/quality plan.
 The [connected stack decision](docs/adr/ADR-013-connected-platform-stack.md) selects
-Astro/TypeScript + Node, PostgreSQL, pg and node-pg-migrate. Eight
+Astro/TypeScript + Node, PostgreSQL, pg and node-pg-migrate. Nine
 [versioned migrations](database/README.md) pass eight lifecycle checks, 16 role
 cases, 12 identity cases, 12 administrator account cases, 17 ownership review cases,
-18 content review cases, seven connected public DB/HTTP cases, the 96-case SQL suite
+18 content review cases, seven connected public DB/HTTP cases, 12 HTTP identity/throttle cases, the 96-case SQL suite
 and two storage races in disposable containers. Identity/account services include
 temporary credentials, sessions, versioned administration and last-active-admin
 protection. [Reviewed ownership services](docs/data-platform/ownership-workflow-plan.md)
@@ -26,7 +33,9 @@ subtype pricing, provincial eligibility, media/source checks and retained logica
 IDs. An opt-in [connected public server](docs/data-platform/connected-server.md)
 now serves shared approved catalog/detail JSON, localized HTML and authorized
 image derivatives with a bounded pg pool and mandatory revalidation. Default
-static output is preserved. Auth/management HTTP, asset registration and login UI remain pending;
+static output is preserved. An opt-in [HTTP identity backend](docs/data-platform/http-identity.md)
+now supports direct Node connections, secure sessions, CSRF and shared throttling.
+Management HTTP, asset registration, login UI and trusted proxy integration remain pending;
 no real account, database migration or backend deployment occurred.
 
 A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project-progress.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.

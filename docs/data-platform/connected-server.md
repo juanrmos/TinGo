@@ -1,8 +1,9 @@
 # Connected public runtime
 
 Implemented locally, 2026-10-22. [Plan](public-server-plan.md) and
-[executed evidence](validation.md). This is a read-only public Node runtime;
-authentication and management HTTP operations are not enabled.
+[executed evidence](validation.md). The Node runtime defaults to read-only public
+operation. The opt-in [HTTP identity backend](http-identity.md), implemented
+2026-10-23, supports direct Node connections; management HTTP/UI remains pending.
 
 ## Build and run
 
@@ -18,6 +19,12 @@ produces the static `dist/` release. The existing Dockerfile/Nginx deployment is
 still static; it does not run this connected build. No environment migration,
 administrator bootstrap or catalog import occurs on application startup.
 
+SSR explicitly externalizes pg so Node loads the installed driver and its
+transitive dependencies directly. Run the connected output with the pinned
+production dependencies installed; the build directory alone is not a complete
+Node deployment. Both development SSR and the built disposable PostgreSQL/HTTP
+runtime passed after this correction; see [baseline remediation](../baseline-remediation.md).
+
 Supply runtime configuration through protected process environment variables:
 
 | Variable | Meaning |
@@ -26,10 +33,17 @@ Supply runtime configuration through protected process environment variables:
 | `TINGO_DATABASE_NAME` | Exact expected database; must match the URL and connected database |
 | `TINGO_ORIGIN` | Exact public origin without path/trailing slash; HTTPS, or loopback HTTP for local tests |
 | `TINGO_POOL_MAX` | Optional per-process connection budget, default 4, allowed 1–10 |
+| `TINGO_AUTH_ENABLED` | Optional `0`/`1`, default disabled; opt-in direct-Node identity endpoints |
+| `TINGO_AUTH_SECRET` | Required when enabled: protected canonical base64url 32-byte secret shared across instances |
 | `TINGO_MEDIA_ROOT` | Optional absolute directory containing pre-registered approved image derivatives; no upload route |
 | `HOST`, `PORT` | Start wrapper defaults to `127.0.0.1:4322`; expose only through a separately reviewed ingress |
 
 Configuration/identity checks run before the first database-backed operation.
+`src/config/server.ts` validates the supplied environment map independently of
+the database driver; `src/server/runtime.ts` supplies the environment and composes
+the pool adapter/public store. `src/infrastructure/postgres/runtime-database.ts`
+owns the pg pool, identity gate, query forwarding and shutdown. These module
+splits preserve configuration rules, pool limits, identity checks and defaults.
 Missing/unsafe configuration or unavailable DB yields 503 readiness/public reads.
 The process does not silently switch to fixture data. Runtime identity must be an
 unprivileged `tingo_runtime` member, not migrator, and have no raw account access.
@@ -55,9 +69,17 @@ Do not enable a real database/user or public ingress through this runbook alone.
 | `GET /media/{uuid}/` | Current approved derivative only, reauthorized before any ETag response |
 | `GET /health` | Database-backed readiness; 503 when configuration/DB is unavailable |
 
+The media route delegates local derivative reads to
+`src/infrastructure/media/approved-images.ts`. That filesystem adapter retains
+path containment, file size and image-format checks; the route retains current
+eligibility lookup, ETag/revalidation and HTTP error handling. Its extraction
+does not introduce media registration, processing or uploads.
+
 Canonical Astro routes use trailing slashes. GET callers may follow redirects;
 unsupported writes to canonical public/API paths return 405, while unmatched paths
-return 404. No login/account/review HTTP operation is exposed. Valid `locale` values
+return 404. With authentication disabled, no login operation is exposed; enabled
+identity routes follow their [separate contract](http-identity.md). Account/review
+management routes remain unavailable. Valid `locale` values
 are es/en; the detail DTO preserves both actual translations rather than inventing
 English fields. HTML marks Spanish fallback and renders structured menu/room/price
 content, contacts, sources and credit. Canonical URLs use configured origin,

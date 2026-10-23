@@ -1,4 +1,228 @@
-# Project progress and continuation — updated 2026-10-22
+# Project progress and continuation — updated 2026-10-23
+
+## Ordered implementation source delivery — 2026-10-23
+
+The owner authorized a new branch and ordered commits for all accumulated work.
+Branch `feature/modular-refactor-http-identity` preserves baseline, ten modular
+increments, baseline fixes, HTTP identity and final documentation in 14 commits.
+Every reconstructed checkpoint passed TypeScript and its full Node suite;
+authentication checkpoints also passed migration/artifact checks. See
+[delivery handoff](session-handoff.md#source-delivery-ordered-commits-on-a-new-branch--2026-10-23).
+Previous local/uncommitted statements below are historical. No remote push,
+merge, deployment, real migration or account provisioning is included.
+
+## HTTP identity increment — 2026-10-23
+
+Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
+mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
+and shared PostgreSQL throttling. Default public behavior remains unchanged.
+See [runbook and evidence](data-platform/http-identity.md). Login/role UI, protected management HTTP and
+trusted proxy integration remain pending. Work is uncommitted on `develop`, base
+`f1f329b`; no push, deployment, real migration or account provisioning occurred.
+
+Final disposable run: `2026-10-23T17:05:15.278044+00:00`, PostgreSQL 18.6/Node
+24.22.0. Passed 96 SQL cases, two races, eight lifecycle cases over nine migration
+versions, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+DB/HTTP and 12 new HTTP identity/throttle cases. All 44 source hashes and 35 built
+files match; fixtures rolled back, both HTTP servers stopped and both containers
+removed. TypeScript, 93 Node tests, artifact/build/release/content/verifier checks
+and static-preview browser smoke passed. All 19 static files retain prior hashes.
+The first forwarded-IP integration test exposed adapter header trust; the fixed
+implementation rejects forwarded-peer headers. Browser-native secure-cookie and
+trusted-ingress acceptance remain pending. Evidence: `.cache/http-identity-20261023/`.
+
+## Baseline failures resolved - 2026-10-23
+
+The owner requested continuation after the B0-01/B0-02 follow-up was identified.
+Externalizing pg fixes development SSR; approved-media-aware HTML/browser checks
+replace the obsolete every-place-photo assumption. Publication policy is unchanged.
+Dev/build integration, TypeScript, 81 Node tests, eight artifact tests, migration
+verification, connected/static release/content checks, ten-page HTML verification,
+three Python verifier regression cases and all nine dev-browser suites passed.
+All 19 static files match pre-fix output; the complete PostgreSQL/HTTP suite also
+passed with 39 source hashes/35 build files matched and fixture/container cleanup.
+See [remediation evidence and remaining limits](baseline-remediation.md).
+The local development/media gates are now passing; remaining production/device/
+accessibility/performance acceptance is not implied. All changes remain local,
+without commit/push or deployment.
+
+## Modular organization: consolidated review - 2026-10-23
+
+The owner's continuation request produced a
+[consolidated review](modular-organization-review.md) of the ten implementation
+increments. No further production-code move was justified. The 75-module runtime
+graph has no cycles/unresolved relative imports; domain dependencies and browser
+separation meet the scoped checks. Static-preview browser smoke passed. A fresh
+development probe reproduces B0-01's 500/pg error; B0-02 remains unresolved.
+Stage-10 source/build hashes still match its executed integration evidence.
+Stale architecture/platform summaries were corrected. All work remains local
+without commit/push or deployment; the full acceptance gate is not green.
+
+## Modular organization: stage 10 completed - 2026-10-23
+
+The owner's continuation request separated pg pool/identity/query/shutdown
+ownership into `src/infrastructure/postgres/runtime-database.ts`. Server runtime
+now composes configuration, database and public store with the same public factory
+shape/lazy singleton. Pool options and identity-gate/query code are preserved.
+TypeScript, 81 unit tests, eight artifact tests, migration verification, both
+builds and release/content checks passed. All 19 static files match stage 9
+exactly. Fresh PostgreSQL/HTTP integration passed; 39 source hashes/35 built files
+matched, with fixture rollback and container cleanup. See
+[stage-10 verification](quality-and-risks.md#modular-organization-stage-10-2026-10-23).
+Changes remain local without commit/push; B0-01/B0-02 remain open.
+
+## Modular organization: stage 9 completed - 2026-10-23
+
+The owner's continuation request moved the shared query interface out of the
+identity adapter into `src/infrastructure/postgres/database.ts`, named
+`PostgresDatabase`. All five adapters use it directly, with unchanged query
+signature/implementation. TypeScript, 81 unit tests, eight artifact tests,
+migration verification, both builds and release/content checks passed. The five
+adapters emit unchanged JS and all 19 static files match stage 8 exactly. Fresh
+PostgreSQL/HTTP integration passed; 38 source hashes and 35 executed build files
+matched, with rollback and container cleanup. See [stage-9 verification](quality-and-risks.md#modular-organization-stage-9-2026-10-23).
+Work remains local without commit/push; B0-01/B0-02 remain open.
+
+## Modular organization: stage 8 completed - 2026-10-23
+
+The owner's continuation request separated pure server configuration validation
+into `src/config/server.ts`, without changing the validator or runtime body.
+Updated the runtime/test imports and integration inputs. TypeScript, 81 unit
+tests, eight artifact tests, migration verification, connected build and static
+release/content checks passed. All 19 static files match stage 7 exactly. Fresh
+full PostgreSQL/HTTP integration passed, with 37 source hashes/35 built files
+matched, fixture rollback and both containers removed. See
+[stage-8 verification](quality-and-risks.md#modular-organization-stage-8-2026-10-23).
+Work remains local, without commit/push. B0-01/B0-02 remain open.
+
+## Modular organization: stage 7 completed - 2026-10-23
+
+The owner's continuation request moved approved image filesystem access to
+`src/infrastructure/media/approved-images.ts`, with byte-identical code. Updated
+route/test imports, integration packaging and input hashes; HTTP behavior remains
+in the media route. TypeScript, 81 unit tests, eight artifact tests, migration
+verification, connected build and static release/content tests passed. All 19
+static files match stage 6 byte for byte. The complete disposable PostgreSQL/HTTP
+suite passed; 36 input hashes and 35 built files matched, with fixture rollback
+and both containers removed. See [stage-7 verification](quality-and-risks.md#modular-organization-stage-7-2026-10-23).
+Changes remain local without commit/push. B0-01/B0-02 remain open.
+
+## Modular organization: stage 6 completed - 2026-10-23
+
+The owner's continuation request moved the screen coordinator into
+`src/ui/discovery.ts`, with its shell import and documentation references updated.
+Its runtime body and resolved dependencies are unchanged; map-specific mechanics
+remain in `src/map/`. TypeScript, 81 unit tests, connected build, two static
+release tests and isolated public-content build passed. All 19 static output
+files are byte-identical to stage 5. See [stage-6 verification](quality-and-risks.md#modular-organization-stage-6-2026-10-23).
+Changes remain local without commit/push. B0-01/B0-02 remain open; no browser or
+database/HTTP integration rerun is claimed for this relocation.
+
+## Modular organization: stage 5 completed - 2026-10-23
+
+The owner requested continuation. Shared category icon definitions, allowlisted
+lookup and DOM rendering now live in `src/ui/category-icons.ts`; icon consumers
+import it directly instead of depending on visitor-data presentation. Place
+summaries/row rendering remain in their existing module. SVG/function bodies,
+configured icons and fallback behavior are unchanged.
+
+TypeScript, 81 unit tests, connected build, two static release checks, isolated
+public-content build and static-preview browser smoke passed. The 18 non-JS
+static files match stage 4 after normalizing generated script references;
+JS bytes/name changed. See [stage-5 verification](quality-and-risks.md#modular-organization-stage-5-2026-10-23).
+The combined changes remain local on `develop`, without commit/push. B0-01/B0-02
+remain unresolved. Stage-4 integration evidence is retained for its archived
+build; no stage-5 database/HTTP integration run is claimed.
+
+## Modular organization: stage 4 completed - 2026-10-23
+
+After the owner's continuation request, the province instance moved to
+`src/data/province-region.ts`; `src/domain/region.ts` now contains only the
+unchanged polygon algorithm/types. Updated all source/test/tool consumers and
+the explicit integration archive/hash inputs. Boundary JSON bytes are unchanged.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, static
+release/content checks and the connected build passed. All 19 static output
+files match stage 3 byte for byte. The complete disposable PostgreSQL/HTTP suite
+passed, with 36 source hashes and 35 built files matched and both containers
+removed. See [stage-4 verification](quality-and-risks.md#modular-organization-stage-4-2026-10-23).
+The combined work remains local on `develop`, without commit/push. B0-01/B0-02
+remain unresolved; browser/device/performance acceptance was not rerun.
+
+## Modular organization: stage 3 completed - 2026-10-23
+
+The owner requested continued implementation. Catalog validation now takes category
+definitions explicitly; its domain module no longer reads configuration. The
+published category type/parser live with category rules, while configured values
+and active-category state remain in configuration. Static and HTTP callers pass
+their existing category definitions, preserving public behavior and update order.
+
+TypeScript, 81 unit tests, two release tests, one isolated content build and the
+connected build passed. Static-preview browser checks passed ten no-JavaScript
+pages, discovery/modal and catalog recovery without external requests/page errors.
+The 18 non-JS static files match stage 2 after normalizing release-origin links
+and generated script references; JS bytes are not claimed identical.
+See [verification and limits](quality-and-risks.md#modular-organization-stage-3-2026-10-23).
+All work remains local on `develop`, without commit/push. B0-01/B0-02 remain open.
+
+## Modular organization: stage 2 completed - 2026-10-23
+
+After the owner's request to continue implementation, the next selected increment
+separates browser HTTP transport from local data. `loadCatalog` and `CatalogError`
+now live in `src/infrastructure/http/load-catalog.ts`; the discovery entry and six
+test suites import that module directly. Their public exports and behavior are
+unchanged. Architecture/implementation references point to the new location.
+
+TypeScript, 78 unit tests, and static/connected builds passed. The 19 static
+output files are byte-identical to stage 1. See the
+[stage-2 verification record](quality-and-risks.md#modular-organization-stage-2-2026-10-23).
+The combined changes remain local on `develop` without commit/push. B0-01/B0-02
+and operational/authentication work remain outside this increment.
+
+## Modular organization: stage 1 completed - 2026-10-23
+
+The owner authorized stage 1 after the stage-0 checkpoint. The pure `Place`
+interface remains in `src/domain/places.ts`; static fixture composition now lives
+in `src/data/static-catalog.ts`. The discovery shell, catalog endpoint and public
+place route import that data module. Validation, publication/province filtering,
+immutability, content, type imports and both execution modes are preserved.
+
+TypeScript, 78 unit tests, static and connected builds, and the isolated public
+content test passed. All 19 static output files match their pre-refactor SHA-256
+hashes. See [verification and limits](quality-and-risks.md#modular-organization-stage-1-2026-10-23).
+Changes remain local on `develop`, without commit/push. B0-01 and B0-02 remain
+open; later stages and baseline fixes await separate authorization.
+
+## Modular organization: stage 0 completed - 2026-10-23
+
+The owner accepted a hybrid modular-monolith direction: retain useful technical
+layers and group cohesive functional responsibilities. The proposed target tree
+is a reference, not a requirement to move every file. Preserve current locations
+when a move has no demonstrated benefit; avoid speculative abstractions and
+unimplemented feature folders.
+
+Only stage 0, establishing the verification baseline, was authorized and executed.
+Baseline source: `develop` at `f1f329b61e71e28223c0796f2c9717efef457da4`.
+See the [canonical baseline, commands and limitations](quality-and-risks.md#modular-organization-baseline-stage-0-2026-10-23).
+The PostgreSQL/HTTP integration was rerun for this baseline; earlier delivery
+entries below describe older runs and authorization scopes.
+
+| Stage or decision | Current status |
+| --- | --- |
+| Hybrid modular-monolith direction | Accepted as architectural reference |
+| Stage 0: baseline | Completed, with preexisting failures recorded; not an all-green gate |
+| B0-01: development HTTP 500 while loading pg | Reproduced; blocks development-browser acceptance; not fixed |
+| B0-02: legacy HTML photo assertion | Incompatible with approved-media release; not changed |
+| Stage 1: separate model and static catalog | Subsequently authorized and completed; see checkpoint above |
+| Later reorganization stages and baseline fixes | Require separate authorization |
+| Permanent Codex/architecture rules | Deferred until reorganization is completed and validated |
+
+No application source, imports, exports, routes, HTTP contracts, styles,
+configuration, dependency manifests, skills or `AGENTS.md` changed. All 270 tracked
+files matched their initial hashes after tests, before baseline documentation.
+Subsequent traceability edits affect documentation only. No commit, push,
+deployment, real database migration or account provisioning was authorized or
+performed in this stage. See [handoff](session-handoff.md) before continuing.
 
 ## Content and public server delivery checkpoint - 2026-10-22
 
