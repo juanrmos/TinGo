@@ -6,7 +6,7 @@ Owner inputs (self-reported and unverified, 2026-10-18): Experience: basic gener
 
 > ADR-012 was accepted on 2026-10-18. The proposal text below, including its Proposed wording, is preserved as the historical record written before acceptance.
 
-This expands the existing ADR-012 candidate; it does not allocate a new ID. [Architecture index](../architecture.md#adr-candidates) retains a summary only. Related decisions: ADR-011 delivery/indexability, ADR-001/002 mapping, ADR-005 location, ADR-008 localization, and later ADR-006/007 administration/persistence.
+This expands the existing ADR-012 candidate; it does not allocate a new ID. [Architecture index](../architecture/architecture.md#adr-candidates) retains a summary only. Related decisions: ADR-011 delivery/indexability, ADR-001/002 mapping, ADR-005 location, ADR-008 localization, and later ADR-006/007 administration/persistence.
 
 ## Context and decision boundary
 
@@ -71,4 +71,4 @@ Unverified: owner's stack experience, OS/resource allocation, future traffic, su
 
 ## Approval and verification gate
 
-Owner must review the matrix, the unresolved operator/resource inputs, ADR-011 and the [first-increment plan](../first-increment-plan.md). Proposed acceptance evidence: all scoped ACs mapped to verification; QR-001 to QR-003 module/setup review; FR-010/017/018 locale/direct-entry/no-map checks; QR-004/005 measured separately per load size; QR-012 cost worksheet. All remain planned. Status stays **Proposed** until explicit written ADR approval; code requires separate explicit written implementation approval.
+Owner must review the matrix, the unresolved operator/resource inputs, ADR-011 and the [first-increment plan](../history/first-increment/first-increment-plan.md). Proposed acceptance evidence: all scoped ACs mapped to verification; QR-001 to QR-003 module/setup review; FR-010/017/018 locale/direct-entry/no-map checks; QR-004/005 measured separately per load size; QR-012 cost worksheet. All remain planned. Status stays **Proposed** until explicit written ADR approval; code requires separate explicit written implementation approval.

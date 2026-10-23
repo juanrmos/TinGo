@@ -6,16 +6,19 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
-New contributors: start with the [repository structure and placement guide](docs/repository-structure.md)
+Use the [documentation index](docs/README.md) to navigate specifications,
+implementation status, topic reviews and operating instructions.
+
+New contributors: start with the [repository structure and placement guide](docs/contributing/repository-structure.md)
 for module ownership, dependency rules and test commands.
 
-See [current implementation status and remaining work](docs/implementation-status.md)
+See [current implementation status and remaining work](docs/project/implementation-status.md)
 for the published commit sequence, verification evidence and continuation order.
 
 The incremental modular organization has a
-[consolidated review](docs/modular-organization-review.md) covering the ten local
+[consolidated review](docs/quality/modular-organization-review.md) covering the ten local
 implementation increments, current module ownership and verification evidence.
-The subsequent [baseline fixes](docs/baseline-remediation.md) resolve development
+The subsequent [baseline fixes](docs/quality/baseline-remediation.md) resolve development
 SSR and align the photo verifier with approved media; dev/browser and connected
 checks pass locally. This checkpoint is not production release approval.
 
@@ -30,36 +33,36 @@ cases, 12 identity cases, 12 administrator account cases, 17 ownership review ca
 18 content review cases, seven connected public DB/HTTP cases, 12 HTTP identity/throttle cases, the 96-case SQL suite
 and two storage races in disposable containers. Identity/account services include
 temporary credentials, sessions, versioned administration and last-active-admin
-protection. [Reviewed ownership services](docs/data-platform/ownership-workflow-plan.md)
+protection. [Reviewed ownership services](docs/data-platform/catalog/ownership-workflow-plan.md)
 now support private business preparation, versioned drafts, frozen submission,
 atomic administrator approval/rejection and safe decision retries.
-[Content review services](docs/data-platform/content-review-plan.md) now add typed
+[Content review services](docs/data-platform/catalog/content-review-plan.md) now add typed
 place/category snapshots and grouped publication, withdrawal/republication,
 subtype pricing, provincial eligibility, media/source checks and retained logical
-IDs. An opt-in [connected public server](docs/data-platform/connected-server.md)
+IDs. An opt-in [connected public server](docs/data-platform/catalog/connected-server.md)
 now serves shared approved catalog/detail JSON, localized HTML and authorized
 image derivatives with a bounded pg pool and mandatory revalidation. Default
-static output is preserved. An opt-in [HTTP identity backend](docs/data-platform/http-identity.md)
+static output is preserved. An opt-in [HTTP identity backend](docs/data-platform/identity/http-identity.md)
 now supports direct Node connections, secure sessions, CSRF and shared throttling.
 Management HTTP, asset registration, login UI and trusted proxy integration remain pending;
 no real account, database migration or backend deployment occurred.
 
-A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project-progress.md), [boundary review](docs/boundary-review.md) and [session handoff](docs/session-handoff.md) for current scope and pending decisions.
+A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project/project-progress.md), [boundary review](docs/frontend/location/boundary-review.md) and [session handoff](docs/project/session-handoff.md) for current scope and pending decisions.
 
 Live visitor-based discovery is implemented locally: camera-follow separation,
 Pause/Resume in Settings, last-known feedback and whole-catalog browsing without
-a fresh in-province position. See the [implementation review](docs/live-location-review.md).
+a fresh in-province position. See the [implementation review](docs/frontend/location/live-location-review.md).
 
 Configured public phone/WhatsApp contacts now appear in map cards and static
 place details, with selectable numbers, copy buttons and manual-copy recovery.
-Only sourced channels are configured; see the [contacts review](docs/contacts-review.md).
+Only sourced channels are configured; see the [contacts review](docs/frontend/places/contacts-review.md).
 
 Catalog, photo, detail and basemap failures now recover independently, preserving
 loaded content and map context with explicit retries and bounded waits. Connection
 indicators are advisory; this does not provide offline downloads or persistent
-caching. See the [recovery review](docs/recovery-review.md).
+caching. See the [recovery review](docs/frontend/recovery/recovery-review.md).
 
-Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/province-coverage-directions.md).
+Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/frontend/location/province-coverage-directions.md).
 
 Discovery explains live location before automatic entry on all devices. Public
 place pages/shared map links remain opt-in through Locate me. Hiding the page
@@ -67,7 +70,7 @@ suspends tracking; manual pause persists across tab visibility changes.
 
 Provider-free performance evidence is available for separate 30/100/200-record
 synthetic datasets: five mobile-profile cold runs and interaction samples per size
-passed the proposed budgets. See the [performance review](docs/performance-review.md)
+passed the proposed budgets. See the [performance review](docs/quality/performance-review.md)
 and [reproduction method](tests/performance/README.md). Basemap/media/real-device
 performance and production capacity remain unverified.
 
@@ -80,23 +83,23 @@ specification and INC-11 documents retain historical proposal states.
 Category discovery now provides a catalog-wide dialog with All places and the
 Attractions and Hotels categories, a configurable minimum of one published place,
 and confirmed Spanish/English names. The owner validated the local behavior.
-See the [category implementation and verification](docs/category-discovery-plan.md)
-and [latest handoff](docs/session-handoff.md) for delivery state and remaining work.
+See the [category implementation and verification](docs/frontend/discovery/category-discovery-plan.md)
+and [latest handoff](docs/project/session-handoff.md) for delivery state and remaining work.
 Selecting a marker opens a contextual mini card with summary and actions beside
 the place, with a compact fallback for constrained screens or unavailable maps.
-See [context card review](docs/context-place-card-review.md).
+See [context card review](docs/frontend/places/context-place-card-review.md).
 Map controls prioritize Explore and Locate me; language and distance are available
-through Settings. See [panel review](docs/map-panel-review.md).
+through Settings. See [panel review](docs/frontend/discovery/map-panel-review.md).
 Place details now open in one modal over the blurred discovery map, with local
 photographs, description, reference admission/hours and directions. Camera, radius
 and selection survive closing. Stable `/{es|en}/places/{id}/` URLs also open the
 same prerendered article directly; content remains readable without JavaScript.
 Sources and credits are available through progressive disclosure. See the
-[modal review and media restrictions](docs/place-modal-review.md) and the
-[URL contract](docs/public-place-plan.md).
+[modal review and media restrictions](docs/frontend/places/place-modal-review.md) and the
+[URL contract](docs/frontend/places/public-place-plan.md).
 The owner's requested Internet research now supplies sourced Spanish/English
 descriptions and visit references with consultation dates; see the
-[research record](docs/place-content-research.md) for conflicting details, contact
+[research record](docs/frontend/places/place-content-research.md) for conflicting details, contact
 references and photo provenance. Verified arrivals, publication rights for the waterfall photos,
 place-specific contacts and a final public domain remain pending.
 
@@ -125,11 +128,11 @@ files, temporary exceptions and the separately authorized commit/push procedure.
 
 ## Specification
 
-- [Requirements, scope, acceptance criteria, and traceability](docs/requirements.md)
-- [UX flows and wireframe brief](docs/ux.md)
-- [Conceptual domain model](docs/domain-model.md)
-- [Architecture and ADR candidates](docs/architecture.md)
-- [Quality priorities, risks, and approval gate](docs/quality-and-risks.md)
+- [Requirements, scope, acceptance criteria, and traceability](docs/product/requirements.md)
+- [UX flows and wireframe brief](docs/product/ux.md)
+- [Conceptual domain model](docs/architecture/domain-model.md)
+- [Architecture and ADR candidates](docs/architecture/architecture.md)
+- [Quality priorities, risks, and approval gate](docs/quality/quality-and-risks.md)
 
 Read [AGENTS.md](AGENTS.md) before project work. Engineering communication and source artifacts use English; the product requires Spanish and English content. The owner-confirmed language exception is recorded under A-10 in the requirements; applying its wording to AGENTS.md remains a separate owner-authorized change.
 

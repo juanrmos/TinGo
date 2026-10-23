@@ -1,6 +1,6 @@
 # Test suites
 
-See the [repository guide](../docs/repository-structure.md#tests-and-engineering-tools)
+See the [repository guide](../docs/contributing/repository-structure.md#tests-and-engineering-tools)
 for ownership, commands and placement rules.
 
 - `unit/`: isolated rules and services, grouped by capability.

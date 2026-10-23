@@ -6,7 +6,7 @@ for the initial identity slice, available from Node 24.7 and verified on existin
 salt and 32-byte tag; PHC v19 storage/verification is implemented. This supplies
 the previously pending hashing implementation without another dependency.
 Target-host cost/concurrency and HTTP throttling remain exposure gates. The
-[identity plan](../data-platform/identity-implementation-plan.md) records the
+[identity plan](../data-platform/identity/identity-implementation-plan.md) records the
 server trust boundary, implementation and tests. App dependencies/SSR delivery
 remain unchanged; no production deployment is implied.
 
@@ -16,9 +16,9 @@ migrations. This selects technology; it does not authorize real migration or
 deployment. ADR-012 remains the accepted frontend baseline. The runtime extension
 below supersedes its static-only delivery constraint for future backend work;
 static delivery remains the actual shipped configuration until SSR is implemented.
-Related: ADR-006/007/011 candidates in [the architecture index](../architecture.md),
-[requirements](../data-platform/landing-dashboard-alerts.md),
-[migration plan](../data-platform/migration-plan.md).
+Related: ADR-006/007/011 candidates in [the architecture index](../architecture/architecture.md),
+[requirements](../data-platform/requirements/landing-dashboard-alerts.md),
+[migration plan](../data-platform/delivery/migration-plan.md).
 
 ## Decision and fit
 
@@ -106,7 +106,7 @@ explicitly refuse data destruction; failed pending batches roll back together.
 Real subsequent changes use reviewed additive/forward corrections and the removal
 manifest restore policy. No rollback may resurrect explicitly erased content.
 
-The [validation record](../data-platform/validation.md) contains versions, hashes,
+The [validation record](../data-platform/delivery/validation.md) contains versions, hashes,
 commands and execution limits. Success of migration/storage tests does not deliver
 role authorization, login, approval services, real media erasure, backups or a
 performance result. Next slice: least-privilege roles and transactional account/

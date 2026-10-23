@@ -10,7 +10,7 @@ forwarded-header rejection and revoked-grant fail-closed behavior. Both spawned
 servers are stopped. There are 48 public tables plus two private `tingo_http`
 tables; the eight migration lifecycle cases remain eight, independent of versions.
 Cookie checks use a manual Node jar, not browser-native cookie enforcement.
-See [runbook and evidence](../../docs/data-platform/http-identity.md). Older scope
+See [runbook and evidence](../../docs/data-platform/identity/http-identity.md). Older scope
 limits below describe their named historical suites, not this added coverage.
 
 This suite applies `docs/data-platform/schema.proposed.sql` to a **new disposable
@@ -179,7 +179,7 @@ The engine parses/applies all 48 public tables and the private logical-ID regist
 27 explicitly declared public indexes (excluding
 PK/UNIQUE implicit indexes), four triggers and associated FKs/checks. These
 cases do not exhaust every field constraint. Planned workflow acceptance remains
-in [revision design](../../docs/data-platform/revision-design.md): authorization,
+in [revision design](../../docs/data-platform/design/revision-design.md): authorization,
 CSRF/session revocation, frozen submissions, stale approval, concurrent publication writers,
 atomic activation/audit failure, media revocation, HTML/API/owner parity and
 decision retries require real application transactions and adapter tests. A series
@@ -213,7 +213,7 @@ two actual independent runtime connections, never timing-only success assumption
 These ownership cases prove the ownership subset. The content cases below add
 publication validation. HTTP/CSRF controls, HTML/API/owner-page parity, media
 processing and operational erasure/restore remain separate acceptance gates. See
-[the scoped plan](../../docs/data-platform/ownership-workflow-plan.md).
+[the scoped plan](../../docs/data-platform/catalog/ownership-workflow-plan.md).
 
 ## Typed content transaction cases
 
@@ -263,4 +263,4 @@ Fixtures include synthetic stored image signatures only; they do not certify ima
 decoding, actual dimensions, EXIF removal, upload processing or real publication
 rights/arrival evidence. Those and browser/device/operational gates remain pending.
 
-Executed results and remaining gates: [validation record](../../docs/data-platform/validation.md).
+Executed results and remaining gates: [validation record](../../docs/data-platform/delivery/validation.md).
