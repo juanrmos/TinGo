@@ -5,8 +5,8 @@ Scope: PostgreSQL 18, versioned clean installation and upgrades between these
 versions. Separate role bootstrap and restricted identity transaction grants are
 available in the tooling. An offline first-administrator CLI is implemented but
 has not been run against a real environment; no real catalog import or deployment
-is performed. [Plan](../docs/data-platform/migration-plan.md) and
-[executed evidence](../docs/data-platform/validation.md) record traceability.
+is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
+[executed evidence](../docs/data-platform/delivery/validation.md) record traceability.
 
 ## Sources and versions
 
@@ -86,7 +86,7 @@ as applied; it needs its own reviewed reconciliation/import plan.
 
 ### One-time role bootstrap
 
-The [role-isolation plan](../docs/data-platform/database-role-plan.md) defines the
+The [role-isolation plan](../docs/data-platform/identity/database-role-plan.md) defines the
 closed initial runtime profile. Supply `TINGO_BOOTSTRAP_DATABASE_URL` as a protected
 administrative process secret and `TINGO_BOOTSTRAP_DATABASE` as the exact expected
 name of a **new dedicated empty database**. Then:
@@ -186,11 +186,11 @@ parameter increase needs a deliberate rehash/compatibility change. Node's async
 Argon2 requires Node >=24.7 within the selected Node 24 line; checked locally on
 24.15.0 and in the cached Node 24.22.0 sidecar, without a new package.
 
-See [identity plan and trust boundaries](../docs/data-platform/identity-implementation-plan.md).
+See [identity plan and trust boundaries](../docs/data-platform/identity/identity-implementation-plan.md).
 The runtime database login is trusted server authority; password verification
 occurs in the application before credential-version-checked SQL operations.
 Do not expose credential functions or driver rows to browsers. The opt-in
-[HTTP identity backend](../docs/data-platform/http-identity.md) implements secure
+[HTTP identity backend](../docs/data-platform/identity/http-identity.md) implements secure
 cookies, Origin/CSRF and shared bounded throttling for direct Node connections.
 Login/password-change UI, trusted ingress and administration HTTP/UI integration
 remain pending. The static Nginx deployment cannot execute these use cases;
@@ -198,7 +198,7 @@ do not provision real users through this local checkpoint.
 
 ## Administrator account lifecycle
 
-[Account service and plan](../docs/data-platform/account-lifecycle-plan.md) add
+[Account service and plan](../docs/data-platform/identity/account-lifecycle-plan.md) add
 account lookup, creation, administrator reset and expected-version role/status
 changes. All four runtime entry points resolve an active unrestricted administrator
 and enforce recent reauthentication inside the locked transaction. Account responses
@@ -224,7 +224,7 @@ HTTP/UI delivery remains unimplemented.
 
 ## Reviewed ownership service
 
-[Plan and acceptance matrix](../docs/data-platform/ownership-workflow-plan.md).
+[Plan and acceptance matrix](../docs/data-platform/catalog/ownership-workflow-plan.md).
 `src/application/catalog/ownership-service.ts` exposes `createBusiness`,
 `createRequest`, `request`, `save`, `submit` and `decide` through a narrow store.
 The PostgreSQL adapter calls exactly six `tingo_review` functions with bound
@@ -261,7 +261,7 @@ submission/decision. The current static deployment cannot execute these services
 
 ## Typed content and grouped review
 
-[Plan and acceptance matrix](../docs/data-platform/content-review-plan.md).
+[Plan and acceptance matrix](../docs/data-platform/catalog/content-review-plan.md).
 `createContentService` and its PostgreSQL adapter expose four protected operations:
 `request`, `save`, `submit`, `decide`. Create requests with the existing request
 service. Content saves replace the complete category/place set (maximum 100),
@@ -316,10 +316,10 @@ or runtime deployment is delivered by these server-only transactions.
 
 ## Rollback and removal
 
-The [connected public runtime](../docs/data-platform/connected-server.md) now calls
+The [connected public runtime](../docs/data-platform/catalog/connected-server.md) now calls
 the eighth migration's two public read functions; public catalog/detail/HTML/media
 are tested together in isolation. The ninth migration supports separately enabled
-[HTTP identity](../docs/data-platform/http-identity.md). Management HTTP remains
+[HTTP identity](../docs/data-platform/identity/http-identity.md). Management HTTP remains
 pending; these checks do not authorize a real database migration/deployment.
 
 All nine Down bodies raise `0A000` intentionally. There is no blanket
@@ -333,4 +333,4 @@ The current SQL migrations do not contain environment role bootstrap or runtime
 grants; the separate tools above supply the restricted profile. They are
 not HTTP authorization or an erasure service. Snapshot eligibility, current owner assignment, blocked approval, complete
 copy coverage, serving denial, physical cleanup and backup restore require the
-application/operations slices described in [the design](../docs/data-platform/reports-metrics-removal-design.md).
+application/operations slices described in [the design](../docs/data-platform/requirements/reports-metrics-removal-design.md).

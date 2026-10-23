@@ -1,13 +1,29 @@
 # PostgreSQL, backend and access foundation
 
+## Package navigation
+
+| Folder | Responsibility and documents |
+| --- | --- |
+| `requirements/` | [Owner decisions](requirements/owner-decisions.md), [requirements review](requirements/requirements-review.md), [landing/dashboard scope](requirements/landing-dashboard-alerts.md) and [reports/metrics/removal design](requirements/reports-metrics-removal-design.md). |
+| `design/` | [Architecture](design/architecture.md), [data flow](design/data-flow.md), [relational model](design/relational-model.md), [revision storage](design/revision-design.md), [API contract](design/api-contract.md) and [approval workflow](design/approval-workflow.md). |
+| `identity/` | [Database roles](identity/database-role-plan.md), [identity implementation](identity/identity-implementation-plan.md), [account lifecycle](identity/account-lifecycle-plan.md), [HTTP plan](identity/http-identity-plan.md) and [HTTP runbook](identity/http-identity.md). |
+| `catalog/` | [Ownership workflow](catalog/ownership-workflow-plan.md), [content review](catalog/content-review-plan.md), [public server plan](catalog/public-server-plan.md) and [connected runtime](catalog/connected-server.md). |
+| `delivery/` | [Migration plan](delivery/migration-plan.md), [quality/rollout](delivery/quality-and-rollout.md) and [executed validation](delivery/validation.md). |
+
+The generated `schema.proposed.sql` stays at this package root because database
+verification consumes that path. Folder placement preserves every document's
+accepted/proposed/historical status. See the [documentation index](../README.md)
+and [current implementation status](../project/implementation-status.md) for navigation
+and the delivered checkpoint; dated evidence below retains its original scope.
+
 Current implementation checkpoint, 2026-10-23: nine versioned migrations and
-identity/account services plus [reviewed ownership transactions](ownership-workflow-plan.md)
-plus [grouped content review](content-review-plan.md) are implemented and tested
-locally. An opt-in [connected public server](connected-server.md) now delivers
-approved catalog/details/HTML/media. Opt-in [HTTP identity](http-identity.md) now
+identity/account services plus [reviewed ownership transactions](catalog/ownership-workflow-plan.md)
+plus [grouped content review](catalog/content-review-plan.md) are implemented and tested
+locally. An opt-in [connected public server](catalog/connected-server.md) now delivers
+approved catalog/details/HTML/media. Opt-in [HTTP identity](identity/http-identity.md) now
 provides login/session/password/reauthentication/logout for direct Node connections;
 management HTTP, role UI and trusted proxy integration remain pending.
-[Executed evidence](validation.md) supersedes historical
+[Executed evidence](delivery/validation.md) supersedes historical
 implementation-status statements below; no real migration/deployment has occurred.
 
 Prepared 2026-10-21. Requirements and engineering design, not a deployed backend.
@@ -21,21 +37,21 @@ its temporary test database/container was removed afterward.
 connected stack: Astro/TypeScript + Node 24, compatible Node adapter, PostgreSQL
 18, pg 8.23.1 and node-pg-migrate 9.0.0. Three [versioned SQL migrations](../../database/README.md)
 and isolated tooling are implemented and tested. The runtime/login UI and real
-environment migration are not delivered. See [plan](migration-plan.md) and
-[validation](validation.md) for eight lifecycle cases plus the storage suite.
+environment migration are not delivered. See [plan](delivery/migration-plan.md) and
+[validation](delivery/validation.md) for eight lifecycle cases plus the storage suite.
 
 ## Current scope extension and schema limitation
 
-[Landing, dashboards, owner price reports and audit-only retention](landing-dashboard-alerts.md)
+[Landing, dashboards, owner price reports and audit-only retention](requirements/landing-dashboard-alerts.md)
 records the latest answers. Administrator starts at an overview with usage metrics;
 operator catalog/media tasks must work on mobile; owners can report price status.
 Removed content leaves audit metadata only. These supersede earlier analytics
 deferral, absolute read-only-owner and retained-full-snapshot statements.
 The updated SQL models reports/counters, internal UUIDs with erasable public-ID
 mappings and erasable revision payloads. It passes 96 SQL cases plus two storage
-races in disposable PostgreSQL; see [validation](validation.md). Backend policy,
+races in disposable PostgreSQL; see [validation](delivery/validation.md). Backend policy,
 serving cleanup, restore and UX work remain before migration/release readiness.
-The [report, metrics and removal proposal](reports-metrics-removal-design.md)
+The [report, metrics and removal proposal](requirements/reports-metrics-removal-design.md)
 now defines the logical stores, transaction boundaries, HTTP extension, mobile
 acceptance flows and migration checks. Its storage subset is reflected in the
 draft SQL; HTTP operations and operational erasure are not implemented.
@@ -49,7 +65,7 @@ draft SQL; HTTP operations and operational erasure are not implemented.
 - Business owner signs in to see **the public page TinGO shows for their business**.
   This adds neither editing rights nor analytics or a separate website builder.
 - Operator changes require administrator approval before public activation.
-  [Accepted approval workflow](approval-workflow.md); bulk migration is deferred.
+  [Accepted approval workflow](design/approval-workflow.md); bulk migration is deferred.
 - First administrator is bootstrapped directly in the database; administrators
   create operators/owners. Operators propose relationship assignments. Each
   business has at most one owner; one owner can have several businesses.
@@ -63,18 +79,18 @@ draft SQL; HTTP operations and operational erasure are not implemented.
 
 | Artifact | Review purpose |
 | --- | --- |
-| [Architecture and decisions](architecture.md) | Module ownership, dependencies, runtime, scalability and alternatives |
-| [Data-flow model](data-flow.md) | Context/level-1 DFD, trust boundaries, sensitive data and failure paths |
-| [Relational model](relational-model.md) | ERD, normalization, dictionary, integrity, indexes and transactions |
+| [Architecture and decisions](design/architecture.md) | Module ownership, dependencies, runtime, scalability and alternatives |
+| [Data-flow model](design/data-flow.md) | Context/level-1 DFD, trust boundaries, sensitive data and failure paths |
+| [Relational model](design/relational-model.md) | ERD, normalization, dictionary, integrity, indexes and transactions |
 | [PostgreSQL schema snapshot](schema.proposed.sql) | Generated review view of versioned migrations; never apply over a migrated database |
-| [API contract](api-contract.md) | Public/private contracts and compatibility with the current frontend |
-| [Approval workflow](approval-workflow.md) | Confirmed administrator review gate |
-| [Revision storage and review transactions](revision-design.md) | Typed snapshots, grouped requests, public pointers, concurrency and acceptance |
-| [Confirmed scope and delegated policies](owner-decisions.md) | Provisioning, owner cardinality, subtype content, currencies, session and media controls |
-| [Landing/dashboard/reporting extension](landing-dashboard-alerts.md) | Common entry, mobile role tasks, aggregate metrics, owner reports and metadata-only removal |
-| [Requirements closure review](requirements-review.md) | Confirmed scope, remaining product decisions and acceptance gaps |
-| [Database validation record](validation.md) | Executed isolated PostgreSQL cases, confirmed policies and backend coverage limits |
-| [Quality and rollout](quality-and-rollout.md) | ISO-guided controls, migration, verification, recovery and decisions still open |
+| [API contract](design/api-contract.md) | Public/private contracts and compatibility with the current frontend |
+| [Approval workflow](design/approval-workflow.md) | Confirmed administrator review gate |
+| [Revision storage and review transactions](design/revision-design.md) | Typed snapshots, grouped requests, public pointers, concurrency and acceptance |
+| [Confirmed scope and delegated policies](requirements/owner-decisions.md) | Provisioning, owner cardinality, subtype content, currencies, session and media controls |
+| [Landing/dashboard/reporting extension](requirements/landing-dashboard-alerts.md) | Common entry, mobile role tasks, aggregate metrics, owner reports and metadata-only removal |
+| [Requirements closure review](requirements/requirements-review.md) | Confirmed scope, remaining product decisions and acceptance gaps |
+| [Database validation record](delivery/validation.md) | Executed isolated PostgreSQL cases, confirmed policies and backend coverage limits |
+| [Quality and rollout](delivery/quality-and-rollout.md) | ISO-guided controls, migration, verification, recovery and decisions still open |
 
 ## Current implementation evidence
 
@@ -94,7 +110,7 @@ static composition and the HTTP loader obtain the active definitions from
 `src/pages/[lang]/places/[id].astro` builds HTML using `getStaticPaths()`;
 `src/domain/place-links.ts` establishes `/{locale}/places/{id}/` URLs.
 In connected mode, public routes query the approved PostgreSQL projection; see
-the [runtime runbook](connected-server.md). The existing Docker/Nginx deployment
+the [runtime runbook](catalog/connected-server.md). The existing Docker/Nginx deployment
 serves static output and does not execute this Node build. A database connection
 alone cannot update static HTML.
 
@@ -118,13 +134,13 @@ Propose a TypeScript modular monolith using Astro's Node adapter for server
 routes/pages and existing browser modules for discovery. Public page rendering
 and catalog API share a public projection from PostgreSQL. Keep application and
 domain modules independent of Astro and SQL so a separate backend remains possible.
-The diagram is a component overview; the [DFDs](data-flow.md) detail data movement.
+The diagram is a component overview; the [DFDs](design/data-flow.md) detail data movement.
 
 ## Confirmed decisions and proposed defaults
 
 1. One role per account initially. Owner-confirmed: first administrator is created
    in the database; administrators provision operator/owner accounts. No public
-   registration. Bootstrap/reset/session controls follow [selected policies](owner-decisions.md).
+   registration. Bootstrap/reset/session controls follow [selected policies](requirements/owner-decisions.md).
 2. Owner-confirmed: operators assign relationships through reviewed proposals;
    administrator may do the same and approves activation. A business has zero or
    one assigned owner; one owner may own several businesses. One business may have
@@ -135,7 +151,7 @@ The diagram is a component overview; the [DFDs](data-flow.md) detail data moveme
    associations and management records are restricted.
 4. Operator changes require administrator approval. The revised SQL now separates
    public heads and proposed snapshots. Grouped requests, immutable submissions,
-   base checks and atomic activation are detailed in the [revision design](revision-design.md).
+   base checks and atomic activation are detailed in the [revision design](design/revision-design.md).
 5. Owner-confirmed review policies: administrator self-approval is allowed with
    authorship/decision attribution; retain drafts without automatic deletion.
 6. Operator removal proposes withdrawal; public withdrawal waits for approval.
@@ -150,4 +166,4 @@ policies are selected defaults with their rationale recorded. Initial account
 creation and grouped review are now defined; actual runtime libraries, deployment
 resources, detailed mobile interactions and future cleanup remain to settle.
 Shared links open public places directly and reports use an internal staff inbox,
-as confirmed on 2026-10-22; see the [entry/report extension](landing-dashboard-alerts.md).
+as confirmed on 2026-10-22; see the [entry/report extension](requirements/landing-dashboard-alerts.md).

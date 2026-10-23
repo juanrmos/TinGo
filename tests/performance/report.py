@@ -103,7 +103,7 @@ def render(source):
               ' Re-measure with real content/media, a chosen hosting/compression setup and real-device basemap behavior before a production decision.', '',
               'Initial post-JSON cost grows with catalog size, and dense markers overlap. Track these separately as future content and marker-usability work; do not equate fast synthetic feedback with a usable dense map. JSON/validation/filter/map/render CPU phases remain partly aggregated.', '',
               'Next planned increment is category/content discovery (FR-009 / INC-18), requiring owner-supplied categories and representative real content. Public place pages/share URLs need a delivery contract and complete content. Source terms/currency, production tiles/hosting, Safari/real devices and screen-reader review remain open.', '',
-              'Method: [performance lab](../tests/performance/README.md). Targets: [quality requirements](quality-and-risks.md).',
+              'Method: [performance lab](../../tests/performance/README.md). Targets: [quality requirements](quality-and-risks.md).',
               'Protocol references: [CDP Network](https://chromedevtools.github.io/devtools-protocol/tot/Network/), [CDP Emulation](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/).', '']
     return '\n'.join(lines)
 
@@ -111,7 +111,7 @@ def render(source):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=CACHE / 'evidence' / 'results.json')
-    parser.add_argument('--output', type=Path, default=ROOT / 'docs' / 'performance-review.md')
+    parser.add_argument('--output', type=Path, default=ROOT / 'docs' / 'quality' / 'performance-review.md')
     args = parser.parse_args()
     args.output.write_text(render(args.source), encoding='utf-8')
     print('Wrote ' + str(args.output))
