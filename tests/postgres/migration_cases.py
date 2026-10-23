@@ -58,7 +58,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         for relative in ('tools/database/identity-cases.mjs', 'tools/database/bootstrap-administrator.mjs',
                          'src/application/identity/account-service.ts', 'src/infrastructure/postgres/account-store.ts',
                          'tools/database/account-cases.mjs', 'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
-                         'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts',
+                         'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts', 'src/infrastructure/postgres/database.ts',
                          'src/infrastructure/security/identity-security.mjs')
     }
     report['ownershipInputSha256'] = {

@@ -1,11 +1,11 @@
 import { IdentityError } from '../../application/identity/contracts.ts';
 import type { AccountStore, ManagedAccount } from '../../application/identity/account-service.ts';
-import type { IdentityDatabase } from './identity-store.ts';
+import type { PostgresDatabase } from './database.ts';
 
 const failures = new Set(['session_required', 'password_change_required', 'reauthentication_required',
   'forbidden', 'not_found', 'conflict', 'last_administrator', 'assignment_conflict', 'invalid_input']);
 
-export function createPostgresAccountStore(database: IdentityDatabase): AccountStore {
+export function createPostgresAccountStore(database: PostgresDatabase): AccountStore {
   const call = async (sql: string, values: unknown[]): Promise<ManagedAccount> => {
     let row: Record<string, unknown>;
     try {

@@ -1,10 +1,10 @@
 import { ContentError, type ContentFailure, type ContentRequest, type ContentStore } from '../../application/catalog/content-service.ts';
-import type { IdentityDatabase } from './identity-store.ts';
+import type { PostgresDatabase } from './database.ts';
 
 const failures=new Set<ContentFailure>(['invalid_input','session_required','password_change_required','reauthentication_required',
   'forbidden','not_found','conflict','stale_public_base','invalid_owner','empty_request','blocked_request',
   'invalid_publication','category_in_use','logical_id_conflict','public_id_conflict']);
-export function createPostgresContentStore(database: IdentityDatabase): ContentStore {
+export function createPostgresContentStore(database: PostgresDatabase): ContentStore {
   const call=async (sql: string,values: unknown[]): Promise<ContentRequest> => {
     try {
       const row=(await database.query(sql,values)).rows[0];

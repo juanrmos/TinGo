@@ -1,5 +1,29 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 9 - 2026-10-23
+
+The owner's continuation request extracted the existing query interface into
+`src/infrastructure/postgres/database.ts` as `PostgresDatabase`. All five adapters
+import the shared type directly; none depends on the identity adapter for this
+contract. The query signature is unchanged. No alias or generic repository was
+added. The archive includes the new file via its existing directory entry, and
+the identity-input hash manifest now tracks it explicitly.
+
+Passed: TypeScript, 81 unit tests, eight artifact tests, migration verification,
+connected build, two release tests and isolated public-content build. The five
+adapters emit identical JavaScript with types/comments removed; all 19 static
+output files match stage 8 byte for byte. Whole connected-output comparison
+differed in its generated manifest and entry reference, so full byte equality
+between builds is not claimed. Fresh PostgreSQL/HTTP integration passed at
+`2026-10-23T16:25:50.544043+00:00`; 38 recorded source hashes and 35 executed built
+files match the current checkout. Fixtures were rolled back and both containers
+removed. See [stage-9 evidence](quality-and-risks.md#modular-organization-stage-9-2026-10-23).
+
+All stages remain local on `develop`, base `f1f329b`, without commit/push or
+deployment. B0-01/B0-02 remain unresolved. No new browser/device/performance run,
+dependency, schema, content, configured value or permanent instruction change is
+included. This completes the selected PostgreSQL type-ownership increment.
+
 ## Implementation checkpoint: modular organization stage 8 - 2026-10-23
 
 The owner requested continuation. `serverConfig` moved to `src/config/server.ts`,

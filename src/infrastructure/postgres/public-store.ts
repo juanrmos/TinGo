@@ -1,7 +1,7 @@
 import { parsePublicCatalog } from '../../application/catalog/public-catalog.ts';
-import type { IdentityDatabase } from './identity-store.ts';
+import type { PostgresDatabase } from './database.ts';
 
-export function createPublicStore(database: IdentityDatabase) {
+export function createPublicStore(database: PostgresDatabase) {
   return {
     async catalog() {
       const row=(await database.query('SELECT tingo_public.catalog() AS result',[])).rows[0];

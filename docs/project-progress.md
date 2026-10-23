@@ -1,5 +1,17 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 9 completed - 2026-10-23
+
+The owner's continuation request moved the shared query interface out of the
+identity adapter into `src/infrastructure/postgres/database.ts`, named
+`PostgresDatabase`. All five adapters use it directly, with unchanged query
+signature/implementation. TypeScript, 81 unit tests, eight artifact tests,
+migration verification, both builds and release/content checks passed. The five
+adapters emit unchanged JS and all 19 static files match stage 8 exactly. Fresh
+PostgreSQL/HTTP integration passed; 38 source hashes and 35 executed build files
+matched, with rollback and container cleanup. See [stage-9 verification](quality-and-risks.md#modular-organization-stage-9-2026-10-23).
+Work remains local without commit/push; B0-01/B0-02 remain open.
+
 ## Modular organization: stage 8 completed - 2026-10-23
 
 The owner's continuation request separated pure server configuration validation

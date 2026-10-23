@@ -1,5 +1,47 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 9, 2026-10-23
+
+Owner request: continue after stage 8. Objective: remove the shared query type's
+ownership by the identity adapter. Plan: snapshot adapters/output and prior
+integration evidence, extract/rename the existing interface, update all five
+adapters and input hashes, verify emitted runtime code, run existing checks and
+fresh PostgreSQL/HTTP integration. Rollback restores the type/imports without
+data/schema operations.
+
+The unchanged structural query signature now belongs to `PostgresDatabase` in
+`src/infrastructure/postgres/database.ts`. All five adapters use type-only imports
+from that module. No alias, new query abstraction or generic repository was added.
+The obsolete comment claiming pg was installed only in database tools was removed
+with the old interface. Integration packaging already includes the PostgreSQL
+directory; its identity-input hash group now explicitly tracks the shared type.
+
+Executed: TypeScript; 81 unit tests with zero failures/skips; migration/snapshot
+verification; eight artifact tests; connected build; two release tests including
+two static builds; isolated public-content build; integration Python compilation;
+and `git diff --check` passed. All five existing adapters produce identical
+JavaScript under TypeScript transpilation with comments removed. All 19 static
+file paths and byte hashes match stage 8 exactly. No permanent tests were added
+for the erased-type extraction.
+
+An additional whole connected-output byte comparison was unequal: differences
+were confined to the generated manifest content/name and the entry's manifest
+reference. Full connected-build equality is not claimed. Instead, a fresh full
+disposable PostgreSQL/HTTP suite passed at `2026-10-23T16:25:50.544043+00:00`:
+96 SQL, two races, eight migration, 16 role, 12 identity, 12 account, 17 ownership,
+18 content and seven public DB/HTTP cases. All 38 recorded source hashes and
+35 executed built archive files match the current checkout; fixtures were rolled
+back and both containers removed. Existing images were used without downloads.
+
+Local evidence: `.cache/modularity-baseline/stage-9-20261023/` retains adapter/
+static/connected snapshots, npm logs/commands/timestamps in `checks.json`, static,
+adapter and connected comparison JSONs, the integration report/comparison summary,
+and preserved prior report. Content fixture:
+`.cache/public-place-review/content-fixture-FXOjPW`. No new browser, device,
+performance, production CSP, real account/database or deployment result is
+claimed. B0-01/B0-02 remain unresolved. No dependency, schema, configured value,
+content, permanent instruction or commit/push changed. Prior work is preserved.
+
 ## Modular organization stage 8, 2026-10-23
 
 Owner request: continue after stage 7. Objective: validate server configuration
