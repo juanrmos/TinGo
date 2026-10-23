@@ -1,0 +1,58 @@
+<section id="account-management" aria-labelledby="management-title" hidden>
+  <h3 id="management-title" tabindex="-1">Manage accounts</h3>
+  <p>Create staff or business-owner accounts, or open an existing account using its ID.</p>
+  <p id="management-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p id="management-error" role="alert" aria-atomic="true"></p>
+  <form id="management-reauth">
+    <label for="management-password">Confirm your password</label>
+    <input id="management-password" type="password" autocomplete="current-password" maxlength="256" required />
+    <button type="submit">Unlock account management</button>
+  </form>
+  <div id="management-tools" hidden>
+    <nav class="management-actions" aria-label="Account tasks">
+      <button id="management-create-open" type="button">Create account</button>
+      <button id="management-lookup-open" type="button">Open account</button>
+    </nav>
+    <form id="management-create" hidden>
+      <label for="management-email">New account email</label>
+      <input id="management-email" type="email" autocomplete="off" maxlength="254" required />
+      <label for="management-create-role">Role</label>
+      <select id="management-create-role"><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
+      <button type="submit">Create account and temporary password</button>
+    </form>
+    <form id="management-lookup">
+      <label for="management-id">Account ID</label>
+      <input id="management-id" type="text" autocomplete="off" maxlength="36" required />
+      <button type="submit">Open account</button>
+    </form>
+    <section id="management-record" aria-labelledby="management-record-title" hidden>
+      <h4 id="management-record-title"></h4>
+      <dl><dt>Account ID</dt><dd id="management-record-id"></dd><dt>Version</dt><dd id="management-version"></dd><dt>Password change required</dt><dd id="management-restricted"></dd></dl>
+      <form id="management-access">
+        <label for="management-role">Role</label>
+        <select id="management-role"><option value="administrator">Administrator</option><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
+        <label for="management-account-status">Status</label>
+        <select id="management-account-status"><option value="active">Active</option><option value="disabled">Disabled</option></select>
+        <p class="access-help">Changing access signs out this account's sessions. Business assignments and the last administrator are protected.</p>
+        <label class="management-confirm"><input id="management-access-confirm" type="checkbox" required /> I confirm this access change.</label>
+        <button type="submit">Save access changes</button>
+      </form>
+      <form id="management-reset">
+        <p class="access-help">A reset signs out all of this account's sessions and replaces its password.</p>
+        <label class="management-confirm"><input id="management-reset-confirm" type="checkbox" required /> I confirm this password reset.</label>
+        <button type="submit">Generate a new temporary password</button>
+      </form>
+      <p id="management-own-password" class="access-help" hidden>Use Change password in your account to change your own password.</p>
+    </section>
+    <section id="management-credential" aria-labelledby="management-credential-title" hidden>
+      <h4 id="management-credential-title">Temporary password</h4>
+      <p>Share this privately with the account holder. It is cleared when you leave or hide this view.</p>
+      <label for="management-secret">Temporary password</label>
+      <input id="management-secret" type="password" readonly autocomplete="off" />
+      <p id="management-expiry"></p>
+      <button id="management-reveal" type="button" aria-pressed="false">Show password</button>
+      <button id="management-dismiss" type="button">Dismiss password</button>
+    </section>
+  </div>
+  <button id="management-back" type="button">Back to your account</button>
+</section>

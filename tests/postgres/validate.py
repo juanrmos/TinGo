@@ -112,7 +112,7 @@ def main():
             raise RuntimeError('Test database was not empty')
         if args.migration_node_image:
             run_migration_cases(docker, container, args.migration_node_image, report, report_dir)
-            report['scope'] = 'Versioned migrations, 16 role cases, 12 identity cases, 12 account lifecycle cases, 17 ownership workflow cases, 18 content review cases, 96 SQL cases and two storage races; no real upgrade or HTTP authorization'
+            report['scope'] = 'Versioned migrations, 16 role cases, 12 identity cases, 12 account lifecycle cases, 17 ownership workflow cases, 18 content review cases, 7 public database/HTTP cases, 24 auth/account/ownership HTTP cases, 96 SQL cases and two storage races; disposable fixtures only, no real upgrade or deployment'
             applied_output = ''
         else:
             applied_output = psql(schema_sql).stdout
@@ -142,7 +142,7 @@ def main():
             print(f"Ownership review: {len(report['migrationCases']['roleCases']['identityCases']['ownershipCases']['passed'])} transaction cases passed.")
             print(f"Content review: {len(report['migrationCases']['roleCases']['identityCases']['contentCases']['passed'])} transaction cases passed.")
             print(f"Connected public server: {len(report['migrationCases']['roleCases']['identityCases']['publicCases']['passed'])} database/HTTP cases passed.")
-            print(f"HTTP identity: {len(report['migrationCases']['roleCases']['identityCases']['publicCases']['authCases']['passed'])} shared throttle/authentication cases passed.")
+            print(f"HTTP identity/accounts: {len(report['migrationCases']['roleCases']['identityCases']['publicCases']['authCases']['passed'])} shared throttle/authentication/account cases passed.")
     except BaseException as error:
         report.update(outcome='failed', error=str(error))
         raise

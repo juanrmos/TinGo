@@ -1,5 +1,6 @@
 /node_modules/
 /.astro/
+/tests/browser/fixtures/access-site/.astro/
 /dist/
 /.cache/
 /.atl/

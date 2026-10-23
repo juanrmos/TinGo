@@ -1,5 +1,84 @@
 # Session handoff — updated 2026-10-23
 
+## Current source delivery: owner-authorized local commits
+
+The owner requested committing the accumulated implementations. `d044419` records
+the permanent AGENTS.md modularity rule. The containing `feat(platform)` commit
+delivers login/own-password UI, protected administrator account management and
+ownership proposal/review HTTP/UI, including tests/contracts/current structure
+documentation. Delivery stays on the existing `develop` branch. Earlier local/
+uncommitted statements below are historical checkpoints, not current Git status.
+
+Fresh pre-commit checks pass TypeScript, all 117 default tests and whitespace
+validation. Prior browser/static/connected/PostgreSQL evidence retains its stated
+limits. No push, merge, release, real provisioning/migration or deployment is
+included. Continue with catalog content editing/review and owner public-page
+lookup, preserving the documented module boundaries.
+
+## Current implementation: business ownership proposals/review
+
+The owner's continuation requested the next implementation increment. The
+[ownership HTTP/UI report](../data-platform/catalog/ownership-http-ui.md) records
+business reservation, operator/admin draft preparation/save/submission and
+administrator approval/rejection over existing SQL/services. Active relationships
+stay unchanged until approval. Submitted work is frozen; stale versions/bases
+require explicit reload/review. Business-owner/restricted roles are denied.
+
+Passed: TypeScript, 117 default tests, release/connected builds, desktop/mobile
+ownership browser journey plus existing login/account scenarios, and full
+disposable PostgreSQL with 24 private built-server HTTP cases (six new ownership
+cases). The actual browser client parses real PostgreSQL-backed draft/approved
+DTOs. Both disposable containers and HTTP servers were removed/stopped. Evidence:
+`.cache/postgres-migrations/report.json`, `.cache/ownership-management-ui/`.
+The fixture read-author expectation was aligned to the existing SQL 403 behavior.
+A final UI-only disclosure refinement passed browser checks and a fresh build.
+
+No real relationships, accounts, migrations, dependencies, commit/push or deployment
+were performed. Earlier local login/account/AGENTS.md work is preserved. Continue
+with catalog content editing/review and owner public-page lookup; full role
+destinations, lists/candidate search and production HTTPS/ingress remain pending.
+
+## Current implementation: administrator account HTTP/UI
+
+The owner requested continued implementation after making repository organization
+permanent in AGENTS.md. [Administrator account management](../data-platform/identity/account-http-ui.md)
+now provides reauthentication, create/read/access/reset endpoints and responsive
+UI using existing services/stores. Manage accounts is shown only for unrestricted
+administrators; server and SQL repeat authority/version checks. Temporary passwords
+are masked/revealable and cleared when leaving/hiding the workspace. Account
+listing/email search and full role/catalog/ownership workspaces remain pending.
+
+Passed: TypeScript, 108 default tests, nine migration checksums, eight artifact
+tests, two release tests, connected build, synthetic-store/native-cookie access
+and admin browser journeys, public-place and 23 recovery browser scenarios.
+Full disposable PostgreSQL passes all preceding suites and 18 built-server
+auth/account cases (six new account HTTP cases). Both disposable containers and
+HTTP servers were removed/stopped. Evidence: `.cache/postgres-migrations/report.json`
+and `.cache/account-management-ui/`. Earlier fixture-date and promotion-isolation
+failures were corrected in test preparation; no production SQL was changed.
+
+All work remains local and uncommitted, including the preceding login UI and
+AGENTS.md rule. No dependencies, real accounts, migrations, push or deployment
+were added. Next: catalog/ownership management and role destinations; account
+lookup/list recovery and production HTTPS/ingress remain open.
+
+## Current implementation: login and password changes
+
+The owner authorized implementing login and password changes. The
+[UI report](../data-platform/identity/login-ui.md) describes the local implementation,
+verification and limits. Opt-in connected entry supports passive sessions,
+login, required/voluntary password rotation and logout. Static/public-only entry
+and direct-place access remain public. Pages with access entry use explicit
+location requests; reopening access pauses an existing watch. Role management
+workspaces are explicitly not yet available.
+
+TypeScript, 99 default tests, two release tests, connected build, the synthetic
+identity/native-cookie Chromium fixture, public-place browser regression and all
+18 location and 23 recovery scenarios pass. Evidence is local in `.cache/access-ui/` and existing
+browser evidence folders. No real accounts, migrations, dependency installation,
+commit, push or deployment was performed. Next: role entry/navigation and protected
+management HTTP/UI. Earlier instructions to start login UI below are historical.
+
 ## Current local follow-up: documentation folders — 2026-10-23
 
 The owner requested documentation categorization before further implementation.

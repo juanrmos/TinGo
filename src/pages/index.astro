@@ -6,6 +6,11 @@ const text = (key: MessageKey) => message('es', key);
 import { getRuntime } from '../server/runtime';
 import type { PublicCatalog } from '../application/catalog/public-catalog';
 const connected=import.meta.env.TINGO_CONNECTED;
+const authEnabled = connected && Boolean(getRuntime().auth);
+if (authEnabled) {
+  Astro.response.headers.set('Cache-Control', 'no-store');
+  Astro.response.headers.set('Pragma', 'no-cache');
+}
 let catalog: PublicCatalog | undefined;
 if (connected) try { catalog=await getRuntime().store.catalog(); } catch { Astro.response.status=503; }
 ---
@@ -21,7 +26,7 @@ if (connected) try { catalog=await getRuntime().store.catalog(); } catch { Astro
   </head>
 
   <body>
-    {connected && !catalog ? <main><h1>Temporarily unavailable</h1><a href="/">TinGO</a></main> : <DiscoveryShell connected={connected} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />}
+    {connected && !catalog ? <main><h1>Temporarily unavailable</h1><a href="/">TinGO</a></main> : <DiscoveryShell connected={connected} authEnabled={authEnabled} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />}
     <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name"></dialog>
   </body>
 </html>

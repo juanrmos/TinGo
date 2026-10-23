@@ -18,6 +18,7 @@ export function getStaticPaths() {
   })));
 }
 const connected=import.meta.env.TINGO_CONNECTED;
+const authEnabled = connected && Boolean(getRuntime().auth);
 const lang: Locale=Astro.params.lang==='en'?'en':'es';
 let catalog: PublicCatalog | undefined,detail: PublicDetail | undefined,origin=Astro.site;
 if (connected) {
@@ -49,7 +50,7 @@ const description=place?localizedText(place.description,place.descriptionEn,lang
   </head>
   <body>
     {place ? <>
-    <DiscoveryShell initialPlaceId={place.id} locale={lang} connected={connected} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />
+    <DiscoveryShell initialPlaceId={place.id} locale={lang} connected={connected} authEnabled={authEnabled} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />
     <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name" open>
       {connected && detail ? <ApprovedPlaceDetails detail={detail} category={catalog!.categories.find((category)=>category.id===detail.categoryId)!} locale={lang} /> : <PlaceDetails place={place} locale={lang} />}
     </dialog>

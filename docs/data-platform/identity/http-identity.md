@@ -2,7 +2,11 @@
 
 Implemented and verified locally. [Plan](http-identity-plan.md),
 [contract](../design/api-contract.md) and [validation history](../delivery/validation.md).
-Management endpoints and login/role screens remain pending.
+[Administrator account endpoints/UI](account-http-ui.md) are implemented locally;
+the [ownership proposal/review workflow](../catalog/ownership-http-ui.md) is also
+implemented. Catalog content editing and full role workspaces remain pending. The
+[login/password UI](login-ui.md) is now implemented locally; its report distinguishes
+native Chromium loopback-cookie evidence from pending real HTTPS/ingress acceptance.
 
 ## Enablement and deployment boundary
 
@@ -92,8 +96,11 @@ server imports in the browser closure. Evidence is retained locally in
 case and its passing replacement. HTTP cookie assertions use a manual Node
 cookie jar; they do not establish browser cookie enforcement or proxy readiness.
 
-Next: implement login and mandatory password-change screens, then role entry and
-protected management operations. Source delivery is on
+Follow-up: login and own-password screens are implemented locally; see the
+[UI report](login-ui.md). Administrator account management now has its own
+[HTTP/UI evidence](account-http-ui.md). Next are full role destinations and
+protected catalog content operations and owner public-page lookup.
+Historical backend source delivery is on
 `feature/modular-refactor-http-identity`; see the [handoff](../../project/session-handoff.md).
 The implementation range through `9a8d19a` has been pushed to `origin`; see
 [current status and remaining work](../../project/implementation-status.md). No deployment

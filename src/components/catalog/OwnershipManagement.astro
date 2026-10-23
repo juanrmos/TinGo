@@ -1,0 +1,56 @@
+<section id="ownership-management" hidden aria-labelledby="ownership-title">
+  <h3 id="ownership-title" tabindex="-1">Business assignments</h3>
+  <p>Propose who owns a business. The current assignment stays active until an administrator approves the proposal.</p>
+  <p id="ownership-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p id="ownership-error" role="alert" aria-atomic="true"></p>
+  <details id="ownership-business-options">
+  <summary>Reserve a new business</summary>
+  <form id="ownership-business">
+    <label for="ownership-business-name">New business name</label>
+    <input id="ownership-business-name" type="text" maxlength="200" required />
+    <button type="submit">Reserve business</button>
+  </form>
+  <p id="ownership-business-result" hidden></p>
+  </details>
+  <nav class="management-actions" aria-label="Assignment proposal tasks">
+    <button id="ownership-create" type="button">New proposal</button>
+  </nav>
+  <form id="ownership-lookup">
+    <label for="ownership-request-id">Proposal ID</label>
+    <input id="ownership-request-id" type="text" maxlength="36" required />
+    <button type="submit">Open proposal</button>
+  </form>
+  <section id="ownership-record" hidden aria-labelledby="ownership-record-title">
+    <h4 id="ownership-record-title" tabindex="-1">Assignment proposal</h4>
+    <dl id="ownership-metadata"></dl>
+    <button id="ownership-reload" type="button">Reload saved proposal</button>
+    <p id="ownership-dirty" role="status" hidden>Unsaved assignments. Save before submitting. Unsaved changes are cleared when you leave this workspace.</p>
+    <ul id="ownership-members" aria-label="Proposed assignments"></ul>
+    <form id="ownership-member">
+      <label for="ownership-business-id">Business ID</label>
+      <input id="ownership-business-id" type="text" maxlength="36" required />
+      <label for="ownership-business-version">Business version being reviewed</label>
+      <input id="ownership-business-version" type="text" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="19" required />
+      <label for="ownership-owner-id">Owner account ID</label>
+      <input id="ownership-owner-id" type="text" maxlength="36" aria-describedby="ownership-unassign-help" />
+      <p id="ownership-unassign-help" class="access-help">Leave the owner empty to propose removing the current assignment. An owner must have an active business-owner account.</p>
+      <button type="submit">Add or update assignment</button>
+    </form>
+    <button id="ownership-save" type="button">Save assignments</button>
+    <button id="ownership-submit" type="button">Submit for administrator review</button>
+    <form id="ownership-decision" hidden>
+      <label for="ownership-outcome">Review decision</label>
+      <select id="ownership-outcome"><option value="approved">Approve</option><option value="rejected">Reject</option></select>
+      <label for="ownership-reason">Reason if rejecting</label>
+      <select id="ownership-reason"><option value="content_invalid">Invalid information</option><option value="source_missing">Missing source</option><option value="conflict">Conflicting information</option><option value="other">Other</option></select>
+      <label class="management-confirm"><input id="ownership-confirm" type="checkbox" required /> I reviewed every assignment and confirm this decision.</label>
+      <button type="submit">Confirm review decision</button>
+    </form>
+    <form id="ownership-reauth" hidden>
+      <label for="ownership-password">Confirm your password before deciding</label>
+      <input id="ownership-password" type="password" autocomplete="current-password" maxlength="256" required />
+      <button type="submit">Confirm password</button>
+    </form>
+  </section>
+  <button id="ownership-back" type="button">Back to your account</button>
+</section>
