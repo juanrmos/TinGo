@@ -1,5 +1,49 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 10, 2026-10-23
+
+Owner request: continue after stage 9. Objective: keep pg driver/pool behavior in
+infrastructure and make server runtime a composition module. Plan: snapshot
+runtime/output and prior integration evidence, extract pool ownership with a
+narrow configuration shape, preserve query/identity/close behavior, update input
+hashes, run existing checks and fresh integration. Rollback restores the pool
+body/imports to runtime without data/schema operations.
+
+`createRuntimeDatabase` in `src/infrastructure/postgres/runtime-database.ts`
+accepts connection string, expected database name, maximum connections and TLS
+options. It returns the existing structural query object and pool close callback.
+Pool options/timeouts, error listener, shared identity-check promise and failure
+reset, identity SQL/conditions and query forwarding match their previous source
+exactly after removing the added `PostgresDatabase` type annotation. Server runtime
+retains configuration validation, public-store composition, factory shape and
+lazy singleton. No connection starts earlier, no application port was replaced,
+and no privilege, retry or transaction policy was redesigned.
+
+Executed: TypeScript; 81 unit tests with zero failures/skips; migration/snapshot
+verification; eight artifact tests; connected build; two release tests including
+two static builds; isolated public-content build; integration Python compilation;
+source preservation comparison; and `git diff --check` passed. The existing
+dynamic-route warning remains. All 19 static output paths/hashes match stage 9
+exactly. No permanent tests were added for the preserved implementation extraction;
+existing configuration, adapter and built-runtime integration cases were retained.
+
+The full disposable PostgreSQL/HTTP suite passed at
+`2026-10-23T16:29:54.161244+00:00`: 96 SQL, two races, eight migration, 16 role,
+12 identity, 12 account, 17 ownership, 18 content and seven public DB/HTTP cases.
+All 39 recorded source hashes and 35 executed built archive files match the
+checkout; fixtures were rolled back and both test containers removed. The archive
+includes the new adapter through its PostgreSQL directory entry and public-input
+hashes track it explicitly. Existing local images were used without downloads.
+
+Local evidence: `.cache/modularity-baseline/stage-10-20261023/` retains runtime/
+static snapshots, npm logs/commands/timestamps in `checks.json`, static comparison,
+fresh integration report/comparison summary and prior report. Content fixture:
+`.cache/public-place-review/content-fixture-OasvXA`. B0-01/B0-02 remain unresolved.
+No new browser, real-device, performance, production CSP, real database/account
+or deployment acceptance is claimed. No dependency, schema, content, configured
+value, permanent instruction or commit/push change occurred. Prior work remains
+preserved locally.
+
 ## Modular organization stage 9, 2026-10-23
 
 Owner request: continue after stage 8. Objective: remove the shared query type's

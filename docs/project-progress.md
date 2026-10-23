@@ -1,5 +1,18 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 10 completed - 2026-10-23
+
+The owner's continuation request separated pg pool/identity/query/shutdown
+ownership into `src/infrastructure/postgres/runtime-database.ts`. Server runtime
+now composes configuration, database and public store with the same public factory
+shape/lazy singleton. Pool options and identity-gate/query code are preserved.
+TypeScript, 81 unit tests, eight artifact tests, migration verification, both
+builds and release/content checks passed. All 19 static files match stage 9
+exactly. Fresh PostgreSQL/HTTP integration passed; 39 source hashes/35 built files
+matched, with fixture rollback and container cleanup. See
+[stage-10 verification](quality-and-risks.md#modular-organization-stage-10-2026-10-23).
+Changes remain local without commit/push; B0-01/B0-02 remain open.
+
 ## Modular organization: stage 9 completed - 2026-10-23
 
 The owner's continuation request moved the shared query interface out of the

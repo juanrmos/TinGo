@@ -1,5 +1,28 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 10 - 2026-10-23
+
+The owner's continuation request extracted pg pool ownership into
+`src/infrastructure/postgres/runtime-database.ts`. The adapter owns pool options,
+runtime database/role checks, shared check promise/reset, query forwarding and
+close callback. `src/server/runtime.ts` now composes configuration, database and
+public store, preserving its factory return shape and lazy singleton. The
+extracted code matches the original aside from its explicit shared database type.
+The new adapter is tracked in public integration hashes and included by the
+existing PostgreSQL directory archive entry.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, connected
+build, two release tests and isolated content build passed. All 19 static files
+match stage 9 byte for byte. Fresh full PostgreSQL/HTTP integration passed at
+`2026-10-23T16:29:54.161244+00:00`; 39 recorded source hashes and 35 executed built
+files match the current checkout. Fixtures were rolled back and both containers
+removed. See [stage-10 evidence](quality-and-risks.md#modular-organization-stage-10-2026-10-23).
+
+All stages remain local on `develop`, base `f1f329b`, without commit/push or
+deployment. B0-01/B0-02 remain unresolved. No new browser/device/performance run,
+dependency, schema, content, configured value or permanent instruction change is
+included. This completes the selected runtime-composition increment.
+
 ## Implementation checkpoint: modular organization stage 9 - 2026-10-23
 
 The owner's continuation request extracted the existing query interface into
