@@ -6,6 +6,9 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
+See [current implementation status and remaining work](docs/implementation-status.md)
+for the published commit sequence, verification evidence and continuation order.
+
 The incremental modular organization has a
 [consolidated review](docs/modular-organization-review.md) covering the ten local
 implementation increments, current module ownership and verification evidence.

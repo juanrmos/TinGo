@@ -1,5 +1,16 @@
 # Session handoff — updated 2026-10-23
 
+## Current handoff: published implementation and remaining work — 2026-10-23
+
+The owner authorized push after the ordered source delivery. All 14 commits
+through `9a8d19a` are published on `origin/feature/modular-refactor-http-identity`,
+with upstream tracking configured. See [current implementation status](implementation-status.md)
+for the commit-to-scope map, verification evidence and ordered pending work.
+Earlier no-push/uncommitted statements below describe their historical checkpoints.
+Next implementation: login and mandatory password-change UI. Management HTTP/UI,
+trusted ingress and production acceptance remain pending. No merge, deployment,
+real migration or account provisioning has occurred.
+
 ## Source delivery: ordered commits on a new branch — 2026-10-23
 
 The owner authorized committing all accumulated implementations in order and
@@ -18,7 +29,7 @@ unchanged by this delivery. No push, merge, deployment, real migration or accoun
 provisioning is included. Continue with login and mandatory password-change UI;
 direct-Node-only auth and trusted-ingress limitations remain in force.
 
-## Current handoff: opt-in HTTP identity — 2026-10-23
+## Historical handoff: opt-in HTTP identity — 2026-10-23
 
 Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
 mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies

@@ -1,5 +1,15 @@
 # Project progress and continuation — updated 2026-10-23
 
+## Published source and current continuation — 2026-10-23
+
+The ordered 14-commit implementation range through `9a8d19a` has been pushed to
+`origin/feature/modular-refactor-http-identity` with upstream tracking configured.
+[Current status and remaining work](implementation-status.md) maps each commit
+to its delivered scope and records verification and continuation order. Earlier
+no-push statements below are historical. Login/password-change UI is next;
+management HTTP/UI, trusted ingress and release acceptance remain pending.
+No merge, deployment, real migration or account provisioning has occurred.
+
 ## Ordered implementation source delivery — 2026-10-23
 
 The owner authorized a new branch and ordered commits for all accumulated work.

@@ -95,7 +95,9 @@ cookie jar; they do not establish browser cookie enforcement or proxy readiness.
 Next: implement login and mandatory password-change screens, then role entry and
 protected management operations. Source delivery is on
 `feature/modular-refactor-http-identity`; see the [handoff](../session-handoff.md).
-No push, deployment or real account creation is included.
+The implementation range through `9a8d19a` has been pushed to `origin`; see
+[current status and remaining work](../implementation-status.md). No deployment
+or real account creation is included.
 
 Design references: [OWASP CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html),
 [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
