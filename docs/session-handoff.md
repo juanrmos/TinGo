@@ -1,5 +1,28 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 2 - 2026-10-23
+
+The owner requested continuing implementation after stage 1. The selected next
+increment is complete locally: move the browser HTTP catalog loader from
+`src/data/` to `src/infrastructure/http/load-catalog.ts`, separating network
+transport from local catalog data. The discovery entry and six importing test
+suites now use that path. Function bodies, exports, fetch injection, endpoints,
+cancellation, errors, filtering and connected category installation are unchanged.
+There is no compatibility re-export or additional abstraction.
+
+Executed: `npm.cmd run check`, `npm.cmd test` (78 passing), `npm.cmd run build`
+and `npm.cmd run build:server` passed. All 19 static output files are byte-identical
+to the stage-1 output, which was itself compared to the baseline. Logs, command
+exit codes and output manifests are retained locally under
+`.cache/modularity-baseline/stage-2-20261023/`. See the
+[stage-2 record](quality-and-risks.md#modular-organization-stage-2-2026-10-23).
+
+Stages 0/1 changes remain preserved and uncommitted on `develop`, base `f1f329b`.
+No commit, push, deployment, dependency/configuration/schema/instruction change
+or fix for B0-01/B0-02 was performed. No new browser, PostgreSQL/HTTP or device
+acceptance run is claimed. This checkpoint completes the selected increment;
+further moves require a concrete benefit and a bounded verification plan.
+
 ## Implementation checkpoint: modular organization stage 1 - 2026-10-23
 
 The owner authorized stage 1 after reviewing the baseline. It is complete locally

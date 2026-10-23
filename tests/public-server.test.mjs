@@ -6,7 +6,7 @@ import { serverConfig } from '../src/server/runtime.ts';
 import { jsonResponse,failure } from '../src/server/http.ts';
 import { readApprovedImage } from '../src/server/media.ts';
 import { parsePublicCatalog,publicText } from '../src/application/catalog/public-catalog.ts';
-import { loadCatalog } from '../src/data/load-catalog.ts';
+import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { categories,usePublishedCategories } from '../src/config/categories.ts';
 import { ALL } from '../src/server/routes/api.ts';
 import { directionsUrl } from '../src/domain/directions.ts';

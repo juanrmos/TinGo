@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parseContacts, contactUrl } from '../src/domain/contacts.ts';
 import { parseCatalog } from '../src/domain/catalog.ts';
-import { loadCatalog } from '../src/data/load-catalog.ts';
+import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 
 // Reserved NANP fictional numbers; these are never part of the published fixture.
 const phone = { id: 'phone-main', type: 'phone', number: '+12025550101', order: 0 };

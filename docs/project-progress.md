@@ -1,5 +1,19 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 2 completed - 2026-10-23
+
+After the owner's request to continue implementation, the next selected increment
+separates browser HTTP transport from local data. `loadCatalog` and `CatalogError`
+now live in `src/infrastructure/http/load-catalog.ts`; the discovery entry and six
+test suites import that module directly. Their public exports and behavior are
+unchanged. Architecture/implementation references point to the new location.
+
+TypeScript, 78 unit tests, and static/connected builds passed. The 19 static
+output files are byte-identical to stage 1. See the
+[stage-2 verification record](quality-and-risks.md#modular-organization-stage-2-2026-10-23).
+The combined changes remain local on `develop` without commit/push. B0-01/B0-02
+and operational/authentication work remain outside this increment.
+
 ## Modular organization: stage 1 completed - 2026-10-23
 
 The owner authorized stage 1 after the stage-0 checkpoint. The pure `Place`

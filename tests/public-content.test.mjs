@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCatalog } from '../src/domain/catalog.ts';
 import { localizedText } from '../src/domain/localized-text.ts';
-import { loadCatalog } from '../src/data/load-catalog.ts';
+import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { readFile } from 'node:fs/promises';
 
 const record = { id: 'test-only', name: 'Test only', latitude: -9.3289, longitude: -76.0274 };

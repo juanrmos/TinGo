@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { distanceKm, validRadius, withinRadius } from '../src/domain/radius.ts';
 import { parseCatalog } from '../src/domain/catalog.ts';
-import { CatalogError, loadCatalog } from '../src/data/load-catalog.ts';
+import { CatalogError, loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../src/config/discovery.ts';
 import { provinceRegion } from '../src/domain/region.ts';
 

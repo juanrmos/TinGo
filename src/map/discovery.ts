@@ -2,7 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import '../styles/discovery.css';
 import source from '../config/tile-source.json';
 import { tilesEnabledForHost } from './tile-policy';
-import { CatalogError, loadCatalog } from '../data/load-catalog';
+import { CatalogError, loadCatalog } from '../infrastructure/http/load-catalog';
 import { createLeafletMap } from './leaflet-adapter';
 import type { MapAdapter } from './map-adapter';
 import { bindPlaceSelection } from '../ui/place-selection';

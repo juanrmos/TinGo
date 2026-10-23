@@ -1,5 +1,41 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 2, 2026-10-23
+
+The owner requested continuing after stage 1. Selected scope: relocate browser
+catalog HTTP transport from local data to `src/infrastructure/http/`. This
+provides a concrete ownership boundary for fetch/cancellation/transport errors
+without introducing another service or interface. Plan: preserve stage-1 work,
+capture its static output hashes, move the loader and update every caller,
+run existing behavior tests and both builds, compare output and review the diff.
+
+Implemented: `src/infrastructure/http/load-catalog.ts` replaces the previous data
+location, with only its three relative imports adjusted. The discovery entry and
+six test suites now import it directly. Export names, signatures, function bodies,
+fetch injection, endpoints, error classification, abort propagation, category
+installation, parsing, province/draft filtering and immutability are unchanged.
+No compatibility module or new runtime dependency was introduced. Rollback of
+this increment consists of restoring the loader location and these imports;
+it requires no schema or data operation.
+
+| Executed command/check | Result |
+| --- | --- |
+| `npm.cmd run check` | Passed |
+| `npm.cmd test` | 78 passed, zero failures/skips; existing network/catalog/cancellation and connected-category cases retained |
+| `npm.cmd run build` | Passed; 12 pages |
+| `npm.cmd run build:server` | Passed; baseline dynamic-route warning retained |
+| SHA-256 comparison of every static output file to stage 1 | All 19 paths and byte hashes identical |
+
+The ignored directory `.cache/modularity-baseline/stage-2-20261023/` contains
+`checks.json` (commands, timestamps, exit codes), individual command logs,
+`static-before.json`, `static-comparison.json`, and the local verification helper.
+No additional tests were added for a file relocation; existing tests now exercise
+the new path. No browser, PostgreSQL/HTTP integration, device or performance suite
+was rerun. Static byte equality and a connected build are not live acceptance.
+B0-01/B0-02 remain unresolved. No dependency, configuration, database, content,
+instruction, commit, push or deployment change is included. Earlier stage-1 stop
+notes below are historical and superseded only for this continuation increment.
+
 ## Modular organization stage 1, 2026-10-23
 
 Owner-authorized scope: separate the pure place model from static catalog
