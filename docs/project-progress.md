@@ -1,5 +1,30 @@
 # Project progress and continuation — updated 2026-10-23
 
+## Capability-folder follow-up and closure — 2026-10-23
+
+The owner requested categorization in components, domain, UI, tests and tools.
+All 76 moves and caller/runner updates are complete, with the current layout and
+dependency rules in the [contributor guide](repository-structure.md). TypeScript,
+93 default tests, database artifacts, static/connected builds, native images,
+release/HTML checks, browser journeys and disposable PostgreSQL/HTTP cases pass;
+the guide records exact checks and evidence limits.
+
+The owner invoked `feature-finish` to authorize documentation, commits and normal
+push on `feature/modular-refactor-http-identity`. The containing commit delivers
+this layout; [current status](implementation-status.md) records scope and remaining
+work. Login/password-change UI remains next. No merge, deployment, real migration
+or account provisioning is included.
+
+## Published source and current continuation — 2026-10-23
+
+The ordered 14-commit implementation range through `9a8d19a` has been pushed to
+`origin/feature/modular-refactor-http-identity` with upstream tracking configured.
+[Current status and remaining work](implementation-status.md) maps each commit
+to its delivered scope and records verification and continuation order. Earlier
+no-push statements below are historical. Login/password-change UI is next;
+management HTTP/UI, trusted ingress and release acceptance remain pending.
+No merge, deployment, real migration or account provisioning has occurred.
+
 ## Ordered implementation source delivery — 2026-10-23
 
 The owner authorized a new branch and ordered commits for all accumulated work.

@@ -1,5 +1,5 @@
 import { argon2, createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { isAcceptablePassword } from '../../domain/identity.ts';
+import { isAcceptablePassword } from '../../domain/identity/identity.ts';
 
 const prefix = '$argon2id$v=19$m=19456,t=2,p=1$';
 const encodedHash = /^\$argon2id\$v=19\$m=19456,t=2,p=1\$([A-Za-z0-9+/]{22})\$([A-Za-z0-9+/]{43})$/;

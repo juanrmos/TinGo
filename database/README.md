@@ -49,7 +49,7 @@ package downloads require the usual environment authorization.
 ```powershell
 npm.cmd ci --prefix tools/database --ignore-scripts
 node tools/database/verify.mjs
-node --test tools/database/verify.test.mjs
+node --test tools/database/validation/verify.test.mjs
 ```
 
 The tool package pins `pg:8.23.1` and `node-pg-migrate:9.0.0`. It has no install

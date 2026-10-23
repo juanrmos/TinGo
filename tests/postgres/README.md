@@ -50,7 +50,7 @@ and installed dependencies are streamed into tmpfs, with no host bind or externa
 network. Both containers and their own test databases are removed. Migration
 evidence goes to `.cache/postgres-migrations/`; the storage-only report is preserved.
 The archive includes `src/data/province-region.ts` alongside the pure
-`src/domain/region.ts` and unchanged boundary JSON. Content-case input hashes
+`src/domain/discovery/region.ts` and unchanged boundary JSON. Content-case input hashes
 include all three so geographic equivalence evidence follows this separation.
 The archive also includes `src/infrastructure/media/`; the public-input hash
 record names `approved-images.ts` at that location rather than its former
@@ -190,7 +190,7 @@ cover the restricted runtime profile; ownership grants have the service tests be
 
 ## Ownership transaction cases
 
-The versioned path runs 17 cases from `tools/database/ownership-cases.mjs` through
+The versioned path runs 17 cases from `tools/database/validation/ownership-cases.mjs` through
 the typed service and actual runtime PostgreSQL adapter, before the retained
 account lifecycle suite. W01 denies internal helpers/owner/missing sessions;
 W02 tests private business preparation, nonempty submission and author scoping;
@@ -217,7 +217,7 @@ processing and operational erasure/restore remain separate acceptance gates. See
 
 ## Typed content transaction cases
 
-The versioned path runs 18 additional cases in `tools/database/content-cases.mjs`
+The versioned path runs 18 additional cases in `tools/database/validation/content-cases.mjs`
 through actual runtime service/adapter calls. P01 denies helpers/private registry,
 owners and missing sessions; P02 saves incomplete private drafts with retained
 ownership and denies cross-author access/submission; P03 round-trips normalized
@@ -245,7 +245,7 @@ acceptance or real media/arrival verification. Fixtures are synthetic and privat
 
 ## Connected public server cases
 
-`tools/database/public-cases.mjs` adds seven disposable tests after the retained
+`tools/database/validation/public-cases.mjs` adds seven disposable tests after the retained
 content cases. S01 uses the real separate runtime role to exclude pending data,
 strip private fields and deny the internal eligibility view. S02 starts the built
 Astro Node server in the same networkless namespace, uses its real bounded pg pool

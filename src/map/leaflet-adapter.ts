@@ -3,7 +3,7 @@ import type { MapAdapter, MapOptions } from './map-adapter';
 import { DISCOVERY_CENTER, INITIAL_ZOOM } from '../config/discovery';
 import { provinceRegion } from '../data/province-region';
 import { bindBoundedPinch, minimumViewportZoom } from './bounded-pinch';
-import { categoryIcon } from '../ui/category-icons';
+import { categoryIcon } from '../ui/discovery/category-icons';
 import { RESOURCE_TIMEOUT_MS } from '../config/recovery';
 
 export function createLeafletMap(container: HTMLElement, options: MapOptions): MapAdapter {

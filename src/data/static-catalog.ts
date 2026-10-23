@@ -1,7 +1,7 @@
 import fixture from './places.json';
-import type { Place } from '../domain/places';
+import type { Place } from '../domain/catalog/places';
 import { provinceRegion } from './province-region';
-import { parseCatalog } from '../domain/catalog';
+import { parseCatalog } from '../domain/catalog/catalog';
 import { categories } from '../config/categories';
 
 // Owner-selected markers and names/categories with sourced public text for local review.

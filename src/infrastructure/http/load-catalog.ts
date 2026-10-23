@@ -1,6 +1,6 @@
-import { parseCatalog } from '../../domain/catalog.ts';
+import { parseCatalog } from '../../domain/catalog/catalog.ts';
 import { provinceRegion } from '../../data/province-region.ts';
-import { parsePublishedCategories } from '../../domain/categories.ts';
+import { parsePublishedCategories } from '../../domain/catalog/categories.ts';
 import { categories,usePublishedCategories } from '../../config/categories.ts';
 
 export class CatalogError extends Error {

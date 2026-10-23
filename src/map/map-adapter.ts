@@ -1,5 +1,5 @@
-import type { Place } from '../domain/places';
-import type { Coordinates } from '../domain/radius';
+import type { Place } from '../domain/catalog/places';
+import type { Coordinates } from '../domain/discovery/radius';
 import type { LocationFix } from '../location/location-controller';
 
 export interface MapAdapter {

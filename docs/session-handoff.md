@@ -1,5 +1,41 @@
 # Session handoff — updated 2026-10-23
 
+## Current follow-up: capability folders and closure — 2026-10-23
+
+The owner requested extending folder categorization to components, domain, UI,
+tests and tools. The local change moves 76 files into capability/suite folders,
+updates all runtime/test/sidecar references and adds the
+[current contributor guide](repository-structure.md). Default tests now discover
+unit/HTTP files; expensive suites retain explicit commands. See the guide for
+current paths; historical sections below preserve their original checkpoint paths.
+
+TypeScript, 93 default tests, eight artifact tests, all nine migration checksums,
+dev/build isolation, isolated public-content build, two release tests, native
+image integration, three generated-HTML verifier tests and connected build pass.
+Browser verification passes ten no-JavaScript pages, mobile/desktop modal flows,
+18 location and 23 recovery scenarios with zero external requests/page errors.
+The full disposable PostgreSQL/role/identity/content/public/HTTP suite also passes;
+both temporary containers were removed. The source import review finds zero
+cycles or unresolved runtime imports and no forbidden domain/browser dependencies.
+
+The owner subsequently invoked `feature-finish`, authorizing documentation,
+commits and normal push to the existing tracked
+`origin/feature/modular-refactor-http-identity`. The commit containing this update
+delivers the layout and current contributor documentation. No merge, deployment,
+real migration or account provisioning is included. Login/password-change UI and
+management/ingress work remain the next feature scope.
+
+## Current handoff: published implementation and remaining work — 2026-10-23
+
+The owner authorized push after the ordered source delivery. All 14 commits
+through `9a8d19a` are published on `origin/feature/modular-refactor-http-identity`,
+with upstream tracking configured. See [current implementation status](implementation-status.md)
+for the commit-to-scope map, verification evidence and ordered pending work.
+Earlier no-push/uncommitted statements below describe their historical checkpoints.
+Next implementation: login and mandatory password-change UI. Management HTTP/UI,
+trusted ingress and production acceptance remain pending. No merge, deployment,
+real migration or account provisioning has occurred.
+
 ## Source delivery: ordered commits on a new branch — 2026-10-23
 
 The owner authorized committing all accumulated implementations in order and
@@ -18,7 +54,7 @@ unchanged by this delivery. No push, merge, deployment, real migration or accoun
 provisioning is included. Continue with login and mandatory password-change UI;
 direct-Node-only auth and trusted-ingress limitations remain in force.
 
-## Current handoff: opt-in HTTP identity — 2026-10-23
+## Historical handoff: opt-in HTTP identity — 2026-10-23
 
 Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
 mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies

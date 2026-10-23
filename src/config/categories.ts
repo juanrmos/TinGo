@@ -1,4 +1,4 @@
-import type { PublishedCategory } from '../domain/categories';
+import type { PublishedCategory } from '../domain/catalog/categories';
 
 // The owner approved category discovery from the first real published place.
 export const MINIMUM_CATEGORY_PLACES = 1;

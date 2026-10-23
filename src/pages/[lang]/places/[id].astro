@@ -1,12 +1,12 @@
 ---
 import { places } from '../../../data/static-catalog';
-import { placeName } from '../../../domain/categories';
-import { placePath } from '../../../domain/place-links';
+import { placeName } from '../../../domain/catalog/categories';
+import { placePath } from '../../../domain/navigation/place-links';
 import type { Locale } from '../../../i18n/locale';
-import { localizedText } from '../../../domain/localized-text';
-import DiscoveryShell from '../../../components/DiscoveryShell.astro';
-import PlaceDetails from '../../../components/PlaceDetails.astro';
-import ApprovedPlaceDetails from '../../../components/ApprovedPlaceDetails.astro';
+import { localizedText } from '../../../domain/localization/localized-text';
+import DiscoveryShell from '../../../components/discovery/DiscoveryShell.astro';
+import PlaceDetails from '../../../components/places/PlaceDetails.astro';
+import ApprovedPlaceDetails from '../../../components/places/ApprovedPlaceDetails.astro';
 import { getRuntime } from '../../../server/runtime';
 import { publicPlace } from '../../../application/catalog/public-catalog';
 import type { PublicCatalog, PublicDetail } from '../../../application/catalog/public-catalog';
