@@ -4,7 +4,7 @@ import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { resolve,sep } from 'node:path';
 import { serverConfig } from '../src/server/runtime.ts';
 import { jsonResponse,failure } from '../src/server/http.ts';
-import { readApprovedImage } from '../src/server/media.ts';
+import { readApprovedImage } from '../src/infrastructure/media/approved-images.ts';
 import { parsePublicCatalog,publicText } from '../src/application/catalog/public-catalog.ts';
 import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { categories,usePublishedCategories } from '../src/config/categories.ts';

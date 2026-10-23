@@ -1,5 +1,45 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 7, 2026-10-23
+
+Owner request: continue after stage 6. Objective: separate filesystem derivative
+access from HTTP handling. Plan: preserve the adapter and output snapshots,
+relocate the adapter, update route/test and explicit archive/hash references,
+verify source equality and existing behavior, rebuild both modes, then rerun the
+disposable PostgreSQL/HTTP suite. Rollback restores the adapter path and imports;
+it requires no data/schema operation.
+
+`src/infrastructure/media/approved-images.ts` is byte-identical to the former
+`src/server/media.ts`. Only route/test imports and integration inputs changed.
+The route retains approved-asset eligibility, response status/headers and ETag
+handling. The adapter retains path containment, file-read, size and format checks.
+No new interface, storage backend, upload/processing feature or wrapper was added.
+
+| Executed verification | Result |
+| --- | --- |
+| `npm.cmd run check` / `npm.cmd test` | Passed; 81 tests, including derivative rejection cases, zero failures/skips |
+| `npm.cmd run db:verify` / `npm.cmd run test:database-tools` | Eight migrations/snapshot and eight artifact tests passed |
+| `npm.cmd run build:server` | Passed; baseline dynamic-route warning retained |
+| `npm.cmd run test:release` / `npm.cmd run test:public-content` | Two release checks with static rebuilds and one isolated content build passed |
+| Static output and adapter comparisons | All 19 static file paths/hashes match stage 6; adapter bytes unchanged |
+| Full disposable PostgreSQL/HTTP suite | 96 SQL, two races, eight migration, 16 role, 12 identity, 12 account, 17 ownership, 18 content and seven public DB/HTTP cases passed |
+| Source/build evidence comparison | All 36 recorded source hashes and 35 built files match; fixtures rolled back and both containers removed |
+| Integration Python compilation / `git diff --check` | Passed |
+
+Local evidence: `.cache/modularity-baseline/stage-7-20261023/` retains adapter/
+static snapshots, npm logs/commands/timestamps in `checks.json`, static comparison,
+the fresh integration report and `integration-verification.json`; its
+`prior-evidence/` preserves the previous report. Content fixture:
+`.cache/public-place-review/content-fixture-qigzlk`. Integration finished at
+`2026-10-23T16:17:57.133223+00:00` using existing images, without downloads.
+No permanent tests were added for the unchanged adapter relocation.
+
+No new browser, device or performance run is claimed. B0-01/B0-02 remain
+unresolved; the successful built-server integration does not validate development
+SSR or production Nginx/CSP. No schema, dependency, content, configured value,
+permanent instruction, commit/push or deployment change occurred. Earlier stages
+remain preserved locally.
+
 ## Modular organization stage 6, 2026-10-23
 
 Owner request: continue after stage 5. Selected benefit: place the discovery

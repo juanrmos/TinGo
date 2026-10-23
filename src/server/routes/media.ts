@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getRuntime } from '../runtime.ts';
-import { readApprovedImage } from '../media.ts';
+import { readApprovedImage } from '../../infrastructure/media/approved-images.ts';
 import { failure,publicHeaders } from '../http.ts';
 import { createHash } from 'node:crypto';
 export const ALL: APIRoute=async({ request,params })=>{

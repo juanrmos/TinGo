@@ -1,5 +1,17 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 7 completed - 2026-10-23
+
+The owner's continuation request moved approved image filesystem access to
+`src/infrastructure/media/approved-images.ts`, with byte-identical code. Updated
+route/test imports, integration packaging and input hashes; HTTP behavior remains
+in the media route. TypeScript, 81 unit tests, eight artifact tests, migration
+verification, connected build and static release/content tests passed. All 19
+static files match stage 6 byte for byte. The complete disposable PostgreSQL/HTTP
+suite passed; 36 input hashes and 35 built files matched, with fixture rollback
+and both containers removed. See [stage-7 verification](quality-and-risks.md#modular-organization-stage-7-2026-10-23).
+Changes remain local without commit/push. B0-01/B0-02 remain open.
+
 ## Modular organization: stage 6 completed - 2026-10-23
 
 The owner's continuation request moved the screen coordinator into

@@ -1,5 +1,28 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 7 - 2026-10-23
+
+The owner's continuation request moved approved derivative file reading from
+`src/server/media.ts` to `src/infrastructure/media/approved-images.ts`. The file
+is byte-identical to its prior version. Its route/test imports and the integration
+archive/input-hash manifest now use the new location. HTTP eligibility, ETags,
+responses and errors remain in the route; filesystem safeguards stay unchanged.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, connected
+build, two release tests and isolated public-content build passed. All 19 static
+files match stage 6 byte for byte. A fresh full disposable PostgreSQL/HTTP run
+passed at `2026-10-23T16:17:57.133223+00:00`, including seven public DB/HTTP cases.
+All 36 recorded source hashes and 35 built files match the current checkout.
+Fixtures were rolled back and both test containers removed. See
+[stage-7 evidence](quality-and-risks.md#modular-organization-stage-7-2026-10-23)
+and [database validation](data-platform/validation.md).
+
+Prior stages remain preserved locally on `develop`, base `f1f329b`, without
+commit/push or deployment. B0-01/B0-02 remain unresolved. No new dependencies,
+schema, content, configured values or permanent instructions were introduced.
+No browser/device/performance rerun is claimed for this storage relocation.
+This completes the selected filesystem/HTTP separation increment.
+
 ## Implementation checkpoint: modular organization stage 6 - 2026-10-23
 
 The owner requested continuation. The screen entry moved from `src/map/discovery.ts`
