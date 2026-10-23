@@ -1,5 +1,5 @@
 import { provinceRegion } from '../data/province-region.ts';
-import { distanceKm } from '../domain/radius.ts';
+import { distanceKm } from '../domain/discovery/radius.ts';
 
 export const DEFAULT_RADIUS_KM = 15;
 // Owner-approved central Tingo Maria reference, confirmed 2026-10-19.

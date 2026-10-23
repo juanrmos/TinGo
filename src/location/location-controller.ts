@@ -1,4 +1,4 @@
-import { distanceKm, validCoordinates, type Coordinates } from '../domain/radius.ts';
+import { distanceKm, validCoordinates, type Coordinates } from '../domain/discovery/radius.ts';
 
 export const LOCATION_FRESH_MS = 30_000;
 export const CAMERA_DEADBAND_METERS = 5;

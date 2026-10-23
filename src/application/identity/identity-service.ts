@@ -1,5 +1,5 @@
 import { IdentityError, type IdentitySecurity, type IdentityStore, type Principal } from './contracts.ts';
-import { isAcceptablePassword } from '../../domain/identity.ts';
+import { isAcceptablePassword } from '../../domain/identity/identity.ts';
 
 const emailIdentity = (email: string): string => {
   if (typeof email !== 'string' || email !== email.trim() || email.length > 254 ||

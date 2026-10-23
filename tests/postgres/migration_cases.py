@@ -17,7 +17,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     archive = report_dir / 'migration-tools.tar'
     with tarfile.open(archive, 'w') as bundle:
         for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
-                         'src/domain/identity.ts', 'src/domain/region.ts', 'src/domain/radius.ts', 'src/domain/contacts.ts',
+                         'src/domain',
                          'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json', 'src/config/server.ts',
                          'src/infrastructure/postgres', 'src/infrastructure/security', 'src/infrastructure/media',
                          'docs/data-platform/schema.proposed.sql', '.cache/connected-dist', 'package.json'):
@@ -50,45 +50,45 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     report['migrationLockfileSha256'] = hashlib.sha256((ROOT / 'tools/database/package-lock.json').read_bytes()).hexdigest()
     report['roleInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-        for relative in ('tools/database/roles.mjs', 'tools/database/role-cases.mjs',
-                         'tools/database/migrate.mjs', 'tools/database/disposable-cases.mjs')
+        for relative in ('tools/database/roles.mjs', 'tools/database/validation/role-cases.mjs',
+                         'tools/database/migrate.mjs', 'tools/database/validation/disposable-cases.mjs')
     }
     report['identityInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-        for relative in ('tools/database/identity-cases.mjs', 'tools/database/bootstrap-administrator.mjs',
+        for relative in ('tools/database/validation/identity-cases.mjs', 'tools/database/bootstrap-administrator.mjs',
                          'src/application/identity/account-service.ts', 'src/infrastructure/postgres/account-store.ts',
-                         'tools/database/account-cases.mjs', 'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
-                         'src/domain/identity.ts', 'src/infrastructure/postgres/identity-store.ts', 'src/infrastructure/postgres/database.ts',
+                         'tools/database/validation/account-cases.mjs', 'src/application/identity/contracts.ts', 'src/application/identity/identity-service.ts',
+                         'src/domain/identity/identity.ts', 'src/infrastructure/postgres/identity-store.ts', 'src/infrastructure/postgres/database.ts',
                          'src/infrastructure/security/identity-security.mjs')
     }
     report['ownershipInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-        for relative in ('tools/database/ownership-cases.mjs',
+        for relative in ('tools/database/validation/ownership-cases.mjs',
                          'src/application/catalog/ownership-service.ts',
                          'src/infrastructure/postgres/ownership-store.ts')
     }
     report['contentInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-        for relative in ('tools/database/content-cases.mjs',
+        for relative in ('tools/database/validation/content-cases.mjs',
                          'src/application/catalog/content-service.ts',
                          'src/infrastructure/postgres/content-store.ts',
-                         'src/domain/region.ts', 'src/domain/radius.ts',
+                         'src/domain/discovery/region.ts', 'src/domain/discovery/radius.ts',
                          'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json')
     }
     report['publicInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-        for relative in ('tools/database/public-cases.mjs', 'src/application/catalog/public-catalog.ts',
+        for relative in ('tools/database/validation/public-cases.mjs', 'src/application/catalog/public-catalog.ts',
                          'src/infrastructure/postgres/public-store.ts', 'src/infrastructure/postgres/runtime-database.ts',
                          'src/server/runtime.ts', 'src/config/server.ts',
                          'src/server/http.ts', 'src/infrastructure/media/approved-images.ts', 'src/middleware.ts',
                          'src/server/routes/api.ts', 'src/server/routes/media.ts',
-                         'src/components/ApprovedPlaceDetails.astro', 'astro.config.mjs', 'package-lock.json')
+                         'src/components/places/ApprovedPlaceDetails.astro', 'astro.config.mjs', 'package-lock.json')
     }
     report['authInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
         for relative in ('src/server/auth.ts', 'src/infrastructure/postgres/auth-throttle.ts',
                          'src/infrastructure/security/identity-security.d.mts',
-                         'tools/database/http-identity-cases.mjs',
+                         'tools/database/validation/http-identity-cases.mjs',
                          'database/migrations/1792627200008_http_identity.sql')
     }
     try:
@@ -102,7 +102,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         # Stream into the running process instead; only /work tmpfs is written.
         docker('exec', '-i', container, 'tar', '--no-same-owner', '-xf', '-', '-C', '/work',
                stdin_bytes=archive.read_bytes())
-        output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
+        output = docker('exec', container, 'node', '/work/tools/database/validation/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
         if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 9:
             raise RuntimeError('Unexpected migration case result: ' + output)

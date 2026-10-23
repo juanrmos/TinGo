@@ -4,6 +4,26 @@ Current reference for delivered work and continuation. Detailed historical
 checkpoints remain in [project progress](project-progress.md),
 [session handoff](session-handoff.md) and [validation](data-platform/validation.md).
 
+## Capability-folder follow-up
+
+The owner requested extending modular categorization to components, domain, UI,
+tests and tools, then invoked `feature-finish` to authorize documentation, commit
+and normal push. The [repository guide](repository-structure.md) is the current
+reference for module ownership, dependency directions, test placement and commands.
+Earlier review paths remain historical.
+
+The completed change moves 76 files, repairs imports and runner/sidecar paths,
+and discovers default unit/HTTP tests automatically. Runtime behavior, public URLs,
+database migrations and operational CLI entry points are preserved. All 79 source
+modules compare equal after resolving import paths. The verification section in
+the guide records passing TypeScript, 93 default tests, artifact/build/media/HTML
+checks, browser flows and full disposable PostgreSQL/HTTP checks, plus their limits.
+
+Delivery uses the existing tracked branch `feature/modular-refactor-http-identity`
+on `origin`; the commit containing this section carries the folder follow-up.
+No merge, deployment, real migration or provisioning is part of this closure.
+The remaining feature priorities below are unchanged.
+
 ## Source delivery
 
 Branch: `feature/modular-refactor-http-identity`, based on `develop` at `f1f329b`.

@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=24 <25" },
   "scripts": {
-    "test": "node --test verify.test.mjs",
+    "test": "node --test validation/verify.test.mjs",
     "verify": "node verify.mjs",
     "migrate": "node migrate.mjs"
   },

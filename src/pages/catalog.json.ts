@@ -1,5 +1,5 @@
 import { places } from '../data/static-catalog';
-import { categoryPlaces } from '../domain/categories';
+import { categoryPlaces } from '../domain/catalog/categories';
 import type { APIRoute } from 'astro';
 import { getRuntime } from '../server/runtime.ts';
 import { failure,jsonResponse } from '../server/http.ts';

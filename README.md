@@ -6,6 +6,9 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
+New contributors: start with the [repository structure and placement guide](docs/repository-structure.md)
+for module ownership, dependency rules and test commands.
+
 See [current implementation status and remaining work](docs/implementation-status.md)
 for the published commit sequence, verification evidence and continuation order.
 
