@@ -1,0 +1,52 @@
+---
+import '../../styles/access-entry.css';
+import AccountManagement from './AccountManagement.astro';
+import OwnershipManagement from '../catalog/OwnershipManagement.astro';
+---
+<dialog id="access-entry" lang="en" aria-labelledby="access-title">
+  <div class="access-layout">
+    <section class="access-discover">
+      <p class="brand">TinGO<span aria-hidden="true">.</span></p>
+      <h2 id="access-title" tabindex="-1">Find your next stop in Tingo María.</h2>
+      <p>Explore places, plan a visit and find your way. No account needed.</p>
+      <button id="access-explore" type="button">Discover places</button>
+    </section>
+    <section class="access-account" aria-labelledby="account-title">
+      <h2 id="account-title" tabindex="-1">Sign in</h2>
+      <p id="access-description">For administrators, operators and business owners.</p>
+      <p id="access-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <p id="access-error" role="alert" aria-atomic="true"></p>
+      <form id="access-login" hidden>
+        <label for="access-email">Email</label>
+        <input id="access-email" type="email" autocomplete="username" maxlength="254" required />
+        <label for="access-password">Password</label>
+        <input id="access-password" type="password" autocomplete="current-password" maxlength="256" required />
+        <button type="submit">Sign in</button>
+        <p class="access-help">Need access or a password reset? Contact your TinGO administrator.</p>
+      </form>
+      <form id="access-change" hidden>
+        <label for="access-current">Current password</label>
+        <input id="access-current" type="password" autocomplete="current-password" maxlength="256" required />
+        <label for="access-new">New password</label>
+        <input id="access-new" type="password" autocomplete="new-password" maxlength="256" required aria-describedby="access-password-help" />
+        <p id="access-password-help" class="access-help">Use 15–128 characters. Spaces and Unicode characters are allowed.</p>
+        <label for="access-confirm">Confirm new password</label>
+        <input id="access-confirm" type="password" autocomplete="new-password" maxlength="256" required />
+        <button type="submit">Change password</button>
+      </form>
+      <div id="access-signed-in" hidden>
+        <p id="access-role"></p>
+        <p>Choose an available account task or continue exploring places.</p>
+        <button id="management-open" type="button" hidden>Manage accounts</button>
+        <button id="ownership-open" type="button" hidden>Business assignments</button>
+        <button id="access-change-open" type="button">Change password</button>
+      </div>
+      <AccountManagement />
+      <OwnershipManagement />
+      <button id="access-retry" type="button" hidden>Check session again</button>
+      <button id="access-change-cancel" type="button" hidden>Back to account</button>
+      <button id="access-logout" type="button" hidden>Sign out</button>
+      <noscript><p>JavaScript is required to sign in. You can still explore the map and public place pages.</p></noscript>
+    </section>
+  </div>
+</dialog>

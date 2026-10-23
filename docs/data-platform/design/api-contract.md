@@ -3,7 +3,10 @@
 Implementation checkpoint, 2026-10-23: [connected public runtime](../catalog/connected-server.md)
 implements approved catalog/detail/HTML/media/readiness. The opt-in
 [HTTP identity backend](../identity/http-identity.md) implements the six auth operations below
-for direct Node connections. Management/report operations and role UI remain
+for direct Node connections. The [login UI](../identity/login-ui.md) and
+[administrator account HTTP/UI](../identity/account-http-ui.md) are implemented
+locally, together with [ownership proposals/review](../catalog/ownership-http-ui.md).
+Catalog content editing, reporting and full role workspaces remain
 planned. This mixed implementation/design inventory is not OpenAPI-validated.
 
 Historical design baseline: reviewable contract draft, 2026-10-21.
@@ -72,6 +75,29 @@ stack trace, passwords, tokens, owner email or existence-revealing auth detail.
 
 ## Operation inventory
 
+Implemented ownership continuation: the dedicated operations below use the same
+security/private-response rules and the existing ownership transactions. They
+refine the earlier generic request proposal; generic content/member routes in
+the larger inventory remain planned. Initial set size is 25 members under the
+8 KiB/five-second reader limit. See the [ownership contract plan](../catalog/ownership-http-ui-plan.md).
+
+| Method and path | Request | Authority / result |
+| --- | --- | --- |
+| `POST /api/v1/manage/businesses/` | `{name}`; service-generated ID | Operator/admin; 201 `{business:{id,name,version}}`, unassigned reservation only |
+| `POST /api/v1/manage/ownership-requests/` | `{}`; service-generated ID | Operator/admin; 201 `{request}` and Location |
+| `GET /api/v1/manage/ownership-requests/{id}/` | No query/body | Author/operator or admin; 200 `{request}`; other operator 403, unknown ID 404 |
+| `PUT /api/v1/manage/ownership-requests/{id}/members/` | `{version,members:[{businessId,baseBusinessVersion,ownerAccountId}]}` | Draft author/admin; 200 `{request}`; full replacement, null owner proposes unassignment |
+| `POST /api/v1/manage/ownership-requests/{id}/submission/` | `{version}` | Operator author or administrator; 200 `{request}`, frozen set with separate author/submission attribution |
+| `POST /api/v1/manage/ownership-requests/{id}/decision/` | `{version,submittedVersion,outcome,reasonCode}` | Admin/recent reauth; 200 `{request}`; approve/reject, controlled reason for rejection/null for approval |
+
+`request` allowlists request identity/author/state/version, submission/decision
+attribution and timestamps, controlled rejection/removal/catalog metadata, plus
+members with revision/business/base/proposed-owner and current business/name/owner
+context. No SQL/private credential fields. These routes use 401/403/404/409/422/503
+for auth, capability, lookup, version/base, validation and service failures;
+400/408/413/415 retain shared malformed-body/timeout/size/type meanings. All methods
+and unknown fields are allowlisted. No direct activation route exists.
+
 | Method and path | Consumer / authorization | Request | Success and important failures |
 | --- | --- | --- | --- |
 | `GET /catalog.json` | Existing anonymous client | Existing no-query request | 200 original `Place[]` allowlist, 304 with validator; 503. Keep array contract during transition. |
@@ -82,9 +108,10 @@ stack trace, passwords, tokens, owner email or existence-revealing auth detail.
 | `POST /api/v1/auth/login` | Account browser; origin/CSRF policy | `{email,password}` | 200 `{account:{id,role,passwordChangeRequired},csrfToken}` and rotated Set-Cookie; 400/401/403/422/429/503. Never return hash or token in JSON. |
 | `POST /api/v1/auth/password` | Authenticated account, including password-change-required session; current password/CSRF | `{currentPassword,newPassword}` | 200 `{account:{id,role,passwordChangeRequired},csrfToken}` + rotated Set-Cookie, revoke other sessions; clears temporary restriction only after success; 400/401/403/422/429/503 |
 | `POST /api/v1/auth/reauthenticate` | Active nonrestricted account, CSRF | `{password}` | 204 updated server-side assurance time; absolute session deadline unchanged; 400/401/403/429/503 |
-| `POST /api/v1/admin/accounts` | Administrator, CSRF, recent reauthentication | `{id,email,role}` operator/business_owner initially | 201 `{account,temporaryPassword,temporaryPasswordExpiresAt}`; one-time no-store secret for manual private delivery; 400/401/403/409/422/429/503 |
-| `PATCH /api/v1/admin/accounts/{id}` | Administrator, CSRF, recent reauthentication | `{version,status?,role?}` | 200 new account version; protect last admin, revoke sessions/reconcile owner mappings; 400/401/403/404/409/422/503 |
-| `POST /api/v1/admin/accounts/{id}/password-reset` | Administrator, CSRF, recent reauthentication | `{version}` | 200 new version + temporary credential/expiry; revoke all target sessions and require change; 400/401/403/404/409/422/429/503 |
+| `POST /api/v1/admin/accounts` | Administrator, CSRF, recent reauthentication | `{email,role}` operator/business_owner initially; server generates ID | Implemented: 201 `{account,temporaryPassword,temporaryPasswordExpiresAt}` and Location; one-time no-store secret for manual private delivery; 400/401/403/409/422/429/503 |
+| `GET /api/v1/admin/accounts/{id}` | Administrator, recent reauthentication; passive read | UUID; no query | Implemented: 200 `{account}` allowlist; 401/403/404/503; no-store |
+| `PATCH /api/v1/admin/accounts/{id}` | Administrator, CSRF, recent reauthentication | Complete `{version,status,role}` | Implemented: 200 `{account}`; protect last admin, revoke sessions and refuse unresolved assignment conflicts; 400/401/403/404/409/422/503 |
+| `POST /api/v1/admin/accounts/{id}/password-reset` | Administrator, CSRF, recent reauthentication | `{version}` | Implemented: 200 `{account,temporaryPassword,temporaryPasswordExpiresAt}`; revoke all target sessions and require change; 400/401/403/404/409/422/429/503 |
 | `GET /api/v1/auth/session` | Account browser | Cookie | 200 current `{account:{id,role,passwordChangeRequired}}`, passive read; 401/503; no-store |
 | `POST /api/v1/auth/logout` | Account browser; origin/CSRF | Cookie and JSON `{}` | 204 revoke if present and expire both cookies; idempotent for already absent session; 403/503 |
 | `GET /api/v1/owner/pages?locale=es` | Business owner; admin for own assigned lookup | Session identity, no client owner ID | 200 `{pages:[{businessId,placeId,name,url}],revision}`; empty array when none published; 401/403/503 |
@@ -99,7 +126,7 @@ stack trace, passwords, tokens, owner email or existence-revealing auth detail.
 | `DELETE /api/v1/manage/change-requests/{id}/categories/{categoryId}` | Same draft author policy | Quoted request-version `If-Match` | 200 `{version}`; draft membership only; 400/401/403/404/409/503 |
 | `PUT /api/v1/manage/change-requests/{id}/ownership/{businessId}` | Operator author or administrator; recent reauth at activation | `{version,revisionId,baseBusinessVersion,ownerAccountId}`; nullable owner means unassignment | 200 `{version,revisionId}`; draft only, target must be an active business_owner; no account creation or live mapping change; 400/401/403/404/409/422/503 |
 | `DELETE /api/v1/manage/change-requests/{id}/ownership/{businessId}` | Same draft policy | Quoted request-version `If-Match` | 200 `{version}`; removes proposed member only; 400/401/403/404/409/503 |
-| `POST /api/v1/manage/businesses` | Operator/admin | `{id,name}` stable UUID and internal name | 201 unassigned identity/version; identity reservation only, relationships need approval; 400/401/403/409/422/503 |
+| `POST /api/v1/manage/businesses` | Operator/admin | Implemented `{name}`; server-generated ID | 201 `{business}` unassigned identity/version; identity reservation only, relationships need approval; 400/401/403/409/422/503 |
 | `GET /api/v1/manage/owner-candidates` | Operator/admin assignment task | Bounded cursor/search | 200 `{items:[{id,email}],nextCursor}` active owner-role accounts only; private no-store, no unrelated role/hash/session fields; 400/401/403/503 |
 | `POST /api/v1/manage/change-requests/{id}/submission` | Request author with operator or administrator role | `{version}` | 200 `{state:"submitted",version,submittedVersion}` after nonempty-set validation; 400/401/403/404/409/422/503 |
 | `POST /api/v1/manage/change-requests/{id}/decision` | Administrator reviewer; self-approval allowed with attribution | `{version,submittedVersion,outcome:"approved"\|"rejected",reasonCode?,reason?}` | 200 `{state,version,submittedVersion,decision,catalogRevision,removalOperationId?}` after atomic decision; 400/401/403/404/409/422/503; rejection requires controlled reasonCode; reason is optional erasable text |

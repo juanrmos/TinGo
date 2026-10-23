@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { createPostgresAuthThrottle } from '../../../src/infrastructure/postgres/auth-throttle.ts';
 import { identitySecurity } from '../../../src/infrastructure/security/identity-security.mjs';
+import { runOwnershipHttpCases } from './ownership-http-cases.mjs';
 
 export async function runHttpIdentityCases({migrator,runtime,secondRuntime,database,runtimeLogin}) {
   if(process.env.TINGO_DISPOSABLE_TEST!=='1')throw new Error('Disposable sidecar marker required');
@@ -53,7 +54,7 @@ export async function runHttpIdentityCases({migrator,runtime,secondRuntime,datab
   const jar=new Map();let csrf;
   const cookie=()=>[...jar].map(([name,value])=>name+'='+value).join('; ');
   async function send(path,{method='GET',body,headers={}}={}) {
-    const result=await fetch(origin+'/api/v1/auth/'+path+'/',{method,headers:{Cookie:cookie(),...(method==='POST'?{Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf??''}:{}),...headers},...(body!==undefined?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});
+    const result=await fetch(origin+'/api/v1/'+(/^(admin|manage)\//.test(path)?path:'auth/'+path)+'/',{method,headers:{Cookie:cookie(),...(method!=='GET'?{Origin:origin,'Content-Type':'application/json','X-CSRF-Token':csrf??''}:{}),...headers},...(body!==undefined?{body:typeof body==='string'?body:JSON.stringify(body)}:{})});
     for(const value of result.headers.getSetCookie()){
       const [pair]=value.split(';'),separator=pair.indexOf('='),name=pair.slice(0,separator);
       if(value.includes('Max-Age=0'))jar.delete(name);else jar.set(name,pair.slice(separator+1));
@@ -117,7 +118,7 @@ export async function runHttpIdentityCases({migrator,runtime,secondRuntime,datab
     await migrator.query("UPDATE tingo_http.auth_attempts SET expires_at=clock_timestamp()-interval '1 second'; UPDATE tingo_http.auth_cooldowns SET expires_at=clock_timestamp()-interval '1 second'");
     const recovered=await send('login',{method:'POST',body:{email,password:replacement}});assert.equal(recovered.status,200);await json(recovered);
     assert.equal((await fetch(origin+'/api/v1/manage/change-requests/')).status,404);
-    passed.push('H11 expiry permits successful login again and management operations remain unavailable');
+    passed.push('H11 expiry permits successful login again and catalog management operations remain unavailable');
 
     await migrator.query('REVOKE EXECUTE ON FUNCTION tingo_http.begin_attempt(uuid,text,text) FROM tingo_runtime');
     try {
@@ -125,8 +126,69 @@ export async function runHttpIdentityCases({migrator,runtime,secondRuntime,datab
       assert.equal(failure.status,503);assert.deepEqual(await failure.json(),{error:{code:'temporarily_unavailable'}});assert.equal(failure.headers.getSetCookie().length,0);
     }finally{await migrator.query('GRANT EXECUTE ON FUNCTION tingo_http.begin_attempt(uuid,text,text) TO tingo_runtime');}
     passed.push('H12 unavailable shared throttle fails closed without a cookie or process-local fallback');
+
+    const managedEmail=`managed-${randomUUID()}@example.invalid`;
+    assert.equal((await send('admin/accounts',{method:'POST',body:{email:managedEmail,role:'operator'}})).status,403);
+    // Promote only this disposable fixture to exercise the actual administrator HTTP path.
+    await migrator.query("UPDATE accounts SET role_code='administrator' WHERE id=$1",[id]);
+    await migrator.query("UPDATE sessions SET created_at=clock_timestamp()-interval '17 minutes',reauthenticated_at=clock_timestamp()-interval '16 minutes' WHERE account_id=$1 AND revoked_at IS NULL",[id]);
+    assert.equal((await send('admin/accounts',{method:'POST',body:{email:managedEmail,role:'operator'}})).status,403);
+    assert.equal((await send('reauthenticate',{method:'POST',body:{password:replacement}})).status,204);
+    passed.push('H13 account management rejects operators and stale administrator assurance before provisioning');
+
+    const created=await send('admin/accounts',{method:'POST',body:{email:managedEmail,role:'operator'}});
+    assert.equal(created.status,201);assert.equal(created.headers.get('Cache-Control'),'no-store');
+    const provisioned=await created.json(),managedId=provisioned.account.id;
+    assert.equal(provisioned.account.passwordChangeRequired,true);
+    assert.equal(created.headers.get('Location'),`/api/v1/admin/accounts/${managedId}/`);
+    assert.ok(await identitySecurity.verifyPassword(provisioned.temporaryPassword,(await migrator.query('SELECT password_hash FROM accounts WHERE id=$1',[managedId])).rows[0].password_hash));
+    const privateRead=await send('admin/accounts/'+managedId);assert.equal(privateRead.status,200);
+    const readBody=await privateRead.json();assert.equal(readBody.account.version,'1');assert.equal(readBody.temporaryPassword,undefined);
+    assert.equal(JSON.stringify(readBody).includes('password_hash'),false);
+    passed.push('H14 administrator creates a real account with an allowlisted DTO and a committed temporary credential');
+
+    const duplicate=await send('admin/accounts',{method:'POST',body:{email:managedEmail,role:'operator'}});
+    assert.equal(duplicate.status,409);assert.deepEqual(await duplicate.json(),{error:{code:'email_in_use'}});
+    const adminJar=new Map(jar),adminCsrf=csrf;
+    jar.clear();await json(await send('csrf'));
+    await json(await send('login',{method:'POST',body:{email:managedEmail,password:provisioned.temporaryPassword}}));
+    const rotated=await send('password',{method:'POST',body:{currentPassword:provisioned.temporaryPassword,newPassword:'Synthetic managed replacement password'}});
+    assert.equal(rotated.status,200);await json(rotated);
+    const targetCookie=cookie();jar.clear();for(const [name,value]of adminJar)jar.set(name,value);csrf=adminCsrf;
+    passed.push('H15 duplicate provisioning returns a conflict without a credential; a new account can change its temporary password');
+
+    const fresh=await send('admin/accounts/'+managedId);const freshAccount=(await fresh.json()).account;
+    const reset=await send('admin/accounts/'+managedId+'/password-reset',{method:'POST',body:{version:freshAccount.version}});
+    assert.equal(reset.status,200);const resetBody=await reset.json();
+    assert.equal((await send('session',{headers:{Cookie:targetCookie}})).status,401);
+    assert.ok(await identitySecurity.verifyPassword(resetBody.temporaryPassword,(await migrator.query('SELECT password_hash FROM accounts WHERE id=$1',[managedId])).rows[0].password_hash));
+    assert.equal(resetBody.account.passwordChangeRequired,true);
+    passed.push('H16 HTTP reset persists a new temporary password and revokes the target session');
+
+    const stale=await send('admin/accounts/'+managedId,{method:'PATCH',body:{version:freshAccount.version,role:'business_owner',status:'disabled'}});
+    assert.equal(stale.status,409);assert.deepEqual(await stale.json(),{error:{code:'conflict'}});
+    const changed=await send('admin/accounts/'+managedId,{method:'PATCH',body:{version:resetBody.account.version,role:'business_owner',status:'disabled'}});
+    assert.equal(changed.status,200);assert.equal((await changed.json()).account.status,'disabled');
+    passed.push('H17 account access changes enforce optimistic versions before the SQL transition');
+
+    assert.equal((await send('admin/accounts/'+managedId,{headers:{'X-Forwarded-For':'1.2.3.4'}})).status,403);
+    assert.equal((await send('admin/accounts/'+managedId,{method:'PATCH',body:{version:'1',role:'operator',status:'active'},headers:{'X-CSRF-Token':'invalid'}})).status,403);
+    assert.equal((await send('admin/accounts/not-a-uuid')).status,404);
+    const sessionAfter=await send('session');assert.equal(sessionAfter.status,200);
+    passed.push('H18 private account routes reject proxy spoofing CSRF failure and invalid IDs without destroying the administrator session');
+    const ownershipAdminJar=new Map(jar),ownershipAdminCsrf=csrf;
+    passed.push(...await runOwnershipHttpCases({ send,json,migrator,
+      async asAccount(address,password) {
+        jar.clear();await json(await send('csrf'));
+        const result=await send('login',{method:'POST',body:{email:address,password}});assert.equal(result.status,200);await json(result);
+      },
+      async asAdmin() { jar.clear();for(const [name,value]of ownershipAdminJar)jar.set(name,value);csrf=ownershipAdminCsrf; }
+    }));
   } finally {
     if(server.exitCode===null&&server.signalCode===null){server.kill('SIGTERM');await once(server,'close');}
+    // The enclosing account suite expects its bootstrap account to remain the
+    // only active administrator. Do not leak this disposable promotion into it.
+    await migrator.query("UPDATE accounts SET role_code='operator' WHERE id=$1",[id]);
     await clear();
   }
   return {passed,serverStopped:true};

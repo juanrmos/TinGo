@@ -33,6 +33,8 @@ adapters. The browser must not reach private server or database modules.
 | `src/pages/` | Astro routes and delivery composition; stable public paths remain here. |
 | `src/components/discovery/` | Rendered discovery shell and map controls. |
 | `src/components/places/` | Rendered place articles, approved connected details, hotel facts, contacts and text. |
+| `src/components/identity/` | Opt-in access entry, own-password forms and administrator account-management markup. |
+| `src/components/catalog/` | Ownership proposal/review workspace markup; future catalog forms belong with the capability they implement. |
 | `src/domain/catalog/` | Place/contact/category models and pure catalog validation. |
 | `src/domain/discovery/` | Geographic calculations, provincial membership and selection state. |
 | `src/domain/identity/` | Pure password acceptance rules; account/session contracts stay with application services. |
@@ -41,10 +43,14 @@ adapters. The browser must not reach private server or database modules.
 | `src/ui/discovery/` | Browser entry `discovery.ts`, category/radius/location coordination and category icons. |
 | `src/ui/places/` | Browser selection, cards, modal details, photos, contact actions and sharing. |
 | `src/ui/settings/` | Language controls and map options. |
+| `src/ui/identity/` | Session/login/password and administrator account workflows; no database or Node imports. |
+| `src/ui/catalog/` | Business assignment draft/review interactions and private view lifecycle. |
 | `src/application/catalog/` | Public projections, ownership and content review use cases. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |
+| `src/server/identity/` | Account lifecycle HTTP operations behind the shared session/CSRF/origin boundary in `src/server/auth.ts`. |
+| `src/server/catalog/` | Ownership proposal HTTP operations, field validation and private DTOs behind the shared auth boundary. |
 | `src/data/`, `src/config/` | Concrete public fixtures/province instance and product/runtime configuration. |
 | `src/map/`, `src/location/` | Map mechanics and location lifecycle/transport, independent of screen composition. |
 | `src/styles/`, `src/types/` | Stylesheets and external-library type declarations. |

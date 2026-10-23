@@ -19,7 +19,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
                          'src/domain',
                          'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json', 'src/config/server.ts',
-                         'src/infrastructure/postgres', 'src/infrastructure/security', 'src/infrastructure/media',
+                         'src/infrastructure/postgres', 'src/infrastructure/security', 'src/infrastructure/media', 'src/infrastructure/http',
                          'docs/data-platform/schema.proposed.sql', '.cache/connected-dist', 'package.json'):
             bundle.add(ROOT / relative, arcname=relative)
         # Stream local JS runtime dependencies only. Native build/dev packages
@@ -86,9 +86,11 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     }
     report['authInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
-        for relative in ('src/server/auth.ts', 'src/infrastructure/postgres/auth-throttle.ts',
+        for relative in ('src/server/auth.ts', 'src/server/identity/account-http.ts', 'src/server/catalog/ownership-http.ts', 'src/infrastructure/postgres/auth-throttle.ts',
                          'src/infrastructure/security/identity-security.d.mts',
                          'tools/database/validation/http-identity-cases.mjs',
+                         'tools/database/validation/ownership-http-cases.mjs',
+                         'src/infrastructure/http/ownership-client.ts', 'src/infrastructure/http/auth-client.ts',
                          'database/migrations/1792627200008_http_identity.sql')
     }
     try:
@@ -121,7 +123,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         if len(public_cases.get('passed', [])) != 7 or not public_cases.get('serverStopped'):
             raise RuntimeError('Unexpected connected public server result: ' + output)
         auth_cases = public_cases.get('authCases', {})
-        if len(auth_cases.get('passed', [])) != 12 or not auth_cases.get('serverStopped'):
+        if len(auth_cases.get('passed', [])) != 24 or not auth_cases.get('serverStopped'):
             raise RuntimeError('Unexpected HTTP identity result: ' + output)
         report['migrationCases'] = result
         return result

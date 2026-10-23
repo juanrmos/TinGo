@@ -3,12 +3,16 @@ import { isIP } from 'node:net';
 import { IdentityError, type AuthThrottle, type Principal } from '../application/identity/contracts.ts';
 import type { createIdentityService } from '../application/identity/identity-service.ts';
 import { publicHeaders } from './http.ts';
+import { requireIdentityCapability } from '../application/identity/identity-service.ts';
+import { accountOperation, handleAccountOperation, type AccountService } from './identity/account-http.ts';
+import { OwnershipError } from '../application/catalog/ownership-service.ts';
+import { ownershipOperation, handleOwnershipOperation, type OwnershipService } from './catalog/ownership-http.ts';
 
 const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
 const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
 const operations=new Set(['auth/csrf','auth/login','auth/session','auth/password','auth/reauthenticate','auth/logout']);
 type Identity = Pick<ReturnType<typeof createIdentityService>,'login'|'session'|'logout'|'reauthenticate'|'changeOwnPassword'>;
-interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; now?: ()=>number }
+interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; now?: ()=>number }
 
 class AuthHttpError extends Error {
   readonly status: number;
@@ -43,7 +47,9 @@ function response(status: number,value?: unknown) {
   return new Response(value===undefined?null:JSON.stringify(value),{status,headers});
 }
 
-async function jsonBody(request: Request,fields: readonly string[]) {
+async function jsonBody(request: Request, fields: readonly string[]): Promise<Record<string, string>>;
+async function jsonBody(request: Request, fields: readonly string[], structured: true): Promise<Record<string, unknown>>;
+async function jsonBody(request: Request,fields: readonly string[], structured = false) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')??'')) throw new AuthHttpError(415,'unsupported_media_type');
   if (request.headers.has('Content-Encoding') && request.headers.get('Content-Encoding')!=='identity') throw new AuthHttpError(415,'unsupported_media_type');
   const length=request.headers.get('Content-Length');
@@ -67,8 +73,8 @@ async function jsonBody(request: Request,fields: readonly string[]) {
     catch { throw new AuthHttpError(400,'invalid_input'); }
     if (!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).length!==fields.length ||
         Object.keys(value).some((field)=>!fields.includes(field)) ||
-        fields.some((field)=>typeof (value as Record<string,unknown>)[field]!=='string' ||
-          !(value as Record<string,string>)[field].length || (value as Record<string,string>)[field].length>(field==='email'?254:256))) {
+        (!structured && fields.some((field)=>typeof (value as Record<string,unknown>)[field]!=='string' ||
+          !(value as Record<string,string>)[field].length || (value as Record<string,string>)[field].length>(field==='email'?254:256)))) {
       throw new AuthHttpError(400,'invalid_input');
     }
     return value as Record<string,string>;
@@ -85,7 +91,7 @@ const same=(left: string,right: string)=>{
   return a.length===b.length && timingSafeEqual(a,b);
 };
 
-export function createAuthHttp({origin,secret,identity,throttle,now=Date.now}: AuthDependencies) {
+export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,now=Date.now}: AuthDependencies) {
   if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret)) throw new Error('Invalid authentication secret');
   const key=Buffer.from(secret,'base64url');
   const mac=(scope: string,value: string)=>createHmac('sha256',key).update(scope+'\0'+value).digest('base64url');
@@ -140,12 +146,46 @@ export function createAuthHttp({origin,secret,identity,throttle,now=Date.now}: A
   return {
     async handle(request: Request,path: string,peer: string) {
       try {
-        if (!operations.has(path)) return response(404,{error:{code:'not_found'}});
-        const read=path==='auth/csrf'||path==='auth/session',method=read?'GET':'POST';
-        if (request.method!==method) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
+        const managed = accounts ? accountOperation(path) : undefined;
+        const proposal = ownership ? ownershipOperation(path) : undefined;
+        if (!operations.has(path) && !managed && !proposal) return response(404,{error:{code:'not_found'}});
+        const read=path==='auth/csrf'||path==='auth/session'||Boolean((managed || proposal) && request.method==='GET');
+        const method=managed?.method??proposal?.method??(read?'GET':'POST');
+        if (!method.split(', ').includes(request.method)) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
         if (new URL(request.url).search) throw new AuthHttpError(400,'invalid_input');
         originCheck(request,!read);
         const values=cookies(request);
+        if (proposal) {
+          if (!read) csrfCheck(request,values);
+          if (!values.session) throw new IdentityError('session_required');
+          const capability=proposal.kind==='decision'?'ownership_transfer':'catalog';
+          requireIdentityCapability(await identity.session(values.session,'passive'),capability,now());
+          const body=read?{}:await jsonBody(request,proposal.fields,true);
+          if (!read) requireIdentityCapability(await identity.session(values.session,'interaction'),capability,now());
+          const result=await handleOwnershipOperation(ownership!,proposal,values.session,body);
+          const output=response(result.status,result.value);
+          if ('location' in result && result.location) output.headers.set('Location',result.location);
+          return output;
+        }
+        if (managed) {
+          if (!read) csrfCheck(request,values);
+          if (!values.session) throw new IdentityError('session_required');
+          const principal=await identity.session(values.session,'passive');
+          requireIdentityCapability(principal,'accounts',now());
+          const body=read?{}:await jsonBody(request,managed.fields);
+          const operation=async()=>{
+            // Both the application guard and the SQL transaction recheck authority.
+            if (!read) {
+              requireIdentityCapability(await identity.session(values.session!,'interaction'),'accounts',now());
+            }
+            return handleAccountOperation(accounts!,managed,request.method,values.session!,body);
+          };
+          const result=managed.kind==='create'||managed.kind==='reset'
+            ? await limited('account:'+principal.accountId,peer,operation) : await operation();
+          const output=response(result.status,result.value);
+          if ('location' in result && result.location) output.headers.set('Location',result.location);
+          return output;
+        }
         if (path==='auth/csrf') {
           const csrf=csrfToken(values.session),result=response(200,{csrfToken:csrf});
           result.headers.append('Set-Cookie',`${csrfName}=${csrf}; ${cookieOptions}; Max-Age=900`);
@@ -185,8 +225,10 @@ export function createAuthHttp({origin,secret,identity,throttle,now=Date.now}: A
           if (error.retryAfter) result.headers.set('Retry-After',String(error.retryAfter));
           return result;
         }
-        if (error instanceof IdentityError) {
-          const status=error.code==='invalid_input'?422:['session_required','invalid_credentials'].includes(error.code)?401:403;
+        if (error instanceof IdentityError || error instanceof OwnershipError) {
+          const status=error.code==='invalid_input'?422:['session_required','invalid_credentials'].includes(error.code)?401:
+            error.code==='not_found'?404:['conflict','email_in_use','last_administrator','assignment_conflict','stale_public_base','blocked_request'].includes(error.code)?409:
+            ['invalid_owner','empty_request','unsupported_request'].includes(error.code)?422:403;
           return response(status,{error:{code:error.code}});
         }
         return response(503,{error:{code:'temporarily_unavailable'}});

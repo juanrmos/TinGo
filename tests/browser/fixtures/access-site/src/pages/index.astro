@@ -1,0 +1,11 @@
+---
+import DiscoveryShell from '@app/components/discovery/DiscoveryShell.astro';
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link rel="icon" href="data:," /><title>TinGO access fixture</title></head>
+  <body>
+    <DiscoveryShell authEnabled={!Astro.url.searchParams.has('public-only')} />
+    <dialog id="place-details" aria-labelledby="detail-place-name"></dialog>
+  </body>
+</html>

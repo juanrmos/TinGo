@@ -6,8 +6,8 @@
 | --- | --- |
 | `requirements/` | [Owner decisions](requirements/owner-decisions.md), [requirements review](requirements/requirements-review.md), [landing/dashboard scope](requirements/landing-dashboard-alerts.md) and [reports/metrics/removal design](requirements/reports-metrics-removal-design.md). |
 | `design/` | [Architecture](design/architecture.md), [data flow](design/data-flow.md), [relational model](design/relational-model.md), [revision storage](design/revision-design.md), [API contract](design/api-contract.md) and [approval workflow](design/approval-workflow.md). |
-| `identity/` | [Database roles](identity/database-role-plan.md), [identity implementation](identity/identity-implementation-plan.md), [account lifecycle](identity/account-lifecycle-plan.md), [HTTP plan](identity/http-identity-plan.md) and [HTTP runbook](identity/http-identity.md). |
-| `catalog/` | [Ownership workflow](catalog/ownership-workflow-plan.md), [content review](catalog/content-review-plan.md), [public server plan](catalog/public-server-plan.md) and [connected runtime](catalog/connected-server.md). |
+| `identity/` | [Database roles](identity/database-role-plan.md), [identity implementation](identity/identity-implementation-plan.md), [account lifecycle](identity/account-lifecycle-plan.md), [HTTP plan](identity/http-identity-plan.md), [HTTP runbook](identity/http-identity.md), [login UI plan](identity/login-ui-plan.md), [login UI evidence](identity/login-ui.md), [account HTTP/UI plan](identity/account-http-ui-plan.md) and [account HTTP/UI evidence](identity/account-http-ui.md). |
+| `catalog/` | [Ownership workflow](catalog/ownership-workflow-plan.md), [ownership HTTP/UI plan](catalog/ownership-http-ui-plan.md), [ownership HTTP/UI evidence](catalog/ownership-http-ui.md), [content review](catalog/content-review-plan.md), [public server plan](catalog/public-server-plan.md) and [connected runtime](catalog/connected-server.md). |
 | `delivery/` | [Migration plan](delivery/migration-plan.md), [quality/rollout](delivery/quality-and-rollout.md) and [executed validation](delivery/validation.md). |
 
 The generated `schema.proposed.sql` stays at this package root because database
@@ -22,7 +22,10 @@ plus [grouped content review](catalog/content-review-plan.md) are implemented an
 locally. An opt-in [connected public server](catalog/connected-server.md) now delivers
 approved catalog/details/HTML/media. Opt-in [HTTP identity](identity/http-identity.md) now
 provides login/session/password/reauthentication/logout for direct Node connections;
-management HTTP, role UI and trusted proxy integration remain pending.
+the [login/password UI](identity/login-ui.md) and
+[administrator account HTTP/UI](identity/account-http-ui.md) are implemented locally.
+[Ownership proposals/review HTTP/UI](catalog/ownership-http-ui.md) is also implemented
+locally. Catalog content editing, full role workspaces and trusted proxy integration remain pending.
 [Executed evidence](delivery/validation.md) supersedes historical
 implementation-status statements below; no real migration/deployment has occurred.
 

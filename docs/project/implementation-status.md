@@ -4,7 +4,55 @@ Current reference for delivered work and continuation. Detailed historical
 checkpoints remain in [project progress](project-progress.md),
 [session handoff](session-handoff.md) and [validation](../data-platform/delivery/validation.md).
 
-## Documentation categorization follow-up
+## Current source delivery
+
+The owner subsequently authorized committing the accumulated implementation.
+`d044419` records the permanent modularity/repository-organization instruction.
+The containing `feat(platform)` commit delivers the cohesive login/password,
+administrator account and ownership proposal/review HTTP/UI workflows, their
+tests and documentation on the existing `develop` branch. Earlier uncommitted
+statements below record their implementation checkpoints and are superseded by
+this delivery. TypeScript, all 117 default tests and `git diff --check` were rerun
+successfully before committing; the documented browser/build/PostgreSQL evidence
+and its limits remain applicable. No push, merge, release or deployment is included.
+
+## Latest implementation: ownership review HTTP/UI
+
+The [ownership proposal workflow](../data-platform/catalog/ownership-http-ui.md)
+now allows operators/admins to reserve businesses, prepare/save proposals, submit
+them and perform administrator approval/rejection. The active owner changes only
+after approval. TypeScript, 117 default tests, release/connected builds, browser
+ownership/login/account journeys and full disposable PostgreSQL pass; private
+built-server HTTP coverage now has 24 cases. No migrations/dependencies or real
+relationships were added. Source delivery is recorded above.
+Next: catalog content editing/review and owner lookup, role destinations and lists.
+
+## Previous increment: administrator account HTTP/UI
+
+Continued implementation adds [administrator account management](../data-platform/identity/account-http-ui.md)
+over the existing account service and PostgreSQL adapter. Unrestricted administrators
+can reauthenticate, create operators/owners, look up accounts by ID, change access
+and reset passwords, with version checks and one-time credential handling.
+TypeScript, 108 default tests, eight artifact tests, nine migration checksums,
+static/connected builds, browser access/admin/public/recovery flows and the full
+disposable PostgreSQL suite pass. HTTP coverage now includes 18 auth/account cases.
+This is local uncommitted work; no real provisioning or deployment occurred.
+Next: catalog/ownership management and full role workspaces; account lists/search
+and uncertain-creation lookup remain separate follow-ups.
+
+## Previous increment: login and own-password UI
+
+The owner authorized continuing with login/password changes after the folder
+review. The [access UI](../data-platform/identity/login-ui.md) now implements
+opt-in connected entry, passive session restore, login, mandatory/voluntary
+password change and logout. Anonymous/direct-place access is preserved; role
+workspaces remain the next increment. TypeScript, 99 default tests, release and
+connected builds, native-cookie Chromium fixture and public/location browser
+regressions pass. This implementation is local and uncommitted; no real accounts,
+migrations, provisioning or deployment were performed. The linked report records
+scope, commands/evidence and acceptance limits.
+
+## Documentation categorization follow-up — historical delivery
 
 The owner requested organizing documentation before further product implementation.
 The local follow-up moves 59 Markdown documents into responsibility-based folders
@@ -115,8 +163,10 @@ local results.
 
 | Priority | Pending work | Completion evidence needed |
 | --- | --- | --- |
-| Next | Login and mandatory password-change UI | Browser flows for valid/invalid credentials, expired sessions, restricted access, password rotation and recovery |
-| Then | Role entry/navigation and protected account, ownership and content management HTTP/UI | Capability/reauthentication checks, role-specific journeys, concurrency and review acceptance |
+| Delivered locally | Login and mandatory/voluntary password-change UI | [UI and native-cookie fixture evidence](../data-platform/identity/login-ui.md); real HTTPS/ingress and cross-browser acceptance remain separate |
+| Delivered locally | Protected administrator account management HTTP/UI | [Account workflow and real PostgreSQL evidence](../data-platform/identity/account-http-ui.md); account lists/search remain pending |
+| Delivered locally | Protected ownership proposal/review HTTP/UI | [Ownership workflow and PostgreSQL/browser evidence](../data-platform/catalog/ownership-http-ui.md); lists/candidate search remain pending |
+| Next | Role entry/navigation, owner public-page lookup and protected content management HTTP/UI | Capability/reauthentication checks, role-specific journeys, concurrency and review acceptance |
 | Planned | Owner reports, staff inbox, dashboards/metrics and operational removal workflows | Implemented contracts and permission, lifecycle and operational verification against their approved designs |
 | Deployment prerequisite | Trusted proxy/peer extraction, HTTPS and native browser cookie behavior | Explicit ingress trust configuration and end-to-end browser validation |
 | Release gates | Media registration/processing, production Node packaging/configuration, backup/restore and removal handling, accessibility/device/performance acceptance | Environment-specific implementation and documented acceptance evidence |

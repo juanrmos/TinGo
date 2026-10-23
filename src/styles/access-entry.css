@@ -1,0 +1,63 @@
+#access-entry { width: min(940px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 16px; color: #18392d; background: #fff; box-shadow: 0 16px 64px #12352140; overflow-y: auto; }
+#access-entry::backdrop { background: #18392d55; backdrop-filter: blur(7px); }
+.access-layout { display: grid; grid-template-columns: 1fr 1fr; }
+.access-discover { padding: 48px 40px; background: #edf4ef; }
+.access-account { padding: 40px; }
+#access-entry h2 { margin: 0 0 16px; font-size: 1.7rem; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+.access-discover .brand { margin: 0 0 32px; letter-spacing: -.04em; }
+#access-entry p { line-height: 1.6; max-width: 55ch; }
+#access-entry form { display: grid; gap: 10px; }
+#access-entry [hidden] { display: none; }
+#access-entry label:not(:first-child) { margin-top: 12px; }
+#access-entry input { min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #879d8c; border-radius: 7px; font: inherit; color: inherit; background: #fff; caret-color: #175e42; }
+#access-entry button { margin-top: 16px; }
+#access-entry button[type=submit], #access-explore { background: #175e42; color: #fff; border-color: #175e42; font-weight: 650; }
+#access-entry button:hover { background: #e2eee5; color: #18392d; }
+#access-entry button[type=submit]:hover, #access-explore:hover { background: #124b35; color: #fff; }
+#access-entry :focus-visible { outline: 3px solid #a7470c; outline-offset: 3px; }
+#access-entry ::selection { background: #cce5d5; color: #18392d; }
+#access-entry .access-help, #access-description { font-size: .875rem; color: #47634f; }
+#access-entry #access-error { color: #922c15; }
+#access-status:empty, #access-error:empty { display: none; }
+#access-entry.is-managing #access-signed-in, #access-entry.is-managing #access-description { display: none; }
+#access-entry.is-managing { width: min(760px, calc(100% - 32px)); }
+#access-entry.is-managing .access-layout { grid-template-columns: 1fr; }
+#access-entry.is-managing .access-discover, #access-entry.is-managing #account-title { display: none; }
+#account-management h3 { font-size: 1.3rem; margin: 24px 0 12px; }
+#access-entry.is-managing #management-title { margin-top: 0; font-size: 1.7rem; }
+#account-management h4 { font-size: 1.05rem; margin: 24px 0 12px; overflow-wrap: anywhere; }
+#account-management select { width: 100%; min-height: 46px; padding: 10px; border: 1px solid #879d8c; border-radius: 7px; font: inherit; color: inherit; background: #fff; }
+#account-management dl { font-size: .875rem; line-height: 1.5; }
+#account-management dt { font-weight: 650; margin-top: 10px; }
+#account-management dd { margin: 2px 0 12px; overflow-wrap: anywhere; }
+#account-management .management-confirm { display: flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 400; }
+#account-management input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; accent-color: #175e42; }
+.management-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#management-error { color: #922c15; }
+#management-error:empty, #management-status:empty { display: none; }
+#management-credential { margin-top: 24px; padding-block: 12px; border-block: 1px solid #879d8c; }
+#access-entry.is-assigning { width: min(760px, calc(100% - 32px)); }
+#access-entry.is-assigning .access-layout { grid-template-columns: 1fr; }
+#access-entry.is-assigning .access-discover, #access-entry.is-assigning #account-title,
+#access-entry.is-assigning #access-description, #access-entry.is-assigning #access-signed-in { display: none; }
+#ownership-title { margin-top: 0; font-size: 1.7rem; }
+#ownership-management h4 { margin: 24px 0 12px; font-size: 1.1rem; }
+#ownership-management p, #ownership-management dd { overflow-wrap: anywhere; }
+#ownership-management dt { font-weight: 650; margin-top: 10px; }
+#ownership-management dd { margin: 2px 0 12px; }
+#ownership-management select { min-height: 46px; width: 100%; padding: 10px; border: 1px solid #879d8c; border-radius: 7px; font: inherit; color: inherit; background: #fff; }
+#ownership-management .management-confirm { display: flex; align-items: center; gap: 10px; font-weight: 400; }
+#ownership-management input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; accent-color: #175e42; }
+#ownership-members { padding-left: 20px; }
+#ownership-members li { padding-block: 16px; border-bottom: 1px solid #879d8c; overflow-wrap: anywhere; }
+#ownership-members button + button { margin-left: 8px; }
+#ownership-error { color: #922c15; }
+#ownership-status:empty, #ownership-error:empty { display: none; }
+#ownership-business-options > summary { min-height: 44px; padding-block: 10px; font-weight: 650; cursor: pointer; }
+#access-entry[aria-busy=true] { cursor: progress; }
+@media (max-width: 640px) {
+  .access-layout { grid-template-columns: 1fr; }
+  .access-discover, .access-account { padding: 24px; }
+  .access-discover .brand { margin-bottom: 16px; }
+  #access-entry h2 { font-size: 1.4rem; }
+}

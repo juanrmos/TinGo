@@ -97,5 +97,5 @@ export function bindLocationDiscovery({ root, adapter, hasSelection, text, autom
   render();
   location.visibility(document.hidden);
   if (automaticEntry) void location.enter();
-  return { interrupt, refreshLanguage: render, destroy() { events.abort(); location.destroy(); } };
+  return { interrupt, pause() { manualRevision++; location.pause(); }, refreshLanguage: render, destroy() { events.abort(); location.destroy(); } };
 }

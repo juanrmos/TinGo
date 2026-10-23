@@ -4,7 +4,7 @@ import { failure,jsonResponse } from '../http.ts';
 
 export const ALL: APIRoute=async(context)=>{
   const {request,params}=context;
-  if ((params.path??'').startsWith('auth/') && process.env.TINGO_AUTH_ENABLED==='1') {
+  if (['auth/','admin/','manage/'].some((prefix)=>(params.path??'').startsWith(prefix)) && process.env.TINGO_AUTH_ENABLED==='1') {
     try { return await getRuntime().auth!.handle(request,params.path!,context.clientAddress); }
     catch { return failure(request,503,'temporarily_unavailable'); }
   }

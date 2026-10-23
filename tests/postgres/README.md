@@ -2,6 +2,24 @@
 
 ## Latest HTTP identity coverage — 2026-10-23
 
+The ownership HTTP/UI continuation expands private HTTP coverage to 24 cases.
+Six new cases exercise the actual built server and PostgreSQL for operator
+authorship, no activation before approval, frozen membership, administrator
+activation/rejection, business/proposal version conflicts and owner-role/private
+boundary denials. The browser transport also parses real database-backed draft
+and approved DTOs. HTTP source/transport/test input hashes are recorded, and the
+sidecar archive includes browser-safe HTTP modules for that contract check.
+See [ownership HTTP/UI evidence](../../docs/data-platform/catalog/ownership-http-ui.md).
+The account/identity counts below describe earlier checkpoints.
+
+The account HTTP/UI continuation expands the built-server suite from 12 to 18
+cases. Six new cases verify administrator role/recent-auth requirements,
+provisioning/lookup, duplicate email conflict, temporary-password use, reset and
+session revocation, optimistic access changes and private HTTP boundaries. The
+production runtime composes the existing account service/store; no migration or
+grants changed. See [account HTTP/UI evidence](../../docs/data-platform/identity/account-http-ui.md).
+The earlier 12-case checkpoint below is historical.
+
 The suite now applies nine migrations and adds 12 actual built-server HTTP
 identity/throttle cases after the seven default-disabled public cases. Two
 runtime connections verify concurrent admission and private-schema access denial;
