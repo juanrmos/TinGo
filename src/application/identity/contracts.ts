@@ -36,6 +36,12 @@ export interface IdentitySecurity {
   randomId(): string;
 }
 
+export interface AuthThrottle {
+  canonicalEmail(email: string): Promise<string>;
+  begin(accountKey: string, ipKey: string): Promise<{ id: string | null; retryAfter: number }>;
+  finish(id: string, succeeded: boolean): Promise<void>;
+}
+
 export class IdentityError extends Error {
   readonly code: 'invalid_input' | 'invalid_credentials' | 'session_required' | 'password_change_required' | 'reauthentication_required' | 'forbidden' | 'not_found' | 'conflict' | 'last_administrator' | 'assignment_conflict' | 'email_in_use';
 

@@ -84,6 +84,13 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                          'src/server/routes/api.ts', 'src/server/routes/media.ts',
                          'src/components/ApprovedPlaceDetails.astro', 'astro.config.mjs', 'package-lock.json')
     }
+    report['authInputSha256'] = {
+        relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+        for relative in ('src/server/auth.ts', 'src/infrastructure/postgres/auth-throttle.ts',
+                         'src/infrastructure/security/identity-security.d.mts',
+                         'tools/database/http-identity-cases.mjs',
+                         'database/migrations/1792627200008_http_identity.sql')
+    }
     try:
         docker('start', container)
         state = json.loads(docker('inspect', container).stdout)[0]
@@ -97,7 +104,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 8:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 9:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):
@@ -113,6 +120,9 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
         public_cases = roles.get('identityCases', {}).get('publicCases', {})
         if len(public_cases.get('passed', [])) != 7 or not public_cases.get('serverStopped'):
             raise RuntimeError('Unexpected connected public server result: ' + output)
+        auth_cases = public_cases.get('authCases', {})
+        if len(auth_cases.get('passed', [])) != 12 or not auth_cases.get('serverStopped'):
+            raise RuntimeError('Unexpected HTTP identity result: ' + output)
         report['migrationCases'] = result
         return result
     finally:

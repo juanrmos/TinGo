@@ -52,7 +52,10 @@ test('connected discovery accepts approved dynamic categories without leaking un
     assert.equal(places[0].categoryId,'dynamic-category');assert.equal('private' in places[0],false);
   } finally { usePublishedCategories(previous); }
 });
-test('public router exposes no login or management operations and rejects unsupported queries',async()=>{
+test('public-only router exposes no login or management operations and rejects unsupported queries',async(t)=>{
+  const enabled=process.env.TINGO_AUTH_ENABLED;
+  process.env.TINGO_AUTH_ENABLED='0';
+  t.after(()=>{ if(enabled===undefined)delete process.env.TINGO_AUTH_ENABLED;else process.env.TINGO_AUTH_ENABLED=enabled; });
   const route=(path,method='GET')=>ALL({ request:new Request(`https://tingo.example/api/v1/${path}`,{ method }),params:{ path } });
   assert.equal((await route('auth/session')).status,404);
   assert.equal((await route('auth/login','POST')).status,405);

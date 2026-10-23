@@ -142,6 +142,7 @@ def main():
             print(f"Ownership review: {len(report['migrationCases']['roleCases']['identityCases']['ownershipCases']['passed'])} transaction cases passed.")
             print(f"Content review: {len(report['migrationCases']['roleCases']['identityCases']['contentCases']['passed'])} transaction cases passed.")
             print(f"Connected public server: {len(report['migrationCases']['roleCases']['identityCases']['publicCases']['passed'])} database/HTTP cases passed.")
+            print(f"HTTP identity: {len(report['migrationCases']['roleCases']['identityCases']['publicCases']['authCases']['passed'])} shared throttle/authentication cases passed.")
     except BaseException as error:
         report.update(outcome='failed', error=str(error))
         raise

@@ -2,7 +2,12 @@ import type { APIRoute } from 'astro';
 import { getRuntime } from '../runtime.ts';
 import { failure,jsonResponse } from '../http.ts';
 
-export const ALL: APIRoute=async({ request,params })=>{
+export const ALL: APIRoute=async(context)=>{
+  const {request,params}=context;
+  if ((params.path??'').startsWith('auth/') && process.env.TINGO_AUTH_ENABLED==='1') {
+    try { return await getRuntime().auth!.handle(request,params.path!,context.clientAddress); }
+    catch { return failure(request,503,'temporarily_unavailable'); }
+  }
   if (!['GET','HEAD'].includes(request.method)) { const response=failure(request,405,'method_not_allowed');response.headers.set('Allow','GET, HEAD');return response; }
   const path=params.path??'';
   if (path!=='public/catalog' && !/^public\/places\/[a-z0-9][a-z0-9-]{0,127}$/.test(path)) return failure(request,404,'not_found');

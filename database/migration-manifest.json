@@ -33,6 +33,10 @@
     {
       "file": "1792627200007_public_projection.sql",
       "sha256": "deff2139835f6ea560088de146bd5d4e34f2b1c1f82790f9024c705ee1acea15"
+    },
+    {
+      "file": "1792627200008_http_identity.sql",
+      "sha256": "be92110ea78a88330f753f77b14cab2fa7f44f3f25949de44348cd89c042b615"
     }
   ]
 }

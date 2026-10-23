@@ -196,7 +196,7 @@ export async function runIdentityCases({ bootstrap, migrator, runtime, database,
     contentCases = await runContentCases({ bootstrap, migrator, runtime,
       secondRuntime, adminToken: winning.token,
       adminId: created.accountId, failAudit, clearAuditFailure });
-    publicCases = await runPublicCases({ migrator,runtime,adminToken:winning.token,database,runtimeLogin });
+    publicCases = await runPublicCases({ migrator,runtime,secondRuntime,adminToken:winning.token,database,runtimeLogin });
     accountCases = await runAccountCases({ bootstrap, migrator, runtime,
       secondRuntime, adminToken: winning.token,
       adminId: created.accountId, failAudit, clearAuditFailure });
