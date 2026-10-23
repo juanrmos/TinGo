@@ -1,5 +1,19 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 1 completed - 2026-10-23
+
+The owner authorized stage 1 after the stage-0 checkpoint. The pure `Place`
+interface remains in `src/domain/places.ts`; static fixture composition now lives
+in `src/data/static-catalog.ts`. The discovery shell, catalog endpoint and public
+place route import that data module. Validation, publication/province filtering,
+immutability, content, type imports and both execution modes are preserved.
+
+TypeScript, 78 unit tests, static and connected builds, and the isolated public
+content test passed. All 19 static output files match their pre-refactor SHA-256
+hashes. See [verification and limits](quality-and-risks.md#modular-organization-stage-1-2026-10-23).
+Changes remain local on `develop`, without commit/push. B0-01 and B0-02 remain
+open; later stages and baseline fixes await separate authorization.
+
 ## Modular organization: stage 0 completed - 2026-10-23
 
 The owner accepted a hybrid modular-monolith direction: retain useful technical

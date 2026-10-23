@@ -1,5 +1,40 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 1, 2026-10-23
+
+Owner-authorized scope: separate the pure place model from static catalog
+composition. Base: `develop` at `f1f329b`. Existing stage-0 documentation edits
+were preserved. The only source changes are the extraction of the existing
+fixture loading/filtering expression into `src/data/static-catalog.ts`, removal
+of runtime dependencies from `src/domain/places.ts`, and imports in the three
+static value consumers. Domain type imports remain unchanged. The concrete
+benefit is that importing the model no longer selects a catalog or introduces a
+dependency from that model to fixture data, catalog validation and geography.
+
+| Executed command/check | Result |
+| --- | --- |
+| `npm.cmd run build`, before and after the refactor | Both passed; 12 pages each |
+| SHA-256 comparison of every `dist` file | All 19 paths and byte hashes identical |
+| `npm.cmd run check` | Passed |
+| `npm.cmd test` | 78 passed, zero failures/skips |
+| `npm.cmd run build:server` | Passed; baseline dynamic-route `getStaticPaths()` warning retained |
+| `npm.cmd run test:public-content` | One isolated build test passed; escaping, fallback and draft/private exclusion |
+
+Local output manifests are retained under
+`.cache/modularity-baseline/stage-1-20261023/static-before.json` and
+`static-comparison.json`. The isolated test fixture is
+`.cache/public-place-review/content-fixture-YTYtDT`. These ignored files are
+local evidence, not committed artifacts. No new tests were added for this
+mechanical extraction: existing behavior tests and complete static output
+comparison cover its public behavior without duplicating implementation.
+
+B0-01/B0-02 below were not fixed or rerun. Development-browser acceptance remains
+blocked by the recorded baseline; no new browser, device, performance or
+PostgreSQL/HTTP integration result is claimed. The connected build checks
+compilation, not live database behavior. No configuration, dependencies, content,
+database schema, instructions, deployment, commit or push changed in this stage.
+Stop after stage 1 for owner review; later stages need separate authorization.
+
 ## Modular organization baseline: stage 0, 2026-10-23
 
 The owner authorized baseline verification only before an incremental hybrid

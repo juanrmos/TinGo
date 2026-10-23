@@ -1,5 +1,31 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 1 - 2026-10-23
+
+The owner authorized stage 1 after reviewing the baseline. It is complete locally
+on `develop` at base `f1f329b`, without commit or push. This authorization
+supersedes the historical stage-0 stop below only for stage 1. Stop here; later
+stages, baseline fixes, permanent instruction changes and delivery remain outside
+this authorization.
+
+`src/domain/places.ts` now contains only the `Place` interface and its type-only
+contact import. `src/data/static-catalog.ts` owns the unchanged fixture parsing,
+draft exclusion, provincial filtering and frozen array. The three value consumers
+(discovery shell, catalog endpoint and localized place route) import the data
+module directly. Type consumers retain their existing domain imports. No barrel,
+compatibility re-export, new abstraction, content or contract change was added.
+
+Executed: TypeScript, 78 unit tests, static build, connected server build and the
+isolated public-content build test passed. SHA-256 comparison of all 19 static
+output files before/after the refactor was identical. The connected build retains
+the baseline `getStaticPaths()` warning. B0-01/B0-02 remain unresolved; development
+browser and PostgreSQL/HTTP suites were not rerun for stage 1. See the
+[stage-1 verification record](quality-and-risks.md#modular-organization-stage-1-2026-10-23).
+
+Existing stage-0 documentation edits were preserved. Architecture references now
+describe the separated modules. No dependencies, configuration, database files,
+tests, skills or `AGENTS.md` changed. Next: owner review of this checkpoint.
+
 ## Implementation checkpoint: modular organization baseline - 2026-10-23
 
 The active owner request is incremental modular organization, not the historical

@@ -1,6 +1,3 @@
-import fixture from '../data/places.json';
-import { provinceRegion } from './region';
-import { parseCatalog } from './catalog';
 import type { Contact } from './contacts';
 
 export interface Place {
@@ -20,8 +17,3 @@ export interface Place {
   readonly sources?: readonly { readonly title: string; readonly url: string }[];
   readonly sourceCheckedOn?: string;
 }
-
-// Owner-selected markers and names/categories with sourced public text for local review.
-// Markers are not independently verified arrival/entrance destinations.
-export const places: readonly Place[] = Object.freeze(parseCatalog(fixture)
-  .filter((place) => place.status !== 'draft' && provinceRegion.contains(place)));
