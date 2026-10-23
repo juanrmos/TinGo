@@ -14,6 +14,7 @@ if urlparse(origin).hostname not in ('localhost', '127.0.0.1'):
     raise ValueError('Loopback server required.')
 root = Path(__file__).resolve().parents[1]
 places = json.loads((root / 'src/data/places.json').read_text(encoding='utf-8'))
+approved_images = set(json.loads((root / 'src/config/public-media.json').read_text(encoding='utf-8'))['approvedImages'])
 evidence = root / '.cache/public-place-review'
 evidence.mkdir(parents=True, exist_ok=True)
 
@@ -61,9 +62,16 @@ with sync_playwright() as p:
                     assert 'S/' not in modal.locator('.hotel-rooms').inner_text()
             else:
                 expect(modal.locator('.detail-visit')).to_contain_text('S/')
-            image = modal.locator('img')
-            assert image.get_attribute('alt')
-            assert page.request.get(origin + image.get_attribute('src')).status == 200
+            if place['id'] == 'sample-01':
+                image = modal.locator('img')
+                expect(image).to_have_count(1)
+                assert image.get_attribute('alt')
+                assert image.get_attribute('src') in approved_images
+                assert page.request.get(origin + image.get_attribute('src')).status == 200
+                expect(modal.locator('[data-photo-unavailable]')).to_have_count(0)
+            else:
+                expect(modal.locator('img')).to_have_count(0)
+                expect(modal.locator('[data-photo-unavailable]')).to_be_visible()
             assert modal.locator('details').get_attribute('open') is None
             for source in place['sources']:
                 expect(modal.locator('.detail-sources a').filter(has_text=source['title'])).to_have_attribute('href', source['url'])
@@ -89,7 +97,8 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#discovery-map').dataset.markerCount === '5'")
         assert page.evaluate('window.__geoCalls') == 0
         expect(modal.locator('h1')).to_have_text('Honolulu Waterfall')
-        assert modal.locator('img').evaluate('(image)=>image.complete && image.naturalWidth > 0')
+        expect(modal.locator('img')).to_have_count(0)
+        expect(modal.locator('[data-photo-unavailable]')).to_be_visible()
         assert page.locator('main').evaluate('(node)=>getComputedStyle(node).filter') == 'blur(6px)'
         bounds = modal.bounding_box()
         assert bounds['x'] >= 0 and bounds['y'] >= 0
@@ -155,7 +164,8 @@ with sync_playwright() as p:
             assert page.evaluate('window.__documentToken') == hotel_token
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert modal.evaluate('(node)=>node.scrollWidth <= node.clientWidth')
-            assert modal.locator('img').evaluate('(image)=>image.complete && image.naturalWidth > 0')
+            expect(modal.locator('img')).to_have_count(0)
+            expect(modal.locator('[data-photo-unavailable]')).to_be_visible()
             page.screenshot(path=str(evidence / f'{hotel["id"]}-{width}.png'))
             modal.locator('.hotel-rooms').scroll_into_view_if_needed()
             page.screenshot(path=str(evidence / f'{hotel["id"]}-rooms-{width}.png'))
