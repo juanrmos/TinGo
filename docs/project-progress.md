@@ -1,5 +1,16 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 6 completed - 2026-10-23
+
+The owner's continuation request moved the screen coordinator into
+`src/ui/discovery.ts`, with its shell import and documentation references updated.
+Its runtime body and resolved dependencies are unchanged; map-specific mechanics
+remain in `src/map/`. TypeScript, 81 unit tests, connected build, two static
+release tests and isolated public-content build passed. All 19 static output
+files are byte-identical to stage 5. See [stage-6 verification](quality-and-risks.md#modular-organization-stage-6-2026-10-23).
+Changes remain local without commit/push. B0-01/B0-02 remain open; no browser or
+database/HTTP integration rerun is claimed for this relocation.
+
 ## Modular organization: stage 5 completed - 2026-10-23
 
 The owner requested continuation. Shared category icon definitions, allowlisted

@@ -1,5 +1,23 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 6 - 2026-10-23
+
+The owner requested continuation. The screen entry moved from `src/map/discovery.ts`
+to `src/ui/discovery.ts`; its Astro import and live-location/staging references
+were updated. It coordinates catalog, language, location, selection, details and
+recovery alongside the existing UI controllers. Map-specific adapters/policy
+remain in `src/map/`. Runtime body and resolved import targets are unchanged.
+
+TypeScript, 81 unit tests, connected build, two release tests and the isolated
+public-content build passed. All 19 static output paths and hashes match stage 5
+exactly, including JS. No new browser or PostgreSQL/HTTP integration run is
+claimed. See [stage-6 evidence](quality-and-risks.md#modular-organization-stage-6-2026-10-23).
+
+All stages remain local on `develop`, base `f1f329b`, without commit/push or
+deployment. B0-01/B0-02 remain unresolved. No dependencies, schema, content,
+configured values or permanent instructions changed. This completes the selected
+screen-orchestration increment; preserve prior stage work when continuing.
+
 ## Implementation checkpoint: modular organization stage 5 - 2026-10-23
 
 The owner's continuation request produced a focused presentation split:

@@ -1,5 +1,38 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 6, 2026-10-23
+
+Owner request: continue after stage 5. Selected benefit: place the discovery
+screen coordinator alongside its UI controllers rather than among map mechanics.
+Plan: snapshot the entry and generated output, relocate it, adjust imports and
+Astro entry/reference paths, verify unchanged runtime/resolved dependencies, run
+existing checks and compare output. No new controller abstraction was introduced.
+Rollback consists of restoring the entry's old location and relative paths.
+
+Moved `src/map/discovery.ts` to `src/ui/discovery.ts`. Catalog/language/location/
+selection/details/recovery coordination stays intact. Map adapters, bounded pinch
+and tile policy retain their existing locations. Updated the shell entry and
+live-location/staging documents; the historical staging cause names its former
+location explicitly. Every imported module resolves to its pre-move target, and
+the complete runtime body matches the pre-move snapshot.
+
+Executed: `npm.cmd run check` passed; `npm.cmd test` passed 81 tests with zero
+failures/skips; `npm.cmd run build:server` passed with its existing warning;
+`npm.cmd run test:release` passed two checks including two static builds;
+`npm.cmd run test:public-content` passed its isolated build check. All 19 static
+file paths and SHA-256 hashes match stage 5 exactly, including browser JS.
+`git diff --check` passed. No permanent tests were added for the mechanical move.
+
+Local evidence: `.cache/modularity-baseline/stage-6-20261023/` contains the
+pre-move source/output, command logs/exit codes/timestamps in `checks.json`, and
+`static-comparison.json`. Content fixture:
+`.cache/public-place-review/content-fixture-wuPE21`.
+No new browser, database/HTTP, device or performance run is claimed. Previous
+stage-5 browser and stage-4 database evidence retain their original execution
+scope. B0-01/B0-02 remain unresolved. No configured values, schema, dependencies,
+content, permanent instructions, commit/push or deployment changed; prior stages
+remain preserved locally.
+
 ## Modular organization stage 5, 2026-10-23
 
 Owner request: continue after stage 4. Selected benefit: icon-only consumers no
