@@ -1,5 +1,17 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 8 completed - 2026-10-23
+
+The owner's continuation request separated pure server configuration validation
+into `src/config/server.ts`, without changing the validator or runtime body.
+Updated the runtime/test imports and integration inputs. TypeScript, 81 unit
+tests, eight artifact tests, migration verification, connected build and static
+release/content checks passed. All 19 static files match stage 7 exactly. Fresh
+full PostgreSQL/HTTP integration passed, with 37 source hashes/35 built files
+matched, fixture rollback and both containers removed. See
+[stage-8 verification](quality-and-risks.md#modular-organization-stage-8-2026-10-23).
+Work remains local, without commit/push. B0-01/B0-02 remain open.
+
 ## Modular organization: stage 7 completed - 2026-10-23
 
 The owner's continuation request moved approved image filesystem access to

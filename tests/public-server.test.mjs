@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,rm } from 'node:fs/promises';
 import { resolve,sep } from 'node:path';
-import { serverConfig } from '../src/server/runtime.ts';
+import { serverConfig } from '../src/config/server.ts';
 import { jsonResponse,failure } from '../src/server/http.ts';
 import { readApprovedImage } from '../src/infrastructure/media/approved-images.ts';
 import { parsePublicCatalog,publicText } from '../src/application/catalog/public-catalog.ts';

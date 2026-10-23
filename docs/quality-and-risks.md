@@ -1,5 +1,44 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 8, 2026-10-23
+
+Owner request: continue after stage 7. Objective: validate server configuration
+without importing the database driver or runtime composition. Plan: snapshot
+runtime/static output and prior integration report, extract the pure validator,
+update callers/archive/hash inputs, verify unchanged code, run existing checks
+and fresh integration, then compare executed sources/output. Rollback restores
+the validator/imports to their previous module without a data/schema operation.
+
+`serverConfig` now lives in `src/config/server.ts`, with no imports or process
+environment access. Its complete text and the remaining runtime body match the
+pre-extraction snapshot. Runtime and configuration tests import it directly;
+integration packaging and public-input hashes include the new file. Rules for
+database targeting, TLS, origin, connection budget and media root are unchanged.
+
+Executed: TypeScript; 81 unit tests with zero failures/skips; migration/snapshot
+verification; eight artifact tests; connected build; two release tests including
+two static builds; one isolated public-content build; Python compilation; direct
+standalone configuration import with synthetic input; and `git diff --check` all
+passed. The connected build retains its prior dynamic-route warning. All 19
+static output paths/hashes match stage 7 exactly. No permanent tests were added
+for this unchanged validator extraction.
+
+The full disposable PostgreSQL/HTTP suite passed at
+`2026-10-23T16:21:56.406051+00:00`: 96 SQL, two races, eight migration, 16 role,
+12 identity, 12 account, 17 ownership, 18 content and seven public DB/HTTP cases.
+All 37 recorded source hashes and 35 built archive files matched afterward;
+fixtures were rolled back and both test containers removed. Existing images
+were used without downloads.
+
+Local evidence: `.cache/modularity-baseline/stage-8-20261023/` retains runtime/
+static snapshots, npm logs/commands/timestamps in `checks.json`, static comparison,
+fresh integration report/comparison summary and the preserved prior report.
+Content fixture: `.cache/public-place-review/content-fixture-GR8WVO`.
+B0-01/B0-02 remain unresolved. No new browser, device, performance, production
+CSP, real database/account or deployment result is claimed. No schema,
+dependency, content, configured value, permanent instruction or commit/push
+change occurred. Earlier stage work remains preserved locally.
+
 ## Modular organization stage 7, 2026-10-23
 
 Owner request: continue after stage 6. Objective: separate filesystem derivative

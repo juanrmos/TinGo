@@ -1,5 +1,25 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 8 - 2026-10-23
+
+The owner requested continuation. `serverConfig` moved to `src/config/server.ts`,
+with its validator text unchanged and no driver/process-state dependency.
+`src/server/runtime.ts` imports it; the runtime body is unchanged. Updated the
+configuration test import and integration archive/public-input hash list.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, connected
+build, two release tests and isolated public-content build passed. All 19 static
+output files match stage 7 byte for byte. Fresh PostgreSQL/HTTP integration passed
+at `2026-10-23T16:21:56.406051+00:00`; all 37 recorded source hashes and 35 built
+files match. Fixtures were rolled back and both test containers removed. See
+[stage-8 evidence](quality-and-risks.md#modular-organization-stage-8-2026-10-23)
+and [database validation](data-platform/validation.md).
+
+All stages remain local on `develop`, base `f1f329b`, without commit/push or
+deployment. B0-01/B0-02 remain unresolved. Configuration rules/defaults, database
+schema, dependencies, content and permanent instructions are unchanged. No new
+browser, device or performance result is claimed. The selected increment is complete.
+
 ## Implementation checkpoint: modular organization stage 7 - 2026-10-23
 
 The owner's continuation request moved approved derivative file reading from

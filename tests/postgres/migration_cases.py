@@ -18,7 +18,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     with tarfile.open(archive, 'w') as bundle:
         for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
                          'src/domain/identity.ts', 'src/domain/region.ts', 'src/domain/radius.ts', 'src/domain/contacts.ts',
-                         'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json',
+                         'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json', 'src/config/server.ts',
                          'src/infrastructure/postgres', 'src/infrastructure/security', 'src/infrastructure/media',
                          'docs/data-platform/schema.proposed.sql', '.cache/connected-dist', 'package.json'):
             bundle.add(ROOT / relative, arcname=relative)
@@ -78,7 +78,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     report['publicInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
         for relative in ('tools/database/public-cases.mjs', 'src/application/catalog/public-catalog.ts',
-                         'src/infrastructure/postgres/public-store.ts', 'src/server/runtime.ts',
+                         'src/infrastructure/postgres/public-store.ts', 'src/server/runtime.ts', 'src/config/server.ts',
                          'src/server/http.ts', 'src/infrastructure/media/approved-images.ts', 'src/middleware.ts',
                          'src/server/routes/api.ts', 'src/server/routes/media.ts',
                          'src/components/ApprovedPlaceDetails.astro', 'astro.config.mjs', 'package-lock.json')
