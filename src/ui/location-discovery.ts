@@ -1,6 +1,6 @@
 import { createLocationController, LOCATION_FRESH_MS, type LocationView, type LocationStatus } from '../location/location-controller';
 import { createBrowserLocation } from '../location/browser-location';
-import { provinceRegion } from '../domain/region';
+import { provinceRegion } from '../data/province-region';
 import type { MapAdapter } from '../map/map-adapter';
 import type { MessageKey, Translator } from '../i18n/messages';
 import type { Coordinates } from '../domain/radius';

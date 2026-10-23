@@ -1,6 +1,6 @@
 // Test-only data. Never import these records into application source or publish them.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { provinceRegion } from '../../src/domain/region.ts';
+import { provinceRegion } from '../../src/data/province-region.ts';
 import { DISCOVERY_CENTER } from '../../src/config/discovery.ts';
 
 const output = new URL('../../.cache/performance/fixtures/', import.meta.url);

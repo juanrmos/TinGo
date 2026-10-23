@@ -1,4 +1,3 @@
-import geometry from '../data/leoncio-prado-boundary.json' with { type: 'json' };
 import { validCoordinates, type Coordinates } from './radius.ts';
 
 // GeoJSON uses longitude, latitude; application coordinates use named fields.
@@ -51,6 +50,3 @@ export function createRegion(ring: readonly Position[]) {
 
   return Object.freeze({ ring, bounds, contains });
 }
-
-export const provinceRegion = createRegion(Object.freeze(geometry.coordinates[0].map(([longitude, latitude]): Position =>
-  Object.freeze([longitude, latitude] as const))));

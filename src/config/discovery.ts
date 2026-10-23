@@ -1,4 +1,4 @@
-import { provinceRegion } from '../domain/region.ts';
+import { provinceRegion } from '../data/province-region.ts';
 import { distanceKm } from '../domain/radius.ts';
 
 export const DEFAULT_RADIUS_KM = 15;

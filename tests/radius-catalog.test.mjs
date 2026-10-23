@@ -6,7 +6,7 @@ import { parseCatalog } from '../src/domain/catalog.ts';
 import { categories } from '../src/config/categories.ts';
 import { CatalogError, loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 import { DEFAULT_RADIUS_KM, MAX_RADIUS_KM } from '../src/config/discovery.ts';
-import { provinceRegion } from '../src/domain/region.ts';
+import { provinceRegion } from '../src/data/province-region.ts';
 
 const places = JSON.parse(await readFile(new URL('../src/data/places.json', import.meta.url), 'utf8'));
 

@@ -1,6 +1,6 @@
 import fixture from './places.json';
 import type { Place } from '../domain/places';
-import { provinceRegion } from '../domain/region';
+import { provinceRegion } from './province-region';
 import { parseCatalog } from '../domain/catalog';
 import { categories } from '../config/categories';
 

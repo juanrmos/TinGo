@@ -1,5 +1,5 @@
 import { parseCatalog } from '../../domain/catalog.ts';
-import { provinceRegion } from '../../domain/region.ts';
+import { provinceRegion } from '../../data/province-region.ts';
 import { parsePublishedCategories } from '../../domain/categories.ts';
 import { categories,usePublishedCategories } from '../../config/categories.ts';
 

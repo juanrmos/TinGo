@@ -1,5 +1,52 @@
 # Quality priorities, risks, and approval — draft
 
+## Modular organization stage 4, 2026-10-23
+
+Owner request: continue after stage 3. Objective: make the polygon algorithm
+independent of the concrete provincial dataset. Plan: snapshot existing static
+output and prior integration evidence, extract provincial composition, update
+every consumer plus explicit archive/hash inputs, verify both builds and existing
+behavior suites, rerun isolated database/HTTP integration, and review the diff.
+
+`src/domain/region.ts` retains `createRegion`, `Position`, `GeographicBounds` and
+the unchanged helpers. `src/data/province-region.ts` constructs the same frozen
+province from the unchanged JSON. Source, unit tests, browser dynamic import,
+synthetic fixture generator and database content tests use the new module.
+The integration archive and `contentInputSha256` include it. No new abstraction,
+compatibility wrapper or algorithm/geometry change was introduced. Rollback
+requires restoring the instance/imports and archive inputs; no data migration.
+
+| Executed command/check | Result |
+| --- | --- |
+| `npm.cmd run check` / `npm.cmd test` | Passed; 81 tests, zero failures/skips |
+| `npm.cmd run db:verify` / `npm.cmd run test:database-tools` | Passed; eight migrations/snapshot and eight artifact tests |
+| `npm.cmd run build:server` | Passed; existing dynamic-route warning retained |
+| `npm.cmd run test:release` / `npm.cmd run test:public-content` | Two release checks including two static builds, plus one isolated content build passed |
+| SHA-256 comparison of static output to stage 3 | All 19 file paths and byte hashes identical, including JS |
+| Updated Python sources compiled with warnings as errors; fixture generator `node --check` | Passed |
+| Full disposable PostgreSQL/HTTP command in the validation record | Passed; 96 SQL, two races, eight migration, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public DB/HTTP cases |
+| Report source hashes / executed archive build files | All 36 source hashes and 35 built files matched; both test containers removed |
+| `git diff --check` | Passed |
+
+Local evidence: `.cache/modularity-baseline/stage-4-20261023/` retains
+`static-before/`, `static-comparison.json`, npm logs/commands/timestamps in
+`checks.json`, `postgres-report.json`, `integration-verification.json` and the
+previous integration report under `prior-evidence/`. The content fixture is
+`.cache/public-place-review/content-fixture-8Icuxx`. Integration finished at
+`2026-10-23T16:06:48.374461+00:00` using PostgreSQL 18.6 and the existing Node
+image. Docker's configuration was sandbox-restricted, and its engine was stopped;
+escalated inspection/start enabled the run without downloads. Docker Desktop was
+left running. An ancillary raw Git-blob/checkout geometry comparison encountered
+line-ending differences; the current working-tree bytes instead matched the
+previous executed baseline SHA-256 exactly. Algorithm and instance expression
+text were separately checked against their original versions.
+
+No new browser, device or performance run is claimed. The updated dev-browser
+import cannot close B0-01; B0-01/B0-02 remain unresolved. Static byte equality and
+the fresh built-server integration do not establish development-browser or
+production CSP acceptance. No database schema, dependency, content, instruction,
+commit, push or deployment change was made. Existing stages remain preserved.
+
 ## Modular organization stage 3, 2026-10-23
 
 Owner request: continue implementation after stage 2. Selected objective: remove

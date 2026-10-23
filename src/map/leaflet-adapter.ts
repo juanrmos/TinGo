@@ -1,7 +1,7 @@
 import * as L from 'leaflet';
 import type { MapAdapter, MapOptions } from './map-adapter';
 import { DISCOVERY_CENTER, INITIAL_ZOOM } from '../config/discovery';
-import { provinceRegion } from '../domain/region';
+import { provinceRegion } from '../data/province-region';
 import { bindBoundedPinch, minimumViewportZoom } from './bounded-pinch';
 import { categoryIcon } from '../ui/place-presentation';
 import { RESOURCE_TIMEOUT_MS } from '../config/recovery';

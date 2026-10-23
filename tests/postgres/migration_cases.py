@@ -18,7 +18,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
     with tarfile.open(archive, 'w') as bundle:
         for relative in ('tools/database', 'database', 'src/application/identity', 'src/application/catalog',
                          'src/domain/identity.ts', 'src/domain/region.ts', 'src/domain/radius.ts', 'src/domain/contacts.ts',
-                         'src/data/leoncio-prado-boundary.json',
+                         'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json',
                          'src/infrastructure/postgres', 'src/infrastructure/security',
                          'docs/data-platform/schema.proposed.sql', '.cache/connected-dist', 'package.json'):
             bundle.add(ROOT / relative, arcname=relative)
@@ -73,7 +73,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                          'src/application/catalog/content-service.ts',
                          'src/infrastructure/postgres/content-store.ts',
                          'src/domain/region.ts', 'src/domain/radius.ts',
-                         'src/data/leoncio-prado-boundary.json')
+                         'src/data/province-region.ts', 'src/data/leoncio-prado-boundary.json')
     }
     report['publicInputSha256'] = {
         relative: hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()

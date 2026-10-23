@@ -1,5 +1,20 @@
 # Project progress and continuation — updated 2026-10-22
 
+## Modular organization: stage 4 completed - 2026-10-23
+
+After the owner's continuation request, the province instance moved to
+`src/data/province-region.ts`; `src/domain/region.ts` now contains only the
+unchanged polygon algorithm/types. Updated all source/test/tool consumers and
+the explicit integration archive/hash inputs. Boundary JSON bytes are unchanged.
+
+TypeScript, 81 unit tests, eight artifact tests, migration verification, static
+release/content checks and the connected build passed. All 19 static output
+files match stage 3 byte for byte. The complete disposable PostgreSQL/HTTP suite
+passed, with 36 source hashes and 35 built files matched and both containers
+removed. See [stage-4 verification](quality-and-risks.md#modular-organization-stage-4-2026-10-23).
+The combined work remains local on `develop`, without commit/push. B0-01/B0-02
+remain unresolved; browser/device/performance acceptance was not rerun.
+
 ## Modular organization: stage 3 completed - 2026-10-23
 
 The owner requested continued implementation. Catalog validation now takes category

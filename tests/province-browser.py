@@ -165,7 +165,7 @@ with sync_playwright() as p:
         page.wait_for_load_state('networkidle')
         assert requested_tiles, 'Mock tile layer made no viewport requests'
         has_neighbors = page.evaluate('''async () => {
-          const {provinceRegion} = await import('/src/domain/region.ts');
+          const {provinceRegion} = await import('/src/data/province-region.ts');
           const map = window.__boundaryMap;
           map.setView(map.options.maxBounds.getNorthWest(),map.getMinZoom(),{animate:false});
           const bounds = map.getBounds();

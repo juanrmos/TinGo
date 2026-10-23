@@ -1,5 +1,33 @@
 # Session handoff — updated 2026-10-22
 
+## Implementation checkpoint: modular organization stage 4 - 2026-10-23
+
+The owner requested continuation. Stage 4 separates the pure polygon algorithm
+and geographic types in `src/domain/region.ts` from the approved provincial
+instance in `src/data/province-region.ts`. All province consumers, the development
+browser import, performance fixture generator and database content cases now use
+the data module. The isolated integration archive and content-input hash manifest
+include it. No algorithm, polygon coordinate, filtering rule or public contract
+changed; no compatibility re-export was added.
+
+Passed: TypeScript, 81 unit tests, eight database artifact tests, migration
+verification, two release tests, isolated public-content test and connected build.
+All 19 static output files are byte-identical to stage 3. The full disposable
+PostgreSQL/HTTP suite passed at `2026-10-23T16:06:48.374461+00:00`: 96 SQL cases,
+two storage races, eight migration lifecycle, 16 role, 12 identity, 12 account,
+17 ownership, 18 content and seven public DB/HTTP cases. All 36 recorded source
+hashes and 35 executed built files match the current checkout. Both test
+containers were removed; Docker Desktop was started and remains running.
+See [stage-4 evidence](quality-and-risks.md#modular-organization-stage-4-2026-10-23)
+and [database validation](data-platform/validation.md).
+
+Existing stages remain preserved locally on `develop`, base `f1f329b`, without
+commit, push or deployment. No schema, dependency, content or permanent
+instruction change was made. B0-01/B0-02 remain unresolved. No new browser/device
+or performance acceptance run is claimed; the development browser script's
+updated import was syntax-checked, not executed against the blocked dev server.
+The selected increment is complete; continue only with justified module changes.
+
 ## Implementation checkpoint: modular organization stage 3 - 2026-10-23
 
 After the owner's request to continue, the next selected increment separates

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRegion, provinceRegion } from '../src/domain/region.ts';
+import { createRegion } from '../src/domain/region.ts';
+import { provinceRegion } from '../src/data/province-region.ts';
 import { DISCOVERY_CENTER } from '../src/config/discovery.ts';
 import { loadCatalog } from '../src/infrastructure/http/load-catalog.ts';
 

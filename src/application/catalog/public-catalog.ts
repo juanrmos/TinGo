@@ -1,7 +1,7 @@
 import type { Place } from '../../domain/places.ts';
 import type { Category } from '../../domain/categories.ts';
 import { parseContacts, type Contact } from '../../domain/contacts.ts';
-import { provinceRegion } from '../../domain/region.ts';
+import { provinceRegion } from '../../data/province-region.ts';
 
 export interface PublicCategory extends Category { icon: string }
 export interface PublicText {
