@@ -2,7 +2,7 @@
 
 ## Language convention
 
-Use English for all project work and communication, including conversations, code identifiers, comments, documentation, user-facing text, commit messages, and pull requests.
+Use Spanish for conversations between the user and the agent, including progress updates, questions, and final responses. Use English for all project artifacts, including code identifiers, comments, documentation, user-facing text, commit messages, and pull requests.
 
 ## Primary skills
 

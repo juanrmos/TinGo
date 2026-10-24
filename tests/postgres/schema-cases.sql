@@ -412,6 +412,9 @@ SELECT pg_temp.expect_error('89 one cleanup task per operation backend and objec
   pg_temp.fixture_id('cleanup-object'),'media')$$,'23505');
 UPDATE cleanup_tasks SET state='complete',completed_at=now(),attempt_count=1 WHERE id=pg_temp.fixture_id('cleanup-task');
 DELETE FROM cleanup_locators WHERE object_id=pg_temp.fixture_id('cleanup-object');
+-- Storage-only simulation of an offline export acknowledgement. Filesystem
+-- persistence and crash/retry ordering are exercised by removal-manifest cases.
+SELECT tingo_review.acknowledge_removal_manifest(tingo_review.removal_manifest());
 UPDATE removal_operations SET state='complete',completed_at=now(),manifest_acknowledged_at=now()
 WHERE id=pg_temp.fixture_id('removal');
 SELECT pg_temp.assert_true('90 cleanup receipt outlives the deleted private locator',

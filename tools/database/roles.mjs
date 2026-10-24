@@ -73,6 +73,7 @@ export async function grantRuntimeAccess(client) {
   if (identity.name !== migrationRole) throw new Error('Runtime grants require the effective migration role');
   // No broad DML or raw private reads. Grant only tested server entry points;
   // offline bootstrap and internal hash-bearing context helpers stay private.
+  await client.query('GRANT USAGE ON SCHEMA public TO tingo_runtime');
   await client.query('GRANT SELECT ON public.locales, public.roles TO tingo_runtime');
   await client.query('GRANT USAGE ON SCHEMA tingo_identity TO tingo_runtime');
   await client.query(`GRANT EXECUTE ON FUNCTION
@@ -116,6 +117,10 @@ export async function grantRuntimeAccess(client) {
     tingo_review.list_price_reports(text,boolean,text,uuid),
     tingo_review.review_price_report(text,uuid,uuid,bigint,text,uuid,uuid) TO tingo_runtime`);
   await client.query('GRANT EXECUTE ON FUNCTION tingo_public.catalog(), tingo_public.media(uuid) TO tingo_runtime');
+  await client.query(`GRANT EXECUTE ON FUNCTION tingo_public.record_page_view(text,text),
+    tingo_review.dashboard_catalog(text),tingo_review.dashboard_metrics(text,date,date) TO tingo_runtime`);
+  await client.query(`GRANT EXECUTE ON FUNCTION tingo_review.removal_status(text,uuid),
+    tingo_review.removal_restore_matches(jsonb),tingo_review.removal_runtime_available() TO tingo_runtime`);
   await client.query('GRANT USAGE ON SCHEMA tingo_http TO tingo_runtime');
   await client.query('GRANT EXECUTE ON FUNCTION tingo_http.begin_attempt(uuid,text,text), tingo_http.finish_attempt(uuid,boolean) TO tingo_runtime');
 }

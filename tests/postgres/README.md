@@ -1,5 +1,36 @@
 # Isolated PostgreSQL draft validation
 
+## Reviewed removal, physical cleanup and actual backup replay — 2026-10-24
+
+The manifest has sixteen migrations. Run `node --test tests/postgres/removal-execution.test.mjs`
+for a separate disposable database/media tree: approved withdrawal, shared-resource
+denial, independent intent before erasure, lost worker receipt, malicious locator,
+private-copy removal, view rebucketing, retained-file protection and real pre-erasure
+pg_dump restore/replay. Failed reconciliation cannot release maintenance. The
+test also exercises the restricted runtime after replay and cleans all owned
+containers/files. See [operational boundaries and commands](../../docs/data-platform/catalog/removal-execution-runbook.md).
+
+## Removal manifest and restore continuation — 2026-10-24
+
+The manifest has fifteen migrations. `content-workspace.test.mjs` now also runs
+`removal-manifest-cases.mjs`: private admin-only SQL/HTTP status, independent
+filesystem export before acknowledgement, immutable coverage, completion/cleanup
+guards, stale/foreign/unsupported targets and actual runtime-pool blocking and
+recovery after synthetic erased data reappears. No real data/ledger is used;
+temporary ledger directories are removed. See [scope, commands and remaining
+removal gates](../../docs/data-platform/catalog/removal-manifest-runbook.md).
+
+## Administrator overview and aggregate metrics — 2026-10-24
+
+The manifest now contains fourteen migrations. `content-workspace.test.mjs` runs
+`dashboard-cases.mjs` and `tests/browser/admin-dashboard-browser.py` before its
+existing content/image/owner/report journeys. Synthetic fixtures check current
+administrator SQL access, private grants, concurrent increments, precollection
+history, retention, quota, eligibility and independent metric failure. Chromium
+checks anonymous cookie/referrer-free collection, real admin-only overview,
+UTC ranges, outage/recovery, password privacy and 320/360/1440px reflow.
+Run the connected build first; see [contract and commands](../../docs/data-platform/catalog/dashboard-http-ui.md).
+
 ## Owner reports and staff inbox continuation — 2026-10-24
 
 The manifest now has thirteen migrations. Four restricted entry points expose

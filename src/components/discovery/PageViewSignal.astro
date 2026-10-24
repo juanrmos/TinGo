@@ -1,0 +1,10 @@
+---
+interface Props { placeId?: string }
+const { placeId } = Astro.props;
+---
+<span hidden data-page-view={placeId ?? ''}></span>
+<script>
+  import { signalPageView } from '../../ui/discovery/page-views';
+  const marker = document.querySelector<HTMLElement>('[data-page-view]');
+  if (marker) void signalPageView(marker.dataset.pageView ? 'place' : 'discovery', marker.dataset.pageView || undefined);
+</script>

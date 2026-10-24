@@ -5,6 +5,7 @@ import { bindOwnershipManagement } from '../catalog/ownership-management';
 import { bindContentManagement } from '../catalog/content-management';
 import { bindOwnerBusinesses } from '../catalog/owner-businesses';
 import { bindPriceReports } from '../catalog/price-reports';
+import { bindAdminDashboard } from '../catalog/admin-dashboard';
 
 const feedback: Record<string, string> = {
   invalid_credentials: 'The email or password is incorrect. Check your details and try again.',
@@ -58,6 +59,7 @@ export function bindAccessEntry(root: HTMLElement) {
   const reports = bindPriceReports(surface, () => {
     principal = null; changing = false; routeAccount(); render();
   });
+  const dashboard = bindAdminDashboard(surface, () => { principal = null; changing = false; routeAccount(); render(); });
 
   function clearPasswords() {
     surface!.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((field) => { field.value = ''; });
@@ -90,6 +92,7 @@ export function bindAccessEntry(root: HTMLElement) {
     content.setAccount(principal);
     businesses.setAccount(changing || busy || unavailable || document.hidden ? null : principal);
     reports.setAccount(changing || busy || unavailable || document.hidden ? null : principal);
+    dashboard.setAccount(changing || busy || unavailable || document.hidden ? null : principal);
   }
   function fail(cause: unknown) {
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
@@ -172,10 +175,10 @@ export function bindAccessEntry(root: HTMLElement) {
     void run(async () => { await client.logout(); principal = null; changing = false; unavailable = false; login.reset(); routeAccount(); });
   });
   // Recheck restored tabs without renewing idle expiry or polling in the background.
-  listen(document, 'visibilitychange', () => { businesses.close(); reports.close(); if (!document.hidden) { clearPasswords(); void restore(); } });
+  listen(document, 'visibilitychange', () => { dashboard.close(); businesses.close(); reports.close(); if (!document.hidden) { clearPasswords(); void restore(); } });
   listen(window, 'pageshow', (event) => { if ((event as PageTransitionEvent).persisted) { clearPasswords(); void restore(); } });
-  listen(window, 'pagehide', () => { clearPasswords(); management.close(); ownership.close(); content.close(); businesses.close(); reports.close(); });
+  listen(window, 'pagehide', () => { dashboard.close(); clearPasswords(); management.close(); ownership.close(); content.close(); businesses.close(); reports.close(); });
   render();
   void restore();
-  return { destroy() { reports.destroy(); businesses.destroy(); content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
+  return { destroy() { dashboard.destroy(); reports.destroy(); businesses.destroy(); content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
 }

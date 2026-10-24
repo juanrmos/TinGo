@@ -1,5 +1,137 @@
 # Session handoff — updated 2026-10-24
 
+## Source delivery: local feature branch and ordered commits — 2026-10-24
+
+The owner requested commits and a new branch for a later push. Created
+`feature/admin-metrics-removal-workflows` from local `develop` at `af7eefa`,
+preserving its history and all implementation files. Source is delivered as:
+
+| Commit | Scope |
+| --- | --- |
+| `d7d7adf` | Administrator catalog overview, aggregate public page views and migration fourteen |
+| `007def2` | Independent removal manifests, administrator status, restore verification and migration fifteen |
+| `663f6a8` | Reviewed offline erasure, safe physical cleanup, maintenance fencing, backup replay and migration sixteen |
+| Containing documentation commit | Current product context and source-delivery records |
+
+Each implementation's staged tree was exported to an isolated ignored checkpoint
+and passed TypeScript, its default suite (154 / 161 / 165 tests), migration
+verification (14 / 15 / 16 versions) and eight database artifact tests. Final
+source matches the previously executed connected/release builds, PostgreSQL and
+Chromium evidence below; no production code changed while arranging commits.
+Staged whitespace checks pass. Private local state, credentials, media, screenshots
+and validation checkpoints remain ignored and were not committed.
+
+Earlier uncommitted/develop statements below are historical checkpoints. This
+delivery creates local commits only: no push, merge, deployment, managed database
+migration or real erasure. Continue on the new branch; push only when requested.
+Remaining environment-specific gates are recorded in the operational runbooks.
+
+## Current continuation: authorized cleanup and restore replay — 2026-10-24
+
+The owner authorized the remaining removal/cleanup work. Implemented an
+[offline reviewed whole-place workflow](../data-platform/catalog/removal-execution-runbook.md)
+over a current administrator-approved single-place withdrawal. Explicit prepare
+freezes all derived revisions/resources and enters maintenance. Shared usage
+requires another reviewed plan; no unrelated payload is deleted. Execute persists
+independent intent before atomic erasure/rebucketing/outbox creation. Narrow
+filesystem cleanup validates dataset, containment, links and physical retained-file
+identity; bounded leases, failed retries, missing-file recovery and nonrecursive
+empty-parent cleanup preserve metadata-only completion.
+
+Migration sixteen preserves prior fifteen hashes. Runtime checks maintenance on
+every application query, including already initialized pools. Offline restore
+replay imports missing opaque coverage, reapplies typed erasure, drains cleanup
+and reconciles old orphan media against retained inventory. A reconciliation
+receipt is required before restoring availability; ordinary cleanup cannot bypass
+that gate. Missing actors, unsupported/shared scopes, unknown files and incomplete
+surviving media remain closed for explicit repair. Public static/CDN operation,
+generic partial-field UI, backup expiry and deployed scheduling are outside scope.
+
+TypeScript, 165 default tests, eight artifact checks, sixteen-migration verification,
+connected build and two release tests pass. `tests/postgres/removal-execution.test.mjs`
+passes a real pre-erasure pg_dump restored into a new disposable database, lost
+cleanup receipt, malicious locator, maintenance, shared resource and physical
+reconciliation failure/retry cases. Existing complete PostgreSQL/Chromium workspace
+journeys pass. Full PostgreSQL suite: 96 SQL/two races; eight lifecycle; 16 role;
+12 identity; 12 account; 17 ownership; 18 content; seven public; 24 private HTTP.
+Evidence: `.cache/postgres-migrations/report.json`. Owned test resources are removed.
+
+Work remains uncommitted on `develop`, including prior increments. No real records
+or private media were erased, no managed local migration sixteen, push or deployment.
+`npm start` applies additive migrations/grants normally. For real operation, use
+the explicit reviewed request/operation IDs and separate private stores in the
+runbook; `TINGO_REMOVAL_OFFLINE=1` asserts all filesystem writers are stopped.
+Next: environment-specific production ingress/packaging, independently durable
+storage/backup expiry, operational scheduling and device/accessibility acceptance.
+
+## Current continuation: product context and removal prerequisites — 2026-10-24
+
+The owner requested updating `PRODUCT.md` and continuing implementation. The
+product record now uses the current schema/web platform, preserving confirmed
+facts and adding roles, operational context, constraints, evidence and principles.
+No redesign, new product positioning claim or global build preference was added.
+
+Implemented [removal status, independent manifest export and restore verification](../data-platform/catalog/removal-manifest-runbook.md).
+Migration fifteen adds dataset binding, export receipts, immutable coverage and
+completion guards, with two narrow runtime grants. Prior fourteen hashes remain
+unchanged. The offline tool persists/validates metadata before acknowledgement;
+refuses lost history, wrong datasets, competing locks and corrupt/oversized data;
+and recovers uncertain acknowledgement. Configured runtime pools block application
+SQL if independent coverage or covered payload absence fails, including after a
+synthetic backup resurrection. Status HTTP is passive, admin-only and metadata-only.
+
+The required next increment remains reviewed erasure execution, shared-use/copy
+coverage, physical cleanup and replay. This foundation does not activate deletion
+or supply a production independent store. `TINGO_REMOVAL_MANIFEST_DIR` opts into
+the gate; existing development remains unchanged without it. The runbook records
+initialization before removals, export, restore verification and platform limits.
+
+TypeScript, 161 default tests, eight artifacts, migration verification, connected
+build and real PostgreSQL/Chromium workspace journeys pass. The full PostgreSQL
+suite passes 96 SQL/two races; eight lifecycle; 16 role; 12 identity; 12 account;
+17 ownership; 18 content; seven public; 24 private HTTP cases. Evidence:
+`.cache/postgres-migrations/report.json` and `.cache/content-workspace-integration/`.
+Owned test resources are cleaned up. Work remains uncommitted on `develop`,
+including the prior dashboard increment. No push/deployment, real erasure or
+managed local migration fifteen; normal startup applies additive migrations.
+
+## Current continuation: administrator overview and aggregate metrics — 2026-10-24
+
+The owner requested the next increment. Unrestricted administrators now see live
+published attraction/restaurant/hotel counts and draft/pending request counts in
+`/workspace/`, with 7/30-day and custom bounded UTC page-view reports, daily totals
+and up to ten currently eligible place rankings. Precollection dates are null,
+not fabricated zeros; metrics-only outages preserve catalog summaries. Operators
+and owners cannot read/render the overview. See [contract and evidence](../data-platform/catalog/dashboard-http-ui.md).
+
+Migration fourteen adds collection metadata, narrow SQL functions and three
+runtime EXECUTE grants; prior thirteen checksums remain unchanged. Anonymous
+signals accept only discovery/eligible public places, omit cookies/referrer and
+store only route/day aggregates. One signal per document/completed modal
+navigation, no retries/queue. Four concurrent bodies per process and a shared
+600/minute budget bound collection without visitor identifiers. Old buckets are
+purged on collection; scheduled expiry during inactivity remains an operational
+deployment task. Removal rebucketing/cleanup/restore remains separate.
+
+TypeScript, 154 default tests, eight artifact checks, migration verification,
+connected build, two release tests and complete disposable PostgreSQL/Chromium
+workspace workflows pass. New database checks cover role/grant isolation,
+concurrent increments, history, eligibility, quota, retention and metrics outage.
+Browser checks cover real admin login, anonymous signaling and modal return to
+discovery, UTC reporting,
+320/360/1440px, outage/retry and password/logout privacy. Evidence/screenshots:
+`.cache/content-workspace-integration/dashboard-*.png`. Complete PostgreSQL suite:
+96 SQL/two races; eight lifecycle; 16 role; 12 identity; 12 account; 17 ownership;
+18 content; seven public; 24 private HTTP cases pass. Evidence:
+`.cache/postgres-migrations/report.json`. Owned resources were removed;
+mobile/desktop screenshots inspected and mechanical UI detector has no findings.
+
+Work is uncommitted on `develop`; no push/deployment, real accounts or managed
+local migration fourteen. Normal `npm start` applies additive migrations/grants
+without resetting existing passwords. The prior feature was merged in PR #41;
+earlier branch/no-merge statements below are historical. Next: operational removal
+workflows and production ingress/packaging/restore/device acceptance.
+
 ## Session closure: source pushed — 2026-10-24
 
 The owner requested a normal push to end the session. After fetching origin and

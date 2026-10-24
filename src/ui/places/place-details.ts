@@ -5,6 +5,7 @@ import { bindPlaceShare } from './share-place';
 import { bindContactActions } from './place-contacts';
 import { bindPlacePhoto } from './place-photo';
 import { RESOURCE_TIMEOUT_MS } from '../../config/recovery';
+import { signalPageView } from '../discovery/page-views';
 
 type Navigation = 'push' | 'replace' | 'none';
 interface DetailRequest { readonly url: URL; readonly navigation: Navigation; readonly id: string; }
@@ -110,6 +111,7 @@ export function bindPlaceDetails(options: DetailsOptions) {
     content.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
   function hide(): void {
+    if (dialog.open && window.location.pathname === '/' && document.querySelector('[data-page-view]')) void signalPageView('discovery');
     cancelRequest();
     share?.destroy();
     contacts?.destroy();
@@ -156,6 +158,7 @@ export function bindPlaceDetails(options: DetailsOptions) {
       if (navigation === 'push') history.pushState({ tingoPlaceModal: true }, '', url);
       if (navigation === 'replace') history.replaceState(history.state, '', url);
       present();
+      if (page.querySelector('[data-page-view]')) void signalPageView('place', id);
     } catch {
       if (request.signal.aborted || pending !== request) return;
       clearTimeout(deadline); deadline = undefined;

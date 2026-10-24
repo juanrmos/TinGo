@@ -1,5 +1,19 @@
 # Price inbox, aggregate metrics and content removal
 
+Implementation continuation, 2026-10-24: [owner reports](../catalog/price-reports-http-ui.md)
+and [administrator dashboard/aggregate metrics](../catalog/dashboard-http-ui.md)
+are implemented locally. Their linked contracts record executable limits and
+verification. [Removal status, independent export and restore verification](../catalog/removal-manifest-runbook.md)
+are now implemented as prerequisites. Erasure execution/cleanup/replay remain
+proposed; the dated design below is preserved as its broader baseline.
+
+Subsequent owner-authorized continuation: [offline whole-place erasure, physical
+cleanup and restore replay](../catalog/removal-execution-runbook.md) are now
+implemented. This conservative operational slice starts after a normal approved
+withdrawal, with a separate explicit permanent-removal intent. It does not add a
+browser erase endpoint or generic shared/partial-field removal. Its runbook
+supersedes design-only statements below for that delivered scope.
+
 Status: reviewable design continuation, 2026-10-22. Applies PLATFORM-FR-017–021
 and PLATFORM-QR-010/014–016. This is a proposed logical model and HTTP contract,
 not executable SQL, an implemented endpoint or a migration authorization.

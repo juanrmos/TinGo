@@ -3,6 +3,18 @@
 .access-page a { color: #175e42; text-underline-offset: .2em; }
 .access-page :focus-visible { outline: 3px solid #a7470c; outline-offset: 3px; }
 .access-page ::selection { background: #cce5d5; color: #18392d; }
+#admin-dashboard { margin-block: 32px; padding-block: 24px; border-block: 1px solid #d1ded5; font-variant-numeric: tabular-nums; }
+#admin-dashboard dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; max-width: 60ch; }
+#admin-dashboard dd { margin: 0; font-weight: 650; }
+#admin-dashboard h3 { margin: 28px 0 12px; }
+#admin-dashboard table { width: 100%; max-width: 60ch; border-collapse: collapse; text-align: left; }
+#admin-dashboard th, #admin-dashboard td { padding: 10px 6px; border-bottom: 1px solid #d1ded5; }
+#admin-dashboard summary, #admin-dashboard a { min-height: 44px; padding-block: 10px; }
+#admin-dashboard a { display: inline-block; }
+#admin-dashboard p, #admin-dashboard li { overflow-wrap: anywhere; }
+#dashboard-error { color: #922c15; }
+#dashboard-error:empty, #dashboard-status:empty { display: none; }
+#access-entry.is-managing #admin-dashboard, #access-entry.is-assigning #admin-dashboard, #access-entry.is-editing-content #admin-dashboard { display: none; }
 .access-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px 32px; border-bottom: 1px solid #d1ded5; }
 .access-brand { font-size: 1.75rem; font-weight: 800; letter-spacing: -.04em; text-decoration: none; }
 .access-brand span { color: #a7470c; }

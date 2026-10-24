@@ -53,6 +53,18 @@
     {
       "file": "1792627200012_price_reports.sql",
       "sha256": "8280f8aa6967ed5e91e8d085b6adc174cafabe9edc89dc9cb4b2ba21b22f0034"
+    },
+    {
+      "file": "1792627200013_dashboard_metrics.sql",
+      "sha256": "abaa8b959560bb449973cf82298824ebb9c9465223741f9302dab13878e5ec0c"
+    },
+    {
+      "file": "1792627200014_removal_manifest.sql",
+      "sha256": "5cd9a4b6ec7ed019342530e862af44a64e7f52af84f6315668c9de4b2c0a5856"
+    },
+    {
+      "file": "1792627200015_removal_execution.sql",
+      "sha256": "87d6d60eab51a478c5c14f7595a0dfc0e7f22e14d5a1a195a9930f97c7defc8d"
     }
   ]
 }

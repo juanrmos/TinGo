@@ -5,6 +5,7 @@ import OwnershipManagement from '../catalog/OwnershipManagement.astro';
 import ContentManagement from '../catalog/ContentManagement.astro';
 import OwnerBusinesses from '../catalog/OwnerBusinesses.astro';
 import PriceReports from '../catalog/PriceReports.astro';
+import AdminDashboard from '../catalog/AdminDashboard.astro';
 import type { PageAccount } from '../../server/identity/access-pages';
 interface Props { page: 'login' | 'workspace'; account: PageAccount | null }
 const { page, account } = Astro.props;
@@ -50,6 +51,7 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
         {operator && <button id="content-open" type="button" hidden>Catalog content</button>}
         <button id="access-change-open" type="button">Change password</button>
       </div>
+      {administrator && <AdminDashboard />}
       {administrator && <AccountManagement />}
       {operator && <OwnershipManagement />}
       {operator && <ContentManagement />}

@@ -21,20 +21,27 @@ import { createOwnerBusinessService } from '../application/catalog/owner-busines
 import { createPostgresOwnerBusinessStore } from '../infrastructure/postgres/owner-business-store.ts';
 import { createPriceReportService } from '../application/catalog/price-report-service.ts';
 import { createPostgresPriceReportStore } from '../infrastructure/postgres/price-report-store.ts';
+import { createDashboardService } from '../application/catalog/dashboard-service.ts';
+import { createPostgresDashboardStore } from '../infrastructure/postgres/dashboard-store.ts';
+import { createPageViewsHttp } from './catalog/page-views-http.ts';
+import { createRemovalService } from '../application/catalog/removal-service.ts';
+import { createPostgresRemovalStore } from '../infrastructure/postgres/removal-store.ts';
 
 export function createRuntime(env: Record<string,string | undefined>) {
   const config=serverConfig(env);
   const { database,close }=createRuntimeDatabase(config);
+  const dashboard=createDashboardService(createPostgresDashboardStore(database),identitySecurity);
   const ownership=createOwnershipService(createPostgresOwnershipStore(database),identitySecurity);
   const auth=config.auth?createAuthHttp({ origin:config.origin,secret:config.auth.secret,
     identity:createIdentityService(createPostgresIdentityStore(database),identitySecurity),throttle:createPostgresAuthThrottle(database),
     accounts:createAccountService(createPostgresAccountStore(database),identitySecurity),
     ownerBusinesses:createOwnerBusinessService(createPostgresOwnerBusinessStore(database),identitySecurity),
-    priceReports:createPriceReportService(createPostgresPriceReportStore(database),identitySecurity),
+    priceReports:createPriceReportService(createPostgresPriceReportStore(database),identitySecurity),dashboard,
+    removals:createRemovalService(createPostgresRemovalStore(database),identitySecurity),
     ownership,media:config.mediaRoot?createMediaService(createPostgresMediaStore(database),createUploadImages(config.mediaRoot),identitySecurity):undefined,
     content:{ requests:ownership,content:createContentService(createPostgresContentStore(database),identitySecurity),
       workspace:createCatalogWorkspaceService(createPostgresWorkspaceStore(database),identitySecurity) } }):undefined;
-  return { config,store:createPublicStore(database),auth,close };
+  return { config,store:createPublicStore(database),auth,pageViews:createPageViewsHttp(config.origin,dashboard),close };
 }
 
 let runtime: ReturnType<typeof createRuntime> | undefined;

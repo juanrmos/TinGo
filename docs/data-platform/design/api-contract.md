@@ -11,7 +11,11 @@ The later [catalog workspace](../catalog/content-http-ui.md), full-page role ent
 [owner reports/staff inbox](../catalog/price-reports-http-ui.md) are implemented locally.
 The report contract defines current-base inspection, immutable retries and separate
 versioned triage without public activation. This mixed implementation/design
-inventory is not OpenAPI-validated; metrics/removal routes remain proposed.
+inventory is not OpenAPI-validated; erasure mutations remain proposed. The
+[metadata-only removal status contract](../catalog/removal-manifest-runbook.md)
+is implemented. The
+[dashboard and aggregate metrics contract](../catalog/dashboard-http-ui.md)
+now records the implemented metric routes, date bounds and availability semantics.
 
 Historical design baseline: reviewable contract draft, 2026-10-21.
 Revision-aware continuation: all operator content writes now target draft

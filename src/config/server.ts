@@ -1,4 +1,7 @@
+import { isAbsolute } from 'node:path';
+
 export function serverConfig(env: Record<string,string | undefined>) {
+  if (env.TINGO_REMOVAL_MANIFEST_DIR !== undefined && (!env.TINGO_REMOVAL_MANIFEST_DIR.trim() || !isAbsolute(env.TINGO_REMOVAL_MANIFEST_DIR))) throw new Error('Removal manifest directory must be absolute');
   if (env.TINGO_AUTH_ENABLED!==undefined && !['0','1'].includes(env.TINGO_AUTH_ENABLED)) throw new Error('Invalid authentication setting');
   const authEnabled=env.TINGO_AUTH_ENABLED==='1';
   if (authEnabled && (!env.TINGO_AUTH_SECRET || !/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(env.TINGO_AUTH_SECRET))) throw new Error('Invalid authentication secret');
@@ -12,6 +15,6 @@ export function serverConfig(env: Record<string,string | undefined>) {
   const max=env.TINGO_POOL_MAX===undefined?4:Number(env.TINGO_POOL_MAX);
   if (!Number.isInteger(max) || max<1 || max>10) throw new Error('Invalid connection budget');
   return { connectionString:database.href,databaseName:env.TINGO_DATABASE_NAME,origin:origin.origin,max,
-    ssl:loopback?false:{ rejectUnauthorized:true },mediaRoot:env.TINGO_MEDIA_ROOT,
+    ssl:loopback?false:{ rejectUnauthorized:true },mediaRoot:env.TINGO_MEDIA_ROOT,removalManifestDirectory:env.TINGO_REMOVAL_MANIFEST_DIR,
     auth:authEnabled?{ secret:env.TINGO_AUTH_SECRET! }:undefined };
 }

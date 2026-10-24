@@ -87,7 +87,7 @@ export function createIdentityService(store: IdentityStore, security: IdentitySe
 
 // Call only with a freshly resolved server principal. Mutating database entry
 // points must repeat role/session checks inside their own locked transaction.
-export function requireIdentityCapability(principal: Principal, capability: 'catalog' | 'accounts' | 'owner_pages' | 'owner_reports' | 'approval' | 'ownership_transfer', now: number) {
+export function requireIdentityCapability(principal: Principal, capability: 'catalog' | 'accounts' | 'owner_pages' | 'owner_reports' | 'approval' | 'ownership_transfer' | 'dashboard' | 'removals', now: number) {
   if (!Number.isFinite(now) || !Number.isFinite(Date.parse(principal.expiresAt)) || Date.parse(principal.expiresAt) <= now) {
     throw new IdentityError('session_required');
   }
