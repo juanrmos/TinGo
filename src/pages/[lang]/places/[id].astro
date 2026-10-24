@@ -5,6 +5,7 @@ import { placePath } from '../../../domain/navigation/place-links';
 import type { Locale } from '../../../i18n/locale';
 import { localizedText } from '../../../domain/localization/localized-text';
 import DiscoveryShell from '../../../components/discovery/DiscoveryShell.astro';
+import PageViewSignal from '../../../components/discovery/PageViewSignal.astro';
 import PlaceDetails from '../../../components/places/PlaceDetails.astro';
 import ApprovedPlaceDetails from '../../../components/places/ApprovedPlaceDetails.astro';
 import { getRuntime } from '../../../server/runtime';
@@ -49,6 +50,7 @@ const description=place?localizedText(place.description,place.descriptionEn,lang
     ))}
   </head>
   <body>
+    {connected && place && <PageViewSignal placeId={place.id} />}
     {place ? <>
     <DiscoveryShell initialPlaceId={place.id} locale={lang} connected={connected} authEnabled={authEnabled} {...(connected?{ places:catalog!.places,categories:catalog!.categories }:{})} />
     <dialog id="place-details" class="place-modal" aria-labelledby="detail-place-name" open>

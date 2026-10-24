@@ -4,6 +4,10 @@ import { failure,jsonResponse } from '../http.ts';
 
 export const ALL: APIRoute=async(context)=>{
   const {request,params}=context;
+  if (params.path==='public/page-views') {
+    try { return await getRuntime().pageViews(request); }
+    catch { return failure(request,503,'temporarily_unavailable'); }
+  }
   if (['auth/','admin/','manage/','owner/'].some((prefix)=>(params.path??'').startsWith(prefix)) && process.env.TINGO_AUTH_ENABLED==='1') {
     try { return await getRuntime().auth!.handle(request,params.path!,context.clientAddress); }
     catch { return failure(request,503,'temporarily_unavailable'); }

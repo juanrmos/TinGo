@@ -1,5 +1,7 @@
 # Price inbox, aggregate metrics and content removal
 
+Implementation continuation: [administrator metrics](../catalog/dashboard-http-ui.md) are implemented locally; operational erasure remains a separate increment.
+
 Status: reviewable design continuation, 2026-10-22. Applies PLATFORM-FR-017–021
 and PLATFORM-QR-010/014–016. This is a proposed logical model and HTTP contract,
 not executable SQL, an implemented endpoint or a migration authorization.

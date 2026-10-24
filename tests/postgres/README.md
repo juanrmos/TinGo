@@ -1,5 +1,7 @@
 # Isolated PostgreSQL draft validation
 
+Current continuation: [administrator metrics](../../docs/data-platform/catalog/dashboard-http-ui.md) use disposable PostgreSQL and the existing browser workspace harness. The manifest has 14 migrations.
+
 ## Owner reports and staff inbox continuation — 2026-10-24
 
 The manifest now has thirteen migrations. Four restricted entry points expose

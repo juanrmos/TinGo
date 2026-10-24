@@ -10,6 +10,8 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+Migration fourteen adds [administrator summaries and aggregate metrics](../docs/data-platform/catalog/dashboard-http-ui.md).
+
 The thirteenth migration adds [owner price reports and staff triage](../docs/data-platform/catalog/price-reports-http-ui.md)
 over the existing metadata tables, with four restricted runtime EXECUTE grants.
 The first twelve SQL files remain unchanged; internal report helpers and raw

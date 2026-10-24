@@ -14,8 +14,9 @@ Dashboard, mobile editing, owner reports and removal requirements remain planned
 Implementation continuation, 2026-10-24: catalog/image mobile workflows and assigned
 business lookup are delivered locally; [owner price reports and the staff inbox](../catalog/price-reports-http-ui.md)
 now implement PLATFORM-FR-020 with current-base checks, explicit receipts and
-versioned triage. Reports have no public effect. Dashboard metrics and operational
-removal remain pending. The dated requirements/design baseline below is preserved.
+versioned triage. Reports have no public effect. [Administrator metrics](../catalog/dashboard-http-ui.md)
+are now implemented locally; operational removal remains a separate increment.
+The dated baseline below is preserved.
 
 | ID | Requirement | Planned acceptance |
 | --- | --- | --- |
