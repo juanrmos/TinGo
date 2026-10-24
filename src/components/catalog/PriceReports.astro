@@ -1,0 +1,37 @@
+---
+interface Props { owner: boolean }
+const { owner } = Astro.props;
+---
+<section id="price-reports" data-report-mode={owner ? 'owner' : 'staff'} hidden aria-labelledby="price-reports-title">
+  <h2 id="price-reports-title" tabindex="-1">{owner ? 'Your price reports' : 'Owner price reports'}</h2>
+  <p>{owner ? 'Use Report price status beside an assigned place to review its published prices and notify our staff.' : 'Review owner reports separately from catalog approval. Acknowledging a report does not verify or publish prices.'}</p>
+  <p id="price-report-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p id="price-report-error" role="alert"></p>
+  {owner && <section id="price-report-compose" hidden aria-labelledby="price-report-place">
+    <h3 id="price-report-place" tabindex="-1"></h3>
+    <p id="price-report-base"></p>
+    <ul id="price-report-prices"></ul>
+    <p>These are published reference prices, not live quotes. Sending a report never changes public prices or verification dates.</p>
+    <form id="price-report-send">
+      <label for="price-report-choice">Price status</label>
+      <select id="price-report-choice" required>
+        <option value="">Choose a status</option>
+        <option value="unchanged">My prices remain the same</option>
+        <option value="changed">My prices have changed</option>
+      </select>
+      <label class="report-confirm"><input id="price-report-confirm" type="checkbox" required />I reviewed the published prices shown above.</label>
+      <div class="management-actions">
+        <button id="price-report-submit" type="submit">Send report</button>
+        <button id="price-report-cancel" type="button">Cancel report</button>
+      </div>
+    </form>
+  </section>}
+  {!owner && <label for="price-report-state">Report state
+    <select id="price-report-state"><option value="pending">Pending</option><option value="closed">Closed</option></select>
+  </label>}
+  <div class="management-actions">
+    <button id="price-report-refresh" type="button">Refresh reports</button>
+    <button id="price-report-next" type="button" hidden>Next reports</button>
+  </div>
+  <ul id="price-report-list"></ul>
+</section>

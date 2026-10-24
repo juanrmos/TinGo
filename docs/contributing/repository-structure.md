@@ -34,7 +34,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/components/discovery/` | Rendered discovery shell and map controls. |
 | `src/components/places/` | Rendered place articles, approved connected details, hotel facts, contacts and text. |
 | `src/components/identity/` | Full-page account shell, login/own-password forms and role-filtered administrator account-management markup. |
-| `src/components/catalog/` | Ownership, catalog content and private image upload/rights workspace markup. |
+| `src/components/catalog/` | Ownership, assigned businesses, price reports/staff inbox, catalog content and private image upload/rights workspace markup. |
 | `src/domain/catalog/` | Place/contact/category models, pure catalog validation and image format/size policy. |
 | `src/domain/discovery/` | Geographic calculations, provincial membership and selection state. |
 | `src/domain/identity/` | Pure password acceptance rules; account/session contracts stay with application services. |
@@ -45,7 +45,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/ui/settings/` | Language controls and map options. |
 | `src/ui/identity/` | Session/login/password and administrator account workflows; no database or Node imports. |
 | `src/ui/catalog/` | Business assignment and content draft/review interactions, snapshot-preserving editor and private view lifecycle. |
-| `src/application/catalog/` | Public projections, ownership, content review and private image use cases/contracts. |
+| `src/application/catalog/` | Public projections, ownership, assigned-business lookup, owner price reports/staff triage, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |

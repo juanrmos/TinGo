@@ -23,7 +23,7 @@ async function fixture(t) {
 }
 
 test('release migrations and review snapshot agree', async () => {
-  assert.equal((await verifyArtifacts()).migrations.length, 11);
+  assert.equal((await verifyArtifacts()).migrations.length, 13);
 });
 
 test('checksums remain stable across Windows and Linux line endings', () => {
