@@ -2,7 +2,10 @@
 
 ## Reviewed removal, physical cleanup and actual backup replay — 2026-10-24
 
-The manifest has sixteen migrations. Run `node --test tests/postgres/removal-execution.test.mjs`
+The manifest has seventeen migrations. Management directory PostgreSQL/browser
+checks run in `node --test tests/postgres/content-workspace.test.mjs` after
+`npm.cmd run build:server`; see the [directory contract](../../docs/data-platform/catalog/management-lists-search.md).
+Run `node --test tests/postgres/removal-execution.test.mjs`
 for a separate disposable database/media tree: approved withdrawal, shared-resource
 denial, independent intent before erasure, lost worker receipt, malicious locator,
 private-copy removal, view rebucketing, retained-file protection and real pre-erasure

@@ -3,7 +3,7 @@ import { IdentityError, type AccountRole } from '../../application/identity/cont
 
 export type AccountService = ReturnType<typeof createAccountService>;
 
-const project = (account: ManagedAccount) => ({
+export const projectAccount = (account: ManagedAccount) => ({
   id: account.accountId, email: account.email, role: account.role, status: account.status,
   version: account.version, passwordChangeRequired: account.passwordChangeRequired,
   temporaryPasswordExpiresAt: account.temporaryPasswordExpiresAt
@@ -24,16 +24,16 @@ export async function handleAccountOperation(service: AccountService, route: Non
     if (!['operator', 'business_owner'].includes(body.role)) throw new IdentityError('invalid_input');
     const result = await service.createAccount(token, body.email, body.role as AccountRole);
     return { status: 201, location: `/api/v1/admin/accounts/${result.account.accountId}/`, value: {
-      account: project(result.account), temporaryPassword: result.temporaryPassword,
+      account: projectAccount(result.account), temporaryPassword: result.temporaryPassword,
       temporaryPasswordExpiresAt: result.account.temporaryPasswordExpiresAt
     } };
   }
   if (route.kind === 'reset') {
     const result = await service.resetPassword(token, route.id, body.version);
-    return { status: 200, value: { account: project(result.account), temporaryPassword: result.temporaryPassword,
+    return { status: 200, value: { account: projectAccount(result.account), temporaryPassword: result.temporaryPassword,
       temporaryPasswordExpiresAt: result.account.temporaryPasswordExpiresAt } };
   }
   const account = method === 'GET' ? await service.account(token, route.id) :
     await service.changeAccess(token, route.id, body.version, body.role as AccountRole, body.status as ManagedAccount['status']);
-  return { status: 200, value: { account: project(account) } };
+  return { status: 200, value: { account: projectAccount(account) } };
 }

@@ -35,6 +35,14 @@ function credential(value: unknown) {
 export function createAccountClient(send: typeof fetch = fetch) {
   const client = createPrivateClient(send);
   return {
+    async list(query: { q: string; role: string; status: string; after: string | null }) {
+      const params = new URLSearchParams({ q: query.q });
+      for (const key of ['role', 'status', 'after'] as const) if (query[key]) params.set(key, query[key]!);
+      const value = await client.request('admin/accounts?' + params);
+      if (!Array.isArray(value?.items) || value.items.length > 25 ||
+          (value.nextAfter !== null && (typeof value.nextAfter !== 'string' || !uuid(value.nextAfter)))) throw new AuthClientError('temporarily_unavailable');
+      return { items: value.items.map(account), nextAfter: value.nextAfter as string | null };
+    },
     async account(id: string) { return account((await client.request(path(id)))?.account); },
     async create(email: string, role: 'operator' | 'business_owner') { return credential(await client.mutate('admin/accounts', { email, role })); },
     async changeAccess(current: ManagedAccount, role: ManagedAccount['role'], status: ManagedAccount['status']) {

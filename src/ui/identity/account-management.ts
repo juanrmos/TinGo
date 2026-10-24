@@ -30,6 +30,15 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
   let busy = false;
   let generation = 0;
   let creating = false;
+  let nextAfter: string | null = null;
+  let searchQuery = { q: '', role: '', status: '' };
+  function clearSearch() {
+    nextAfter = null;
+    find('management-search-results').replaceChildren();
+    find('management-search-feedback').textContent = '';
+    find('management-search-next').hidden = true;
+    find('management-search-first').hidden = true;
+  }
   const allowed = () => principal?.role === 'administrator' && !principal.passwordChangeRequired;
 
   function clearSecret() {
@@ -51,6 +60,7 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     find('management-tools').hidden = !ready;
     find('management-create').hidden = !creating;
     find('management-lookup').hidden = creating;
+    find('management-directory').hidden = creating;
     find('management-record').hidden = current === null;
     find('management-reset').hidden = current?.id === principal?.id;
     find('management-own-password').hidden = current?.id !== principal?.id;
@@ -64,7 +74,8 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     ready = false;
     busy = false;
     creating = false;
-    clearSecret(); clearRecord();
+    searchQuery = { q: '', role: '', status: '' };
+    clearSecret(); clearRecord(); clearSearch();
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
     find('management-error').textContent = '';
     find('management-status').textContent = '';
@@ -91,7 +102,7 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     find('management-expiry').textContent = `Expires: ${result.account.temporaryPasswordExpiresAt} (UTC)`;
     find('management-credential').hidden = false;
   }
-  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false) {
+  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId = 'management-title') {
     if (busy || pane.hidden || !allowed()) return;
     const ticket = generation;
     busy = true;
@@ -104,12 +115,12 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
       if (ticket !== generation) return;
       complete(value);
       render();
-      find('management-title').focus();
+      find(focusId).focus();
     } catch (cause) {
       if (ticket !== generation) return;
       const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
       if (['session_required', 'forbidden', 'password_change_required'].includes(code)) { onSessionLost(); return; }
-      if (code === 'reauthentication_required') { ready = false; clearRecord(); }
+      if (code === 'reauthentication_required') { ready = false; clearRecord(); clearSearch(); }
       if (code === 'conflict') { clearRecord(); creating = false; }
       find('management-error').textContent = messages[code] ?? (mutation
         ? 'The result could not be confirmed. The change may have completed. Check the account before retrying; do not repeat a password reset blindly.'
@@ -142,6 +153,33 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
   }
   listen('management-create-open', 'click', () => chooseCreate(true));
   listen('management-lookup-open', 'click', () => chooseCreate(false));
+  function search(after: string | null) {
+    clearSearch();
+    void perform(() => client.list({ ...searchQuery, after }), (page) => {
+      nextAfter = page.nextAfter;
+      find('management-search-feedback').textContent = page.items.length
+        ? `${page.items.length} accounts on this page. Select an account to open its latest record.`
+        : 'No accounts match these filters. Change the email, role or status and search again.';
+      for (const account of page.items) {
+        const item = document.createElement('li'), button = document.createElement('button');
+        const role = { administrator: 'Administrator', operator: 'Operator', business_owner: 'Business owner' }[account.role];
+        button.type = 'button'; button.textContent = `${account.email} · ${role} · ${account.status}`;
+        button.addEventListener('click', () => { clearRecord(); void perform(() => client.account(account.id), display, false, 'management-record-title'); });
+        item.append(button); find('management-search-results').append(item);
+      }
+      find('management-search-next').hidden = nextAfter === null;
+      find('management-search-first').hidden = after === null;
+    });
+  }
+  listen('management-search', 'input', clearSearch);
+  listen('management-search', 'submit', (event) => {
+    event.preventDefault();
+    searchQuery = { q: input('management-query').value, role: find<HTMLSelectElement>('management-search-role').value,
+      status: find<HTMLSelectElement>('management-search-status').value };
+    search(null);
+  });
+  listen('management-search-next', 'click', () => { if (nextAfter) search(nextAfter); });
+  listen('management-search-first', 'click', () => search(null));
   listen('management-create', 'submit', (event) => {
     event.preventDefault();
     const email = input('management-email').value;

@@ -11,11 +11,15 @@ export interface ManagedAccount {
 }
 
 export interface AccountStore {
+  list(digest: string, query: AccountQuery): Promise<AccountPage>;
   account(digest: string, accountId: string): Promise<ManagedAccount>;
   create(digest: string, accountId: string, email: string, role: AccountRole, hash: string, auditId: string): Promise<ManagedAccount>;
   resetPassword(digest: string, accountId: string, version: string, hash: string, auditId: string): Promise<ManagedAccount>;
   changeAccess(digest: string, accountId: string, version: string, role: AccountRole, status: ManagedAccount['status'], auditId: string): Promise<ManagedAccount>;
 }
+
+export interface AccountQuery { q: string; role: AccountRole | null; status: ManagedAccount['status'] | null; after: string | null }
+export interface AccountPage { items: ManagedAccount[]; nextAfter: string | null }
 
 const validRole = (role: AccountRole) => ['administrator', 'operator', 'business_owner'].includes(role);
 const validId = (id: string) => typeof id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -33,6 +37,14 @@ export function createAccountService(store: AccountStore, security: IdentitySecu
     return value;
   };
   return {
+    async list(token: string, query: AccountQuery) {
+      const value = digest(token);
+      if (typeof query.q !== 'string' || [...query.q].length > 80 || /[\u0000-\u001f\u007f\ud800-\udfff]/u.test(query.q) ||
+          (query.role !== null && !validRole(query.role)) ||
+          (query.status !== null && !['active', 'disabled'].includes(query.status)) ||
+          (query.after !== null && !validId(query.after))) throw new IdentityError('invalid_input');
+      return store.list(value, query);
+    },
     async account(token: string, accountId: string) {
       const value = digest(token);
       target(accountId);

@@ -31,7 +31,7 @@ export function createPrivateClient(send: typeof fetch = fetch) {
         ...(body ? { body: JSON.stringify(body) } : {})
       });
       if (response.status === 204) return undefined;
-      const data = await response.json() as { account?: unknown; request?: unknown; business?: unknown; csrfToken?: unknown; error?: { code?: unknown } } | null;
+      const data = await response.json() as { account?: unknown; request?: unknown; business?: unknown; items?: unknown; nextAfter?: unknown; csrfToken?: unknown; error?: { code?: unknown } } | null;
       if (!response.ok) throw new AuthClientError(typeof data?.error?.code === 'string' ? data.error.code : 'temporarily_unavailable');
       return data;
     } catch (error) {

@@ -26,6 +26,7 @@ import { identitySecurity } from '../../src/infrastructure/security/identity-sec
 import { ownerBusinessCases } from './owner-business-cases.mjs';
 import { dashboardCases } from './dashboard-cases.mjs';
 import { removalManifestCases } from './removal-manifest-cases.mjs';
+import { managementDirectoryCases } from './management-directory-cases.mjs';
 
 test('real catalog workspace guards private reads and preserves approval through HTTP/browser editing', { timeout: 180000 }, async () => {
   const docker = dockerClient();
@@ -65,6 +66,7 @@ test('real catalog workspace guards private reads and preserves approval through
     const removalFixture = await removalManifestCases({ migration, runtime, tokens });
     await importDevelopmentCatalog(migration, await developmentCatalog(process.cwd()), 'admin@catalog.example.invalid');
     await dashboardCases({ migration, runtime, tokens });
+    await managementDirectoryCases({ migration, runtime, tokens });
     const workspace = createCatalogWorkspaceService(createPostgresWorkspaceStore(runtime), identitySecurity);
     const before = await workspace.catalog(tokens.operator, '');
     assert.equal(before.places.length, 5); assert.equal(before.categories.length, 2);
@@ -106,6 +108,9 @@ test('real catalog workspace guards private reads and preserves approval through
     browser = spawn('python', ['tests/browser/admin-dashboard-browser.py', '--origin', origin], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let dashboardOutput = ''; browser.stdout.on('data', (v) => { dashboardOutput += v; }); browser.stderr.on('data', (v) => { dashboardOutput += v; });
     const [dashboardCode] = await once(browser, 'exit'); assert.equal(dashboardCode, 0, dashboardOutput); process.stdout.write(dashboardOutput);
+    browser = spawn('python', ['tests/browser/management-directory-browser.py', '--origin', origin], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    let directoryOutput = ''; browser.stdout.on('data', (v) => { directoryOutput += v; }); browser.stderr.on('data', (v) => { directoryOutput += v; });
+    const [directoryCode] = await once(browser, 'exit'); assert.equal(directoryCode, 0, directoryOutput); process.stdout.write(directoryOutput);
     const moment = (await migration.query("SELECT to_char(clock_timestamp()-interval '1 minute','YYYY-MM-DD\"T\"HH24:MI') AS moment,current_date::text AS day")).rows[0];
     browser = spawn('python', ['tests/browser/content-management-browser.py', '--origin', origin, '--verified-at', moment.moment, '--checked-on', moment.day], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let output = ''; browser.stdout.on('data', (v) => { output += v; }); browser.stderr.on('data', (v) => { output += v; });

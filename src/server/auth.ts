@@ -16,6 +16,7 @@ import { PriceReportError } from '../application/catalog/price-report-service.ts
 import { priceReportOperation, handlePriceReportOperation, type PriceReportService } from './catalog/price-report-http.ts';
 import type { createDashboardService } from '../application/catalog/dashboard-service.ts';
 import { removalOperation, removalProjection, type RemovalService } from './catalog/removal-http.ts';
+import { directoryOperation, readDirectory } from './catalog/management-directory-http.ts';
 
 const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
 const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
@@ -156,6 +157,8 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
   return {
     async handle(request: Request,path: string,peer: string) {
       try {
+        const directoryRoute = directoryOperation(path,request.method);
+        const directory = directoryRoute && (directoryRoute.kind==='accounts'?accounts:ownership) ? directoryRoute : undefined;
         const managed = accounts ? accountOperation(path) : undefined;
         const proposal = ownership ? ownershipOperation(path) : undefined;
         const editorial = content ? contentOperation(path) : undefined;
@@ -164,19 +167,25 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
         const report = priceReports ? priceReportOperation(path) : undefined;
         const overview = dashboard && path==='admin/dashboard';
         const removal = removals && removalOperation(path);
-        if (!operations.has(path) && !managed && !proposal && !editorial && !image && !ownerLookup && !report && !overview && !removal) return response(404,{error:{code:'not_found'}});
-        const read=path==='auth/csrf'||path==='auth/session'||Boolean(ownerLookup)||Boolean(overview)||Boolean(removal)||Boolean((managed || proposal || editorial || image || report) && request.method==='GET');
-        const method=managed?.method??proposal?.method??editorial?.method??image?.method??report?.method??(read?'GET':'POST');
+        if (!operations.has(path) && !directory && !managed && !proposal && !editorial && !image && !ownerLookup && !report && !overview && !removal) return response(404,{error:{code:'not_found'}});
+        const read=Boolean(directory)||path==='auth/csrf'||path==='auth/session'||Boolean(ownerLookup)||Boolean(overview)||Boolean(removal)||Boolean((managed || proposal || editorial || image || report) && request.method==='GET');
+        const method=directory?'GET':managed?.method??proposal?.method??editorial?.method??image?.method??report?.method??(read?'GET':'POST');
         if (!method.split(', ').includes(request.method)) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
         const url=new URL(request.url);
+        if (directory && [...url.searchParams.keys()].some((key)=>!directory.fields.includes(key) || url.searchParams.getAll(key).length!==1)) throw new AuthHttpError(400,'invalid_input');
         if (report && url.search) {
           const fields = read && report.kind==='staff' ? ['after','state'] : read && report.kind==='owner' ? ['after'] : [];
           if ([...url.searchParams.keys()].some((key)=>!fields.includes(key) || url.searchParams.getAll(key).length!==1)) throw new AuthHttpError(400,'invalid_input');
         }
         if (overview && ([...url.searchParams.keys()].length!==2 || ['from','to'].some((key)=>url.searchParams.getAll(key).length!==1))) throw new AuthHttpError(400,'invalid_input');
-        if (!overview && !report && url.search && !(ownerLookup && [...url.searchParams.keys()].length===1 && url.searchParams.has('after')) && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
+        if (!directory && !overview && !report && url.search && !(ownerLookup && [...url.searchParams.keys()].length===1 && url.searchParams.has('after')) && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
         originCheck(request,!read);
         const values=cookies(request);
+        if (directory) {
+          if (!values.session) throw new IdentityError('session_required');
+          requireIdentityCapability(await identity.session(values.session,'passive'),directory.kind==='accounts'?'accounts':'catalog',now());
+          return response(200,await readDirectory(directory,values.session,url.searchParams,accounts,ownership));
+        }
         if (removal) {
           if (!values.session) throw new IdentityError('session_required');
           requireIdentityCapability(await identity.session(values.session,'passive'),'removals',now());

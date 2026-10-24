@@ -1,5 +1,10 @@
 # HTTP and frontend integration contract
 
+2026-10-24: [Management lists/search](../catalog/management-lists-search.md) adds private
+GET collections for administrator accounts, businesses, eligible owners and assignment
+proposals. The linked contract owns parameters, DTOs, 25-item UUID pages,
+passive/recent-auth rules and tested error semantics; existing POSTs are preserved.
+
 Implementation checkpoint, 2026-10-23: [connected public runtime](../catalog/connected-server.md)
 implements approved catalog/detail/HTML/media/readiness. The opt-in
 [HTTP identity backend](../identity/http-identity.md) implements the six auth operations below

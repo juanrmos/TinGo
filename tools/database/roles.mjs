@@ -122,6 +122,7 @@ export async function grantRuntimeAccess(client) {
   await client.query(`GRANT EXECUTE ON FUNCTION tingo_review.removal_status(text,uuid),
     tingo_review.removal_restore_matches(jsonb),tingo_review.removal_runtime_available() TO tingo_runtime`);
   await client.query('GRANT USAGE ON SCHEMA tingo_http TO tingo_runtime');
+  await client.query('GRANT EXECUTE ON FUNCTION tingo_identity.list_accounts(text,text,text,text,uuid), tingo_review.ownership_directory(text,text,text,text,uuid) TO tingo_runtime');
   await client.query('GRANT EXECUTE ON FUNCTION tingo_http.begin_attempt(uuid,text,text), tingo_http.finish_attempt(uuid,boolean) TO tingo_runtime');
 }
 

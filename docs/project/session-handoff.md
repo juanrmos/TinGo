@@ -1,5 +1,23 @@
 # Session handoff — updated 2026-10-24
 
+## Latest continuation: account and assignment directories
+
+The owner authorized updating local `develop` from the remote, creating a new
+branch and implementing management lists/search. Fetch completed; `develop`
+fast-forwarded from `af7eefa` to `origin/develop` at `9ccbfdb` (PR #42), with a clean
+tree. Current branch: `feature/management-lists-search`.
+
+[Implementation, contracts and verification](../data-platform/catalog/management-lists-search.md)
+cover email/role/status account search, business/active-owner candidates,
+author-scoped assignment proposals/state filters, 25-item UUID pages and safe
+selection into existing forms. Migration seventeen and its two narrow grants
+are additive; all previous migration checksums are preserved. The owner authorized
+commit and normal push on this branch; the containing commit delivers this scope.
+No real account/catalog edits, managed local migration or deployment.
+Continue with production ingress/packaging, operational acceptance or separately
+prioritized shared/partial removal and PWA; account/assignment lists are implemented.
+Earlier continuation entries below are historical checkpoints.
+
 ## Source delivery: local feature branch and ordered commits — 2026-10-24
 
 The owner requested commits and a new branch for a later push. Created

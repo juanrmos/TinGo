@@ -10,6 +10,11 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+Migration seventeen adds [management directories](../docs/data-platform/catalog/management-lists-search.md):
+administrator account search and staff business/active-owner/assignment-proposal
+search. Two passive security-definer functions receive narrow runtime EXECUTE
+grants, with no new tables or raw private reads. Previous hashes remain unchanged.
+
 Migration sixteen adds [reviewed removal execution, private cleanup leases and
 offline restore replay](../docs/data-platform/catalog/removal-execution-runbook.md).
 Maintenance is checked before each application database query. All erasure,
@@ -64,6 +69,7 @@ provision, migrate or deploy a production database.
 | `1792627200013_dashboard_metrics.sql` | Live administrator summaries and bounded allowlisted UTC page-view collection | PLATFORM-FR-018 |
 | `1792627200014_removal_manifest.sql` | Dataset-bound independent manifest export/acknowledgement, completion guards, private status and configured restore proof | PLATFORM-FR-021 / QR-015 prerequisite |
 | `1792627200015_removal_execution.sql` | Reviewed whole-place scope, immutable resource fences, atomic erasure/rebucketing, cleanup leases, persistent maintenance and restore replay/reconciliation receipts | PLATFORM-FR-021 / QR-015 operational slice |
+| `1792627200016_management_directory.sql` | Passive administrator account search, staff business/active-owner candidates and author-scoped assignment proposal pages | Account/ownership HTTP/UI follow-up |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

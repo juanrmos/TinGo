@@ -65,6 +65,10 @@
     {
       "file": "1792627200015_removal_execution.sql",
       "sha256": "87d6d60eab51a478c5c14f7595a0dfc0e7f22e14d5a1a195a9930f97c7defc8d"
+    },
+    {
+      "file": "1792627200016_management_directory.sql",
+      "sha256": "6690ce4ae5ec9ea70af28000981903a52497e12c17011b37fdfba8f4c304af75"
     }
   ]
 }

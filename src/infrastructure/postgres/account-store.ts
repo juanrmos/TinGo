@@ -26,6 +26,22 @@ export function createPostgresAccountStore(database: PostgresDatabase): AccountS
       temporaryPasswordExpiresAt: expiry == null ? null : expiry instanceof Date ? expiry.toISOString() : String(expiry) };
   };
   return {
+    async list(digest, query) {
+      try {
+        const row = (await database.query('SELECT tingo_identity.list_accounts($1,$2,$3,$4,$5) AS result',
+          [digest, query.q, query.role, query.status, query.after])).rows[0]?.result as
+          { items: ({ id: string } & Omit<ManagedAccount, 'accountId'>)[]; nextAfter: string | null } | undefined;
+        if (!row || !Array.isArray(row.items)) throw new Error('Account directory returned no result');
+        return { items: row.items.map((item: { id: string } & Omit<ManagedAccount, 'accountId'>) => ({
+          accountId: item.id, email: item.email, role: item.role, status: item.status, version: item.version,
+          passwordChangeRequired: item.passwordChangeRequired, temporaryPasswordExpiresAt: item.temporaryPasswordExpiresAt
+        })), nextAfter: row.nextAfter };
+      } catch (error) {
+        const failure = error as { code?: string; message?: string };
+        if (failure.code === 'P0001' && failures.has(failure.message ?? '')) throw new IdentityError(failure.message as IdentityError['code']);
+        throw error;
+      }
+    },
     account: (digest, id) => call('SELECT * FROM tingo_identity.managed_account($1,$2)', [digest, id]),
     create: (digest, id, email, role, hash, audit) => call('SELECT * FROM tingo_identity.create_account($1,$2,$3,$4,$5,$6)', [digest, id, email, role, hash, audit]),
     resetPassword: (digest, id, version, hash, audit) => call('SELECT * FROM tingo_identity.reset_account_password($1,$2,$3,$4,$5)', [digest, id, version, hash, audit]),

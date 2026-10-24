@@ -18,6 +18,8 @@ export function createPostgresOwnershipStore(database: PostgresDatabase): Owners
     }
   };
   return {
+    list: (digest, kind, query) => call('SELECT tingo_review.ownership_directory($1,$2,$3,$4,$5) AS result',
+      [digest, kind, query.q, query.state, query.after]),
     createBusiness: (digest, id, name, audit) => call<PreparedBusiness>('SELECT tingo_review.create_business($1,$2,$3,$4) AS result', [digest, id, name, audit]),
     createRequest: (digest, id, audit) => call<OwnershipRequest>('SELECT tingo_review.create_request($1,$2,$3) AS result', [digest, id, audit]),
     request: (digest, id) => call<OwnershipRequest>('SELECT tingo_review.read_request($1,$2) AS result', [digest, id]),

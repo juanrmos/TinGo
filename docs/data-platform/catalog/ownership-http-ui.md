@@ -13,8 +13,9 @@ disclosure; it does not create an active owner or a public place. Users create o
 open a proposal by ID, add/update/remove local assignment rows, save the complete
 set and submit for review. Each row captures a business ID, reviewed business
 version and proposed owner account ID; an empty owner proposes unassignment.
-Owner-account IDs come from administrator provisioning. Business/proposal lists
-and owner-candidate search remain unimplemented.
+Owner-account IDs come from administrator provisioning. The subsequent
+[management directories](management-lists-search.md) add business/proposal lists,
+active-owner email search, pagination and inline selection into these forms.
 
 The UI distinguishes unsaved rows/editor input from the saved request version,
 and requires saving before submission. Saved drafts persist through the existing
@@ -88,11 +89,13 @@ connected public-only builds preserve their existing behavior.
   domain dependencies or server modules in the browser closure. Impeccable
   detector reports no findings on the new UI targets.
 
-## Remaining work
+## Historical continuation and current limits
 
 No real accounts, businesses, assignments, migrations, dependencies, commits,
 push or deployment were created by this task. Next: complete catalog content
 editing and review, owner public-page lookup, role destinations/dashboards,
-lists/search, media and reporting. Uncertain creation may require offline ID
-recovery; creation is not idempotent. Trusted HTTPS/proxy, other browsers,
+lists/search, media and reporting. Those features are implemented by subsequent
+increments; see the current [implementation status](../../project/implementation-status.md).
+Directories now support ID recovery by name/email/proposal search; creation is
+not idempotent. Trusted HTTPS/proxy, other browsers,
 assistive-technology/device and production acceptance remain separate.
