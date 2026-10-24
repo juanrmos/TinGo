@@ -1,7 +1,8 @@
 # Isolated access UI fixture
 
-This site renders the production discovery shell and access entry, and invokes
-the production `createAuthHttp` handler and account service over synthetic in-memory
+This site renders public discovery at `/`, full-page account access at `/login/`
+and the server-guarded workspace at `/workspace/`. It invokes
+the production access-page guard, `createAuthHttp` handler and account service over synthetic in-memory
 identity/account/ownership stores. Account credentials use actual Argon2id hashing.
 No real accounts, database or external tiles are used. Test reset/expiry routes
 exist only here, outside `src/`, and are excluded from production builds.

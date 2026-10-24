@@ -1,0 +1,63 @@
+---
+import '../../styles/content-management.css';
+import MediaManagement from './MediaManagement.astro';
+---
+<section id="content-management" hidden aria-labelledby="content-title">
+  <h2 id="content-title" tabindex="-1">Catalog content</h2>
+  <p>Prepare a proposal, save your draft and submit it for administrator review. Published information stays unchanged until approval.</p>
+  <p id="content-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p id="content-error" role="alert" aria-atomic="true"></p>
+  <button id="content-back" type="button">Back to your account</button>
+  <MediaManagement />
+  <form id="content-search" role="search">
+    <label for="content-query">Search catalog and proposals</label>
+    <input id="content-query" type="search" maxlength="80" />
+    <button type="submit">Search</button>
+  </form>
+  <p id="content-truncated" hidden>Some results are not shown. Narrow your search to find a specific place, category, source or image.</p>
+  <nav class="management-actions" aria-label="Catalog tasks">
+    <button id="content-create" type="button">New proposal</button>
+    <button id="content-new-category" type="button">Add category</button>
+    <button id="content-new-place" type="button">Add place</button>
+  </nav>
+  <div class="content-browser">
+    <section aria-labelledby="content-places-heading"><h3 id="content-places-heading">Places</h3><ul id="content-places"></ul></section>
+    <section aria-labelledby="content-categories-heading"><h3 id="content-categories-heading">Categories</h3><ul id="content-categories"></ul></section>
+    <section aria-labelledby="content-proposals-heading"><h3 id="content-proposals-heading">Proposals</h3><ul id="content-proposals"></ul></section>
+  </div>
+  <section id="content-record" hidden aria-labelledby="content-record-title">
+    <h3 id="content-record-title" tabindex="-1">Current proposal</h3>
+    <p id="content-summary"></p>
+    <button id="content-reload" type="button">Reload saved proposal</button>
+    <p id="content-dirty" hidden>Unsaved changes. Save your draft before submitting. Leaving this workspace clears unsaved changes.</p>
+    <ul id="content-members" aria-label="Proposed changes"></ul>
+    <form id="content-editor" hidden novalidate></form>
+    <details id="content-source-options">
+      <summary>Register a reference source</summary>
+      <form id="content-source">
+        <label for="content-source-title">Source title</label><input id="content-source-title" maxlength="200" required />
+        <label for="content-source-url">Source URL</label><input id="content-source-url" type="url" maxlength="2000" required />
+        <button type="submit">Add source</button>
+      </form>
+    </details>
+    <div class="management-actions">
+      <button id="content-save" type="button">Save draft</button>
+      <button id="content-submit" type="button">Submit for review</button>
+    </div>
+    <p id="content-publication-help">Before submission, confirm the place and arrival location, verification dates, source references, approved images and their descriptions, and the required admission, room or menu prices. Save incomplete work as a draft.</p>
+    <section id="content-review" hidden aria-labelledby="content-review-title">
+      <h3 id="content-review-title">Administrator review</h3>
+      <p>Inspect every proposed change before deciding. Approval replaces the public versions together.</p>
+      <form id="content-reauth">
+        <label for="content-password">Confirm your password</label><input id="content-password" type="password" autocomplete="current-password" maxlength="256" required />
+        <button type="submit">Unlock review</button>
+      </form>
+      <form id="content-decision" hidden>
+        <label for="content-outcome">Decision</label><select id="content-outcome"><option value="approved">Approve publication</option><option value="rejected">Reject proposal</option></select>
+        <label for="content-reason">Rejection reason</label><select id="content-reason"><option value="content_invalid">Content needs correction</option><option value="source_missing">Missing source</option><option value="conflict">Conflicting information</option><option value="other">Other</option></select>
+        <label class="management-confirm"><input id="content-confirm" type="checkbox" required />I reviewed all the saved changes in this proposal.</label>
+        <button type="submit">Confirm decision</button>
+      </form>
+    </section>
+  </section>
+</section>

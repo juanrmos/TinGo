@@ -22,7 +22,9 @@ export function createPrivateClient(send: typeof fetch = fetch) {
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 10000);
     try {
-      const response = await send(`/api/v1/${operation}/`, {
+      const query = operation.indexOf('?');
+      const target = query < 0 ? `/api/v1/${operation}/` : `/api/v1/${operation.slice(0, query)}/?${operation.slice(query + 1)}`;
+      const response = await send(target, {
         method, credentials: 'same-origin', cache: 'no-store',
         redirect: 'error', signal: controller.signal,
         headers: body ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf! } : {},

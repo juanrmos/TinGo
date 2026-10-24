@@ -1,0 +1,45 @@
+<details id="media-management">
+  <summary>Upload and review images</summary>
+  <p>Upload a photo of the actual place. It stays private until its rights are approved. Publishing a place still requires a separate content approval.</p>
+  <p id="media-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <p id="media-error" role="alert" aria-atomic="true"></p>
+  <form id="media-upload">
+    <label for="media-file">Photo file</label>
+    <input id="media-file" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="media-file-help" />
+    <p id="media-file-help">Static JPEG, PNG or WebP, up to 10 MiB and 40 megapixels. At least 640 × 360 pixels after rotation and resizing. Images are resized to at most 1600 pixels and location metadata is removed.</p>
+    <img id="media-local-preview" class="media-preview" alt="Selected photo preview" hidden />
+    <label for="media-credit">Photo credit</label><input id="media-credit" maxlength="200" required />
+    <label for="media-source-url">Source URL (optional)</label><input id="media-source-url" type="url" maxlength="2000" />
+    <label for="media-license-url">License URL (optional)</label><input id="media-license-url" type="url" maxlength="2000" />
+    <label for="media-evidence">Permission or license evidence (private)</label><textarea id="media-evidence" maxlength="2000" required></textarea>
+    <label class="management-confirm"><input id="media-attestation" type="checkbox" required />This photo depicts the actual place and I can provide the permission or license evidence.</label>
+    <button type="submit">Upload for review</button>
+    <button id="media-cancel" type="button" hidden>Cancel upload</button>
+    <label id="media-progress-label" for="media-progress" hidden>Upload progress</label><progress id="media-progress" max="100" value="0" hidden></progress>
+  </form>
+  <form id="media-search" role="search">
+    <label for="media-query">Find uploads by photo credit</label><input id="media-query" type="search" maxlength="80" />
+    <button type="submit">Refresh uploads</button>
+  </form>
+  <p id="media-truncated" hidden>Only the first 100 matching uploads are shown. Narrow your search.</p>
+  <ul id="media-list"></ul>
+  <section id="media-record" hidden aria-labelledby="media-record-title">
+    <h3 id="media-record-title" tabindex="-1">Uploaded image</h3>
+    <p id="media-record-state"></p>
+    <img id="media-server-preview" class="media-preview" alt="Private processed image preview" hidden />
+    <dl id="media-evidence-details"></dl>
+    <section id="media-review" hidden aria-labelledby="media-review-title">
+      <h4 id="media-review-title">Administrator rights review</h4>
+      <form id="media-reauth">
+        <label for="media-password">Confirm your password</label><input id="media-password" type="password" autocomplete="current-password" maxlength="256" required />
+        <button type="submit">Unlock image review</button>
+      </form>
+      <form id="media-decision" hidden>
+        <label for="media-outcome">Rights decision</label><select id="media-outcome"><option value="approved">Approve rights</option><option value="rejected">Reject or withdraw rights</option></select>
+        <label for="media-reason">Rejection reason</label><select id="media-reason"><option value="rights_missing">Permission or license not established</option><option value="wrong_place">Does not depict the place</option><option value="other">Other</option></select>
+        <label class="management-confirm"><input id="media-rights-confirmed" type="checkbox" required />I reviewed the image and evidence, confirm the publication rights, and confirm that it depicts the actual place.</label>
+        <button type="submit">Confirm image decision</button>
+      </form>
+    </section>
+  </section>
+</details>

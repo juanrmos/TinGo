@@ -2,6 +2,7 @@ import { AuthClientError, createAuthClient, type PublicAccount } from '../../inf
 import { isAcceptablePassword } from '../../domain/identity/identity';
 import { bindAccountManagement } from './account-management';
 import { bindOwnershipManagement } from '../catalog/ownership-management';
+import { bindContentManagement } from '../catalog/content-management';
 
 const feedback: Record<string, string> = {
   invalid_credentials: 'The email or password is incorrect. Check your details and try again.',
@@ -15,18 +16,18 @@ const feedback: Record<string, string> = {
 };
 const roles = { administrator: 'Administrator', operator: 'Operator', business_owner: 'Business owner' };
 
-export function bindAccessEntry(root: HTMLElement, onOpen: () => void) {
-  const dialog = root.querySelector<HTMLDialogElement>('#access-entry');
-  if (!dialog) return { destroy() {} };
+export function bindAccessEntry(root: HTMLElement) {
+  const surface = root.querySelector<HTMLElement>('#access-entry');
+  if (!surface) return { destroy() {} };
   const events = new AbortController();
   const client = createAuthClient();
-  const find = <T extends HTMLElement>(id: string) => dialog.querySelector<T>(`#${id}`)!;
+  const find = <T extends HTMLElement>(id: string) => surface.querySelector<T>(`#${id}`)!;
   const login = find<HTMLFormElement>('access-login');
   const change = find<HTMLFormElement>('access-change');
   const title = find('account-title');
   const error = find('access-error');
   const status = find('access-status');
-  const opener = root.querySelector<HTMLButtonElement>('#open-account')!;
+  const workspace = surface.dataset.accessPage === 'workspace';
   const input = (id: string) => find<HTMLInputElement>(id);
   let principal: PublicAccount | null = null;
   let changing = false;
@@ -34,46 +35,55 @@ export function bindAccessEntry(root: HTMLElement, onOpen: () => void) {
   let unavailable = false;
   let destroyed = false;
   let notice = '';
-  const management = bindAccountManagement(dialog, () => {
+  const management = bindAccountManagement(surface, () => {
     principal = null; changing = false;
     error.textContent = 'Your access changed or your session expired. Sign in again to continue.';
+    routeAccount();
     render();
   });
-  const ownership = bindOwnershipManagement(dialog, () => {
+  const ownership = bindOwnershipManagement(surface, () => {
     principal = null; changing = false;
     error.textContent = 'Your access changed or your session expired. Sign in again to continue.';
+    routeAccount();
     render();
+  });
+  const content = bindContentManagement(surface, () => {
+    principal = null; changing = false; routeAccount(); render();
   });
 
   function clearPasswords() {
-    dialog!.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((field) => { field.value = ''; });
+    surface!.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((field) => { field.value = ''; });
+  }
+  function routeAccount() {
+    if (workspace && (!principal || principal.passwordChangeRequired)) window.location.replace('/login/');
+    else if (!workspace && principal && !principal.passwordChangeRequired) window.location.replace('/workspace/');
   }
   function render() {
     const password = principal && (principal.passwordChangeRequired || changing);
-    title.textContent = password ? 'Change your password' : principal ? 'Your account' : 'Sign in';
+    title.textContent = password ? 'Change your password' : principal ?
+      ({ administrator: 'Administration', operator: 'Catalog workspace', business_owner: 'Business workspace' }[principal.role]) : workspace ? 'Your workspace' : 'Sign in';
     find('access-description').textContent = password
       ? principal?.passwordChangeRequired ? 'Replace your temporary password before using your account.' : 'Choose a new password. Your other sessions will be signed out.'
       : 'For administrators, operators and business owners.';
-    login.hidden = Boolean(principal) || unavailable;
+    login.hidden = workspace || Boolean(principal) || unavailable;
     change.hidden = !password;
     find('access-signed-in').hidden = !principal || Boolean(password);
     find('access-change-cancel').hidden = !principal || principal.passwordChangeRequired || !changing;
     find('access-logout').hidden = !principal;
     find('access-retry').hidden = !unavailable;
     find('access-role').textContent = principal ? roles[principal.role] : '';
-    opener.textContent = principal ? 'Your account' : 'Sign in';
     status.textContent = busy ? 'Please wait…' : notice;
-    dialog!.setAttribute('aria-busy', String(busy));
-    dialog!.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((control) => {
-      // Anonymous exploration remains available even if account access is slow.
-      control.disabled = busy && control.id !== 'access-explore';
+    surface!.setAttribute('aria-busy', String(busy));
+    surface!.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((control) => {
+      control.disabled = busy;
     });
     management.setAccount(principal);
     ownership.setAccount(principal);
+    content.setAccount(principal);
   }
   function fail(cause: unknown) {
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
-    if (['session_required', 'session_not_saved'].includes(code)) { principal = null; changing = false; }
+    if (['session_required', 'session_not_saved'].includes(code)) { principal = null; changing = false; routeAccount(); }
     notice = '';
     error.textContent = feedback[code] ?? feedback.temporarily_unavailable;
   }
@@ -89,7 +99,7 @@ export function bindAccessEntry(root: HTMLElement, onOpen: () => void) {
       busy = false;
       if (!destroyed) {
         render();
-        if (dialog!.open) title.focus();
+        title.focus();
       }
     }
   }
@@ -107,28 +117,11 @@ export function bindAccessEntry(root: HTMLElement, onOpen: () => void) {
         if (hadSession) throw cause;
       }
       changing = false;
+      routeAccount();
     });
-  }
-  function open() {
-    onOpen();
-    notice = '';
-    clearPasswords();
-    dialog!.showModal();
-    find('access-title').focus();
-    void restore();
-  }
-  function explore() {
-    management.close();
-    ownership.close();
-    clearPasswords();
-    dialog!.close();
-    root.querySelector<HTMLElement>('#discover-places')!.focus();
   }
   const listen = (element: EventTarget, type: string, action: (event: Event) => void) =>
     element.addEventListener(type, action, { signal: events.signal });
-  listen(opener, 'click', open);
-  listen(find('access-explore'), 'click', explore);
-  listen(dialog, 'cancel', (event) => { event.preventDefault(); explore(); });
   listen(find('access-retry'), 'click', () => { void restore(); });
   listen(login, 'submit', (event) => {
     event.preventDefault();
@@ -136,7 +129,7 @@ export function bindAccessEntry(root: HTMLElement, onOpen: () => void) {
     const email = input('access-email').value;
     const password = input('access-password').value;
     clearPasswords();
-    void run(async () => { principal = await client.login(email, password); changing = false; unavailable = false; });
+    void run(async () => { principal = await client.login(email, password); changing = false; unavailable = false; routeAccount(); });
   });
   listen(change, 'submit', (event) => {
     event.preventDefault();
@@ -159,20 +152,20 @@ export function bindAccessEntry(root: HTMLElement, onOpen: () => void) {
       changing = false;
       notice = 'Your password was changed. Other sessions have been signed out.';
       error.textContent = '';
+      routeAccount();
     });
   });
   listen(find('access-change-open'), 'click', () => { changing = true; error.textContent = ''; render(); input('access-current').focus(); });
   listen(find('access-change-cancel'), 'click', () => { changing = false; clearPasswords(); error.textContent = ''; render(); title.focus(); });
   listen(find('access-logout'), 'click', () => {
     clearPasswords();
-    void run(async () => { await client.logout(); principal = null; changing = false; unavailable = false; login.reset(); });
+    void run(async () => { await client.logout(); principal = null; changing = false; unavailable = false; login.reset(); routeAccount(); });
   });
   // Recheck restored tabs without renewing idle expiry or polling in the background.
-  listen(document, 'visibilitychange', () => { if (!document.hidden && dialog!.open) { clearPasswords(); void restore(); } });
-  listen(window, 'pageshow', (event) => { if ((event as PageTransitionEvent).persisted && dialog!.open) { clearPasswords(); void restore(); } });
-  listen(window, 'pagehide', clearPasswords);
+  listen(document, 'visibilitychange', () => { if (!document.hidden) { clearPasswords(); void restore(); } });
+  listen(window, 'pageshow', (event) => { if ((event as PageTransitionEvent).persisted) { clearPasswords(); void restore(); } });
+  listen(window, 'pagehide', () => { clearPasswords(); management.close(); ownership.close(); content.close(); });
   render();
-  const direct = root.dataset.publicPlace || new URLSearchParams(window.location.search).has('place');
-  if (!direct) open();
-  return { destroy() { ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); dialog!.close(); } };
+  void restore();
+  return { destroy() { content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
 }

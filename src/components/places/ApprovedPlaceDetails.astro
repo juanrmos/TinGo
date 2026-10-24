@@ -5,15 +5,14 @@ import type { Locale } from '../../i18n/locale';
 import { message, type MessageKey } from '../../i18n/messages';
 import { placePath,discoveryPath } from '../../domain/navigation/place-links';
 import PlaceContacts from './PlaceContacts.astro';
+import { directionsUrl } from '../../domain/navigation/directions';
 interface Props { detail: PublicDetail; category: PublicCategory; locale: Locale }
 const { detail,category,locale }=Astro.props;
 const text=(key: MessageKey)=>message(locale,key);
 const name=publicText(detail.texts,'name',locale)!;
 const primary=detail.images.find((image)=>image.primary);
 const content=['description','visitNotes','access','hours','admission','stayNote'] as const;
-const directions=new URL('https://www.google.com/maps/dir/');
-directions.searchParams.set('api','1');
-directions.searchParams.set('destination',`${detail.arrivalLatitude},${detail.arrivalLongitude}`);
+const directions=directionsUrl(publicPlace(detail));
 const money=(amount: string,currency: string)=>new Intl.NumberFormat(locale==='es'?'es-PE':'en-US',{ style:'currency',currency }).format(Number(amount));
 ---
 <article data-place-details data-place-id={detail.id} data-locale={locale} data-title={`${name.text} · TinGO`}>
@@ -66,5 +65,5 @@ const money=(amount: string,currency: string)=>new Intl.NumberFormat(locale==='e
     <div data-share-fallback hidden><label for="detail-share-url">{text('shareUrl')}</label><input id="detail-share-url" data-share-url type="url" readonly /></div>
     <p data-share-status role="status"></p>
   </div>
-  <footer class="detail-actions"><a class="detail-primary" id="detail-directions" href={directions.href} target="_blank" rel="noopener noreferrer">{text('directions')}</a><button type="button" data-share-place hidden>{text('sharePlace')}</button></footer>
+  <footer class="detail-actions"><a class="detail-primary" id="detail-directions" href={directions} target="_blank" rel="noopener noreferrer">{text('directions')}</a><button type="button" data-share-place hidden>{text('sharePlace')}</button></footer>
 </article>

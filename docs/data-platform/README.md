@@ -2,6 +2,12 @@
 
 ## Package navigation
 
+Current access flow: [separate public discovery, login and workspace pages](identity/access-pages.md).
+Current catalog editing: [content HTTP and workspace](catalog/content-http-ui.md).
+Current photo workflow: [private upload and rights review](catalog/media-upload-http-ui.md).
+The public root opens places directly; the earlier shared login/map landing is
+superseded by this owner-confirmed adjustment.
+
 | Folder | Responsibility and documents |
 | --- | --- |
 | `requirements/` | [Owner decisions](requirements/owner-decisions.md), [requirements review](requirements/requirements-review.md), [landing/dashboard scope](requirements/landing-dashboard-alerts.md) and [reports/metrics/removal design](requirements/reports-metrics-removal-design.md). |
@@ -16,7 +22,7 @@ accepted/proposed/historical status. See the [documentation index](../README.md)
 and [current implementation status](../project/implementation-status.md) for navigation
 and the delivered checkpoint; dated evidence below retains its original scope.
 
-Current implementation checkpoint, 2026-10-23: nine versioned migrations and
+Current implementation checkpoint, 2026-10-23: eleven versioned migrations and
 identity/account services plus [reviewed ownership transactions](catalog/ownership-workflow-plan.md)
 plus [grouped content review](catalog/content-review-plan.md) are implemented and tested
 locally. An opt-in [connected public server](catalog/connected-server.md) now delivers
@@ -25,7 +31,8 @@ provides login/session/password/reauthentication/logout for direct Node connecti
 the [login/password UI](identity/login-ui.md) and
 [administrator account HTTP/UI](identity/account-http-ui.md) are implemented locally.
 [Ownership proposals/review HTTP/UI](catalog/ownership-http-ui.md) is also implemented
-locally. Catalog content editing, full role workspaces and trusted proxy integration remain pending.
+locally. Full role workspaces, catalog content editing and private image upload/rights
+review are delivered locally. Assigned-business lookup and trusted proxy integration remain pending.
 [Executed evidence](delivery/validation.md) supersedes historical
 implementation-status statements below; no real migration/deployment has occurred.
 

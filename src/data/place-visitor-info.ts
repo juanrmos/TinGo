@@ -1,6 +1,6 @@
 // Reference visitor facts, not live ticket or room quotes.
 // Photo provenance: docs/place-modal-review.md and docs/hotel-content-review.md.
-import { hotelVisitorInfo, type HotelVisitorInfo } from './hotel-visitor-info';
+import { hotelVisitorInfo, type HotelVisitorInfo } from './hotel-visitor-info.ts';
 
 interface AttractionVisitorInfo {
   readonly kind?: 'attraction';

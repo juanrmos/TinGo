@@ -104,12 +104,13 @@ content is not automatically certified by passing the SQL tests.
   actual place or business, with provenance, license/permission evidence, credit
   and localized alt text. Do not publish a merely representative stock image as
   if it documented the location. Existing rights exclusions remain in force.
-- For a future upload slice, allow decoded static JPEG/PNG/WebP only, verify
+- For the upload slice, allow decoded static JPEG/PNG/WebP only, verify
   extension/MIME/signature and actual decoding, cap input at 10 MiB/40 megapixels,
   re-encode approved public derivatives, strip EXIF including GPS, use generated
   storage keys and keep originals/pending files private. Primary public variant
   target: at least 640×360 pixels, max 1600 pixels on the long edge without
-  upscaling. These are validation defaults, not current implemented upload code.
+  upscaling. These defaults are now implemented in the
+  [private upload/rights workflow](../catalog/media-upload-http-ui.md).
   Reject active SVG/HTML and do not fetch arbitrary remote image URLs server-side.
   [OWASP upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 - Marker and arrival must pass existing provincial eligibility rules and have

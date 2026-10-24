@@ -21,7 +21,7 @@ they do not imply that a proposal has been approved or implemented.
 | Area | Responsibility and entry points |
 | --- | --- |
 | `project/` | Current [status](project/implementation-status.md), [progress](project/project-progress.md) and [handoff](project/session-handoff.md). |
-| `contributing/` | [Repository structure](contributing/repository-structure.md), placement rules and contributor verification commands. |
+| `contributing/` | [Local connected startup](contributing/local-development.md), [repository structure](contributing/repository-structure.md), placement rules and contributor verification commands. |
 | `product/` | [Requirements](product/requirements.md), [UX](product/ux.md), [content collection](product/content.md) and [access/entry requirements](product/access-entry-requirements.md). |
 | `architecture/` | Application [architecture and candidate index](architecture/architecture.md) and [domain model](architecture/domain-model.md). |
 | `adr/` | Stable decision IDs: [map/tile candidates](adr/ADR-001-002-map.md), [frontend stack](adr/ADR-012-stack.md) and [connected stack](adr/ADR-013-connected-platform-stack.md). |

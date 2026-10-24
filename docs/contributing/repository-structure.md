@@ -33,9 +33,9 @@ adapters. The browser must not reach private server or database modules.
 | `src/pages/` | Astro routes and delivery composition; stable public paths remain here. |
 | `src/components/discovery/` | Rendered discovery shell and map controls. |
 | `src/components/places/` | Rendered place articles, approved connected details, hotel facts, contacts and text. |
-| `src/components/identity/` | Opt-in access entry, own-password forms and administrator account-management markup. |
-| `src/components/catalog/` | Ownership proposal/review workspace markup; future catalog forms belong with the capability they implement. |
-| `src/domain/catalog/` | Place/contact/category models and pure catalog validation. |
+| `src/components/identity/` | Full-page account shell, login/own-password forms and role-filtered administrator account-management markup. |
+| `src/components/catalog/` | Ownership, catalog content and private image upload/rights workspace markup. |
+| `src/domain/catalog/` | Place/contact/category models, pure catalog validation and image format/size policy. |
 | `src/domain/discovery/` | Geographic calculations, provincial membership and selection state. |
 | `src/domain/identity/` | Pure password acceptance rules; account/session contracts stay with application services. |
 | `src/domain/navigation/` | Stable place links and external directions URLs. |
@@ -44,13 +44,13 @@ adapters. The browser must not reach private server or database modules.
 | `src/ui/places/` | Browser selection, cards, modal details, photos, contact actions and sharing. |
 | `src/ui/settings/` | Language controls and map options. |
 | `src/ui/identity/` | Session/login/password and administrator account workflows; no database or Node imports. |
-| `src/ui/catalog/` | Business assignment draft/review interactions and private view lifecycle. |
-| `src/application/catalog/` | Public projections, ownership and content review use cases. |
+| `src/ui/catalog/` | Business assignment and content draft/review interactions, snapshot-preserving editor and private view lifecycle. |
+| `src/application/catalog/` | Public projections, ownership, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |
-| `src/server/identity/` | Account lifecycle HTTP operations behind the shared session/CSRF/origin boundary in `src/server/auth.ts`. |
-| `src/server/catalog/` | Ownership proposal HTTP operations, field validation and private DTOs behind the shared auth boundary. |
+| `src/server/identity/` | Account lifecycle HTTP operations and access-page session guards behind the shared boundary in `src/server/auth.ts`. Connected login/workspace route composition stays in `src/server/routes/`. |
+| `src/server/catalog/` | Ownership/content proposal HTTP operations, catalog lookup/search, field allowlists and private DTOs behind the shared auth boundary. |
 | `src/data/`, `src/config/` | Concrete public fixtures/province instance and product/runtime configuration. |
 | `src/map/`, `src/location/` | Map mechanics and location lifecycle/transport, independent of screen composition. |
 | `src/styles/`, `src/types/` | Stylesheets and external-library type declarations. |
@@ -93,6 +93,9 @@ adapters. The browser must not reach private server or database modules.
 | `tools/database/` | Stable database CLI entry points (`verify`, `migrate`, `roles`, administrator bootstrap) and isolated tool package/lockfile. |
 | `tools/database/validation/` | Artifact tests and synthetic migration/role/account/content/public/HTTP cases invoked by the disposable sidecar. These are not operational CLI commands. |
 | `scripts/` | Application build/start/cache/media scripts used by package commands and Docker. Database tooling stays in `tools/`. |
+| `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |
+| `scripts/media/` | Isolated Sharp upload decoder worker. The connected Node package needs this worker, its pure domain policy and installed native Sharp dependencies; cwd is the package root. |
+| `tests/unit/development/` | Startup options, instance isolation and private state validation without Docker. |
 
 The root `npm.cmd test` discovers all `*.test.mjs` files under `tests/unit/` and
 `tests/integration/http/`. Add tests there without editing a filename list. Keep
@@ -100,6 +103,10 @@ build, media, browser, database, container and performance suites explicit so a
 normal test run does not start Docker or mutate build output unexpectedly.
 
 Common checks from the repository root:
+
+`npm start` now runs the connected application with persistent local PostgreSQL;
+see [local development](local-development.md) for prerequisites and credentials.
+Use `npm run dev:public` for the static discovery catalog without login.
 
 ```powershell
 npm.cmd run check
@@ -109,6 +116,8 @@ npm.cmd run db:verify
 npm.cmd run test:dev-build
 npm.cmd run test:public-content
 npm.cmd run test:image-service
+node --test tests/integration/media/upload-images.test.mjs
+node --test tests/integration/build/private-media-dev.test.mjs
 npm.cmd run test:release
 python tests/integration/build/public-places-output.test.py --site https://tingo.example
 ```

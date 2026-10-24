@@ -103,6 +103,12 @@ export async function grantRuntimeAccess(client) {
     tingo_review.submit_content(text,uuid,bigint,uuid),
     tingo_review.decide_content(text,uuid,bigint,text,text,uuid)
     TO tingo_runtime`);
+  await client.query(`GRANT EXECUTE ON FUNCTION tingo_review.workspace_catalog(text,text),
+    tingo_review.live_content(text,text,uuid),tingo_review.register_source(text,uuid,text,text,uuid) TO tingo_runtime`);
+  await client.query(`GRANT EXECUTE ON FUNCTION tingo_review.reserve_media_upload(text,uuid,text,text,text,text,uuid),
+    tingo_review.read_media_upload(text,uuid),tingo_review.list_media_uploads(text,text),
+    tingo_review.finish_media_upload(text,uuid,bigint,text,integer,integer,text,uuid),
+    tingo_review.decide_media_upload(text,uuid,bigint,text,boolean,text,uuid) TO tingo_runtime`);
   await client.query('GRANT USAGE ON SCHEMA tingo_public TO tingo_runtime');
   await client.query('GRANT EXECUTE ON FUNCTION tingo_public.catalog(), tingo_public.media(uuid) TO tingo_runtime');
   await client.query('GRANT USAGE ON SCHEMA tingo_http TO tingo_runtime');

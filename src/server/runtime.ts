@@ -10,14 +10,24 @@ import { createAccountService } from '../application/identity/account-service.ts
 import { createPostgresAccountStore } from '../infrastructure/postgres/account-store.ts';
 import { createOwnershipService } from '../application/catalog/ownership-service.ts';
 import { createPostgresOwnershipStore } from '../infrastructure/postgres/ownership-store.ts';
+import { createContentService } from '../application/catalog/content-service.ts';
+import { createPostgresContentStore } from '../infrastructure/postgres/content-store.ts';
+import { createCatalogWorkspaceService } from '../application/catalog/workspace-service.ts';
+import { createPostgresWorkspaceStore } from '../infrastructure/postgres/workspace-store.ts';
+import { createMediaService } from '../application/catalog/media-service.ts';
+import { createPostgresMediaStore } from '../infrastructure/postgres/media-store.ts';
+import { createUploadImages } from '../infrastructure/media/upload-images.ts';
 
 export function createRuntime(env: Record<string,string | undefined>) {
   const config=serverConfig(env);
   const { database,close }=createRuntimeDatabase(config);
+  const ownership=createOwnershipService(createPostgresOwnershipStore(database),identitySecurity);
   const auth=config.auth?createAuthHttp({ origin:config.origin,secret:config.auth.secret,
     identity:createIdentityService(createPostgresIdentityStore(database),identitySecurity),throttle:createPostgresAuthThrottle(database),
     accounts:createAccountService(createPostgresAccountStore(database),identitySecurity),
-    ownership:createOwnershipService(createPostgresOwnershipStore(database),identitySecurity) }):undefined;
+    ownership,media:config.mediaRoot?createMediaService(createPostgresMediaStore(database),createUploadImages(config.mediaRoot),identitySecurity):undefined,
+    content:{ requests:ownership,content:createContentService(createPostgresContentStore(database),identitySecurity),
+      workspace:createCatalogWorkspaceService(createPostgresWorkspaceStore(database),identitySecurity) } }):undefined;
   return { config,store:createPublicStore(database),auth,close };
 }
 

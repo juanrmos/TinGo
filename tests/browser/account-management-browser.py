@@ -28,7 +28,7 @@ with sync_playwright() as p:
             route.continue_()
     page.route('**/*', isolate)
     context.request.post(origin + '/api/v1/test/reset/')
-    page.goto(origin + '/?tiles=off')
+    page.goto(origin + '/login/')
 
     def login(target, email, supplied):
         expect(target.locator('#access-login')).to_be_visible()
@@ -36,18 +36,24 @@ with sync_playwright() as p:
         target.locator('#access-password').fill(supplied)
         target.locator('#access-login button').click()
         expect(target.locator('#access-entry')).to_have_attribute('aria-busy', 'false')
+        target.wait_for_function("() => ['access-signed-in','access-change'].some(id => { const node=document.getElementById(id); return node && !node.hidden; })")
+        if target.locator('#access-signed-in').is_visible():
+            expect(target).to_have_url(origin + '/workspace/')
 
     def unlock(supplied=password):
         page.locator('#management-password').fill(supplied)
         page.locator('#management-reauth button').click()
         expect(page.locator('#account-management')).to_have_attribute('aria-busy', 'false')
 
-    def save_access(role, status):
+    def save_access(role, status, session_expires=False):
         page.locator('#management-role').select_option(role)
         page.locator('#management-account-status').select_option(status)
         page.locator('#management-access-confirm').check()
         page.locator('#management-access button').click()
-        expect(page.locator('#account-management')).to_have_attribute('aria-busy', 'false')
+        if session_expires:
+            expect(page).to_have_url(origin + '/login/')
+        else:
+            expect(page.locator('#account-management')).to_have_attribute('aria-busy', 'false')
 
     login(page, 'admin@example.invalid', password)
     page.locator('#management-open').click()
@@ -102,7 +108,7 @@ with sync_playwright() as p:
     owner_context = browser.new_context()
     owner = owner_context.new_page()
     owner.route('**/*', isolate)
-    owner.goto(origin + '/?tiles=off')
+    owner.goto(origin + '/login/')
     login(owner, 'new-owner@example.invalid', temporary)
     expect(owner.locator('#access-change')).to_be_visible()
     expect(owner.locator('#management-open')).to_be_hidden()
@@ -121,11 +127,11 @@ with sync_playwright() as p:
     page.locator('#management-lookup button').click()
     expect(page.locator('#management-record')).to_be_visible()
     context.request.post(origin + '/api/v1/test/expire/')
-    save_access('operator', 'active')
+    save_access('operator', 'active', session_expires=True)
     expect(page.locator('#access-login')).to_be_visible()
     expect(page.locator('#account-management')).to_be_hidden()
-    expect(page.locator('#management-secret')).to_have_value('')
-    expect(page.locator('#access-error')).to_contain_text('session expired')
+    expect(page.locator('#management-secret')).to_have_count(0)
+    expect(page.locator('#access-entry')).to_have_attribute('data-access-page', 'login')
     assert not errors, errors
     assert not external, external
     context.close()

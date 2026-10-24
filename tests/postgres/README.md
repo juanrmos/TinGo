@@ -1,5 +1,28 @@
 # Isolated PostgreSQL draft validation
 
+## Catalog workspace and image upload continuation — 2026-10-23
+
+The manifest now has eleven migrations. Workspace reads/source registration add
+three runtime entry points; private upload/rights review adds five. Previous
+migration SQL is unchanged; lifecycle/role assertions expect eleven versions and
+injected failure probes use subsequent timestamps. The focused workflow is:
+
+```powershell
+npm.cmd run build:server
+node --test tests/postgres/content-workspace.test.mjs
+```
+
+It uses a cached pinned PostgreSQL image, its own disposable container/random
+loopback web port, synthetic accounts, restricted runtime/built server, and
+Python Playwright/Chromium. Only its own resources are stopped/removed. Never run
+`tests/browser/content-management-browser.py` against real development/deployed
+data. See [scope and evidence](../../docs/data-platform/catalog/content-http-ui.md).
+The same harness now runs `tests/browser/media-management-browser.py` with a
+synthetic EXIF-bearing photo, verifies processing/rights/publication/withdrawal
+and checks cross-operator isolation, private runtime grants and quota/recovery.
+That browser scenario is also disposable-only. See
+[image scope and evidence](../../docs/data-platform/catalog/media-upload-http-ui.md).
+
 ## Latest HTTP identity coverage — 2026-10-23
 
 The ownership HTTP/UI continuation expands private HTTP coverage to 24 cases.
