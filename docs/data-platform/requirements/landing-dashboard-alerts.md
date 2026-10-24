@@ -11,6 +11,12 @@ separate public `/`, full-page `/login/` and guarded `/workspace/` routes.
 See [current access-page requirements and evidence](../identity/access-pages.md).
 Dashboard, mobile editing, owner reports and removal requirements remain planned.
 
+Implementation continuation, 2026-10-24: catalog/image mobile workflows and assigned
+business lookup are delivered locally; [owner price reports and the staff inbox](../catalog/price-reports-http-ui.md)
+now implement PLATFORM-FR-020 with current-base checks, explicit receipts and
+versioned triage. Reports have no public effect. Dashboard metrics and operational
+removal remain pending. The dated requirements/design baseline below is preserved.
+
 | ID | Requirement | Planned acceptance |
 | --- | --- | --- |
 | PLATFORM-FR-017 | All roles and anonymous tourists share the initial landing with login and the existing map behind it. The welcome belongs to entry, not each internal screen. | Ordinary entry displays the same composition for tourists/admin/operator/owner. Discovery remains anonymous; login resolves trusted role. Do not request visitor GPS while the landing is active. Existing valid sessions can offer Continue to role destination without requiring another password. Shared links open the public place directly without a welcome/login gate for anonymous and authenticated visitors; preserve target/locale and do not automatically request GPS. |

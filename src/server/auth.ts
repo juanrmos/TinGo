@@ -11,12 +11,15 @@ import { ContentError } from '../application/catalog/content-service.ts';
 import { contentOperation, handleContentOperation, type ContentServices } from './catalog/content-http.ts';
 import { MediaError } from '../application/catalog/media-service.ts';
 import { mediaOperation, handleMediaOperation, type MediaService } from './catalog/media-http.ts';
+import { ownerBusinessProjection, type OwnerBusinessService } from './catalog/owner-business-http.ts';
+import { PriceReportError } from '../application/catalog/price-report-service.ts';
+import { priceReportOperation, handlePriceReportOperation, type PriceReportService } from './catalog/price-report-http.ts';
 
 const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
 const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
 const operations=new Set(['auth/csrf','auth/login','auth/session','auth/password','auth/reauthenticate','auth/logout']);
 type Identity = Pick<ReturnType<typeof createIdentityService>,'login'|'session'|'logout'|'reauthenticate'|'changeOwnPassword'>;
-interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; now?: ()=>number }
+interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; ownerBusinesses?: OwnerBusinessService; priceReports?: PriceReportService; now?: ()=>number }
 
 class AuthHttpError extends Error {
   readonly status: number;
@@ -95,7 +98,7 @@ const same=(left: string,right: string)=>{
   return a.length===b.length && timingSafeEqual(a,b);
 };
 
-export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,now=Date.now}: AuthDependencies) {
+export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,ownerBusinesses,priceReports,now=Date.now}: AuthDependencies) {
   if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret)) throw new Error('Invalid authentication secret');
   const key=Buffer.from(secret,'base64url');
   const mac=(scope: string,value: string)=>createHmac('sha256',key).update(scope+'\0'+value).digest('base64url');
@@ -155,14 +158,35 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
         const proposal = ownership ? ownershipOperation(path) : undefined;
         const editorial = content ? contentOperation(path) : undefined;
         const image = media ? mediaOperation(path) : undefined;
-        if (!operations.has(path) && !managed && !proposal && !editorial && !image) return response(404,{error:{code:'not_found'}});
-        const read=path==='auth/csrf'||path==='auth/session'||Boolean((managed || proposal || editorial || image) && request.method==='GET');
-        const method=managed?.method??proposal?.method??editorial?.method??image?.method??(read?'GET':'POST');
+        const ownerLookup = ownerBusinesses && path==='owner/businesses';
+        const report = priceReports ? priceReportOperation(path) : undefined;
+        if (!operations.has(path) && !managed && !proposal && !editorial && !image && !ownerLookup && !report) return response(404,{error:{code:'not_found'}});
+        const read=path==='auth/csrf'||path==='auth/session'||Boolean(ownerLookup)||Boolean((managed || proposal || editorial || image || report) && request.method==='GET');
+        const method=managed?.method??proposal?.method??editorial?.method??image?.method??report?.method??(read?'GET':'POST');
         if (!method.split(', ').includes(request.method)) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
         const url=new URL(request.url);
-        if (url.search && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
+        if (report && url.search) {
+          const fields = read && report.kind==='staff' ? ['after','state'] : read && report.kind==='owner' ? ['after'] : [];
+          if ([...url.searchParams.keys()].some((key)=>!fields.includes(key) || url.searchParams.getAll(key).length!==1)) throw new AuthHttpError(400,'invalid_input');
+        }
+        if (!report && url.search && !(ownerLookup && [...url.searchParams.keys()].length===1 && url.searchParams.has('after')) && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
         originCheck(request,!read);
         const values=cookies(request);
+        if (report) {
+          if (!read) csrfCheck(request,values);
+          if (!values.session) throw new IdentityError('session_required');
+          const capability=report.kind==='owner'||report.kind==='context'?'owner_reports':'catalog';
+          requireIdentityCapability(await identity.session(values.session,'passive'),capability,now());
+          const body=read?{}:await jsonBody(request,report.fields,true);
+          if (!read) requireIdentityCapability(await identity.session(values.session,'interaction'),capability,now());
+          const result=await handlePriceReportOperation(priceReports!,report,values.session,request.method,body,url.searchParams);
+          return response(result.status,result.value);
+        }
+        if (ownerLookup) {
+          if (!values.session) throw new IdentityError('session_required');
+          requireIdentityCapability(await identity.session(values.session,'passive'),'owner_pages',now());
+          return response(200,await ownerBusinessProjection(ownerBusinesses!,values.session,url.searchParams.get('after')));
+        }
         if (image) {
           if (!read) csrfCheck(request,values);
           if (!values.session) throw new IdentityError('session_required');
@@ -259,6 +283,11 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
         await limited('account:'+principal.accountId,peer,()=>identity.reauthenticate(values.session!,body.password));
         return response(204);
       } catch (error) {
+        if (error instanceof PriceReportError) {
+          const status=error.code==='session_required'?401:error.code==='not_found'?404:
+            ['conflict','stale_public_base'].includes(error.code)?409:error.code==='quota_exceeded'?429:error.code==='invalid_input'?422:403;
+          return response(status,{error:{code:error.code}});
+        }
         if (error instanceof AuthHttpError) {
           const result=response(error.status,{error:{code:error.code}});
           if (error.retryAfter) result.headers.set('Retry-After',String(error.retryAfter));

@@ -87,13 +87,13 @@ export function createIdentityService(store: IdentityStore, security: IdentitySe
 
 // Call only with a freshly resolved server principal. Mutating database entry
 // points must repeat role/session checks inside their own locked transaction.
-export function requireIdentityCapability(principal: Principal, capability: 'catalog' | 'accounts' | 'owner_pages' | 'approval' | 'ownership_transfer', now: number) {
+export function requireIdentityCapability(principal: Principal, capability: 'catalog' | 'accounts' | 'owner_pages' | 'owner_reports' | 'approval' | 'ownership_transfer', now: number) {
   if (!Number.isFinite(now) || !Number.isFinite(Date.parse(principal.expiresAt)) || Date.parse(principal.expiresAt) <= now) {
     throw new IdentityError('session_required');
   }
   if (principal.restricted) throw new IdentityError('password_change_required');
   const allowed = capability === 'catalog' ? ['administrator', 'operator'] :
-    capability === 'owner_pages' ? ['administrator', 'business_owner'] : ['administrator'];
+    capability === 'owner_pages' ? ['administrator', 'business_owner'] : capability === 'owner_reports' ? ['business_owner'] : ['administrator'];
   if (!allowed.includes(principal.role)) throw new IdentityError('forbidden');
   if (['accounts', 'approval', 'ownership_transfer'].includes(capability)) {
     const age = now - Date.parse(principal.reauthenticatedAt);

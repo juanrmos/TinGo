@@ -17,6 +17,10 @@ import { createPostgresWorkspaceStore } from '../infrastructure/postgres/workspa
 import { createMediaService } from '../application/catalog/media-service.ts';
 import { createPostgresMediaStore } from '../infrastructure/postgres/media-store.ts';
 import { createUploadImages } from '../infrastructure/media/upload-images.ts';
+import { createOwnerBusinessService } from '../application/catalog/owner-business-service.ts';
+import { createPostgresOwnerBusinessStore } from '../infrastructure/postgres/owner-business-store.ts';
+import { createPriceReportService } from '../application/catalog/price-report-service.ts';
+import { createPostgresPriceReportStore } from '../infrastructure/postgres/price-report-store.ts';
 
 export function createRuntime(env: Record<string,string | undefined>) {
   const config=serverConfig(env);
@@ -25,6 +29,8 @@ export function createRuntime(env: Record<string,string | undefined>) {
   const auth=config.auth?createAuthHttp({ origin:config.origin,secret:config.auth.secret,
     identity:createIdentityService(createPostgresIdentityStore(database),identitySecurity),throttle:createPostgresAuthThrottle(database),
     accounts:createAccountService(createPostgresAccountStore(database),identitySecurity),
+    ownerBusinesses:createOwnerBusinessService(createPostgresOwnerBusinessStore(database),identitySecurity),
+    priceReports:createPriceReportService(createPostgresPriceReportStore(database),identitySecurity),
     ownership,media:config.mediaRoot?createMediaService(createPostgresMediaStore(database),createUploadImages(config.mediaRoot),identitySecurity):undefined,
     content:{ requests:ownership,content:createContentService(createPostgresContentStore(database),identitySecurity),
       workspace:createCatalogWorkspaceService(createPostgresWorkspaceStore(database),identitySecurity) } }):undefined;

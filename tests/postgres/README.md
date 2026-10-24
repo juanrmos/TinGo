@@ -1,5 +1,31 @@
 # Isolated PostgreSQL draft validation
 
+## Owner reports and staff inbox continuation — 2026-10-24
+
+The manifest now has thirteen migrations. Four restricted entry points expose
+owner price inspection/create/history and staff list/review over the existing
+report/review tables. The focused `content-workspace.test.mjs` harness also runs
+`price-report-cases.mjs` and `tests/browser/price-reports-browser.py` using only
+synthetic disposable accounts/data. Two actual PostgreSQL connections check
+same-ID create and competing expected-version review races. The lifecycle checks
+cover draft scope, real new publication/stale bases, assignment loss, hourly quota,
+rights withdrawal, original-author history, replay and pending inbox pagination.
+Browser journeys check lost-success retry, owner inspection, both statuses,
+staff closure/linkage and 320/360/1440px layouts. Run the connected build first.
+See [contract, scope and verification](../../docs/data-platform/catalog/price-reports-http-ui.md).
+
+## Assigned-business lookup continuation — 2026-10-24
+
+The manifest now has twelve migrations, adding one restricted owner-business
+lookup grant. The first eleven SQL files are unchanged. The focused
+`content-workspace.test.mjs` harness now also runs `owner-business-cases.mjs` and
+`tests/browser/owner-businesses-browser.py` with 22 synthetic assignments,
+current-only authorization, pagination, public-page eligibility, reassignment,
+revoked/disabled access and desktop/mobile empty/retry/password states.
+See [contract and scope](../../docs/data-platform/catalog/owner-business-http-ui.md).
+Run `npm.cmd run build:server` before `node --test tests/postgres/content-workspace.test.mjs`.
+Its previous content/media journeys also run. The browser scenario is disposable-only.
+
 ## Catalog workspace and image upload continuation — 2026-10-23
 
 The manifest now has eleven migrations. Workspace reads/source registration add

@@ -45,6 +45,14 @@
     {
       "file": "1792627200010_media_uploads.sql",
       "sha256": "54593fbd85b97f4e10b0e2fac98289ac7cd9bcd82c62570a00ff20fe2236ec80"
+    },
+    {
+      "file": "1792627200011_owner_businesses.sql",
+      "sha256": "fa8cbf26ec1ba58b7c5a32d47b4d16d5ac5344a1d761fc122cab313850f8d5bf"
+    },
+    {
+      "file": "1792627200012_price_reports.sql",
+      "sha256": "8280f8aa6967ed5e91e8d085b6adc174cafabe9edc89dc9cb4b2ba21b22f0034"
     }
   ]
 }
