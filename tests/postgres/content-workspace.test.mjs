@@ -23,6 +23,7 @@ import { createCatalogWorkspaceService } from '../../src/application/catalog/wor
 import { createPostgresWorkspaceStore } from '../../src/infrastructure/postgres/workspace-store.ts';
 import { createPostgresMediaStore } from '../../src/infrastructure/postgres/media-store.ts';
 import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
+import { ownerBusinessCases } from './owner-business-cases.mjs';
 
 test('real catalog workspace guards private reads and preserves approval through HTTP/browser editing', { timeout: 180000 }, async () => {
   const docker = dockerClient();
@@ -130,6 +131,15 @@ test('real catalog workspace guards private reads and preserves approval through
     process.stdout.write('PostgreSQL media checks passed: cross-operator privacy, administrator lookup, creator-only finalization, runtime grant isolation and 100-reservation quota with idempotent recovery.\n');
     const after = await workspace.catalog(tokens.administrator, '');
     assert.ok(after.requests.some((r) => r.state === 'approved'));
+    const otherOwner = await accounts.createAccount(admin.token, 'other-owner@catalog.example.invalid', 'business_owner');
+    const otherOwnerLogin = await identity.login('other-owner@catalog.example.invalid', otherOwner.temporaryPassword);
+    await identity.changeOwnPassword(otherOwnerLogin.token, otherOwner.temporaryPassword, synthetic);
+    await ownerBusinessCases({ migration, runtime, identity, tokens, browserCheck: async () => {
+      browser = spawn('python', ['tests/browser/owner-businesses-browser.py', '--origin', origin],
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      let output = ''; browser.stdout.on('data', (v) => { output += v; }); browser.stderr.on('data', (v) => { output += v; });
+      const [code] = await once(browser, 'exit'); assert.equal(code, 0, output); process.stdout.write(output);
+    } });
   } finally {
     if (browser && browser.exitCode === null) { browser.kill(); await once(browser, 'exit'); }
     if (server && server.exitCode === null) { server.kill(); await once(server, 'exit'); }

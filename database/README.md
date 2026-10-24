@@ -10,6 +10,10 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+The twelfth migration adds [assigned-business public-page lookup](../docs/data-platform/catalog/owner-business-http-ui.md)
+with one narrow runtime EXECUTE grant. The first eleven checksums are unchanged.
+No new table or private-table read privilege is introduced.
+
 The tenth migration adds [protected catalog workspace reads and source
 registration](../docs/data-platform/catalog/content-http-ui.md). The eleventh adds
 [private image reservations and rights review](../docs/data-platform/catalog/media-upload-http-ui.md).

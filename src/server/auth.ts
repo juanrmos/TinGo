@@ -11,12 +11,13 @@ import { ContentError } from '../application/catalog/content-service.ts';
 import { contentOperation, handleContentOperation, type ContentServices } from './catalog/content-http.ts';
 import { MediaError } from '../application/catalog/media-service.ts';
 import { mediaOperation, handleMediaOperation, type MediaService } from './catalog/media-http.ts';
+import { ownerBusinessProjection, type OwnerBusinessService } from './catalog/owner-business-http.ts';
 
 const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
 const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
 const operations=new Set(['auth/csrf','auth/login','auth/session','auth/password','auth/reauthenticate','auth/logout']);
 type Identity = Pick<ReturnType<typeof createIdentityService>,'login'|'session'|'logout'|'reauthenticate'|'changeOwnPassword'>;
-interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; now?: ()=>number }
+interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; ownerBusinesses?: OwnerBusinessService; now?: ()=>number }
 
 class AuthHttpError extends Error {
   readonly status: number;
@@ -95,7 +96,7 @@ const same=(left: string,right: string)=>{
   return a.length===b.length && timingSafeEqual(a,b);
 };
 
-export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,now=Date.now}: AuthDependencies) {
+export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,ownerBusinesses,now=Date.now}: AuthDependencies) {
   if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret)) throw new Error('Invalid authentication secret');
   const key=Buffer.from(secret,'base64url');
   const mac=(scope: string,value: string)=>createHmac('sha256',key).update(scope+'\0'+value).digest('base64url');
@@ -155,14 +156,20 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
         const proposal = ownership ? ownershipOperation(path) : undefined;
         const editorial = content ? contentOperation(path) : undefined;
         const image = media ? mediaOperation(path) : undefined;
-        if (!operations.has(path) && !managed && !proposal && !editorial && !image) return response(404,{error:{code:'not_found'}});
-        const read=path==='auth/csrf'||path==='auth/session'||Boolean((managed || proposal || editorial || image) && request.method==='GET');
+        const ownerLookup = ownerBusinesses && path==='owner/businesses';
+        if (!operations.has(path) && !managed && !proposal && !editorial && !image && !ownerLookup) return response(404,{error:{code:'not_found'}});
+        const read=path==='auth/csrf'||path==='auth/session'||Boolean(ownerLookup)||Boolean((managed || proposal || editorial || image) && request.method==='GET');
         const method=managed?.method??proposal?.method??editorial?.method??image?.method??(read?'GET':'POST');
         if (!method.split(', ').includes(request.method)) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
         const url=new URL(request.url);
-        if (url.search && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
+        if (url.search && !(ownerLookup && [...url.searchParams.keys()].length===1 && url.searchParams.has('after')) && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
         originCheck(request,!read);
         const values=cookies(request);
+        if (ownerLookup) {
+          if (!values.session) throw new IdentityError('session_required');
+          requireIdentityCapability(await identity.session(values.session,'passive'),'owner_pages',now());
+          return response(200,await ownerBusinessProjection(ownerBusinesses!,values.session,url.searchParams.get('after')));
+        }
         if (image) {
           if (!read) csrfCheck(request,values);
           if (!values.session) throw new IdentityError('session_required');

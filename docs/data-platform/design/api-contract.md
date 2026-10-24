@@ -114,7 +114,7 @@ and unknown fields are allowlisted. No direct activation route exists.
 | `POST /api/v1/admin/accounts/{id}/password-reset` | Administrator, CSRF, recent reauthentication | `{version}` | Implemented: 200 `{account,temporaryPassword,temporaryPasswordExpiresAt}`; revoke all target sessions and require change; 400/401/403/404/409/422/429/503 |
 | `GET /api/v1/auth/session` | Account browser | Cookie | 200 current `{account:{id,role,passwordChangeRequired}}`, passive read; 401/503; no-store |
 | `POST /api/v1/auth/logout` | Account browser; origin/CSRF | Cookie and JSON `{}` | 204 revoke if present and expire both cookies; idempotent for already absent session; 403/503 |
-| `GET /api/v1/owner/pages?locale=es` | Business owner; admin for own assigned lookup | Session identity, no client owner ID | 200 `{pages:[{businessId,placeId,name,url}],revision}`; empty array when none published; 401/403/503 |
+| `GET /api/v1/owner/businesses/` | Business owner; admin for own assigned lookup; passive session | Optional `after=<business UUID>`; no client owner ID | Implemented: 200 `{items:[{id,name,places:[{publicId,name}],placesTruncated}],nextCursor}`; 20 businesses/100 eligible pages each; no-store; 400/401/403/422/503 |
 | `GET /api/v1/manage/places` | Operator/admin | Bounded cursor/filter query | 200 `{items,nextCursor}` identity/public-head summaries; private proposals are explicitly separate; 400/401/403/503 |
 | `GET /api/v1/manage/places/{id}` | Operator/admin | Stable ID | 200 approved management snapshot/headVersion or never-published identity; 401/403/404/503 |
 | `POST /api/v1/manage/change-requests` | Operator/admin author | `{id}` client UUID | 201 `{id,state:"draft",version:"1"}` and Location; 400/401/403/409/422/503; no public change |
@@ -137,6 +137,10 @@ scope, ordered by immutable ID. New public catalog stays unpaginated for the
 current local-filtering contract until a measured replacement is designed.
 Owner response derives IDs from account/business joins. Other businesses' public
 pages remain publicly accessible; this is not a secrecy rule for published HTML.
+The [implemented assigned-business contract](../catalog/owner-business-http-ui.md)
+supersedes the proposed `/owner/pages` projection: it also represents assigned
+businesses with no public page and constructs existing bilingual paths in the UI.
+Report submission/base-revision receipts remain a separate pending contract.
 
 Administrator-owned drafts follow the same submission/base/decision checks;
 author and reviewer may be the same administrator, but all actor fields are derived

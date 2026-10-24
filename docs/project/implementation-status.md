@@ -1,10 +1,27 @@
-# Implementation status and traceability — 2026-10-23
+# Implementation status and traceability — 2026-10-24
 
 Current reference for delivered work and continuation. Detailed historical
 checkpoints remain in [project progress](project-progress.md),
 [session handoff](session-handoff.md) and [validation](../data-platform/delivery/validation.md).
 
-## Current continuation: private image upload and rights review — 2026-10-23
+## Current continuation: assigned-business public pages — 2026-10-24
+
+Owners can find their current approved businesses and eligible public pages in
+`/workspace/`. The passive paginated endpoint enforces current account/session,
+role and assignment scope in HTTP and SQL. It shows empty/no-public-page states,
+Spanish/English links and retry, with private-list cleanup and stale-response
+protection. [Contract, plan and evidence](../data-platform/catalog/owner-business-http-ui.md).
+
+Twelve manifest-verified migrations; the first eleven checksums are unchanged.
+One restricted EXECUTE grant adds no raw private-table reads or writes. TypeScript,
+144 default tests, eight artifact checks, release/connected builds and the real
+PostgreSQL/Chromium content/image/owner workflow pass. Existing accounts and
+managed local data are unchanged; migration twelve applies on normal startup.
+The owner authorized the containing local implementation commit; no
+push/merge/deployment. Continue with scoped owner reports
+and staff inbox; metrics and production ingress remain pending.
+
+## Previous continuation: private image upload and rights review — 2026-10-23
 
 Administrators/operators can upload static JPEG/PNG/WebP with progress, cancellation,
 local/private previews, credit and permission evidence. Processing verifies bytes,
@@ -307,8 +324,9 @@ local results.
 | Delivered locally | Protected ownership proposal/review HTTP/UI | [Ownership workflow and PostgreSQL/browser evidence](../data-platform/catalog/ownership-http-ui.md); lists/candidate search remain pending |
 | Delivered locally | Full-page role entry/navigation and protected catalog content HTTP/UI | [Access pages](../data-platform/identity/access-pages.md) and [content workflow](../data-platform/catalog/content-http-ui.md) |
 | Delivered locally | Private image upload/processing and administrator rights review | [Media workflow and PostgreSQL/browser evidence](../data-platform/catalog/media-upload-http-ui.md); production resource/operational gates remain |
-| Next | Owner public-page lookup | Owner-specific authorization, assigned-business listing and role journeys |
-| Planned | Owner reports, staff inbox, dashboards/metrics and operational removal workflows | Implemented contracts and permission, lifecycle and operational verification against their approved designs |
+| Delivered locally | Owner public-page lookup | [Assigned businesses and PostgreSQL/browser evidence](../data-platform/catalog/owner-business-http-ui.md); current authorization, pagination, bilingual links and empty/retry states |
+| Next | Scoped owner price-status reports and staff inbox | Implemented contracts and permission, stale-base and lifecycle verification against their approved designs |
+| Planned | Dashboards/metrics and operational removal workflows | Implemented contracts and operational verification against their approved designs |
 | Deployment prerequisite | Trusted proxy/peer extraction, HTTPS and native browser cookie behavior | Explicit ingress trust configuration and end-to-end browser validation |
 | Release gates | Production Node/native packaging/configuration, resource caps, backup/restore and removal handling, accessibility/device/performance acceptance | Environment-specific implementation and documented acceptance evidence |
 

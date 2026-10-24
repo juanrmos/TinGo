@@ -45,7 +45,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/ui/settings/` | Language controls and map options. |
 | `src/ui/identity/` | Session/login/password and administrator account workflows; no database or Node imports. |
 | `src/ui/catalog/` | Business assignment and content draft/review interactions, snapshot-preserving editor and private view lifecycle. |
-| `src/application/catalog/` | Public projections, ownership, content review and private image use cases/contracts. |
+| `src/application/catalog/` | Public projections, ownership, assigned-business lookup, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |

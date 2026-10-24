@@ -1,4 +1,37 @@
-# Session handoff — updated 2026-10-23
+# Session handoff — updated 2026-10-24
+
+## Current continuation: assigned-business public pages — 2026-10-24
+
+Owners now see their current approved businesses in `/workspace/`, with stable
+Spanish/English links to eligible public pages, no-page/empty states, pagination
+and refresh/retry. [Contract, plan and boundaries](../data-platform/catalog/owner-business-http-ui.md).
+The passive endpoint repeats current SQL role/session/assignment checks and uses
+the existing public eligibility view; proposed assignments never grant access.
+Private data clears on password flow/tab hiding/logout/exit and ignores late results.
+
+Additive migration twelve, `1792627200011_owner_businesses.sql`, adds one narrow
+runtime function grant, no tables or raw private reads. First eleven checksums
+are unchanged. Managed local migration twelve has not been applied in this turn;
+normal `npm start` applies migration/grants without resetting existing credentials.
+No real assignments/accounts or production database were changed.
+
+TypeScript, all 144 default tests, eight artifact checks, migration verification,
+connected build and two release tests pass. The disposable PostgreSQL/Chromium
+content/image/owner workflow passes, including 22 assignments, stable pagination,
+pending-versus-approved access, second-owner isolation, reassignment, rights
+withdrawal, disabled/revoked access and 320/360/1440px layouts with retry/password
+privacy. Desktop/mobile screenshots inspected in `.cache/content-workspace-integration/`.
+The complete PostgreSQL suite also passes: 96 SQL/two races; eight lifecycle;
+16 role; 12 identity; 12 account; 17 ownership; 18 content; seven public; 24 private
+HTTP checks. Evidence: `.cache/postgres-migrations/report.json`. Owned resources
+were cleaned up; the linked contract records executable verification commands.
+
+The owner authorized a local implementation commit on
+`feature/authenticated-management-workflows`; the containing commit delivers this
+increment. No push, merge or deployment. The previous content/image increment is committed as
+`8e000e6`; its older uncommitted statement below is historical. Next: scoped owner
+price-status reports and staff inbox; dashboard metrics and production ingress
+remain separate increments.
 
 ## Current continuation: private photo uploads and administrator rights review
 

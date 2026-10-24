@@ -1,5 +1,17 @@
 # Isolated PostgreSQL draft validation
 
+## Assigned-business lookup continuation — 2026-10-24
+
+The manifest now has twelve migrations, adding one restricted owner-business
+lookup grant. The first eleven SQL files are unchanged. The focused
+`content-workspace.test.mjs` harness now also runs `owner-business-cases.mjs` and
+`tests/browser/owner-businesses-browser.py` with 22 synthetic assignments,
+current-only authorization, pagination, public-page eligibility, reassignment,
+revoked/disabled access and desktop/mobile empty/retry/password states.
+See [contract and scope](../../docs/data-platform/catalog/owner-business-http-ui.md).
+Run `npm.cmd run build:server` before `node --test tests/postgres/content-workspace.test.mjs`.
+Its previous content/media journeys also run. The browser scenario is disposable-only.
+
 ## Catalog workspace and image upload continuation — 2026-10-23
 
 The manifest now has eleven migrations. Workspace reads/source registration add

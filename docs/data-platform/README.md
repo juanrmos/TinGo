@@ -22,7 +22,7 @@ accepted/proposed/historical status. See the [documentation index](../README.md)
 and [current implementation status](../project/implementation-status.md) for navigation
 and the delivered checkpoint; dated evidence below retains its original scope.
 
-Current implementation checkpoint, 2026-10-23: eleven versioned migrations and
+Current implementation checkpoint, 2026-10-24: twelve versioned migrations and
 identity/account services plus [reviewed ownership transactions](catalog/ownership-workflow-plan.md)
 plus [grouped content review](catalog/content-review-plan.md) are implemented and tested
 locally. An opt-in [connected public server](catalog/connected-server.md) now delivers
@@ -32,7 +32,9 @@ the [login/password UI](identity/login-ui.md) and
 [administrator account HTTP/UI](identity/account-http-ui.md) are implemented locally.
 [Ownership proposals/review HTTP/UI](catalog/ownership-http-ui.md) is also implemented
 locally. Full role workspaces, catalog content editing and private image upload/rights
-review are delivered locally. Assigned-business lookup and trusted proxy integration remain pending.
+review are delivered locally. [Assigned-business lookup](catalog/owner-business-http-ui.md)
+now links owners to their eligible public pages. Owner reports, staff inbox and
+trusted proxy integration remain pending.
 [Executed evidence](delivery/validation.md) supersedes historical
 implementation-status statements below; no real migration/deployment has occurred.
 

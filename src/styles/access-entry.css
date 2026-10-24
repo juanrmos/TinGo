@@ -44,6 +44,14 @@
 #account-management .management-confirm { display: flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 400; }
 #account-management input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; accent-color: #175e42; }
 .management-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#owner-business-list { padding-left: 24px; }
+#owner-business-list > li { padding-block: 16px; border-bottom: 1px solid #d1ded5; overflow-wrap: anywhere; }
+#owner-business-list h3 { margin: 0 0 12px; }
+#owner-business-list li li { margin-block: 12px; }
+#owner-business-list li li span { display: block; }
+#owner-business-list a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; }
+#owner-business-error { color: #922c15; }
+#owner-business-error:empty, #owner-business-status:empty { display: none; }
 #management-error { color: #922c15; }
 #management-error:empty, #management-status:empty { display: none; }
 #management-credential { margin-top: 24px; padding-block: 12px; border-block: 1px solid #879d8c; }
