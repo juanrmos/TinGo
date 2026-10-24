@@ -1,5 +1,54 @@
 # Project progress and continuation — updated 2026-10-23
 
+## Local source delivery on a new branch — 2026-10-24
+
+At the owner's request, created `feature/admin-metrics-removal-workflows` from
+local `develop` (`af7eefa`) and committed the implementations separately:
+`d7d7adf` administrator metrics, `007def2` independent removal manifests/restore
+verification, and `663f6a8` reviewed erasure/physical cleanup/backup replay.
+This documentation commit refreshes product context and the delivery checkpoint.
+The isolated commit trees pass TypeScript, 154/161/165 default tests, 14/15/16
+migration versions and eight artifact tests each. Source matches prior executed
+integration evidence. No push, merge, deployment, real migration or real erasure.
+
+## Authorized removal execution and physical cleanup — 2026-10-24
+
+Delivered the [offline whole-place workflow](../data-platform/catalog/removal-execution-runbook.md)
+after owner authorization: current approved withdrawal, derived copy/resource
+coverage, independent export before erasure, leased retryable physical cleanup
+and actual older-backup replay with retained-media reconciliation. Maintenance
+blocks application queries until complete; shared/partial scopes and failed file
+proofs stay closed. Previous fifteen hashes are preserved by additive migration
+sixteen. TypeScript, 165 default tests, artifacts, builds, existing browser workflows
+and full PostgreSQL suite pass. Source remains uncommitted on `develop`; only
+owned disposable records/files were deleted. Production storage/ingress, backup
+expiry, scheduling and device acceptance retain their separate gates.
+
+## Product context and removal prerequisites — 2026-10-24
+
+Updated `PRODUCT.md` to the current schema with confirmed web/role/context facts.
+Implemented [metadata-only removal status, independent manifest export and runtime
+restore verification](../data-platform/catalog/removal-manifest-runbook.md).
+Migration fifteen preserves prior hashes; narrow functions keep raw/private
+manifest data inaccessible to runtime callers. Export read-back precedes SQL
+acknowledgement; stale/missing/foreign coverage and resurrected payloads block a
+configured runtime pool. Real PostgreSQL and prior browser workflows pass, along
+with TypeScript, 161 default tests, artifact/migration and connected build checks.
+Changes remain uncommitted on `develop`. Reviewed removal execution, physical
+cleanup/replay and environment-specific production acceptance remain pending.
+
+## Administrator overview and aggregate metrics — 2026-10-24
+
+Implemented live administrator catalog summaries and bounded aggregate UTC page
+views with 7/30-day presets, daily totals, current top places and explicit
+unavailable/precollection states. Narrow SQL grants repeat authorization; anonymous
+collection keeps only allowlisted route/day counts with no visitor identifier.
+See [contract, implementation boundaries and evidence](../data-platform/catalog/dashboard-http-ui.md).
+TypeScript, 154 default tests, eight artifact checks, migration verification,
+connected/release builds and disposable PostgreSQL/Chromium workspace journeys
+pass. Changes are local and uncommitted on `develop`; no real migration/push or
+deployment. Operational removal/restore and production acceptance remain pending.
+
 ## Documentation categorization follow-up — 2026-10-23
 
 Before further implementation, the owner requested extending categorization to

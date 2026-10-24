@@ -1,5 +1,49 @@
 # Implementation status and traceability — 2026-10-24
 
+Source delivery: implementations are committed locally on
+`feature/admin-metrics-removal-workflows`, created from `develop` at `af7eefa`.
+`d7d7adf` delivers administrator metrics; `007def2` delivers independent manifests
+and restore verification; `663f6a8` delivers reviewed erasure, physical cleanup
+and backup replay. The containing documentation commit updates product context
+and delivery records. Each implementation tree passed TypeScript, 154/161/165
+default tests, its 14/15/16-version migration verification and eight artifact
+tests. Prior full integration evidence remains applicable; source was unchanged
+during commit preparation. No push/merge/deployment or real cleanup was performed.
+Earlier local/uncommitted statements below are historical. Production ingress,
+packaging, independent backup/storage, scheduling and device acceptance remain.
+
+Current continuation: the owner authorized [reviewed whole-place removal,
+physical cleanup and restore replay](../data-platform/catalog/removal-execution-runbook.md).
+Migration sixteen adds the offline workflow, persistent maintenance, private leases
+and media reconciliation receipts; previous hashes remain unchanged. The actual
+older-dump replay test and prior PostgreSQL/Chromium workflows pass, with TypeScript,
+165 default tests, artifacts, connected/release builds and full database suite.
+Shared/partial scopes fail closed; no real records/files were erased. Operation
+requires an approved withdrawal, explicit offline intent and separately bound
+stores. Changes remain local and uncommitted; environment-specific deployment,
+backup expiry, scheduling and device/accessibility acceptance remain pending.
+
+Current continuation: `PRODUCT.md` is updated to the current context schema.
+[Removal metadata status, independent export and configured restore verification](../data-platform/catalog/removal-manifest-runbook.md)
+are implemented locally with migration fifteen and two narrow runtime grants.
+Real PostgreSQL tests prove export ordering, metadata/grant isolation, completion
+guards and runtime denial/recovery after covered data reappears. TypeScript,
+161 default tests, artifact/migration/connected-build and full disposable suites
+pass. Reviewed erasure execution, complete shared-copy coverage, physical cleanup,
+replay and production storage acceptance remain the next increment. No real data
+removal, deployment or local managed migration was performed.
+
+Administrator summaries and aggregate page-view reporting are now implemented
+locally on `develop`; see [scope, contract and verification](../data-platform/catalog/dashboard-http-ui.md).
+Migration fourteen is additive; previous thirteen hashes are preserved. Private
+admin-only reads distinguish metrics outage and precollection history. Anonymous
+signals have no visitor identity/cookies/referrer. TypeScript, 154 default tests,
+artifact/migration/build/release checks and disposable PostgreSQL/Chromium workspace
+journeys pass. No commit/push/deployment or managed local migration in this turn.
+Next: operational removal workflows and remaining production acceptance gates.
+The previous management feature is merged in PR #41; delivery statements below
+are dated historical checkpoints.
+
 Current reference for delivered work and continuation. Detailed historical
 checkpoints remain in [project progress](project-progress.md),
 [session handoff](session-handoff.md) and [validation](../data-platform/delivery/validation.md).
@@ -351,8 +395,9 @@ local results.
 | Delivered locally | Private image upload/processing and administrator rights review | [Media workflow and PostgreSQL/browser evidence](../data-platform/catalog/media-upload-http-ui.md); production resource/operational gates remain |
 | Delivered locally | Owner public-page lookup | [Assigned businesses and PostgreSQL/browser evidence](../data-platform/catalog/owner-business-http-ui.md); current authorization, pagination, bilingual links and empty/retry states |
 | Delivered locally | Scoped owner price-status reports and staff inbox | [HTTP/UI and PostgreSQL/browser evidence](../data-platform/catalog/price-reports-http-ui.md); no public activation/date refresh |
-| Next | Administrator catalog summaries and aggregate metrics | Defined metric labels/date bounds, privacy/allowlist and outage behavior against the accepted design |
-| Planned | Operational removal workflows | Implemented contracts and operational verification against the approved design |
+| Delivered locally | Administrator catalog summaries and aggregate metrics | [Defined UTC ranges, privacy/allowlist, honest history and independent outage behavior](../data-platform/catalog/dashboard-http-ui.md), verified in disposable PostgreSQL/Chromium |
+| Delivered locally | Removal metadata status, independent manifest export and restore gate | [Prerequisite runbook and disposable SQL/runtime evidence](../data-platform/catalog/removal-manifest-runbook.md) |
+| Delivered locally | Reviewed whole-place removal, leased physical cleanup and offline replay | [Operational contract and actual older-dump verification](../data-platform/catalog/removal-execution-runbook.md); shared/partial scopes require additional review |
 | Deployment prerequisite | Trusted proxy/peer extraction, HTTPS and native browser cookie behavior | Explicit ingress trust configuration and end-to-end browser validation |
 | Release gates | Production Node/native packaging/configuration, resource caps, backup/restore and removal handling, accessibility/device/performance acceptance | Environment-specific implementation and documented acceptance evidence |
 
