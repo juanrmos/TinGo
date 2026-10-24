@@ -2,6 +2,10 @@
 
 ## Package navigation
 
+Current access flow: [separate public discovery, login and workspace pages](identity/access-pages.md).
+The public root opens places directly; the earlier shared login/map landing is
+superseded by this owner-confirmed adjustment.
+
 | Folder | Responsibility and documents |
 | --- | --- |
 | `requirements/` | [Owner decisions](requirements/owner-decisions.md), [requirements review](requirements/requirements-review.md), [landing/dashboard scope](requirements/landing-dashboard-alerts.md) and [reports/metrics/removal design](requirements/reports-metrics-removal-design.md). |

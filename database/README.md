@@ -10,6 +10,14 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+For the managed local application, `npm start` provisions an isolated Docker
+database, applies these existing migrations and bootstraps one local administrator.
+An empty managed local catalog also receives the five versioned reference places
+once through an atomic legacy bootstrap; later edits and accounts are preserved.
+This local-only import is separate from migrations and normal editorial validation.
+See [local development](../docs/contributing/local-development.md). This does not
+provision, migrate or deploy a production database.
+
 | Version / file | Content | Requirements |
 | --- | --- | --- |
 | `1792627200000_platform_core.sql` | Identity, ownership, catalog envelopes/erasable payloads, base removal metadata and audit; locales/roles/catalog singleton seeds only | PLATFORM-FR-010–016/021 |

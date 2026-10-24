@@ -1,5 +1,8 @@
 # Login and own-password UI — 2026-10-23
 
+The later [full-page access adjustment](access-pages.md) replaces the modal
+composition recorded here; the HTTP/password controls remain applicable.
+
 Implemented locally following the [plan](login-ui-plan.md) and existing
 [HTTP identity contract](http-identity.md). Not committed or deployed by this task.
 

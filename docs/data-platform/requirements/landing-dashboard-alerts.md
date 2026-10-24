@@ -6,6 +6,11 @@ statements. It changes scope/design only, not application behavior or data.
 
 ## Owner-confirmed scope and acceptance
 
+2026-10-23: the owner replaced PLATFORM-FR-017's common map/login landing with
+separate public `/`, full-page `/login/` and guarded `/workspace/` routes.
+See [current access-page requirements and evidence](../identity/access-pages.md).
+Dashboard, mobile editing, owner reports and removal requirements remain planned.
+
 | ID | Requirement | Planned acceptance |
 | --- | --- | --- |
 | PLATFORM-FR-017 | All roles and anonymous tourists share the initial landing with login and the existing map behind it. The welcome belongs to entry, not each internal screen. | Ordinary entry displays the same composition for tourists/admin/operator/owner. Discovery remains anonymous; login resolves trusted role. Do not request visitor GPS while the landing is active. Existing valid sessions can offer Continue to role destination without requiring another password. Shared links open the public place directly without a welcome/login gate for anonymous and authenticated visitors; preserve target/locale and do not automatically request GPS. |

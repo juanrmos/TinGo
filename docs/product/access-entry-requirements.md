@@ -7,6 +7,12 @@ with the owner is in Spanish by explicit request.
 
 ## Latest landing, role destinations and reporting
 
+2026-10-23 owner adjustment: `/` opens public discovery directly; `/login/` and
+`/workspace/` provide full-page account access with server session guards.
+[Current requirements, flow and evidence](../data-platform/identity/access-pages.md)
+supersede ACCESS-FR-001 and the earlier common modal landing below. Administrator
+approval of operator changes and existing role permissions are preserved.
+
 The [requirements extension](../data-platform/requirements/landing-dashboard-alerts.md) defines
 PLATFORM-FR-017–021: common initial landing, administrator catalog/usage dashboard,
 mobile operator editing, owner price-status alerts and metadata-only audit of

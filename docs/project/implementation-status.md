@@ -4,7 +4,91 @@ Current reference for delivered work and continuation. Detailed historical
 checkpoints remain in [project progress](project-progress.md),
 [session handoff](session-handoff.md) and [validation](../data-platform/delivery/validation.md).
 
-## Current source delivery
+## Owner-authorized local source delivery — 2026-10-23
+
+The owner requested commits for the accumulated implementations on
+`feature/authenticated-management-workflows`. `c1e3743` delivers persistent local
+startup, the atomic reference-catalog/media bootstrap, canonical catalog URL and
+empty-map/directions corrections. `4f96667` delivers separate public discovery,
+full-page login and guarded workspaces with role-filtered markup and their tests.
+The containing documentation commit records current operation, requirements,
+verification and continuation. TypeScript, all 130 default tests and whitespace
+checks passed again before committing. Private credentials, state, media and
+screenshots remain ignored. No push, merge, release or production deployment.
+Earlier uncommitted statements below describe their historical checkpoints.
+
+## Separate public discovery and full-page workspaces — 2026-10-23
+
+The owner requested full-page account/management screens and confirmed `/` as
+the public places link. Public discovery no longer opens a login modal or loads
+account forms/controllers. Connected `/login/` and `/workspace/` reuse the existing
+server identity boundary: anonymous/revoked sessions return to login; restricted
+sessions must change password first. Server rendering filters management forms
+by role, while task APIs/SQL retain their existing authority checks. Operator
+changes still need administrator approval. Static builds exclude the new routes.
+
+[Requirements, boundaries and evidence](../data-platform/identity/access-pages.md)
+supersede the earlier shared login/map landing. Existing account/ownership tasks
+now occupy the full page; content editing, dashboard metrics and assigned-owner
+page lookup remain pending. No migration, account mutation or password reset.
+
+Passed: TypeScript; 130 default tests; two release tests; connected build;
+isolated Chromium access/account/ownership journeys with all roles, native
+cookies, guarded/expired/restricted sessions, unauthorized endpoint denial,
+reauthentication, approval/conflicts and mobile layouts. Screenshots were visually
+inspected and the mechanical UI detector reported no findings. The real local
+PostgreSQL browser smoke passes with `--skip-login`; the owner's private password
+was not requested or changed. Local source delivery is recorded above; no push
+or production deployment is included.
+
+## Connected local catalog and empty-map correction — previous checkpoint, 2026-10-23
+
+Owner-authorized continuation now bootstraps the five existing reference places
+into an empty managed local PostgreSQL catalog, preserving public IDs, localized
+facts, contacts, sources and room rates. Startup reuses the import marker and
+never overwrites subsequent catalog/account changes. Independently populated
+catalogs are skipped. Authorized media uses the existing public projection and
+media route; four unapproved photographs are replaced with a neutral placeholder.
+No arrival verification, current source check or missing rate is invented.
+See [local bootstrap boundaries](../contributing/local-development.md#local-reference-catalog-bootstrap)
+for the local legacy import exception to normal editorial submission validation.
+
+Valid empty catalogs now initialize the map and retain their translated empty
+state. Connected detail directions fall back to the reference marker when no
+verified arrival is supplied. Production/configured startup and migration/grant
+definitions are unchanged. The default local instance has received the import;
+the owner's already-changed password is preserved.
+
+Executed: TypeScript; 126 default tests; two release tests; disposable PostgreSQL
+import rollback/restart/edit/account/grant checks; and the real local browser
+journey for login entry, five markers, modal/media/directions, ten localized
+public pages and mocked empty-catalog map recovery. The browser ran with
+`--skip-login` because the owner already chose a private password; authentication
+with that password was not retested. Tile requests were disabled in this smoke.
+A separate browser check with real OpenStreetMap requests loaded 14 tiles,
+reported five markers and a ready map, with no failed requests; its screenshot
+was visually inspected at `.cache/local-catalog-map.png`.
+No commit, push or production deployment was performed. Next remains catalog
+content editing/review, role destinations and lists/search.
+
+## Local startup correction — previous checkpoint, 2026-10-23
+
+`npm start`/`npm run dev` now start the real connected application with isolated,
+persistent local PostgreSQL and a generated first-administrator credential.
+The [local runbook](../contributing/local-development.md) documents setup,
+credentials, persistence, shutdown and explicit public/configured modes. Static
+build output remains available. The browser catalog request now uses the trailing
+slash required by Astro, fixing a connected development 404.
+
+Verified: TypeScript, 123 default tests, two release tests, dev/build cache
+isolation, real PostgreSQL/browser login before and after restart, mandatory
+password-change screen, Secure/HttpOnly cookies, logout and empty public catalog.
+The browser test changed no password and made no external requests. A local
+development database/admin were provisioned; no production target was changed.
+This correction is uncommitted on `feature/authenticated-management-workflows`;
+the earlier implementation is published as `279e7bf` on that branch.
+
+## Previous source delivery checkpoint
 
 The owner subsequently authorized committing the accumulated implementation.
 `d044419` records the permanent modularity/repository-organization instruction.

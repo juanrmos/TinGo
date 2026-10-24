@@ -1,5 +1,8 @@
 # Login and password-change UI
 
+The later owner-confirmed [full-page access flow](access-pages.md) supersedes
+the shared modal entry described below. Identity/password policy is unchanged.
+
 Scope: implement the approved access entry against the existing opt-in HTTP
 identity contract. The connected runtime renders the entry only when authentication
 is enabled. Static/public-only builds retain their existing discovery behavior.

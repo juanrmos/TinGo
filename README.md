@@ -6,6 +6,18 @@ The MVP centers on finding approximately 30 curated places through a full-screen
 
 ## Project status
 
+Run `npm start` to open the connected app at **http://127.0.0.1:4321/** with
+login and persistent local PostgreSQL. See [local setup and administrator
+access](docs/contributing/local-development.md) for Docker prerequisites and the
+generated password. An empty managed local catalog imports the five existing
+reference places once, preserving later changes and accounts. Login and the
+map now work together; a valid empty catalog also initializes the map.
+Use `npm run dev:public` for static discovery without login.
+
+The public root opens places directly. Staff and business owners sign in at
+`/login/`; `/workspace/` is a full-page area guarded by the server session and
+existing task permissions. See [access flow](docs/data-platform/identity/access-pages.md).
+
 Use the [documentation index](docs/README.md) to navigate specifications,
 implementation status, topic reviews and operating instructions.
 
@@ -44,8 +56,9 @@ now serves shared approved catalog/detail JSON, localized HTML and authorized
 image derivatives with a bounded pg pool and mandatory revalidation. Default
 static output is preserved. An opt-in [HTTP identity backend](docs/data-platform/identity/http-identity.md)
 now supports direct Node connections, secure sessions, CSRF and shared throttling.
-Management HTTP, asset registration, login UI and trusted proxy integration remain pending;
-no real account, database migration or backend deployment occurred.
+Login/password, administrator accounts and ownership review HTTP/UI are implemented.
+Asset registration and trusted proxy integration remain pending. Local development
+now provisions its own isolated database; no backend deployment occurred.
 
 A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/project/project-progress.md), [boundary review](docs/frontend/location/boundary-review.md) and [session handoff](docs/project/session-handoff.md) for current scope and pending decisions.
 
@@ -103,7 +116,7 @@ descriptions and visit references with consultation dates; see the
 references and photo provenance. Verified arrivals, publication rights for the waterfall photos,
 place-specific contacts and a final public domain remain pending.
 
-To review locally, run `npm.cmd run dev -- --host 127.0.0.1 --port 4337` and open
+To review static places locally, run `npm.cmd run dev:public -- --port 4337` and open
 `http://127.0.0.1:4337/es/places/sample-01/`. Public pages make no location request.
 `PUBLIC_SITE_URL` is the future absolute site origin used to build canonical and
 language-alternate URLs. Leave it unset for local review; no domain is invented.
