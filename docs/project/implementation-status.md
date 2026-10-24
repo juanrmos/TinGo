@@ -4,7 +4,62 @@ Current reference for delivered work and continuation. Detailed historical
 checkpoints remain in [project progress](project-progress.md),
 [session handoff](session-handoff.md) and [validation](../data-platform/delivery/validation.md).
 
-## Owner-authorized local source delivery — 2026-10-23
+## Current continuation: private image upload and rights review — 2026-10-23
+
+Administrators/operators can upload static JPEG/PNG/WebP with progress, cancellation,
+local/private previews, credit and permission evidence. Processing verifies bytes,
+auto-orients, bounds dimensions and strips metadata into immutable private WebP.
+Administrators explicitly review rights after password confirmation. Public
+delivery additionally requires an approved published-place link; rights withdrawal
+denies subsequent requests including prior ETags. Operators see only their own
+uploads; owners are denied. [Contract and evidence](../data-platform/catalog/media-upload-http-ui.md).
+
+Eleven manifest-verified migrations, 140 default tests, eight artifact tests,
+native processing/security checks, private Vite filesystem/import denial,
+release/connected builds and the complete disposable PostgreSQL suite pass.
+Actual PostgreSQL/Chromium journeys verify separate rights/content approvals,
+immutable retry, role/cross-operator privacy, quota and mobile reflow. Screenshots
+were inspected; the static detector's two hidden-preview findings are documented.
+Owned test servers/containers were cleaned up. Managed local migration eleven is
+applied; discovery still has all five places and the browser smoke passes without
+reading/resetting the chosen password. Changes remain uncommitted; no deployment.
+
+Next: assigned-business public-page lookup, followed by scoped owner reports and
+staff review. Dashboard metrics, trusted ingress/HTTPS, production Node/native
+packaging/resource limits and operational orphan/removal/restore workflows remain
+separate work.
+
+## Previous continuation: catalog content HTTP and workspace — 2026-10-23
+
+The owner requested the next pending implementation. Administrators/operators
+now have Catalog content in `/workspace/`: bounded catalog/proposal search,
+current-head selection, category/place drafts, complete bilingual/typed editing,
+source registration, approved-image selection, explicit save/submit, administrator
+reauthentication and approval/rejection, and proposed withdrawal. Public heads
+remain unchanged until approval. Owners/restricted accounts are denied. Unedited
+room/menu/price/contact/source children are preserved; no verification date or
+missing rate is fabricated.
+
+[Contract, boundaries and evidence](../data-platform/catalog/content-http-ui.md).
+The tenth additive migration exposes guarded catalog reads/source registration
+with narrow EXECUTE grants; all first nine checksums are unchanged. TypeScript,
+135 default tests, eight artifact tests, release/connected builds, real disposable
+PostgreSQL/browser content journeys and the complete PostgreSQL suite pass:
+96 SQL cases, two races, eight migration lifecycle, 16 role, 12 identity, 12 account,
+17 ownership, 18 content, seven public and 24 private HTTP cases. New browser
+evidence verifies draft privacy, freeze, operator/owner denials, explicit admin
+publication, localized output, child preservation, missing-fact rejection and
+mobile reflow. Temporary resources were removed; screenshots inspected and the
+mechanical UI detector returned no findings.
+
+This continuation is uncommitted; no push/deployment or real content/account
+mutation was performed by testing. Media upload/processing, assigned-business
+lookup, dashboards/metrics and production ingress remain pending.
+The owned local development database has received migration ten and the app is
+running on port 4321. Its real discovery/login browser smoke passes with the
+owner's private password untouched; all five existing public places are retained.
+
+## Owner-authorized local source delivery — previous checkpoint, 2026-10-23
 
 The owner requested commits for the accumulated implementations on
 `feature/authenticated-management-workflows`. `c1e3743` delivers persistent local
@@ -250,10 +305,12 @@ local results.
 | Delivered locally | Login and mandatory/voluntary password-change UI | [UI and native-cookie fixture evidence](../data-platform/identity/login-ui.md); real HTTPS/ingress and cross-browser acceptance remain separate |
 | Delivered locally | Protected administrator account management HTTP/UI | [Account workflow and real PostgreSQL evidence](../data-platform/identity/account-http-ui.md); account lists/search remain pending |
 | Delivered locally | Protected ownership proposal/review HTTP/UI | [Ownership workflow and PostgreSQL/browser evidence](../data-platform/catalog/ownership-http-ui.md); lists/candidate search remain pending |
-| Next | Role entry/navigation, owner public-page lookup and protected content management HTTP/UI | Capability/reauthentication checks, role-specific journeys, concurrency and review acceptance |
+| Delivered locally | Full-page role entry/navigation and protected catalog content HTTP/UI | [Access pages](../data-platform/identity/access-pages.md) and [content workflow](../data-platform/catalog/content-http-ui.md) |
+| Delivered locally | Private image upload/processing and administrator rights review | [Media workflow and PostgreSQL/browser evidence](../data-platform/catalog/media-upload-http-ui.md); production resource/operational gates remain |
+| Next | Owner public-page lookup | Owner-specific authorization, assigned-business listing and role journeys |
 | Planned | Owner reports, staff inbox, dashboards/metrics and operational removal workflows | Implemented contracts and permission, lifecycle and operational verification against their approved designs |
 | Deployment prerequisite | Trusted proxy/peer extraction, HTTPS and native browser cookie behavior | Explicit ingress trust configuration and end-to-end browser validation |
-| Release gates | Media registration/processing, production Node packaging/configuration, backup/restore and removal handling, accessibility/device/performance acceptance | Environment-specific implementation and documented acceptance evidence |
+| Release gates | Production Node/native packaging/configuration, resource caps, backup/restore and removal handling, accessibility/device/performance acceptance | Environment-specific implementation and documented acceptance evidence |
 
 Auth remains disabled by default and supports direct Node connections only when
 explicitly enabled. Forwarded-peer headers are rejected. Real provisioning,

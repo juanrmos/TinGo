@@ -1715,4 +1715,228 @@ END $$;
 REVOKE ALL ON ALL TABLES IN SCHEMA tingo_http FROM PUBLIC;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA tingo_http FROM PUBLIC;
 
+CREATE FUNCTION tingo_review.catalog_reader(digest text) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE context record;
+BEGIN
+  SELECT * INTO context FROM tingo_identity.session_context(digest,false);
+  IF NOT FOUND THEN RAISE EXCEPTION 'session_required'; END IF;
+  IF context.restricted THEN RAISE EXCEPTION 'password_change_required'; END IF;
+  IF context.role_code NOT IN ('administrator','operator') THEN RAISE EXCEPTION 'forbidden'; END IF;
+  RETURN context.account_id;
+END $$;
+
+CREATE FUNCTION tingo_review.workspace_catalog(digest text, search_text text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; administrator boolean; result jsonb;
+BEGIN
+  actor_id:=tingo_review.catalog_reader(digest);
+  IF search_text IS NULL OR length(search_text)>80 THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  SELECT role_code='administrator' INTO administrator FROM public.accounts WHERE id=actor_id;
+  WITH category_rows AS (
+    SELECT c.id AS "entityId",i.public_id AS "publicId",c.head_version::text AS version,c.status,t.name
+    FROM public.categories c JOIN public.category_public_ids i ON i.category_id=c.id
+    JOIN public.category_revisions r ON r.id=c.live_revision_id AND r.redacted_at IS NULL
+    JOIN public.category_translations t ON t.category_revision_id=r.id AND t.locale='es'
+    WHERE strpos(lower(t.name),lower(search_text))>0 ORDER BY t.name,c.id LIMIT 101
+  ), place_rows AS (
+    SELECT p.id AS "entityId",i.public_id AS "publicId",p.head_version::text AS version,p.status,t.name
+    FROM public.places p JOIN public.place_public_ids i ON i.place_id=p.id
+    JOIN public.place_revisions r ON r.id=p.live_revision_id AND r.redacted_at IS NULL
+    JOIN public.place_translations t ON t.place_revision_id=r.id AND t.locale='es'
+    WHERE strpos(lower(t.name),lower(search_text))>0 ORDER BY t.name,p.id LIMIT 101
+  ), business_rows AS (
+    SELECT b.id,p.name,b.version::text FROM public.businesses b JOIN public.business_payloads p ON p.business_id=b.id
+    WHERE strpos(lower(p.name),lower(search_text))>0 ORDER BY p.name,b.id LIMIT 101
+  ), media_rows AS (
+    SELECT id,credit,width,height FROM public.media_asset_payloads WHERE rights_status='approved'
+      AND rights_checked_at<=clock_timestamp() AND strpos(lower(credit),lower(search_text))>0 ORDER BY credit,id LIMIT 101
+  ), source_rows AS (
+    SELECT id,title,url FROM public.source_payloads WHERE strpos(lower(title||' '||url),lower(search_text))>0 ORDER BY title,id LIMIT 101
+  ), request_rows AS (
+    SELECT req.id,req.state,req.version::text,req.updated_at AS "updatedAt",
+      coalesce((SELECT t.name FROM public.place_revisions r JOIN public.place_translations t ON t.place_revision_id=r.id
+        WHERE r.change_request_id=req.id AND t.locale='es' ORDER BY r.id LIMIT 1),
+        (SELECT t.name FROM public.category_revisions r JOIN public.category_translations t ON t.category_revision_id=r.id
+        WHERE r.change_request_id=req.id AND t.locale='es' ORDER BY r.id LIMIT 1),'Untitled proposal') AS name
+    FROM public.change_requests req WHERE (administrator OR req.author_id=actor_id)
+      AND NOT EXISTS(SELECT 1 FROM public.business_ownership_revisions m WHERE m.change_request_id=req.id)
+  ), matching_requests AS (
+    SELECT * FROM request_rows WHERE strpos(lower(name),lower(search_text))>0 ORDER BY "updatedAt" DESC,id LIMIT 101
+  ) SELECT jsonb_build_object(
+    'categories',coalesce((SELECT jsonb_agg(r) FROM (SELECT * FROM category_rows LIMIT 100) r),'[]'::jsonb),
+    'places',coalesce((SELECT jsonb_agg(r) FROM (SELECT * FROM place_rows LIMIT 100) r),'[]'::jsonb),
+    'businesses',coalesce((SELECT jsonb_agg(r) FROM (SELECT * FROM business_rows LIMIT 100) r),'[]'::jsonb),
+    'media',coalesce((SELECT jsonb_agg(r) FROM (SELECT * FROM media_rows LIMIT 100) r),'[]'::jsonb),
+    'sources',coalesce((SELECT jsonb_agg(r) FROM (SELECT * FROM source_rows LIMIT 100) r),'[]'::jsonb),
+    'requests',coalesce((SELECT jsonb_agg(r) FROM (SELECT * FROM matching_requests LIMIT 100) r),'[]'::jsonb),
+    'truncated',(SELECT count(*)>100 FROM category_rows) OR (SELECT count(*)>100 FROM place_rows) OR
+      (SELECT count(*)>100 FROM business_rows) OR (SELECT count(*)>100 FROM media_rows) OR
+      (SELECT count(*)>100 FROM source_rows) OR (SELECT count(*)>100 FROM matching_requests)
+  ) INTO result;
+  RETURN result;
+END $$;
+
+CREATE FUNCTION tingo_review.live_content(digest text, kind text, entity_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE result jsonb;
+BEGIN
+  PERFORM tingo_review.catalog_reader(digest);
+  IF entity_id IS NULL OR kind IS NULL OR kind NOT IN ('category','place') THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  IF kind='category' THEN
+    SELECT jsonb_build_object('entityId',c.id,'publicId',i.public_id,'baseHeadVersion',c.head_version::text,'action','upsert',
+      'snapshot',tingo_review.category_snapshot(r.id)) INTO result
+    FROM public.categories c JOIN public.category_public_ids i ON i.category_id=c.id
+    JOIN public.category_revisions r ON r.id=c.live_revision_id AND r.redacted_at IS NULL WHERE c.id=entity_id;
+  ELSE
+    SELECT jsonb_build_object('entityId',p.id,'publicId',i.public_id,'baseHeadVersion',p.head_version::text,'action','upsert',
+      'snapshot',tingo_review.place_snapshot(r.id)) INTO result
+    FROM public.places p JOIN public.place_public_ids i ON i.place_id=p.id
+    JOIN public.place_revisions r ON r.id=p.live_revision_id AND r.redacted_at IS NULL WHERE p.id=entity_id;
+  END IF;
+  IF result IS NULL OR result->'snapshot'='null'::jsonb THEN RAISE EXCEPTION 'not_found'; END IF;
+  RETURN result;
+END $$;
+
+CREATE FUNCTION tingo_review.register_source(digest text, source_id uuid, source_url text, source_title text, audit_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; existing public.source_payloads%ROWTYPE;
+BEGIN
+  actor_id:=tingo_review.actor(digest,ARRAY[]::uuid[],false,false);
+  IF source_id IS NULL OR audit_id IS NULL OR source_url IS NULL OR length(source_url)>2000 OR
+    NOT tingo_review.safe_url(source_url) OR source_title IS NULL OR source_title<>btrim(source_title) OR
+    length(source_title) NOT BETWEEN 1 AND 200 OR source_title ~ '[[:cntrl:]]' THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  SELECT * INTO existing FROM public.source_payloads WHERE url=source_url AND title=source_title ORDER BY id LIMIT 1;
+  IF FOUND THEN RETURN jsonb_build_object('id',existing.id,'url',existing.url,'title',existing.title); END IF;
+  INSERT INTO public.sources(id) VALUES(source_id);
+  INSERT INTO public.source_payloads(id,url,title) VALUES(source_id,source_url,source_title);
+  INSERT INTO public.audit_events(id,actor_id,action,resource_type,resource_id,resource_version)
+    VALUES(audit_id,actor_id,'catalog.edit','source',source_id,1);
+  RETURN jsonb_build_object('id',source_id,'url',source_url,'title',source_title);
+END $$;
+
+REVOKE ALL ON FUNCTION tingo_review.catalog_reader(text),tingo_review.workspace_catalog(text,text),
+  tingo_review.live_content(text,text,uuid),tingo_review.register_source(text,uuid,text,text,uuid) FROM PUBLIC;
+
+CREATE TABLE tingo_review.media_uploads (
+  media_id uuid PRIMARY KEY REFERENCES public.media_assets(id) ON DELETE CASCADE,
+  author_id uuid NOT NULL REFERENCES public.accounts(id) ON DELETE RESTRICT,
+  state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','ready')),
+  version bigint NOT NULL DEFAULT 1 CHECK(version>0),
+  credit text,source_url text,license_url text,rights_evidence text,
+  content_hash text CHECK(content_hash ~ '^[0-9a-f]{64}$'),
+  reason_code text CHECK(reason_code IN ('rights_missing','wrong_place','other')),
+  reviewed_by uuid REFERENCES public.accounts(id) ON DELETE RESTRICT,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK((state='pending' AND credit IS NOT NULL AND rights_evidence IS NOT NULL AND content_hash IS NULL) OR
+    (state='ready' AND credit IS NULL AND source_url IS NULL AND license_url IS NULL AND rights_evidence IS NULL AND content_hash IS NOT NULL))
+);
+CREATE INDEX media_uploads_author_date ON tingo_review.media_uploads(author_id,created_at);
+
+CREATE FUNCTION tingo_review.media_upload_projection(upload_id uuid) RETURNS jsonb
+LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+  SELECT jsonb_build_object('id',u.media_id,'version',u.version::text,'state',u.state,
+    'rightsStatus',coalesce(p.rights_status,'pending'),'credit',coalesce(p.credit,u.credit),
+    'sourceUrl',coalesce(p.source_url,u.source_url),'licenseUrl',coalesce(p.license_url,u.license_url),
+    'rightsEvidence',coalesce(p.rights_evidence_ref,u.rights_evidence),'width',p.width,'height',p.height,
+    'createdAt',u.created_at,'reasonCode',u.reason_code,'storageKey',p.storage_key)
+  FROM tingo_review.media_uploads u LEFT JOIN public.media_asset_payloads p ON p.id=u.media_id WHERE u.media_id=upload_id
+$$;
+
+CREATE FUNCTION tingo_review.read_media_upload(digest text,upload_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; owner_id uuid;
+BEGIN
+  actor_id:=tingo_review.catalog_reader(digest);
+  SELECT author_id INTO owner_id FROM tingo_review.media_uploads WHERE media_id=upload_id;
+  IF NOT FOUND OR (owner_id<>actor_id AND NOT EXISTS(SELECT 1 FROM public.accounts WHERE id=actor_id AND role_code='administrator')) THEN RAISE EXCEPTION 'not_found'; END IF;
+  RETURN tingo_review.media_upload_projection(upload_id);
+END $$;
+
+CREATE FUNCTION tingo_review.list_media_uploads(digest text,search_text text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; administrator boolean; result jsonb;
+BEGIN
+  actor_id:=tingo_review.catalog_reader(digest);
+  IF search_text IS NULL OR length(search_text)>80 THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  SELECT role_code='administrator' INTO administrator FROM public.accounts WHERE id=actor_id;
+  WITH matches AS (
+    SELECT u.media_id,u.created_at FROM tingo_review.media_uploads u LEFT JOIN public.media_asset_payloads p ON p.id=u.media_id
+    WHERE (administrator OR u.author_id=actor_id) AND strpos(lower(coalesce(p.credit,u.credit)),lower(search_text))>0
+    ORDER BY u.created_at DESC,u.media_id LIMIT 101
+  ) SELECT jsonb_build_object('uploads',coalesce((SELECT jsonb_agg(tingo_review.media_upload_projection(r.media_id)-'storageKey')
+      FROM (SELECT * FROM matches ORDER BY created_at DESC,media_id LIMIT 100) r),'[]'::jsonb),
+    'truncated',(SELECT count(*)>100 FROM matches)) INTO result;
+  RETURN result;
+END $$;
+
+CREATE FUNCTION tingo_review.reserve_media_upload(digest text,upload_id uuid,credit_text text,source_link text,license_link text,evidence text,audit_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; current jsonb;
+BEGIN
+  actor_id:=tingo_review.actor(digest,ARRAY[]::uuid[],false,false);
+  IF upload_id IS NULL OR audit_id IS NULL OR credit_text IS NULL OR credit_text<>btrim(credit_text) OR
+    length(credit_text) NOT BETWEEN 1 AND 200 OR credit_text ~ '[[:cntrl:]]' OR evidence IS NULL OR evidence<>btrim(evidence) OR
+    length(evidence) NOT BETWEEN 1 AND 2000 OR (source_link IS NOT NULL AND (length(source_link)>2000 OR NOT tingo_review.safe_url(source_link))) OR
+    (license_link IS NOT NULL AND (length(license_link)>2000 OR NOT tingo_review.safe_url(license_link))) THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  IF EXISTS(SELECT 1 FROM tingo_review.media_uploads WHERE media_id=upload_id) THEN
+    current:=tingo_review.read_media_upload(digest,upload_id);
+    IF NOT EXISTS(SELECT 1 FROM tingo_review.media_uploads WHERE media_id=upload_id AND author_id=actor_id) OR
+      current->>'credit' IS DISTINCT FROM credit_text OR current->>'sourceUrl' IS DISTINCT FROM source_link OR
+      current->>'licenseUrl' IS DISTINCT FROM license_link OR current->>'rightsEvidence' IS DISTINCT FROM evidence THEN RAISE EXCEPTION 'conflict'; END IF;
+    RETURN current;
+  END IF;
+  IF EXISTS(SELECT 1 FROM public.media_assets WHERE id=upload_id) THEN RAISE EXCEPTION 'conflict'; END IF;
+  IF (SELECT count(*) FROM tingo_review.media_uploads WHERE author_id=actor_id AND created_at>clock_timestamp()-interval '24 hours')>=100 THEN RAISE EXCEPTION 'quota_exceeded'; END IF;
+  INSERT INTO public.media_assets(id) VALUES(upload_id);
+  INSERT INTO tingo_review.media_uploads(media_id,author_id,credit,source_url,license_url,rights_evidence)
+    VALUES(upload_id,actor_id,credit_text,source_link,license_link,evidence);
+  INSERT INTO public.audit_events(id,actor_id,action,resource_type,resource_id,resource_version)
+    VALUES(audit_id,actor_id,'catalog.edit','media',upload_id,1);
+  RETURN tingo_review.media_upload_projection(upload_id);
+END $$;
+
+CREATE FUNCTION tingo_review.finish_media_upload(digest text,upload_id uuid,expected_version bigint,storage_key text,image_width integer,image_height integer,content_hash text,audit_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; upload tingo_review.media_uploads%ROWTYPE;
+BEGIN
+  actor_id:=tingo_review.actor(digest,ARRAY[]::uuid[],false,false);
+  SELECT * INTO upload FROM tingo_review.media_uploads WHERE media_id=upload_id FOR UPDATE;
+  IF NOT FOUND OR upload.author_id<>actor_id THEN RAISE EXCEPTION 'not_found'; END IF;
+  IF expected_version IS NULL OR expected_version<1 OR upload.state<>'pending' OR upload.version<>expected_version THEN RAISE EXCEPTION 'conflict'; END IF;
+  IF audit_id IS NULL OR image_width IS NULL OR image_height IS NULL OR image_width<640 OR image_height<360 OR
+    greatest(image_width,image_height)>1600 OR content_hash IS NULL OR content_hash !~ '^[0-9a-f]{64}$' OR
+    storage_key IS DISTINCT FROM 'uploads/'||upload_id::text||'/'||content_hash||'.webp' THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  INSERT INTO public.media_asset_payloads(id,storage_key,width,height,credit,source_url,license_url,rights_status,rights_evidence_ref)
+    VALUES(upload_id,storage_key,image_width,image_height,upload.credit,upload.source_url,upload.license_url,'pending',upload.rights_evidence);
+  UPDATE tingo_review.media_uploads SET state='ready',version=version+1,credit=NULL,source_url=NULL,license_url=NULL,rights_evidence=NULL,
+    content_hash=finish_media_upload.content_hash WHERE media_id=upload_id;
+  INSERT INTO public.audit_events(id,actor_id,action,resource_type,resource_id,resource_version)
+    VALUES(audit_id,actor_id,'catalog.edit','media',upload_id,upload.version+1);
+  RETURN tingo_review.media_upload_projection(upload_id);
+END $$;
+
+CREATE FUNCTION tingo_review.decide_media_upload(digest text,upload_id uuid,expected_version bigint,outcome text,rights_confirmed boolean,reason text,audit_id uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $$
+DECLARE actor_id uuid; upload tingo_review.media_uploads%ROWTYPE; status text;
+BEGIN
+  actor_id:=tingo_review.actor(digest,ARRAY[]::uuid[],true,true);
+  SELECT * INTO upload FROM tingo_review.media_uploads WHERE media_id=upload_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'not_found'; END IF;
+  SELECT rights_status INTO status FROM public.media_asset_payloads WHERE id=upload_id FOR UPDATE;
+  IF status IS NULL THEN RAISE EXCEPTION 'not_found'; END IF;
+  IF expected_version IS NULL OR expected_version<1 OR upload.state<>'ready' OR upload.version<>expected_version OR status='rejected' OR (outcome='approved' AND status<>'pending') THEN RAISE EXCEPTION 'conflict'; END IF;
+  IF audit_id IS NULL OR outcome IS NULL OR outcome NOT IN ('approved','rejected') OR
+    (outcome='approved' AND (rights_confirmed IS DISTINCT FROM true OR reason IS NOT NULL)) OR
+    (outcome='rejected' AND (reason IS NULL OR reason NOT IN ('rights_missing','wrong_place','other'))) THEN RAISE EXCEPTION 'invalid_input'; END IF;
+  UPDATE public.media_asset_payloads SET rights_status=outcome,rights_checked_at=clock_timestamp() WHERE id=upload_id;
+  UPDATE tingo_review.media_uploads SET version=version+1,reviewed_by=actor_id,reason_code=reason WHERE media_id=upload_id;
+  INSERT INTO public.audit_events(id,actor_id,action,resource_type,resource_id,resource_version)
+    VALUES(audit_id,actor_id,'catalog.edit','media',upload_id,upload.version+1);
+  RETURN tingo_review.media_upload_projection(upload_id);
+END $$;
+
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA tingo_review FROM PUBLIC;
+REVOKE ALL ON TABLE tingo_review.media_uploads FROM PUBLIC;
+
 COMMIT;

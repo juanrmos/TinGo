@@ -37,6 +37,14 @@
     {
       "file": "1792627200008_http_identity.sql",
       "sha256": "be92110ea78a88330f753f77b14cab2fa7f44f3f25949de44348cd89c042b615"
+    },
+    {
+      "file": "1792627200009_catalog_workspace.sql",
+      "sha256": "f961021a6d2eab074fde42d0f252799a6273ff565e3bbf2105faafc91a8f3435"
+    },
+    {
+      "file": "1792627200010_media_uploads.sql",
+      "sha256": "54593fbd85b97f4e10b0e2fac98289ac7cd9bcd82c62570a00ff20fe2236ec80"
     }
   ]
 }

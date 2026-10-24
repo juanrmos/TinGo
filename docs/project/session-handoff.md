@@ -1,6 +1,70 @@
 # Session handoff — updated 2026-10-23
 
-## Current source delivery: owner-authorized local commits
+## Current continuation: private photo uploads and administrator rights review
+
+The owner authorized the next implementation. See
+[image contract, processing boundaries and evidence](../data-platform/catalog/media-upload-http-ui.md).
+The catalog workspace now provides bounded JPEG/PNG/WebP upload with local/private
+previews, progress/cancel/recovery, attribution/evidence, creator/admin lookup and
+explicit fresh administrator rights decisions. Attach processed pending images
+to drafts; submit after rights approval, then approve content separately. Public
+delivery requires both rights and eligible current place linkage. Rights withdrawal
+denies new requests even with old ETags. No existing approvals/facts were invented.
+
+Migration `1792627200010_media_uploads.sql` is additive; first ten hashes unchanged,
+manifest/snapshot eleven versions, five narrow runtime grants and no private
+table/helper access. Sharp is now a direct exact dependency. The isolated decoder
+needs its script/domain policy/native dependency in any future Node package.
+Resource/OS sandboxing and operational orphan/removal/restore work remain separate.
+Vite now denies direct/raw/URL imports of private media and managed local state.
+
+Passed TypeScript, 140 default tests, eight artifact tests, native image tests,
+private dev-serving regression, release/connected builds, actual PostgreSQL/browser
+content/image workflows and the complete PostgreSQL suite (same counts below).
+The focused test adds cross-operator privacy, administrator lookup, creator-only
+finalization, 100-reservation quota and immutable recovery. Screenshots inspected;
+static detector reported two intentional hidden previews without initial src,
+verified decoded by browser. Logs: `.cache/media-*.log`,
+`.cache/content-workspace-integration/`, `.cache/postgres-migrations/report.json`.
+Owned servers/containers cleaned up. Changes remain uncommitted; no push/deployment.
+
+Managed local migration eleven is applied, reference import remains already_imported,
+the five-place public/local browser smoke passes with --skip-login, and the owner's
+chosen password remains unchanged. Next: assigned-business public-page lookup,
+then scoped owner reports/staff inbox; metrics and production ingress remain pending.
+
+## Previous continuation: protected catalog content editing and review
+
+The owner requested continuing pending implementations. Catalog content now
+provides searchable live entries/own proposals, complete category/place draft
+forms, grouped save/submit, explicit administrator review and proposed withdrawal.
+Typed snapshots preserve unedited room/menu/quote/contact/source data. References
+can be registered, but images must already be approved; upload remains separate.
+Existing reference places still need actual arrival checks and missing hotel
+rates before normal publication. Never fill them with invented facts.
+
+See [content HTTP/UI contract and evidence](../data-platform/catalog/content-http-ui.md).
+New migration `1792627200009_catalog_workspace.sql` adds passive staff metadata,
+live snapshot lookup and immutable source registration, with three narrow runtime
+EXECUTE grants and no private-table access. Manifest/snapshot now cover ten
+migrations; first nine hashes are preserved. Existing migration/role assertions
+and injected failure timestamps were advanced without changing previous SQL.
+
+Passed TypeScript, 135 default tests, eight artifact tests, release/connected builds,
+the real PostgreSQL/Chromium editor workflow and the complete disposable suite:
+96 SQL/two races; eight lifecycle; 16 role; 12 identity; 12 account; 17 ownership;
+18 content; seven public; 24 private HTTP cases. Browser verifies draft privacy,
+freeze, real approval, owner/operator denials, safe registry selection, localized
+output, hotel child preservation, honest publication validation and mobile reflow.
+Evidence `.cache/content-workspace-integration/` and
+`.cache/postgres-migrations/report.json`; resources cleaned up. Screenshots
+inspected; mechanical UI detector empty. Current changes are uncommitted.
+Continue with media upload/rights processing or assigned-business lookup. Owner
+reports, dashboard metrics and production ingress remain separate work.
+Managed local migration ten is applied and the app runs on port 4321; the
+real local browser smoke passes with all five places and unchanged credentials.
+
+## Previous source delivery: owner-authorized local commits
 
 The owner requested committing the accumulated implementations on the existing
 `feature/authenticated-management-workflows` branch. `c1e3743` delivers managed

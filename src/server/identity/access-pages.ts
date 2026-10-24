@@ -10,6 +10,7 @@ type PageAccess = { account: PageAccount | null; headers: Headers; response?: ne
 export async function accessPage(request: Request, auth: Pick<ReturnType<typeof createAuthHttp>, 'handle'> | undefined,
   page: 'login' | 'workspace', peer: string): Promise<PageAccess> {
   const headers = publicHeaders();
+  headers.set('Content-Security-Policy', headers.get('Content-Security-Policy')!.replace("img-src 'self' data:", "img-src 'self' data: blob:"));
   headers.set('Cache-Control', 'no-store');
   headers.set('Pragma', 'no-cache');
   headers.set('X-Robots-Tag', 'noindex, nofollow');

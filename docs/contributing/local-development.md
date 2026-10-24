@@ -35,10 +35,18 @@ full-page workspace. The server redirects unauthenticated workspace requests to
 login and restricted accounts to mandatory password change. See
 [access routes and security boundaries](../data-platform/identity/access-pages.md).
 
-Account and ownership forms use existing logical IDs; content editing and
-account/business search are separate pending increments. The map also initializes
+Account and ownership forms still use existing logical IDs; their broader
+account/business search remains pending. The map also initializes
 when a valid catalog is empty, displaying an empty-state message with working
 map controls and language switching.
+
+Catalog content is now available to administrators/operators in `/workspace/`:
+search places/categories/proposals, edit complete drafts and submit for approval.
+Source registration and image selection are included. Open **Upload and review
+images** to upload JPEG/PNG/WebP with attribution and permission evidence.
+Administrators review rights before a place proposal can be submitted/published.
+See [content checks](../data-platform/catalog/content-http-ui.md) and the
+[private image workflow](../data-platform/catalog/media-upload-http-ui.md).
 
 ## Local reference catalog bootstrap
 

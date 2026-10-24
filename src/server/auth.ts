@@ -7,12 +7,16 @@ import { requireIdentityCapability } from '../application/identity/identity-serv
 import { accountOperation, handleAccountOperation, type AccountService } from './identity/account-http.ts';
 import { OwnershipError } from '../application/catalog/ownership-service.ts';
 import { ownershipOperation, handleOwnershipOperation, type OwnershipService } from './catalog/ownership-http.ts';
+import { ContentError } from '../application/catalog/content-service.ts';
+import { contentOperation, handleContentOperation, type ContentServices } from './catalog/content-http.ts';
+import { MediaError } from '../application/catalog/media-service.ts';
+import { mediaOperation, handleMediaOperation, type MediaService } from './catalog/media-http.ts';
 
 const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
 const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
 const operations=new Set(['auth/csrf','auth/login','auth/session','auth/password','auth/reauthenticate','auth/logout']);
 type Identity = Pick<ReturnType<typeof createIdentityService>,'login'|'session'|'logout'|'reauthenticate'|'changeOwnPassword'>;
-interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; now?: ()=>number }
+interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; now?: ()=>number }
 
 class AuthHttpError extends Error {
   readonly status: number;
@@ -48,12 +52,12 @@ function response(status: number,value?: unknown) {
 }
 
 async function jsonBody(request: Request, fields: readonly string[]): Promise<Record<string, string>>;
-async function jsonBody(request: Request, fields: readonly string[], structured: true): Promise<Record<string, unknown>>;
-async function jsonBody(request: Request,fields: readonly string[], structured = false) {
+async function jsonBody(request: Request, fields: readonly string[], structured: true, maxBytes?: number): Promise<Record<string, unknown>>;
+async function jsonBody(request: Request,fields: readonly string[], structured = false, maxBytes = 8192) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('Content-Type')??'')) throw new AuthHttpError(415,'unsupported_media_type');
   if (request.headers.has('Content-Encoding') && request.headers.get('Content-Encoding')!=='identity') throw new AuthHttpError(415,'unsupported_media_type');
   const length=request.headers.get('Content-Length');
-  if (length!==null && (!/^\d+$/.test(length) || Number(length)>8192)) throw new AuthHttpError(413,'body_too_large');
+  if (length!==null && (!/^\d+$/.test(length) || Number(length)>maxBytes)) throw new AuthHttpError(413,'body_too_large');
   if (!request.body) throw new AuthHttpError(400,'invalid_input');
   const reader=request.body.getReader();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -65,7 +69,7 @@ async function jsonBody(request: Request,fields: readonly string[], structured =
       const chunk=await Promise.race([reader.read(),deadline]);
       if (chunk.done) break;
       size+=chunk.value.byteLength;
-      if (size>8192) throw new AuthHttpError(413,'body_too_large');
+      if (size>maxBytes) throw new AuthHttpError(413,'body_too_large');
       chunks.push(chunk.value);
     }
     let value: unknown;
@@ -91,7 +95,7 @@ const same=(left: string,right: string)=>{
   return a.length===b.length && timingSafeEqual(a,b);
 };
 
-export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,now=Date.now}: AuthDependencies) {
+export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,now=Date.now}: AuthDependencies) {
   if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret)) throw new Error('Invalid authentication secret');
   const key=Buffer.from(secret,'base64url');
   const mac=(scope: string,value: string)=>createHmac('sha256',key).update(scope+'\0'+value).digest('base64url');
@@ -123,6 +127,7 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
     return result;
   }
   let costly=0;
+  let uploads=0;
   async function limited<T>(accountIdentity: string,peer: string,operation: ()=>Promise<T>) {
     if (!isIP(peer)) throw new AuthHttpError(503,'temporarily_unavailable');
     if (costly>=4) throw new AuthHttpError(429,'rate_limited',1);
@@ -148,13 +153,47 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
       try {
         const managed = accounts ? accountOperation(path) : undefined;
         const proposal = ownership ? ownershipOperation(path) : undefined;
-        if (!operations.has(path) && !managed && !proposal) return response(404,{error:{code:'not_found'}});
-        const read=path==='auth/csrf'||path==='auth/session'||Boolean((managed || proposal) && request.method==='GET');
-        const method=managed?.method??proposal?.method??(read?'GET':'POST');
+        const editorial = content ? contentOperation(path) : undefined;
+        const image = media ? mediaOperation(path) : undefined;
+        if (!operations.has(path) && !managed && !proposal && !editorial && !image) return response(404,{error:{code:'not_found'}});
+        const read=path==='auth/csrf'||path==='auth/session'||Boolean((managed || proposal || editorial || image) && request.method==='GET');
+        const method=managed?.method??proposal?.method??editorial?.method??image?.method??(read?'GET':'POST');
         if (!method.split(', ').includes(request.method)) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
-        if (new URL(request.url).search) throw new AuthHttpError(400,'invalid_input');
+        const url=new URL(request.url);
+        if (url.search && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
         originCheck(request,!read);
         const values=cookies(request);
+        if (image) {
+          if (!read) csrfCheck(request,values);
+          if (!values.session) throw new IdentityError('session_required');
+          const capability=image.kind==='decision'?'approval':'catalog';
+          requireIdentityCapability(await identity.session(values.session,'passive'),capability,now());
+          if (image.kind==='bytes' && uploads>=2) throw new AuthHttpError(429,'rate_limited',2);
+          if (image.kind==='bytes') uploads++;
+          try {
+            const body=read || image.kind==='bytes'?{}:await jsonBody(request,image.fields,true);
+            if (!read) requireIdentityCapability(await identity.session(values.session,'interaction'),capability,now());
+            const result=await handleMediaOperation(media!,image,values.session,request,body);
+            if ('response' in result && result.response) return result.response;
+            const output=response(result.status,result.value);
+            if ('location' in result && result.location) output.headers.set('Location',result.location);
+            return output;
+          } finally {
+            if (image.kind==='bytes') { uploads--; if (!request.bodyUsed) void request.body?.cancel().catch(()=>{}); }
+          }
+        }
+        if (editorial) {
+          if (!read) csrfCheck(request,values);
+          if (!values.session) throw new IdentityError('session_required');
+          const capability=editorial.kind==='decision'?'approval':'catalog';
+          requireIdentityCapability(await identity.session(values.session,'passive'),capability,now());
+          const body=read?{}:await jsonBody(request,editorial.fields,true,editorial.kind==='members'?262144:8192);
+          if (!read) requireIdentityCapability(await identity.session(values.session,'interaction'),capability,now());
+          const result=await handleContentOperation(content!,editorial,values.session,body,url.searchParams.get('q')??'');
+          const output=response(result.status,result.value);
+          if ('location' in result && result.location) output.headers.set('Location',result.location);
+          return output;
+        }
         if (proposal) {
           if (!read) csrfCheck(request,values);
           if (!values.session) throw new IdentityError('session_required');
@@ -225,10 +264,17 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
           if (error.retryAfter) result.headers.set('Retry-After',String(error.retryAfter));
           return result;
         }
-        if (error instanceof IdentityError || error instanceof OwnershipError) {
+        if (error instanceof MediaError) {
+          const status=error.code==='session_required'?401:error.code==='not_found'?404:error.code==='conflict'?409:
+            error.code==='quota_exceeded'?429:error.code==='body_too_large'?413:error.code==='request_timeout'?408:
+            error.code==='unsupported_media_type'?415:error.code==='temporarily_unavailable'?503:
+            ['forbidden','password_change_required','reauthentication_required'].includes(error.code)?403:422;
+          return response(status,{error:{code:error.code}});
+        }
+        if (error instanceof IdentityError || error instanceof OwnershipError || error instanceof ContentError) {
           const status=error.code==='invalid_input'?422:['session_required','invalid_credentials'].includes(error.code)?401:
             error.code==='not_found'?404:['conflict','email_in_use','last_administrator','assignment_conflict','stale_public_base','blocked_request'].includes(error.code)?409:
-            ['invalid_owner','empty_request','unsupported_request'].includes(error.code)?422:403;
+            ['invalid_owner','empty_request','unsupported_request','invalid_publication','category_in_use','logical_id_conflict','public_id_conflict'].includes(error.code)?422:403;
           return response(status,{error:{code:error.code}});
         }
         return response(503,{error:{code:'temporarily_unavailable'}});

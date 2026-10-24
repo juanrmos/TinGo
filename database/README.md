@@ -10,6 +10,12 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+The tenth migration adds [protected catalog workspace reads and source
+registration](../docs/data-platform/catalog/content-http-ui.md). The eleventh adds
+[private image reservations and rights review](../docs/data-platform/catalog/media-upload-http-ui.md).
+The preceding ten checksums remain unchanged. Upload adds five narrow management
+EXECUTE grants; raw private-table and internal-helper access stay denied.
+
 For the managed local application, `npm start` provisions an isolated Docker
 database, applies these existing migrations and bootstraps one local administrator.
 An empty managed local catalog also receives the five versioned reference places
@@ -29,6 +35,8 @@ provision, migrate or deploy a production database.
 | `1792627200006_content_review.sql` | Typed place/category snapshots, grouped content/ownership activation, publication validation, private logical-ID registry and fixed-search-path redaction triggers | PLATFORM-FR-011–016 |
 | `1792627200007_public_projection.sql` | Shared STABLE public catalog/detail projection, private eligibility view and current approved-media locator | Public projection/withdrawal contract |
 | `1792627200008_http_identity.sql` | Private shared authentication reservations/cooldowns and two narrow runtime function grants | HTTP identity throttle policy |
+| `1792627200009_catalog_workspace.sql` | Passive staff catalog/live snapshot lookup and immutable source registration | Protected catalog editing |
+| `1792627200010_media_uploads.sql` | Private media reservations, creator-only finalization, bounded lookup/quota and administrator rights review | Image validation and publication rights policy |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

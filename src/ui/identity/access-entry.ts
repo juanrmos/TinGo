@@ -2,6 +2,7 @@ import { AuthClientError, createAuthClient, type PublicAccount } from '../../inf
 import { isAcceptablePassword } from '../../domain/identity/identity';
 import { bindAccountManagement } from './account-management';
 import { bindOwnershipManagement } from '../catalog/ownership-management';
+import { bindContentManagement } from '../catalog/content-management';
 
 const feedback: Record<string, string> = {
   invalid_credentials: 'The email or password is incorrect. Check your details and try again.',
@@ -46,6 +47,9 @@ export function bindAccessEntry(root: HTMLElement) {
     routeAccount();
     render();
   });
+  const content = bindContentManagement(surface, () => {
+    principal = null; changing = false; routeAccount(); render();
+  });
 
   function clearPasswords() {
     surface!.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((field) => { field.value = ''; });
@@ -75,6 +79,7 @@ export function bindAccessEntry(root: HTMLElement) {
     });
     management.setAccount(principal);
     ownership.setAccount(principal);
+    content.setAccount(principal);
   }
   function fail(cause: unknown) {
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
@@ -159,8 +164,8 @@ export function bindAccessEntry(root: HTMLElement) {
   // Recheck restored tabs without renewing idle expiry or polling in the background.
   listen(document, 'visibilitychange', () => { if (!document.hidden) { clearPasswords(); void restore(); } });
   listen(window, 'pageshow', (event) => { if ((event as PageTransitionEvent).persisted) { clearPasswords(); void restore(); } });
-  listen(window, 'pagehide', () => { clearPasswords(); management.close(); ownership.close(); });
+  listen(window, 'pagehide', () => { clearPasswords(); management.close(); ownership.close(); content.close(); });
   render();
   void restore();
-  return { destroy() { ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
+  return { destroy() { content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
 }

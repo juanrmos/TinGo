@@ -2,6 +2,7 @@
 import '../../styles/access-entry.css';
 import AccountManagement from './AccountManagement.astro';
 import OwnershipManagement from '../catalog/OwnershipManagement.astro';
+import ContentManagement from '../catalog/ContentManagement.astro';
 import type { PageAccount } from '../../server/identity/access-pages';
 interface Props { page: 'login' | 'workspace'; account: PageAccount | null }
 const { page, account } = Astro.props;
@@ -44,10 +45,12 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
         <p>{account?.role === 'business_owner' ? 'Explore the public catalog to view published business pages. Contact your administrator for account or business assignment support.' : 'Choose an account task. Changes to public information require administrator approval.'}</p>
         {administrator && <button id="management-open" type="button" hidden>Manage accounts</button>}
         {operator && <button id="ownership-open" type="button" hidden>Business assignments</button>}
+        {operator && <button id="content-open" type="button" hidden>Catalog content</button>}
         <button id="access-change-open" type="button">Change password</button>
       </div>
       {administrator && <AccountManagement />}
       {operator && <OwnershipManagement />}
+      {operator && <ContentManagement />}
       <button id="access-retry" type="button" hidden>Check session again</button>
       <button id="access-change-cancel" type="button" hidden>Back to account</button>
       <button id="access-logout" type="button" hidden>Sign out</button>

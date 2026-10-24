@@ -1,5 +1,9 @@
 # Catalog content review implementation
 
+The later [content HTTP and workspace increment](content-http-ui.md) delivers
+the protected browser editing/review path over this storage foundation. New image
+upload/processing, owner lookup and production rollout remain separate work.
+
 Prepared 2026-10-22 on `feature/catalog-content-review`, based on ownership
 commit `35bdf37`. Implements the place/category portion of PLATFORM-FR-011–016
 and the accepted grouped revision workflow. The owner authorized continuation

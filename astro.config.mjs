@@ -2,14 +2,20 @@ import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
 import { preparePublicAssets } from './scripts/public-assets.mjs';
 import node from '@astrojs/node';
+import { resolve } from 'node:path';
+import { existsSync, realpathSync } from 'node:fs';
 
 const connected = process.env.TINGO_BUILD_TARGET === 'server';
+const privateMedia = process.env.TINGO_MEDIA_ROOT ? resolve(process.env.TINGO_MEDIA_ROOT) : undefined;
+const privateMediaPaths = privateMedia ? [privateMedia, ...(existsSync(privateMedia) ? [realpathSync(privateMedia)] : [])] : [];
 
 export default defineConfig({
   output: connected ? 'server' : 'static',
   ...(connected ? { adapter: node({ mode: 'standalone' }), outDir: './.cache/connected-dist/' } : {}),
   ...(connected ? { image: { service: { entrypoint: 'astro/assets/services/noop' } } } : {}),
   vite: {
+    server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.cache/local-development/**',
+      '**/.cache/content-workspace-integration/**', ...privateMediaPaths.map((path) => path.replaceAll('\\', '/') + '/**')] } },
     define: { 'import.meta.env.TINGO_CONNECTED': JSON.stringify(connected) }, ssr: { external: ['pg'] },
     ...(connected ? { resolve: { alias: [{ find: /^.*\/data\/place-visitor-info(?:\.ts)?$/, replacement: fileURLToPath(new URL('./src/server/empty-visitor-info.ts', import.meta.url)).replaceAll('\\','/') }] } } : {})
   },
