@@ -139,6 +139,10 @@ test('real catalog workspace guards private reads and preserves approval through
         { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
       let output = ''; browser.stdout.on('data', (v) => { output += v; }); browser.stderr.on('data', (v) => { output += v; });
       const [code] = await once(browser, 'exit'); assert.equal(code, 0, output); process.stdout.write(output);
+      browser = spawn('python', ['tests/browser/price-reports-browser.py', '--origin', origin],
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      output = ''; browser.stdout.on('data', (v) => { output += v; }); browser.stderr.on('data', (v) => { output += v; });
+      const [reportCode] = await once(browser, 'exit'); assert.equal(reportCode, 0, output); process.stdout.write(output);
     } });
   } finally {
     if (browser && browser.exitCode === null) { browser.kill(); await once(browser, 'exit'); }

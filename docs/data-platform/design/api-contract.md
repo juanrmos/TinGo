@@ -6,8 +6,12 @@ implements approved catalog/detail/HTML/media/readiness. The opt-in
 for direct Node connections. The [login UI](../identity/login-ui.md) and
 [administrator account HTTP/UI](../identity/account-http-ui.md) are implemented
 locally, together with [ownership proposals/review](../catalog/ownership-http-ui.md).
-Catalog content editing, reporting and full role workspaces remain
-planned. This mixed implementation/design inventory is not OpenAPI-validated.
+The later [catalog workspace](../catalog/content-http-ui.md), full-page role entry,
+[assigned-business lookup](../catalog/owner-business-http-ui.md), private media and
+[owner reports/staff inbox](../catalog/price-reports-http-ui.md) are implemented locally.
+The report contract defines current-base inspection, immutable retries and separate
+versioned triage without public activation. This mixed implementation/design
+inventory is not OpenAPI-validated; metrics/removal routes remain proposed.
 
 Historical design baseline: reviewable contract draft, 2026-10-21.
 Revision-aware continuation: all operator content writes now target draft

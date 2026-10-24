@@ -1,6 +1,48 @@
 # Session handoff — updated 2026-10-24
 
-## Current continuation: assigned-business public pages — 2026-10-24
+## Current continuation: owner price reports and staff inbox — 2026-10-24
+
+The owner authorized continuing the next increment. Owners now inspect the current
+published reference prices from their assigned pages, send changed/unchanged status
+and receive an internal receipt. Staff have pending/closed inbox views and explicit
+acknowledge/dismiss/link-draft actions. Nothing in this workflow publishes prices,
+changes public verification dates, submits a draft or bypasses administrator approval.
+See [plan, HTTP/UI contract and verification matrix](../data-platform/catalog/price-reports-http-ui.md).
+
+Additive migration thirteen `1792627200012_price_reports.sql` uses the existing
+report/review/audit tables and adds four narrow runtime grants. Internal helpers
+and raw private tables remain denied; first twelve migration hashes are unchanged.
+SQL repeats current role/session/assignment/base checks and serializes new intent
+and review with publication. Original-author history requires a current assignment.
+Report quota is 20 new submissions per owner/hour; exact retries bypass the quota.
+Stale reports remain historical and cannot link a draft against a newer public head.
+
+TypeScript, all 149 default tests, eight database artifact tests, migration
+verification, connected build and two release tests pass. The real disposable
+PostgreSQL/Chromium content/image/owner/report workflow passes: two-connection
+same-ID and competing-review races, actual new publication/staleness, scope,
+draft linkage without publication, quota, assignment loss, rights withdrawal,
+lost-success report/review retry and 320/360/1440px owner/staff screens. No external
+browser requests or page errors. Screenshots inspected under
+`.cache/content-workspace-integration/price-report-*.png`. The complete PostgreSQL
+suite passes: 96 SQL/two storage races; eight migration lifecycle; 16 role; 12
+identity; 12 account; 17 ownership; 18 content; seven public; 24 private HTTP cases.
+Evidence: `.cache/postgres-migrations/report.json`. Owned test containers/servers
+were cleaned up. Relative paths in changed documents and prior migration entries
+were checked; whitespace checks pass.
+
+Pending write recovery retains its UUID in memory while the current form remains
+open. Leaving/hiding the screen clears private state; inspect history/inbox before
+starting a replacement action after an uncertain write. No persistent browser queue.
+The managed local migration thirteen is not applied in this turn; `npm start`
+applies the additive migration/grants normally without changing existing passwords.
+No real accounts/assignments/reports, push or deployment. The owner authorized
+the containing local implementation commit on
+`feature/authenticated-management-workflows`, based on `d0b71e4`.
+Next: administrator catalog summaries and scoped aggregate page-view metrics;
+production ingress/native packaging and operational removal/restore remain separate.
+
+## Previous continuation: assigned-business public pages — 2026-10-24
 
 Owners now see their current approved businesses in `/workspace/`, with stable
 Spanish/English links to eligible public pages, no-page/empty states, pagination

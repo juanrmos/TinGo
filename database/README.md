@@ -10,6 +10,11 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+The thirteenth migration adds [owner price reports and staff triage](../docs/data-platform/catalog/price-reports-http-ui.md)
+over the existing metadata tables, with four restricted runtime EXECUTE grants.
+The first twelve SQL files remain unchanged; internal report helpers and raw
+private tables remain inaccessible to the runtime.
+
 The twelfth migration adds [assigned-business public-page lookup](../docs/data-platform/catalog/owner-business-http-ui.md)
 with one narrow runtime EXECUTE grant. The first eleven checksums are unchanged.
 No new table or private-table read privilege is introduced.

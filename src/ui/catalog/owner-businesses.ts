@@ -37,6 +37,9 @@ export function bindOwnerBusinesses(surface: HTMLElement, accessChanged: () => v
               const link = document.createElement('a'); link.href = placePath(place.publicId, locale);
               link.textContent = label; link.setAttribute('aria-label', `${label}: ${place.name}`); page.append(link);
             }
+            const report = document.createElement('button'); report.type = 'button'; report.textContent = 'Report price status';
+            report.addEventListener('click', () => surface.dispatchEvent(new CustomEvent('price-report-open', { detail: place.publicId })));
+            page.append(report);
             pages.append(page);
           }
           item.append(pages);
