@@ -1,6 +1,6 @@
 <section id="account-management" aria-labelledby="management-title" hidden>
   <h3 id="management-title" tabindex="-1">Manage accounts</h3>
-  <p>Create staff or business-owner accounts, or open an existing account using its ID.</p>
+  <p>Create staff or business-owner accounts, or find an existing account by email.</p>
   <p id="management-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="management-error" role="alert" aria-atomic="true"></p>
   <form id="management-reauth">
@@ -20,13 +20,31 @@
       <select id="management-create-role"><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
       <button type="submit">Create account and temporary password</button>
     </form>
+    <section id="management-directory" class="management-directory" aria-labelledby="management-directory-title">
+      <h4 id="management-directory-title">Find accounts</h4>
+      <form id="management-search">
+        <label for="management-query">Email contains</label>
+        <input id="management-query" type="search" maxlength="80" autocomplete="off" />
+        <label for="management-search-role">Filter by role</label>
+        <select id="management-search-role"><option value="">All roles</option><option value="administrator">Administrator</option><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
+        <label for="management-search-status">Filter by status</label>
+        <select id="management-search-status"><option value="">All statuses</option><option value="active">Active</option><option value="disabled">Disabled</option></select>
+        <button type="submit">Search accounts</button>
+      </form>
+      <p id="management-search-feedback" role="status" aria-live="polite"></p>
+      <ul id="management-search-results" class="directory-results" aria-label="Account search results"></ul>
+      <nav class="management-actions" aria-label="Account result pages">
+        <button id="management-search-first" type="button" hidden>First page</button>
+        <button id="management-search-next" type="button" hidden>Next page</button>
+      </nav>
+    </section>
     <form id="management-lookup">
       <label for="management-id">Account ID</label>
       <input id="management-id" type="text" autocomplete="off" maxlength="36" required />
       <button type="submit">Open account</button>
     </form>
     <section id="management-record" aria-labelledby="management-record-title" hidden>
-      <h4 id="management-record-title"></h4>
+      <h4 id="management-record-title" tabindex="-1"></h4>
       <dl><dt>Account ID</dt><dd id="management-record-id"></dd><dt>Version</dt><dd id="management-version"></dd><dt>Password change required</dt><dd id="management-restricted"></dd></dl>
       <form id="management-access">
         <label for="management-role">Role</label>

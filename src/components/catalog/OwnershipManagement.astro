@@ -1,3 +1,10 @@
+---
+const directories = [
+  { kind: 'requests', title: 'Find assignment proposals', label: 'Business name or proposal ID', action: 'Search proposals' },
+  { kind: 'businesses', title: 'Find a business', label: 'Business name contains', action: 'Search businesses' },
+  { kind: 'owners', title: 'Find an owner', label: 'Owner email contains', action: 'Search owners' }
+];
+---
 <section id="ownership-management" hidden aria-labelledby="ownership-title">
   <h3 id="ownership-title" tabindex="-1">Business assignments</h3>
   <p>Propose who owns a business. The current assignment stays active until an administrator approves the proposal.</p>
@@ -15,6 +22,23 @@
   <nav class="management-actions" aria-label="Assignment proposal tasks">
     <button id="ownership-create" type="button">New proposal</button>
   </nav>
+  {directories.map(({ kind, title, label, action }) => <details id={`ownership-directory-${kind}`} class="management-directory">
+    <summary>{title}</summary>
+    <form id={`ownership-search-${kind}`}>
+      <label for={`ownership-query-${kind}`}>{label}</label>
+      <input id={`ownership-query-${kind}`} type="search" maxlength="80" autocomplete="off" />
+      {kind === 'requests' && <><label for="ownership-search-state">Filter by state</label>
+        <select id="ownership-search-state"><option value="">All states</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></>}
+      <p class="access-help">{kind === 'requests' ? 'Operators see their own proposals. Administrators can review all assignment proposals.' : 'Select a result to fill the assignment form in an open draft. Review it before adding or saving.'}</p>
+      <button type="submit">{action}</button>
+    </form>
+    <p id={`ownership-feedback-${kind}`} role="status" aria-live="polite"></p>
+    <ul id={`ownership-results-${kind}`} class="directory-results" aria-label={`${title} results`}></ul>
+    <nav class="management-actions" aria-label={`${title} pages`}>
+      <button id={`ownership-first-${kind}`} type="button" hidden>First page</button>
+      <button id={`ownership-next-${kind}`} type="button" hidden>Next page</button>
+    </nav>
+  </details>)}
   <form id="ownership-lookup">
     <label for="ownership-request-id">Proposal ID</label>
     <input id="ownership-request-id" type="text" maxlength="36" required />

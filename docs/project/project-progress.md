@@ -1,4 +1,18 @@
-# Project progress and continuation — updated 2026-10-23
+# Project progress and continuation — updated 2026-10-24
+
+## Management lists and search — 2026-10-24
+
+At the owner's request, fetched origin, fast-forwarded local `develop` to `9ccbfdb`
+and created `feature/management-lists-search`. Implemented administrator account
+search/filter/page/open, business and active-owner candidate selection, and
+author-scoped assignment proposal search/state filters. Existing writes retain
+their reviewed/versioned workflows. Migration seventeen adds two private functions
+with narrow EXECUTE grants and preserves all previous checksums.
+[Contract and verification](../data-platform/catalog/management-lists-search.md).
+The owner subsequently authorized committing this scope and pushing the feature
+branch normally; the containing commit records the implementation and evidence.
+No real data mutation, managed local migration, merge or deployment.
+Earlier delivery/continuation statements are historical.
 
 ## Local source delivery on a new branch — 2026-10-24
 

@@ -1,4 +1,4 @@
-import { createOwnershipClient, type Assignment, type OwnershipProposal } from '../../infrastructure/http/ownership-client';
+import { createOwnershipClient, type Assignment, type OwnershipProposal, type OwnershipDirectory } from '../../infrastructure/http/ownership-client';
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
 
 const messages: Record<string, string> = {
@@ -31,6 +31,15 @@ export function bindOwnershipManagement(surface: HTMLElement, onSessionLost: () 
   let assignments: Assignment[] = [];
   let busy = false, dirty = false, editing = false, needsReload = false, reauth = false;
   let generation = 0;
+  const directoryKinds = ['requests', 'businesses', 'owners'] as const;
+  const pages = new Map<keyof OwnershipDirectory, { nextAfter: string | null; q: string; state: string }>();
+  function clearDirectory(kind: keyof OwnershipDirectory) {
+    pages.delete(kind);
+    find(`ownership-results-${kind}`).replaceChildren();
+    find(`ownership-feedback-${kind}`).textContent = '';
+    find(`ownership-next-${kind}`).hidden = true;
+    find(`ownership-first-${kind}`).hidden = true;
+  }
   const allowed = () => Boolean(principal && !principal.passwordChangeRequired && ['administrator', 'operator'].includes(principal.role));
   const editable = () => current?.state === 'draft' && !needsReload;
 
@@ -46,6 +55,7 @@ export function bindOwnershipManagement(surface: HTMLElement, onSessionLost: () 
     pane.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input, select, button').forEach((control) => {
       control.disabled = busy && control.id !== 'ownership-back';
     });
+    pane.querySelectorAll<HTMLButtonElement>('button[data-directory-candidate]').forEach((button) => { button.disabled = busy || !editable(); });
     find<HTMLButtonElement>('ownership-save').disabled = busy || !dirty || editing;
     find<HTMLButtonElement>('ownership-submit').disabled = busy || dirty || editing || !assignments.length;
     const metadata = find('ownership-metadata'); metadata.replaceChildren();
@@ -86,6 +96,7 @@ export function bindOwnershipManagement(surface: HTMLElement, onSessionLost: () 
   }
   function close() {
     generation++; current = null; assignments = []; busy = false; dirty = false; editing = false; needsReload = false; reauth = false;
+    for (const kind of directoryKinds) { clearDirectory(kind); find<HTMLDetailsElement>(`ownership-directory-${kind}`).open = false; }
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
     find('ownership-business-result').textContent = ''; find('ownership-business-result').hidden = true;
     find('ownership-status').textContent = ''; find('ownership-error').textContent = '';
@@ -95,14 +106,14 @@ export function bindOwnershipManagement(surface: HTMLElement, onSessionLost: () 
     render();
   }
   function discard() { return (!dirty && !editing) || window.confirm('Discard unsaved assignments and open the saved proposal?'); }
-  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false) {
+  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId = 'ownership-title') {
     if (busy || pane.hidden || !allowed()) return;
     const ticket = generation; busy = true;
     find('ownership-error').textContent = ''; find('ownership-status').textContent = 'Please wait…'; render();
     try {
       const value = await operation();
       if (ticket !== generation) return;
-      complete(value); render(); find('ownership-title').focus();
+      complete(value); render(); find(focusId).focus();
     } catch (cause) {
       if (ticket !== generation) return;
       const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
@@ -117,6 +128,55 @@ export function bindOwnershipManagement(surface: HTMLElement, onSessionLost: () 
     }
   }
   const listen = (id: string, type: string, action: (event: Event) => void) => find(id).addEventListener(type, action, { signal: events.signal });
+  function search<K extends keyof OwnershipDirectory>(kind: K, q: string, state: string, after: string | null) {
+    clearDirectory(kind);
+    void perform(() => client.list(kind, { q, state, after }), (page) => {
+      pages.set(kind, { q, state, nextAfter: page.nextAfter });
+      find(`ownership-feedback-${kind}`).textContent = page.items.length
+        ? `${page.items.length} result${page.items.length === 1 ? '' : 's'} on this page.${kind === 'requests' ? '' : editable() ? ' Select a candidate to fill the assignment form.' : ' Open a draft proposal to select a candidate.'}`
+        : 'No results match. Change the search or filters and try again.';
+      for (const row of page.items) {
+        const item = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
+        if (kind === 'requests') {
+          const request = row as OwnershipDirectory['requests'];
+          const updated = new Date(request.updatedAt).toLocaleString('en-GB', { timeZone: 'UTC' });
+          button.textContent = `${request.name} · ${request.state} · updated ${updated} UTC · ${request.id}`;
+          button.addEventListener('click', () => { if (discard()) void perform(() => client.request(request.id), display, false, 'ownership-record-title'); });
+        } else {
+          button.dataset.directoryCandidate = kind;
+          if (kind === 'businesses') {
+            const business = row as OwnershipDirectory['businesses'];
+            button.textContent = `${business.name} · current owner: ${business.ownerAccountId ?? 'Unassigned'}`;
+            button.addEventListener('click', () => {
+              if (!editable() || busy) return;
+              input('ownership-business-id').value = business.id;
+              input('ownership-business-version').value = business.version;
+              editing = true; render(); input('ownership-owner-id').focus();
+            });
+          } else {
+            const owner = row as OwnershipDirectory['owners']; button.textContent = owner.email;
+            button.addEventListener('click', () => {
+              if (!editable() || busy) return;
+              input('ownership-owner-id').value = owner.id;
+              editing = true; render(); input('ownership-owner-id').focus();
+            });
+          }
+        }
+        item.append(button); find(`ownership-results-${kind}`).append(item);
+      }
+      find(`ownership-next-${kind}`).hidden = page.nextAfter === null;
+      find(`ownership-first-${kind}`).hidden = after === null;
+    });
+  }
+  for (const kind of directoryKinds) {
+    listen(`ownership-search-${kind}`, 'input', () => clearDirectory(kind));
+    listen(`ownership-search-${kind}`, 'submit', (event) => {
+      event.preventDefault();
+      search(kind, input(`ownership-query-${kind}`).value, kind === 'requests' ? find<HTMLSelectElement>('ownership-search-state').value : '', null);
+    });
+    listen(`ownership-next-${kind}`, 'click', () => { const page = pages.get(kind); if (page?.nextAfter) search(kind, page.q, page.state, page.nextAfter); });
+    listen(`ownership-first-${kind}`, 'click', () => { const page = pages.get(kind); if (page) search(kind, page.q, page.state, null); });
+  }
   opener.addEventListener('click', () => {
     if (!allowed()) return;
     close(); pane.hidden = false; surface.classList.add('is-assigning'); surface.setAttribute('aria-labelledby', 'ownership-title'); find('ownership-title').focus();

@@ -1,5 +1,27 @@
 # Implementation status and traceability — 2026-10-24
 
+## Latest local implementation: management lists and search
+
+Updated local `develop` from `af7eefa` to remote `9ccbfdb` by fast-forward, then
+created `feature/management-lists-search`. The tree now implements
+[account and assignment directories](../data-platform/catalog/management-lists-search.md):
+administrator email/role/status search; business and active-owner candidates;
+author-scoped assignment proposal search/state filters; 25-item UUID pagination
+and inline selection into existing versioned editors. SQL repeats passive
+session/role checks; account reads retain recent administrator assurance.
+Migration seventeen adds two narrow runtime functions without raw table grants.
+
+The owner authorized commit and normal push on `feature/management-lists-search`;
+the containing commit delivers this implementation and its verification records.
+Earlier delivery statements below
+are historical; the previous feature is now merged into remote `develop` in PR #42.
+No deployment, managed local migration or real account/catalog mutation was performed.
+Account/ownership lists and candidate search are implemented. Remaining feature work
+includes shared/partial removal and PWA; production/device acceptance remains.
+Verification is recorded in the linked contract.
+
+## Historical checkpoints
+
 Source delivery: implementations are committed locally on
 `feature/admin-metrics-removal-workflows`, created from `develop` at `af7eefa`.
 `d7d7adf` delivers administrator metrics; `007def2` delivers independent manifests
@@ -389,8 +411,8 @@ local results.
 | Priority | Pending work | Completion evidence needed |
 | --- | --- | --- |
 | Delivered locally | Login and mandatory/voluntary password-change UI | [UI and native-cookie fixture evidence](../data-platform/identity/login-ui.md); real HTTPS/ingress and cross-browser acceptance remain separate |
-| Delivered locally | Protected administrator account management HTTP/UI | [Account workflow and real PostgreSQL evidence](../data-platform/identity/account-http-ui.md); account lists/search remain pending |
-| Delivered locally | Protected ownership proposal/review HTTP/UI | [Ownership workflow and PostgreSQL/browser evidence](../data-platform/catalog/ownership-http-ui.md); lists/candidate search remain pending |
+| Delivered locally | Protected administrator account management HTTP/UI | [Account workflow](../data-platform/identity/account-http-ui.md) and [implemented account lists/search](../data-platform/catalog/management-lists-search.md) |
+| Delivered locally | Protected ownership proposal/review HTTP/UI | [Ownership workflow](../data-platform/catalog/ownership-http-ui.md) and [implemented lists/candidate search](../data-platform/catalog/management-lists-search.md) |
 | Delivered locally | Full-page role entry/navigation and protected catalog content HTTP/UI | [Access pages](../data-platform/identity/access-pages.md) and [content workflow](../data-platform/catalog/content-http-ui.md) |
 | Delivered locally | Private image upload/processing and administrator rights review | [Media workflow and PostgreSQL/browser evidence](../data-platform/catalog/media-upload-http-ui.md); production resource/operational gates remain |
 | Delivered locally | Owner public-page lookup | [Assigned businesses and PostgreSQL/browser evidence](../data-platform/catalog/owner-business-http-ui.md); current authorization, pagination, bilingual links and empty/retry states |

@@ -9,6 +9,11 @@ export interface OwnershipProposal {
   members: (Assignment & { revisionId: string; businessName: string | null; currentBusinessVersion: string; currentOwnerAccountId: string | null })[];
 }
 export interface Business { id: string; name: string; version: string }
+export interface OwnershipDirectory {
+  businesses: Business & { ownerAccountId: string | null };
+  owners: { id: string; email: string };
+  requests: Pick<OwnershipProposal, 'id' | 'state' | 'version' | 'authorId' | 'updatedAt'> & { name: string };
+}
 const uuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 const version = (value: unknown): value is string => typeof value === 'string' && /^[1-9][0-9]{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n;
 const unavailable = (): never => { throw new AuthClientError('temporarily_unavailable'); };
@@ -46,6 +51,31 @@ function proposal(value: unknown): OwnershipProposal {
 export function createOwnershipClient(send: typeof fetch = fetch) {
   const client = createPrivateClient(send);
   return {
+    async list<K extends keyof OwnershipDirectory>(kind: K, query: { q: string; state: string; after: string | null }) {
+      const params = new URLSearchParams({ q: query.q });
+      if (query.state) params.set('state', query.state);
+      if (query.after) params.set('after', query.after);
+      const endpoint = kind === 'requests' ? 'ownership-requests' : kind;
+      const value = await client.request('manage/' + endpoint + '?' + params);
+      if (!Array.isArray(value?.items) || value.items.length > 25 ||
+          (value.nextAfter !== null && !uuid(value.nextAfter))) return unavailable();
+      const items = value.items.map((row) => {
+        if (!row || !uuid(row.id)) return unavailable();
+        if (kind === 'owners') {
+          if (typeof row.email !== 'string') return unavailable();
+          return { id: row.id, email: row.email };
+        }
+        if (!version(row.version)) return unavailable();
+        if (kind === 'businesses') {
+          if (typeof row.name !== 'string' || (row.ownerAccountId !== null && !uuid(row.ownerAccountId))) return unavailable();
+          return { id: row.id, name: row.name, version: row.version, ownerAccountId: row.ownerAccountId };
+        }
+        if (typeof row.name !== 'string' || !uuid(row.authorId) || !['draft','submitted','approved','rejected'].includes(row.state) ||
+            typeof row.updatedAt !== 'string' || !Number.isFinite(Date.parse(row.updatedAt))) return unavailable();
+        return { id: row.id, name: row.name, state: row.state, version: row.version, authorId: row.authorId, updatedAt: row.updatedAt };
+      }) as OwnershipDirectory[K][];
+      return { items, nextAfter: value.nextAfter as string | null };
+    },
     async createBusiness(name: string): Promise<Business> {
       const item = (await client.mutate('manage/businesses', { name }))?.business as Business | undefined;
       if (!item || !uuid(item.id) || !version(item.version) || typeof item.name !== 'string') return unavailable();

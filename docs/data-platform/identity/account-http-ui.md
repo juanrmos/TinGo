@@ -28,9 +28,10 @@ Stale account versions require reopening the record; writes are not replayed.
 Expired assurance returns to password confirmation without replaying the action.
 Lost/restricted/changed authority closes the workspace and returns to sign-in.
 Network/service errors distinguish an unconfirmed write from a safe read retry.
-An uncertain reset must not be repeated blindly. Account list/email lookup is
-not implemented: an uncertain creation may need an offline administrator lookup
-by email to recover its ID before an explicit reset. Duplicate email prevention
+An uncertain reset must not be repeated blindly. The subsequent
+[account directory](../catalog/management-lists-search.md) now supports email search,
+role/status filters and paginated record selection to recover an account ID before
+an explicit reset. Duplicate email prevention
 does not make creation or reset idempotent. No automatic email delivery exists.
 
 ## HTTP and modular ownership

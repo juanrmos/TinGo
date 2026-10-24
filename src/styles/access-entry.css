@@ -56,6 +56,11 @@
 #account-management .management-confirm { display: flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 400; }
 #account-management input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; accent-color: #175e42; }
 .management-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.management-directory { max-width: 60ch; margin-block: 24px; padding-block: 16px; border-block: 1px solid #d1ded5; }
+.management-directory summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 650; }
+.directory-results { list-style: none; padding: 0; margin-block: 16px; }
+.directory-results > li { padding-block: 8px; border-bottom: 1px solid #d1ded5; overflow-wrap: anywhere; }
+#access-entry .directory-results button { width: 100%; text-align: left; margin-top: 0; overflow-wrap: anywhere; }
 #owner-business-list { padding-left: 24px; }
 #owner-business-list > li { padding-block: 16px; border-bottom: 1px solid #d1ded5; overflow-wrap: anywhere; }
 #owner-business-list h3 { margin: 0 0 12px; }
