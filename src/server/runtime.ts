@@ -24,6 +24,8 @@ import { createPostgresPriceReportStore } from '../infrastructure/postgres/price
 import { createDashboardService } from '../application/catalog/dashboard-service.ts';
 import { createPostgresDashboardStore } from '../infrastructure/postgres/dashboard-store.ts';
 import { createPageViewsHttp } from './catalog/page-views-http.ts';
+import { createRemovalService } from '../application/catalog/removal-service.ts';
+import { createPostgresRemovalStore } from '../infrastructure/postgres/removal-store.ts';
 
 export function createRuntime(env: Record<string,string | undefined>) {
   const config=serverConfig(env);
@@ -35,6 +37,7 @@ export function createRuntime(env: Record<string,string | undefined>) {
     accounts:createAccountService(createPostgresAccountStore(database),identitySecurity),
     ownerBusinesses:createOwnerBusinessService(createPostgresOwnerBusinessStore(database),identitySecurity),
     priceReports:createPriceReportService(createPostgresPriceReportStore(database),identitySecurity),dashboard,
+    removals:createRemovalService(createPostgresRemovalStore(database),identitySecurity),
     ownership,media:config.mediaRoot?createMediaService(createPostgresMediaStore(database),createUploadImages(config.mediaRoot),identitySecurity):undefined,
     content:{ requests:ownership,content:createContentService(createPostgresContentStore(database),identitySecurity),
       workspace:createCatalogWorkspaceService(createPostgresWorkspaceStore(database),identitySecurity) } }):undefined;

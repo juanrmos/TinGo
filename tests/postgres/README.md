@@ -1,6 +1,6 @@
 # Isolated PostgreSQL draft validation
 
-Current continuation: [administrator metrics](../../docs/data-platform/catalog/dashboard-http-ui.md) use disposable PostgreSQL and the existing browser workspace harness. The manifest has 14 migrations.
+Current continuation: [administrator metrics](../../docs/data-platform/catalog/dashboard-http-ui.md) and [independent removal manifests](../../docs/data-platform/catalog/removal-manifest-runbook.md) use disposable PostgreSQL and the existing browser workspace harness. The manifest has 15 migrations.
 
 ## Owner reports and staff inbox continuation — 2026-10-24
 

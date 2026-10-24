@@ -25,6 +25,7 @@ import { createPostgresMediaStore } from '../../src/infrastructure/postgres/medi
 import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
 import { ownerBusinessCases } from './owner-business-cases.mjs';
 import { dashboardCases } from './dashboard-cases.mjs';
+import { removalManifestCases } from './removal-manifest-cases.mjs';
 
 test('real catalog workspace guards private reads and preserves approval through HTTP/browser editing', { timeout: 180000 }, async () => {
   const docker = dockerClient();
@@ -61,6 +62,7 @@ test('real catalog workspace guards private reads and preserves approval through
       const login = await identity.login(email, created.temporaryPassword);
       tokens[role] = (await identity.changeOwnPassword(login.token, created.temporaryPassword, synthetic)).token;
     }
+    const removalFixture = await removalManifestCases({ migration, runtime, tokens });
     await importDevelopmentCatalog(migration, await developmentCatalog(process.cwd()), 'admin@catalog.example.invalid');
     await dashboardCases({ migration, runtime, tokens });
     const workspace = createCatalogWorkspaceService(createPostgresWorkspaceStore(runtime), identitySecurity);
@@ -97,6 +99,10 @@ test('real catalog workspace guards private reads and preserves approval through
       try { if ((await fetch(origin + '/health')).ok) break; } catch { /* Wait for this owned server. */ }
       if (attempt === 99) throw new Error('Disposable built server readiness timed out'); await delay(100);
     }
+    const removalStatus = await fetch(origin + '/api/v1/admin/removals/' + removalFixture.id + '/', { headers: { Cookie: '__Host-tingo_session=' + tokens.administrator } });
+    assert.equal(removalStatus.status, 200); assert.equal(removalStatus.headers.get('Cache-Control'), 'no-store');
+    const removalBody = await removalStatus.json(); assert.equal(removalBody.removal.state, 'complete'); assert.equal(JSON.stringify(removalBody).includes('SECRET'), false);
+    assert.equal((await fetch(origin + '/api/v1/admin/removals/' + removalFixture.id + '/', { headers: { Cookie: '__Host-tingo_session=' + tokens.operator } })).status, 403);
     browser = spawn('python', ['tests/browser/admin-dashboard-browser.py', '--origin', origin], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let dashboardOutput = ''; browser.stdout.on('data', (v) => { dashboardOutput += v; }); browser.stderr.on('data', (v) => { dashboardOutput += v; });
     const [dashboardCode] = await once(browser, 'exit'); assert.equal(dashboardCode, 0, dashboardOutput); process.stdout.write(dashboardOutput);

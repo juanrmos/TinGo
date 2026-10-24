@@ -57,6 +57,10 @@
     {
       "file": "1792627200013_dashboard_metrics.sql",
       "sha256": "abaa8b959560bb449973cf82298824ebb9c9465223741f9302dab13878e5ec0c"
+    },
+    {
+      "file": "1792627200014_removal_manifest.sql",
+      "sha256": "5cd9a4b6ec7ed019342530e862af44a64e7f52af84f6315668c9de4b2c0a5856"
     }
   ]
 }

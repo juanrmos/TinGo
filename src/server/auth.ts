@@ -15,12 +15,13 @@ import { ownerBusinessProjection, type OwnerBusinessService } from './catalog/ow
 import { PriceReportError } from '../application/catalog/price-report-service.ts';
 import { priceReportOperation, handlePriceReportOperation, type PriceReportService } from './catalog/price-report-http.ts';
 import type { createDashboardService } from '../application/catalog/dashboard-service.ts';
+import { removalOperation, removalProjection, type RemovalService } from './catalog/removal-http.ts';
 
 const sessionName='__Host-tingo_session',csrfName='__Host-tingo_csrf';
 const cookieOptions='Path=/; Secure; HttpOnly; SameSite=Lax';
 const operations=new Set(['auth/csrf','auth/login','auth/session','auth/password','auth/reauthenticate','auth/logout']);
 type Identity = Pick<ReturnType<typeof createIdentityService>,'login'|'session'|'logout'|'reauthenticate'|'changeOwnPassword'>;
-interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; ownerBusinesses?: OwnerBusinessService; priceReports?: PriceReportService; dashboard?: ReturnType<typeof createDashboardService>; now?: ()=>number }
+interface AuthDependencies { origin: string; secret: string; identity: Identity; throttle: AuthThrottle; accounts?: AccountService; ownership?: OwnershipService; content?: ContentServices; media?: MediaService; ownerBusinesses?: OwnerBusinessService; priceReports?: PriceReportService; dashboard?: ReturnType<typeof createDashboardService>; removals?: RemovalService; now?: ()=>number }
 
 class AuthHttpError extends Error {
   readonly status: number;
@@ -99,7 +100,7 @@ const same=(left: string,right: string)=>{
   return a.length===b.length && timingSafeEqual(a,b);
 };
 
-export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,ownerBusinesses,priceReports,dashboard,now=Date.now}: AuthDependencies) {
+export function createAuthHttp({origin,secret,identity,throttle,accounts,ownership,content,media,ownerBusinesses,priceReports,dashboard,removals,now=Date.now}: AuthDependencies) {
   if (!/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(secret)) throw new Error('Invalid authentication secret');
   const key=Buffer.from(secret,'base64url');
   const mac=(scope: string,value: string)=>createHmac('sha256',key).update(scope+'\0'+value).digest('base64url');
@@ -162,8 +163,9 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
         const ownerLookup = ownerBusinesses && path==='owner/businesses';
         const report = priceReports ? priceReportOperation(path) : undefined;
         const overview = dashboard && path==='admin/dashboard';
-        if (!operations.has(path) && !managed && !proposal && !editorial && !image && !ownerLookup && !report && !overview) return response(404,{error:{code:'not_found'}});
-        const read=path==='auth/csrf'||path==='auth/session'||Boolean(ownerLookup)||Boolean(overview)||Boolean((managed || proposal || editorial || image || report) && request.method==='GET');
+        const removal = removals && removalOperation(path);
+        if (!operations.has(path) && !managed && !proposal && !editorial && !image && !ownerLookup && !report && !overview && !removal) return response(404,{error:{code:'not_found'}});
+        const read=path==='auth/csrf'||path==='auth/session'||Boolean(ownerLookup)||Boolean(overview)||Boolean(removal)||Boolean((managed || proposal || editorial || image || report) && request.method==='GET');
         const method=managed?.method??proposal?.method??editorial?.method??image?.method??report?.method??(read?'GET':'POST');
         if (!method.split(', ').includes(request.method)) { const result=response(405,{error:{code:'method_not_allowed'}});result.headers.set('Allow',method);return result; }
         const url=new URL(request.url);
@@ -175,6 +177,11 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
         if (!overview && !report && url.search && !(ownerLookup && [...url.searchParams.keys()].length===1 && url.searchParams.has('after')) && !((editorial?.kind==='catalog' || image?.kind==='collection' && read) && [...url.searchParams.keys()].length===1 && url.searchParams.has('q'))) throw new AuthHttpError(400,'invalid_input');
         originCheck(request,!read);
         const values=cookies(request);
+        if (removal) {
+          if (!values.session) throw new IdentityError('session_required');
+          requireIdentityCapability(await identity.session(values.session,'passive'),'removals',now());
+          return response(200,await removalProjection(removals!,values.session,removal));
+        }
         if (overview) {
           if (!values.session) throw new IdentityError('session_required');
           requireIdentityCapability(await identity.session(values.session,'passive'),'dashboard',now());
