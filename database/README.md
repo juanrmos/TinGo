@@ -10,8 +10,18 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
-Migration fourteen adds [administrator summaries and aggregate metrics](../docs/data-platform/catalog/dashboard-http-ui.md).
-Migration fifteen adds [independent removal manifests and restore verification](../docs/data-platform/catalog/removal-manifest-runbook.md).
+Migration sixteen adds [reviewed removal execution, private cleanup leases and
+offline restore replay](../docs/data-platform/catalog/removal-execution-runbook.md).
+Maintenance is checked before each application database query. All erasure,
+worker and replay functions remain offline-only; runtime gains only the boolean
+availability check and its existing guarded restore proof. Earlier hashes remain
+unchanged. No real database or filesystem cleanup is part of source verification.
+
+Migration fourteen adds [administrator aggregate metrics](../docs/data-platform/catalog/dashboard-http-ui.md).
+Migration fifteen adds [removal manifest export, status and restore verification](../docs/data-platform/catalog/removal-manifest-runbook.md),
+including two narrow runtime grants and private completion/coverage guards. Earlier
+hashes are preserved. The offline manifest command requires an explicit restricted
+migration connection and independently retained directory; it does not execute erasure.
 
 The thirteenth migration adds [owner price reports and staff triage](../docs/data-platform/catalog/price-reports-http-ui.md)
 over the existing metadata tables, with four restricted runtime EXECUTE grants.
@@ -49,6 +59,11 @@ provision, migrate or deploy a production database.
 | `1792627200008_http_identity.sql` | Private shared authentication reservations/cooldowns and two narrow runtime function grants | HTTP identity throttle policy |
 | `1792627200009_catalog_workspace.sql` | Passive staff catalog/live snapshot lookup and immutable source registration | Protected catalog editing |
 | `1792627200010_media_uploads.sql` | Private media reservations, creator-only finalization, bounded lookup/quota and administrator rights review | Image validation and publication rights policy |
+| `1792627200011_owner_businesses.sql` | Current approved owner assignments and eligible public-page lookup | Owner public-page access |
+| `1792627200012_price_reports.sql` | Scoped owner price context/report/history and staff versioned triage | PLATFORM-FR-020 |
+| `1792627200013_dashboard_metrics.sql` | Live administrator summaries and bounded allowlisted UTC page-view collection | PLATFORM-FR-018 |
+| `1792627200014_removal_manifest.sql` | Dataset-bound independent manifest export/acknowledgement, completion guards, private status and configured restore proof | PLATFORM-FR-021 / QR-015 prerequisite |
+| `1792627200015_removal_execution.sql` | Reviewed whole-place scope, immutable resource fences, atomic erasure/rebucketing, cleanup leases, persistent maintenance and restore replay/reconciliation receipts | PLATFORM-FR-021 / QR-015 operational slice |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

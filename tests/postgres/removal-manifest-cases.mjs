@@ -55,7 +55,9 @@ export async function removalManifestCases({ migration, runtime, tokens }) {
     await exportRemovalManifest(migration,directory);await verifyRemovalRestore(runtime,directory);
     gated=createRuntimeDatabase(runtimeConfig);assert.equal((await gated.database.query('SELECT 7 AS value',[])).rows[0].value,7);await gated.close();gated=null;
     // Simulate resurrected backup payload under unchanged metadata. No real data.
-    await migration.query("INSERT INTO source_payloads(id,url,title) VALUES($1,'https://example.invalid/RESTORED_SECRET','RESTORED_SECRET')",[source]);
+    await migration.query('ALTER TABLE source_payloads DISABLE TRIGGER removed_resource_guard');
+    try { await migration.query("INSERT INTO source_payloads(id,url,title) VALUES($1,'https://example.invalid/RESTORED_SECRET','RESTORED_SECRET')",[source]); }
+    finally { await migration.query('ALTER TABLE source_payloads ENABLE TRIGGER removed_resource_guard'); }
     gated=createRuntimeDatabase(runtimeConfig);
     await assert.rejects(gated.database.query('SELECT 7 AS value',[]),/restore verification required/);
     await migration.query('DELETE FROM source_payloads WHERE id=$1',[source]);

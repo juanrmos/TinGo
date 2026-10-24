@@ -1,5 +1,10 @@
 # Removal metadata, independent manifest and restore gate
 
+Continuation, 2026-10-24: [reviewed whole-place removal, physical cleanup and
+offline restore replay](removal-execution-runbook.md) are now implemented with
+migration sixteen. The prerequisite checkpoint below remains dated evidence;
+use the linked continuation for current execution and restore commands.
+
 Status: implemented locally, 2026-10-24. This prerequisite implements the
 metadata/status and restore-verification part of PLATFORM-FR-021/QR-015 from the
 [accepted removal design](../requirements/reports-metrics-removal-design.md).

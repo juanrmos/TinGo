@@ -61,6 +61,10 @@
     {
       "file": "1792627200014_removal_manifest.sql",
       "sha256": "5cd9a4b6ec7ed019342530e862af44a64e7f52af84f6315668c9de4b2c0a5856"
+    },
+    {
+      "file": "1792627200015_removal_execution.sql",
+      "sha256": "87d6d60eab51a478c5c14f7595a0dfc0e7f22e14d5a1a195a9930f97c7defc8d"
     }
   ]
 }

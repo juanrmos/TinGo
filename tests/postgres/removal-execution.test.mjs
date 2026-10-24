@@ -1,0 +1,129 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir, mkdtemp, rm, readFile, writeFile, copyFile, access } from 'node:fs/promises';
+import { resolve, join, basename } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { Client } from 'pg';
+import { dockerClient } from '../../scripts/development/database.mjs';
+import { POSTGRES_IMAGE } from '../../scripts/development/config.mjs';
+import { developmentCatalog, importDevelopmentCatalog, prepareDevelopmentMedia } from '../../scripts/development/catalog.mjs';
+import { applyMigrations } from '../../tools/database/migrate.mjs';
+import { provisionRoles, grantRuntimeAccess } from '../../tools/database/roles.mjs';
+import { createIdentityService } from '../../src/application/identity/identity-service.ts';
+import { createPostgresIdentityStore } from '../../src/infrastructure/postgres/identity-store.ts';
+import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
+import { createOwnershipService } from '../../src/application/catalog/ownership-service.ts';
+import { createPostgresOwnershipStore } from '../../src/infrastructure/postgres/ownership-store.ts';
+import { createContentService } from '../../src/application/catalog/content-service.ts';
+import { createPostgresContentStore } from '../../src/infrastructure/postgres/content-store.ts';
+import { createCatalogWorkspaceService } from '../../src/application/catalog/workspace-service.ts';
+import { createPostgresWorkspaceStore } from '../../src/infrastructure/postgres/workspace-store.ts';
+import { createRuntimeDatabase } from '../../src/infrastructure/postgres/runtime-database.ts';
+import { exportRemovalManifest } from '../../tools/database/removal-manifest.mjs';
+import { preparePlaceRemoval, executePlaceRemoval, runRemovalCleanup, replayRemovals } from '../../tools/database/removal-workflow.mjs';
+import { readRemovalManifest } from '../../src/infrastructure/removal/manifest-files.ts';
+import { bindMediaStore } from '../../src/infrastructure/removal/cleanup-files.ts';
+import { verifyRemovalRestore } from '../../src/infrastructure/postgres/removal-restore.ts';
+
+test('reviewed erasure cleans private copies/files and replays an actual older database dump', {timeout:180000},async()=>{
+  const docker=dockerClient(),name='tingo-removal-execution-'+randomUUID(),password=randomUUID(),database='tingo_removal_test';
+  const id=await docker(['create','--pull','never','--name',name,'--label','dev.tingo.purpose=removal-execution-test',
+    '--publish','127.0.0.1::5432','--env','POSTGRES_DB='+database,'--env','POSTGRES_PASSWORD='+password,
+    '--env','PGDATA=/tmp/pgdata','--tmpfs','/tmp:rw,size=256m','--memory','512m',POSTGRES_IMAGE]);
+  assert.match(id,/^[0-9a-f]{64}$/);await mkdir('.cache',{recursive:true});
+  const directory=await mkdtemp(join(resolve('.cache'),'removal-execution-'));
+  let admin,migration,runtime,restored,gated;
+  try {
+    await docker(['start',id]);const port=Number(JSON.parse(await docker(['inspect',id]))[0].NetworkSettings.Ports['5432/tcp'][0].HostPort);
+    const connection={host:'127.0.0.1',port,database,user:'postgres',password,connectionTimeoutMillis:1500};
+    for(let i=0;i<60&&!admin;i++){const client=new Client(connection);try{await client.connect();admin=client;}catch{await client.end().catch(()=>{});await delay(200);}}
+    assert.ok(admin);await provisionRoles(admin,database);
+    await admin.query("CREATE ROLE tingo_erasure_runtime LOGIN PASSWORD 'synthetic-local-only' IN ROLE tingo_runtime");
+    migration=new Client(connection);await migration.connect();await migration.query('SET ROLE tingo_migrator');await applyMigrations(migration);await grantRuntimeAccess(migration);
+    runtime=new Client({...connection,user:'tingo_erasure_runtime',password:'synthetic-local-only'});await runtime.connect();
+    const bootstrap=createIdentityService(createPostgresIdentityStore(migration),identitySecurity),initial=await bootstrap.bootstrapAdministrator('reviewer@removal.example.invalid');
+    const identity=createIdentityService(createPostgresIdentityStore(runtime),identitySecurity),login=await identity.login('reviewer@removal.example.invalid',initial.temporaryPassword);
+    const session=await identity.changeOwnPassword(login.token,initial.temporaryPassword,'Synthetic removal permanent password');
+    const catalog=await developmentCatalog(process.cwd());catalog.places=catalog.places.filter(p=>['sample-01','hotel-shushupe'].includes(p.publicId));
+    await importDevelopmentCatalog(migration,catalog,'reviewer@removal.example.invalid');
+    const mediaRoot=await prepareDevelopmentMedia(process.cwd(),directory),ledger=join(directory,'independent-ledger');
+    await exportRemovalManifest(migration,ledger,true);const datasetId=(await readRemovalManifest(ledger)).datasetId;await bindMediaStore(mediaRoot,datasetId);
+    const hotel=catalog.places.find(p=>p.publicId==='hotel-shushupe'),survivor=catalog.places.find(p=>p.publicId==='sample-01');
+    const ownership=createOwnershipService(createPostgresOwnershipStore(runtime),identitySecurity),content=createContentService(createPostgresContentStore(runtime),identitySecurity),workspace=createCatalogWorkspaceService(createPostgresWorkspaceStore(runtime),identitySecurity);
+    let draft=await ownership.createRequest(session.token);const live=await workspace.live(session.token,'place',hotel.id);
+    draft=await content.save(session.token,draft.id,draft.version,{categories:[],places:[live]});
+    await migration.query("INSERT INTO request_review_notes(change_request_id,note) VALUES($1,'ERASED_PRIVATE_NOTE')",[draft.id]);
+    await runtime.query("SELECT tingo_public.record_page_view('place','hotel-shushupe')");
+    let withdrawal=await ownership.createRequest(session.token);
+    withdrawal=await content.save(session.token,withdrawal.id,withdrawal.version,{categories:[],places:[{...live,action:'withdraw',snapshot:null}]});
+    withdrawal=await content.submit(session.token,withdrawal.id,withdrawal.version);
+    withdrawal=await content.decide(session.token,withdrawal.id,withdrawal.submittedVersion,'approved');
+    // Full plain SQL backup, including metadata and private snapshots, before erasure.
+    const backup=(await docker(['exec',id,'pg_dump','-U','postgres','-d',database,'--inserts','--no-owner','--no-privileges'])).replace(/^\\.*$/gm,'');
+    const bytes=await readFile(join(mediaRoot,hotel.media.storageKey));
+    const survivorRevision=(await migration.query('SELECT live_revision_id FROM places WHERE id=$1',[survivor.id])).rows[0].live_revision_id;
+    await migration.query('BEGIN');
+    try {
+      await migration.query('INSERT INTO place_media(place_revision_id,media_id,display_order,is_primary) VALUES($1,$2,99,false)',[survivorRevision,hotel.media.id]);
+      await assert.rejects(migration.query("SELECT tingo_review.prepare_place_removal($1,$2,'privacy')",[randomUUID(),withdrawal.id]),e=>e.message==='removal_plan_required');
+    } finally {await migration.query('ROLLBACK');}
+    const operation=randomUUID();
+    gated=createRuntimeDatabase({connectionString:`postgresql://tingo_erasure_runtime:synthetic-local-only@127.0.0.1:${port}/${database}`,databaseName:database,max:1,ssl:false});
+    await gated.database.query('SELECT 1',[]);
+    await preparePlaceRemoval(migration,ledger,mediaRoot,withdrawal.id,operation,'privacy');
+    await assert.rejects(gated.database.query('SELECT 1',[]),/maintenance/);
+    await assert.rejects(runtime.query('SELECT tingo_review.execute_place_removal($1)',[operation]),e=>e.code==='42501');
+    await assert.rejects(migration.query('SELECT tingo_review.execute_place_removal($1)',[operation]),e=>e.message==='manifest_export_required');
+    await assert.rejects(content.save(session.token,draft.id,draft.version,{categories:[],places:[live]}),e=>['blocked_request','invalid_input'].includes(e.code));
+    let lost=true;
+    const uncertain={async query(sql,args){
+      if(sql.includes('execute_place_removal'))assert.equal((await readRemovalManifest(ledger)).operations.some(o=>o.id===operation),true);
+      if(sql.includes('finish_removal_cleanup')&&lost){lost=false;throw new Error('Synthetic lost worker receipt');}
+      return migration.query(sql,args);
+    }};
+    await assert.rejects(executePlaceRemoval(uncertain,ledger,mediaRoot,operation),/Synthetic lost worker receipt/);
+    await assert.rejects(access(join(mediaRoot,hotel.media.storageKey)));await access(join(mediaRoot,survivor.media.storageKey));
+    assert.equal((await migration.query('SELECT tingo_review.claim_removal_cleanup() AS task')).rows[0].task,null);
+    assert.equal((await runtime.query('SELECT * FROM tingo_public.media($1)',[hotel.media.id])).rows.length,0);
+    assert.equal((await content.request(session.token,draft.id)).places[0].snapshot,null);
+    assert.equal((await migration.query('SELECT count(*)::int AS n FROM business_payloads WHERE business_id=$1',[hotel.snapshot.root.business_id])).rows[0].n,0);
+    const outside=join(directory,'outside.png');await writeFile(outside,'DO_NOT_DELETE');
+    await migration.query("UPDATE tingo_review.cleanup_leases SET expires_at=clock_timestamp()-interval '1 second'");
+    await migration.query("UPDATE cleanup_locators SET private_locator='../outside.png' WHERE object_id=$1",[hotel.media.id]);
+    assert.equal((await runRemovalCleanup(migration,mediaRoot,datasetId)).failed,1);assert.equal(await readFile(outside,'utf8'),'DO_NOT_DELETE');
+    await migration.query('UPDATE cleanup_locators SET private_locator=$2 WHERE object_id=$1',[hotel.media.id,hotel.media.storageKey]);
+    await migration.query("UPDATE cleanup_tasks SET next_attempt_at=clock_timestamp()-interval '1 second'");
+    await executePlaceRemoval(migration,ledger,mediaRoot,operation);await verifyRemovalRestore(runtime,ledger);
+    await gated.database.query('SELECT 1',[]);await gated.close();gated=null;
+    assert.equal((await migration.query('SELECT state FROM removal_operations WHERE id=$1',[operation])).rows[0].state,'complete');
+    assert.equal((await migration.query("SELECT count(*)::int AS n FROM audit_events WHERE action='content.redact' AND resource_id=$1",[operation])).rows[0].n,1);
+    assert.equal((await migration.query("SELECT sum(view_count)::text AS n FROM daily_page_views")).rows[0].n,'1');
+    const stored=await readFile(join(ledger,'ledger.json'),'utf8');assert.equal(stored.includes('Shushupe'),false);assert.equal(stored.includes('ERASED_PRIVATE_NOTE'),false);assert.equal(stored.includes('storage'),false);
+    // Restore the actual older database dump into a fresh database on this owned server.
+    const restoredName='tingo_restored_test';await admin.query('CREATE DATABASE '+restoredName);await admin.query('GRANT CREATE ON DATABASE '+restoredName+' TO tingo_migrator');
+    restored=new Client({...connection,database:restoredName});await restored.connect();await restored.query('ALTER SCHEMA public OWNER TO tingo_migrator');await restored.query('SET ROLE tingo_migrator');
+    await restored.query(backup);await restored.query('SET search_path TO public');await grantRuntimeAccess(restored);
+    await assert.rejects(verifyRemovalRestore(restored,ledger),/verification required/);
+    await writeFile(join(mediaRoot,hotel.media.storageKey),bytes);await writeFile(join(mediaRoot,'restored-orphan.png'),'SYNTHETIC_ORPHAN');
+    await writeFile(join(mediaRoot,'unexpected.txt'),'STOP_REPLAY');
+    await assert.rejects(replayRemovals(restored,ledger,mediaRoot));
+    assert.equal((await restored.query('SELECT tingo_review.removal_runtime_available() AS available')).rows[0].available,false);
+    await assert.rejects(restored.query('SELECT tingo_review.finish_removal_maintenance($1::jsonb,0)',[JSON.stringify(await readRemovalManifest(ledger))]),e=>e.message==='removal_incomplete');
+    await rm(join(mediaRoot,'unexpected.txt'));
+    await replayRemovals(restored,ledger,mediaRoot);await verifyRemovalRestore(restored,ledger);
+    await assert.rejects(access(join(mediaRoot,hotel.media.storageKey)));await assert.rejects(access(join(mediaRoot,'restored-orphan.png')));await access(join(mediaRoot,survivor.media.storageKey));
+    assert.equal((await restored.query('SELECT count(*)::int AS n FROM place_revision_payloads WHERE place_id=$1',[hotel.id])).rows[0].n,0);
+    assert.equal((await restored.query('SELECT count(*)::int AS n FROM place_public_ids WHERE place_id=$1',[hotel.id])).rows[0].n,0);
+    await assert.rejects(restored.query('INSERT INTO business_payloads(business_id,name) VALUES($1,$2)',[hotel.snapshot.root.business_id,'SHOULD_NOT_RETURN']),e=>e.code==='23514');
+    assert.equal((await replayRemovals(restored,ledger,mediaRoot)).files,0);
+    assert.equal((await restored.query('SELECT count(*)::int AS n FROM removal_operations')).rows[0].n,1);
+    assert.equal((await restored.query('SELECT sum(view_count)::text AS n FROM daily_page_views')).rows[0].n,'1');
+    gated=createRuntimeDatabase({connectionString:`postgresql://tingo_erasure_runtime:synthetic-local-only@127.0.0.1:${port}/${restoredName}`,databaseName:restoredName,max:1,ssl:false,removalManifestDirectory:ledger});
+    assert.equal((await gated.database.query('SELECT tingo_public.catalog() AS catalog',[])).rows[0].catalog.details.length,1);
+  } finally {
+    await gated?.close();await restored?.end();await runtime?.end();await migration?.end();await admin?.end();
+    const owned=JSON.parse(await docker(['inspect',id]))[0];assert.equal(owned.Name,'/'+name);assert.equal(owned.Config.Labels['dev.tingo.purpose'],'removal-execution-test');
+    await docker(['rm','--force',id]);assert.match(basename(directory),/^removal-execution-/);await rm(directory,{recursive:true,force:true});
+  }
+});

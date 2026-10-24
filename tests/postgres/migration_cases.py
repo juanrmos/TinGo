@@ -97,6 +97,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                          'src/infrastructure/postgres/removal-store.ts', 'src/infrastructure/postgres/removal-restore.ts',
                          'src/infrastructure/removal/manifest-files.ts', 'src/server/catalog/removal-http.ts',
                          'tools/database/removal-manifest.mjs',
+                         'tools/database/removal-workflow.mjs', 'src/infrastructure/removal/cleanup-files.ts',
                          'src/infrastructure/security/identity-security.d.mts',
                          'tools/database/validation/http-identity-cases.mjs',
                          'tools/database/validation/ownership-http-cases.mjs',
@@ -116,7 +117,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/validation/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 15:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 16:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):

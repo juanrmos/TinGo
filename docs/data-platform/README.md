@@ -55,11 +55,20 @@ environment migration are not delivered. See [plan](delivery/migration-plan.md) 
 
 ## Current scope extension and schema limitation
 
-The [administrator overview and aggregate metrics](catalog/dashboard-http-ui.md)
-provide live catalog summaries, private UTC reports and anonymous allowlisted signals.
+[Reviewed whole-place removal, leased physical cleanup and offline restore replay](catalog/removal-execution-runbook.md)
+now extend the manifest prerequisite. The operational flow requires a current
+administrator-approved withdrawal, explicit offline execution and private bound
+stores; shared/partial scopes fail closed. No real removal was run in development.
 
-The [removal manifest and restore prerequisite](catalog/removal-manifest-runbook.md)
-adds independent metadata export, private administrator status and configured restore verification.
+The [removal manifest/status and restore prerequisite](catalog/removal-manifest-runbook.md)
+now provides independent metadata export, configured runtime verification and
+administrator status reads. Reviewed erasure execution, physical cleanup and
+replay remain pending; no production removal is enabled.
+
+The [administrator overview and aggregate metrics](catalog/dashboard-http-ui.md)
+now provide live summaries, private UTC reporting and anonymous allowlisted signals.
+Owner reports are implemented; operational erasure remains pending. Earlier dated
+design-only statements below are historical checkpoints.
 
 [Landing, dashboards, owner price reports and audit-only retention](requirements/landing-dashboard-alerts.md)
 records the latest answers. Administrator starts at an overview with usage metrics;

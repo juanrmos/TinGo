@@ -48,7 +48,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/application/catalog/` | Public projections, administrator summaries/aggregate metrics, ownership, assigned-business lookup, owner price reports/staff triage, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
-| `src/infrastructure/removal/` | Independent metadata-only removal-ledger persistence; see the [manifest runbook](../data-platform/catalog/removal-manifest-runbook.md). |
+| `src/infrastructure/removal/` | Bounded independent removal-ledger persistence and dataset-bound private media cleanup/reconciliation. PostgreSQL status/restore verification adapters remain in `src/infrastructure/postgres/`. |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |
 | `src/server/identity/` | Account lifecycle HTTP operations and access-page session guards behind the shared boundary in `src/server/auth.ts`. Connected login/workspace route composition stays in `src/server/routes/`. |
 | `src/server/catalog/` | Ownership/content proposal HTTP operations, catalog lookup/search, field allowlists and private DTOs behind the shared auth boundary. |
@@ -92,6 +92,8 @@ adapters. The browser must not reach private server or database modules.
 | `tests/postgres/` | Disposable database runner, SQL and concurrent-storage checks. |
 | `tests/performance/` | Separate synthetic fixtures and performance measurements. |
 | `tools/database/` | Stable database CLI entry points (`verify`, `migrate`, `roles`, administrator bootstrap) and isolated tool package/lockfile. |
+| `tools/database/removal-manifest.mjs` | Offline independent-ledger initialization/export/verification with an explicit restricted migration connection; see the [runbook](../data-platform/catalog/removal-manifest-runbook.md). |
+| `tools/database/removal-workflow.mjs` | Offline reviewed-place preparation/execution, leased physical cleanup and restore replay/reconciliation; see the [operational runbook](../data-platform/catalog/removal-execution-runbook.md). |
 | `tools/database/validation/` | Artifact tests and synthetic migration/role/account/content/public/HTTP cases invoked by the disposable sidecar. These are not operational CLI commands. |
 | `scripts/` | Application build/start/cache/media scripts used by package commands and Docker. Database tooling stays in `tools/`. |
 | `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |

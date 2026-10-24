@@ -28,6 +28,8 @@ export function createRuntimeDatabase(config: RuntimeDatabaseConfig) {
       if (config.removalManifestDirectory) await verifyRemovalRestore(pool, config.removalManifestDirectory);
     })().catch((error)=>{ checked=undefined;throw error; });
     await checked;
+    const available=(await pool.query('SELECT tingo_review.removal_runtime_available() AS available')).rows[0];
+    if (available?.available!==true) throw new Error('Removal maintenance in progress');
     return pool.query(sql,values);
   } };
   return { database,close:()=>pool.end() };
