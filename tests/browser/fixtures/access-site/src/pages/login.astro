@@ -1,0 +1,9 @@
+---
+import AccessPage from '@app/components/identity/AccessPage.astro';
+import { accessPage } from '@app/server/identity/access-pages';
+import { fixtureAuth } from './api/v1/[...path].ts';
+const access = await accessPage(Astro.request, fixtureAuth(Astro.request), 'login', '127.0.0.1');
+if (access.response) return access.response;
+access.headers.forEach((value, key) => Astro.response.headers.set(key, value));
+---
+<AccessPage page="login" account={access.account} />

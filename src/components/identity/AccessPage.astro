@@ -1,0 +1,31 @@
+---
+import AccessEntry from './AccessEntry.astro';
+import type { PageAccount } from '../../server/identity/access-pages';
+interface Props { page: 'login' | 'workspace'; account: PageAccount | null }
+const { page, account } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="data:," />
+    <title>{page === 'login' ? 'Sign in' : 'Workspace'} · TinGO</title>
+  </head>
+  <body class="access-page">
+    <a class="access-skip" href="#account-title">Skip to account</a>
+    <header class="access-header">
+      <a class="access-brand" href="/">TinGO<span aria-hidden="true">.</span></a>
+      <a id="access-explore" href="/">View public places</a>
+    </header>
+    <main>
+      <AccessEntry page={page} account={account} />
+    </main>
+    <script>
+      import { bindAccessEntry } from '../../ui/identity/access-entry';
+      const access = bindAccessEntry(document.querySelector('main')!);
+      if (import.meta.hot) import.meta.hot.dispose(() => access.destroy());
+    </script>
+  </body>
+</html>

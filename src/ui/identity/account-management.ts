@@ -14,10 +14,12 @@ const messages: Record<string, string> = {
   rate_limited: 'Too many attempts. Wait before trying again.'
 };
 
-export function bindAccountManagement(dialog: HTMLDialogElement, onSessionLost: () => void) {
-  const pane = dialog.querySelector<HTMLElement>('#account-management')!;
+export function bindAccountManagement(surface: HTMLElement, onSessionLost: () => void) {
+  const element = surface.querySelector<HTMLElement>('#account-management');
+  if (!element) return { close() {}, setAccount(_value: PublicAccount | null) {}, destroy() {} };
+  const pane: HTMLElement = element;
   const find = <T extends HTMLElement>(id: string) => pane.querySelector<T>(`#${id}`)!;
-  const opener = dialog.querySelector<HTMLButtonElement>('#management-open')!;
+  const opener = surface.querySelector<HTMLButtonElement>('#management-open')!;
   const input = (id: string) => find<HTMLInputElement>(id);
   const client = createAccountClient();
   const auth = createAuthClient();
@@ -67,8 +69,8 @@ export function bindAccountManagement(dialog: HTMLDialogElement, onSessionLost: 
     find('management-error').textContent = '';
     find('management-status').textContent = '';
     pane.hidden = true;
-    dialog.classList.remove('is-managing');
-    dialog.setAttribute('aria-labelledby', 'access-title');
+    surface.classList.remove('is-managing');
+    surface.setAttribute('aria-labelledby', 'account-title');
     render();
   }
   function display(account: ManagedAccount) {
@@ -122,8 +124,8 @@ export function bindAccountManagement(dialog: HTMLDialogElement, onSessionLost: 
     if (!allowed()) return;
     close();
     pane.hidden = false;
-    dialog.classList.add('is-managing');
-    dialog.setAttribute('aria-labelledby', 'management-title');
+    surface.classList.add('is-managing');
+    surface.setAttribute('aria-labelledby', 'management-title');
     input('management-password').focus();
   }, { signal: events.signal });
   listen('management-back', 'click', () => { close(); opener.focus(); });

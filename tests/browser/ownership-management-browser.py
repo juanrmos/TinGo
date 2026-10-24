@@ -30,7 +30,7 @@ with sync_playwright() as p:
             route.continue_()
     page.route('**/*', isolate)
     context.request.post(origin + '/api/v1/test/reset/')
-    page.goto(origin + '/?tiles=off')
+    page.goto(origin + '/login/')
 
     def login(role):
         expect(page.locator('#access-login')).to_be_visible()
@@ -138,7 +138,7 @@ with sync_playwright() as p:
     page.locator('#ownership-reload').click()
     expect(page.locator('#access-login')).to_be_visible()
     expect(page.locator('#ownership-management')).to_be_hidden()
-    expect(page.locator('#ownership-metadata')).to_be_empty()
+    expect(page.locator('#ownership-metadata')).to_have_count(0)
     login('owner')
     expect(page.locator('#ownership-open')).to_be_hidden()
     assert not errors, errors

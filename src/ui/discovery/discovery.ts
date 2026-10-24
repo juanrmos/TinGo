@@ -22,7 +22,6 @@ import { categories as publishedCategories } from '../../config/categories';
 import { bindPlaceCardPosition } from '../places/place-card-position';
 import { bindMapOptions } from '../settings/map-options';
 import { RESOURCE_TIMEOUT_MS } from '../../config/recovery';
-import { bindAccessEntry } from '../identity/access-entry';
 
 const root = document.querySelector<HTMLElement>('main')!;
 const container = root.querySelector<HTMLElement>('#discovery-map')!;
@@ -50,7 +49,6 @@ let selection: ReturnType<typeof bindPlaceSelection> | undefined;
 let radius: ReturnType<typeof bindRadiusDiscovery> | undefined;
 let location: ReturnType<typeof bindLocationDiscovery> | undefined;
 let categories: ReturnType<typeof bindCategoryDiscovery> | undefined;
-const access = bindAccessEntry(root, () => location?.pause());
 let loadedPlaces: readonly Place[] = [];
 let catalogState: MessageKey | null = 'catalogLoading';
 let mapState: MessageKey | null = 'mapLoading';
@@ -187,7 +185,7 @@ async function start(): Promise<void> {
       renderStatuses();
     }
     if (adapter) location = bindLocationDiscovery({ root, adapter, hasSelection: () => Boolean(selection?.current()), text,
-      automaticEntry: !root.querySelector('#access-entry') && !root.dataset.publicPlace && !entry.has('place'),
+      automaticEntry: !root.dataset.publicPlace && !entry.has('place'),
       onOrigin: (point) => radius?.setOrigin(point) });
     categories = bindCategoryDiscovery({ root, places, text, locale: language.current,
       onOpen: () => { location?.interrupt(); mapOptions.close(); },
@@ -236,5 +234,5 @@ window.addEventListener('online', () => {
 }, { signal: controller.signal });
 void start();
 if (import.meta.hot) import.meta.hot.dispose(() => {
-  access.destroy(); controller.abort(); unsubscribeLanguage(); cardPosition.destroy(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
+  controller.abort(); unsubscribeLanguage(); cardPosition.destroy(); details.destroy(); categories?.destroy(); location?.destroy(); radius?.destroy(); selection?.destroy(); adapter?.destroy();
 });

@@ -22,6 +22,8 @@ export default defineConfig({
     hooks: {
       'astro:config:setup': async ({ command, updateConfig, injectRoute }) => {
         if (connected) {
+          injectRoute({ pattern: '/login', entrypoint: './src/server/routes/login.astro', prerender: false });
+          injectRoute({ pattern: '/workspace', entrypoint: './src/server/routes/workspace.astro', prerender: false });
           injectRoute({ pattern: '/api/v1/[...path]', entrypoint: './src/server/routes/api.ts', prerender: false });
           injectRoute({ pattern: '/health', entrypoint: './src/server/routes/health.ts', prerender: false });
           injectRoute({ pattern: '/media/[id]', entrypoint: './src/server/routes/media.ts', prerender: false });

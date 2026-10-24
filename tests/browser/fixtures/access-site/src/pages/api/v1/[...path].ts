@@ -96,6 +96,9 @@ const ownership = ownershipFixture(context, (id) => id === '33333333-3333-4333-8
   (managed.get(id)?.role === 'business_owner' && managed.get(id)?.status === 'active'));
 const throttle = { async canonicalEmail(email: string) { return email.toLowerCase(); }, async begin() { return { id: 'synthetic-attempt', retryAfter: 0 }; }, async finish() {} };
 let handler: ReturnType<typeof createAuthHttp>;
+export function fixtureAuth(request: Request) {
+  return handler ??= createAuthHttp({ origin: new URL(request.url).origin, secret: 'A'.repeat(43), identity, throttle, accounts, ownership: ownership.service });
+}
 export const ALL = async ({ request, params }) => {
   if (params.path === 'test/reset' && request.method === 'POST') {
     sessions.clear(); managed.clear(); ownership.reset(); password = 'Temporary access password';
@@ -113,6 +116,5 @@ export const ALL = async ({ request, params }) => {
     for (const row of sessions.values()) row.reauthenticatedAt = '2020-01-01T00:00:00Z';
     return new Response(null, { status: 204 });
   }
-  handler ??= createAuthHttp({ origin: new URL(request.url).origin, secret: 'A'.repeat(43), identity, throttle, accounts, ownership: ownership.service });
-  return handler.handle(request, params.path?.replace(/\/$/, '') ?? '', '127.0.0.1');
+  return fixtureAuth(request).handle(request, params.path?.replace(/\/$/, '') ?? '', '127.0.0.1');
 };

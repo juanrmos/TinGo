@@ -17,9 +17,11 @@ const messages: Record<string, string> = {
 };
 const uuid = (value: string) => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
-export function bindOwnershipManagement(dialog: HTMLDialogElement, onSessionLost: () => void) {
-  const pane = dialog.querySelector<HTMLElement>('#ownership-management')!;
-  const opener = dialog.querySelector<HTMLButtonElement>('#ownership-open')!;
+export function bindOwnershipManagement(surface: HTMLElement, onSessionLost: () => void) {
+  const element = surface.querySelector<HTMLElement>('#ownership-management');
+  if (!element) return { close() {}, setAccount(_value: PublicAccount | null) {}, destroy() {} };
+  const pane: HTMLElement = element;
+  const opener = surface.querySelector<HTMLButtonElement>('#ownership-open')!;
   const find = <T extends HTMLElement>(id: string) => pane.querySelector<T>(`#${id}`)!;
   const input = (id: string) => find<HTMLInputElement>(id);
   const client = createOwnershipClient(), auth = createAuthClient();
@@ -87,9 +89,9 @@ export function bindOwnershipManagement(dialog: HTMLDialogElement, onSessionLost
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
     find('ownership-business-result').textContent = ''; find('ownership-business-result').hidden = true;
     find('ownership-status').textContent = ''; find('ownership-error').textContent = '';
-    pane.hidden = true; dialog.classList.remove('is-assigning');
+    pane.hidden = true; surface.classList.remove('is-assigning');
     find<HTMLDetailsElement>('ownership-business-options').open = false;
-    if (!dialog.classList.contains('is-managing')) dialog.setAttribute('aria-labelledby', 'access-title');
+    if (!surface.classList.contains('is-managing')) surface.setAttribute('aria-labelledby', 'account-title');
     render();
   }
   function discard() { return (!dirty && !editing) || window.confirm('Discard unsaved assignments and open the saved proposal?'); }
@@ -117,7 +119,7 @@ export function bindOwnershipManagement(dialog: HTMLDialogElement, onSessionLost
   const listen = (id: string, type: string, action: (event: Event) => void) => find(id).addEventListener(type, action, { signal: events.signal });
   opener.addEventListener('click', () => {
     if (!allowed()) return;
-    close(); pane.hidden = false; dialog.classList.add('is-assigning'); dialog.setAttribute('aria-labelledby', 'ownership-title'); find('ownership-title').focus();
+    close(); pane.hidden = false; surface.classList.add('is-assigning'); surface.setAttribute('aria-labelledby', 'ownership-title'); find('ownership-title').focus();
   }, { signal: events.signal });
   listen('ownership-back', 'click', () => { if (discard()) { close(); opener.focus(); } });
   listen('ownership-business', 'submit', (event) => {
