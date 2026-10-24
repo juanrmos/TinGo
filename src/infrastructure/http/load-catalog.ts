@@ -10,7 +10,7 @@ export class CatalogError extends Error {
 
 export async function loadCatalog(signal: AbortSignal, fetcher: typeof fetch = fetch, connected = false) {
   let response: Response;
-  try { response = await fetcher(connected ? '/api/v1/public/catalog' : '/catalog.json', { signal }); }
+  try { response = await fetcher(connected ? '/api/v1/public/catalog/' : '/catalog.json', { signal }); }
   catch { throw new CatalogError('network'); }
   if (!response.ok) throw new CatalogError('catalog');
   try {

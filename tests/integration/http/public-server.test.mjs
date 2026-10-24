@@ -47,7 +47,7 @@ test('connected discovery accepts approved dynamic categories without leaking un
   const previous=categories;
   try {
     const places=await loadCatalog(new AbortController().signal,async(path)=>{
-      assert.equal(path,'/api/v1/public/catalog');return Response.json({ categories:[{ id:'dynamic-category',es:'Synthetic',en:'Synthetic',icon:'landmark' }],places:[{ id:'published',name:'Synthetic',latitude:-9.295,longitude:-75.995,categoryId:'dynamic-category',private:'secret' }] });
+      assert.equal(path,'/api/v1/public/catalog/');return Response.json({ categories:[{ id:'dynamic-category',es:'Synthetic',en:'Synthetic',icon:'landmark' }],places:[{ id:'published',name:'Synthetic',latitude:-9.295,longitude:-75.995,categoryId:'dynamic-category',private:'secret' }] });
     },true);
     assert.equal(places[0].categoryId,'dynamic-category');assert.equal('private' in places[0],false);
   } finally { usePublishedCategories(previous); }

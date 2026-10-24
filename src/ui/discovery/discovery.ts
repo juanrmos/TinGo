@@ -146,16 +146,6 @@ async function start(): Promise<void> {
       return row;
     }));
     controls.disabled = false;
-    if (places.length === 0) {
-      catalogReady = true;
-      retry.hidden = true;
-      catalogState = 'catalogEmpty';
-      mapState = null;
-      renderStatuses();
-      list.hidden = true;
-      controls.disabled = true;
-      return;
-    }
     selection = bindPlaceSelection({ places, list, card, text, locale: language.current, onSelectionChange: (id) => {
       details.selectionChanged(id);
       adapter?.setSelectedPlace(id);
@@ -209,6 +199,10 @@ async function start(): Promise<void> {
         selection?.select(place.id, trigger);
       }
     });
+    if (places.length === 0) {
+      catalogState = 'catalogEmpty';
+      list.hidden = true;
+    }
     renderLanguage();
     catalogReady = true;
     if (document.activeElement === retry) root.querySelector<HTMLElement>('#places-summary')!.focus();
