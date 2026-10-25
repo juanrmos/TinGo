@@ -48,6 +48,12 @@ import MediaManagement from './MediaManagement.astro';
     <section id="content-review" hidden aria-labelledby="content-review-title">
       <h3 id="content-review-title">Administrator review</h3>
       <p>Inspect every proposed change before deciding. Approval replaces the public versions together.</p>
+      <section aria-labelledby="content-comparison-title">
+        <h4 id="content-comparison-title">Before and after</h4>
+        <p id="content-comparison-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <button id="content-comparison-retry" type="button">Retry comparison</button>
+        <div id="content-comparison"></div>
+      </section>
       <form id="content-reauth">
         <label for="content-password">Confirm your password</label><input id="content-password" type="password" autocomplete="current-password" maxlength="256" required />
         <button type="submit">Unlock review</button>
@@ -56,7 +62,7 @@ import MediaManagement from './MediaManagement.astro';
         <label for="content-outcome">Decision</label><select id="content-outcome"><option value="approved">Approve publication</option><option value="rejected">Reject proposal</option></select>
         <label for="content-reason">Rejection reason</label><select id="content-reason"><option value="content_invalid">Content needs correction</option><option value="source_missing">Missing source</option><option value="conflict">Conflicting information</option><option value="other">Other</option></select>
         <label class="management-confirm"><input id="content-confirm" type="checkbox" required />I reviewed all the saved changes in this proposal.</label>
-        <button type="submit">Confirm decision</button>
+        <button id="content-decide" type="submit">Confirm decision</button>
       </form>
     </section>
   </section>

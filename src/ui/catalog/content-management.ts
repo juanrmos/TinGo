@@ -1,9 +1,10 @@
-import { createContentClient, contentSet } from '../../infrastructure/http/content-client';
+import { createContentClient, contentSet, type ContentReviewComparison } from '../../infrastructure/http/content-client';
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
 import type { ContentRequest, ContentSet, CategorySnapshot, PlaceSnapshot } from '../../application/catalog/content-service';
 import type { CatalogWorkspace, EditableContent } from '../../application/catalog/workspace-service';
 import { renderContentEditor, ContentEditorError } from './content-editor';
 import { bindMediaManagement } from './media-management';
+import { renderContentComparison } from './content-comparison';
 
 const messages: Record<string, string> = {
   invalid_input: 'Check the highlighted fields, coordinate precision and price formats, then save again.',
@@ -34,6 +35,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   let catalog = empty(), set: ContentSet = { categories: [], places: [] }, selection: Selection | null = null;
   let editor: ReturnType<typeof renderContentEditor> | undefined;
   let busy = false, dirty = false, needsReload = false, unlocked = false, generation = 0;
+  let comparison: ContentReviewComparison | null = null, comparisonState: 'idle' | 'loading' | 'ready' | 'stale' | 'failed' = 'idle', comparisonGeneration = 0;
   let media: ReturnType<typeof bindMediaManagement> | undefined;
   const allowed = () => principal && !principal.passwordChangeRequired && ['administrator', 'operator'].includes(principal.role);
   const blocked = () => Boolean(current?.blockedByRemovalId || current?.members.length || current?.categories.some((r) => r.redacted) || current?.places.some((r) => r.redacted));
@@ -57,6 +59,8 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     find('content-review').hidden = !review;
     find('content-reauth').hidden = unlocked;
     find('content-decision').hidden = !unlocked;
+    find<HTMLButtonElement>('content-decide').disabled = busy || find<HTMLSelectElement>('content-outcome').value === 'approved' && comparisonState !== 'ready';
+    find<HTMLButtonElement>('content-comparison-retry').disabled = busy || comparisonState === 'loading';
     media?.setDisabled(busy);
   }
   function capture(validate = false) {
@@ -64,6 +68,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   }
   function showEditor() {
     editor?.destroy(); editor = undefined; form.replaceChildren(); form.hidden = true;
+    showComparison();
     if (!selection) return;
     const member = entries()[selection.index]; if (!member?.snapshot) return;
     const options = structuredClone(catalog);
@@ -72,6 +77,33 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     }
     form.hidden = false;
     editor = renderContentEditor(form, selection.kind, member.snapshot, options, !editable(), () => { dirty = true; controls(); });
+  }
+  function showComparison() {
+    const target = find('content-comparison'), status = find('content-comparison-status'); target.replaceChildren();
+    const messages = { idle: '', loading: 'Loading the previous values for this saved proposal…',
+      stale: 'The public version changed. Approval is blocked. Reject this proposal or create a new one from the latest catalog entry.',
+      failed: 'Previous values could not be verified. Retry the comparison before approving. You can still reject the proposal.', ready: 'Compare every proposed member before deciding. Before values match the proposal’s base version.' };
+    status.textContent = messages[comparisonState];
+    if (comparisonState !== 'ready' || !selection) return;
+    const selected = entries()[selection.index], member = comparison?.members.find(row => row.kind === selection!.kind && row.entityId === selected?.entityId);
+    if (!member) return;
+    if (member.action === 'withdraw') status.textContent += ' This change withdraws the entry from publication; it does not permanently erase its stored content.';
+    renderContentComparison(target, member.differences, catalog);
+  }
+  async function loadComparison(request: ContentRequest) {
+    comparison = null; comparisonState = 'idle'; const ticket = ++comparisonGeneration, session = generation;
+    if (request.state !== 'submitted' || principal?.role !== 'administrator' || blocked()) { showComparison(); return; }
+    comparisonState = 'loading'; showComparison(); controls();
+    try {
+      const result = await client.comparison(request);
+      if (session !== generation || ticket !== comparisonGeneration) return;
+      comparison = result; comparisonState = result.state;
+    } catch (cause) {
+      if (session !== generation || ticket !== comparisonGeneration) return;
+      if (cause instanceof AuthClientError && ['session_required', 'password_change_required', 'forbidden'].includes(cause.code)) { fail(cause); return; }
+      comparisonState = 'failed';
+    }
+    showComparison(); controls();
   }
   function label(member: EditableContent, kind: Selection['kind']) {
     const snapshot = member.snapshot as (CategorySnapshot & PlaceSnapshot) | null;
@@ -100,6 +132,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     set = blocked() ? { categories: [], places: [] } : contentSet(request);
     selection = set.places.length ? { kind: 'place', index: 0 } : set.categories.length ? { kind: 'category', index: 0 } : null;
     members(); showEditor(); controls();
+    void loadComparison(request);
   }
   function fail(cause: unknown, mutation = false) {
     if (cause instanceof ContentEditorError) { find('content-error').textContent = cause.message; return; }
@@ -119,10 +152,11 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   function discard() { return !dirty || window.confirm('Discard the unsaved changes and continue?'); }
   function close() {
     media?.close();
+    comparisonGeneration++; comparison = null; comparisonState = 'idle';
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
     selection = null; dirty = false; busy = false; needsReload = false; unlocked = false; form.replaceChildren(); form.hidden = true;
     find<HTMLInputElement>('content-password').value = ''; find<HTMLFormElement>('content-source').reset();
-    for (const id of ['content-places', 'content-categories', 'content-proposals', 'content-members', 'content-error', 'content-status']) find(id).replaceChildren();
+    for (const id of ['content-places', 'content-categories', 'content-proposals', 'content-members', 'content-error', 'content-status', 'content-comparison', 'content-comparison-status']) find(id).replaceChildren();
     pane.hidden = true; surface.classList.remove('is-editing-content'); surface.setAttribute('aria-labelledby', 'account-title');
   }
   function browser() {
@@ -182,6 +216,8 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   listen('content-create', 'click', () => { if (discard()) void perform(() => client.create(), display, true); });
   listen('content-new-category', 'click', () => addNew('category')); listen('content-new-place', 'click', () => addNew('place'));
   listen('content-reload', 'click', () => { if (current && discard()) void perform(() => client.read(current!.id), display); });
+  listen('content-comparison-retry', 'click', () => { if (current && !busy) void loadComparison(current); });
+  listen('content-outcome', 'change', controls);
   listen('content-save', 'click', () => {
     if (!current || !editable()) return;
     try { capture(true); const saved = current, copy = structuredClone(set); void perform(() => client.save(saved, copy), (value) => { display(value); browser(); }, true); }
@@ -200,6 +236,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   listen('content-decision', 'submit', (event) => {
     event.preventDefault(); if (!current || current.state !== 'submitted' || principal?.role !== 'administrator' || !unlocked || blocked()) return;
     const saved = current, outcome = find<HTMLSelectElement>('content-outcome').value as 'approved' | 'rejected';
+    if (outcome === 'approved' && comparisonState !== 'ready') return;
     void perform(() => client.decide(saved, outcome, outcome === 'approved' ? null : find<HTMLSelectElement>('content-reason').value), display, true);
   });
   form.addEventListener('submit', (event) => event.preventDefault(), { signal: events.signal });

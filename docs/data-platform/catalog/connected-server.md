@@ -1,5 +1,13 @@
 # Connected public runtime
 
+Application closure continuation (2026-10-25): approved restaurant pages render
+localized menu/prices headings and featured-dish labels; hotel room cards render
+known guest capacity. This completes existing projection data presentation without
+inventing quotes or converting PEN/USD. The real PostgreSQL workspace harness now
+publishes valid synthetic hotel/restaurant content and checks both currencies,
+menu section names, highlights, room capacity and escaped no-JavaScript HTML in
+both languages. See [coverage and remaining gates](../../quality/application-readiness.md).
+
 Latest runtime configuration (2026-10-24): [file-based credentials and PostgreSQL CA trust](../../deployment/runtime-secrets.md)
 are supported by the checked startup entry and tested against TLS-only disposable
 PostgreSQL. Default direct development configuration remains supported.

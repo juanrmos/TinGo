@@ -25,6 +25,12 @@
 #content-dirty { padding: 16px; background: #fff4e5; color: #704112; }
 #content-publication-help, #content-truncated { font-size: .875rem; color: #47634f; }
 #content-review { border-top: 1px solid #d1ded5; margin-top: 32px; }
+.content-comparison { margin-block: 20px; }
+.content-comparison > div { padding-block: 16px; border-bottom: 1px solid #d1ded5; }
+.content-comparison dt { font-weight: 650; overflow-wrap: anywhere; }
+.content-comparison dd { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.content-comparison dd p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.content-comparison dd strong { display: block; }
 #media-management { margin-top: 24px; padding-block: 16px; border-top: 1px solid #d1ded5; }
 #media-management > summary { min-height: 44px; padding-block: 10px; font-weight: 650; cursor: pointer; }
 #media-management form { max-width: 65ch; margin-block: 24px; }
@@ -39,3 +45,4 @@
 #media-progress { width: 100%; accent-color: #175e42; }
 @media (max-width: 900px) { .content-browser { grid-template-columns: 1fr; gap: 0; } }
 @media (max-width: 640px) { #content-editor fieldset { padding: 12px; } }
+@media (max-width: 640px) { .content-comparison dd { grid-template-columns: 1fr; gap: 8px; } }

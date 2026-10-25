@@ -91,6 +91,7 @@ adapters. The browser must not reach private server or database modules.
 | `tests/unit/identity/`, `i18n/`, `places/` | Identity/security with fake stores, dictionaries/locale policy, links/selection/card geometry. |
 | `tests/integration/http/` | In-process public/auth HTTP handling with injected stores; included in `npm.cmd test`. |
 | `tests/integration/build/` | Development/build isolation, public-content builds and generated-HTML checks. Run separately because they start processes or build artifacts. |
+| `tests/integration/build/discovery-browser.test.mjs` | Owns an isolated static-mode loopback dev server and runs the ten provider-free public browser suites; it clears inherited connected/runtime settings and never uses the managed local database. |
 | `tests/integration/media/` | Installed native image-library integration. |
 | `tests/browser/` | Playwright scenarios and their local `browser_controls.py` helper. |
 | `tests/container/` | Linux image/runtime verification; requires local Docker. |
@@ -104,9 +105,12 @@ adapters. The browser must not reach private server or database modules.
 | `tools/database/backup.mjs` | Offline coordinated snapshot/media backups and read-only verification; see the [backup runbook](../deployment/coordinated-backups.md). Excluded from the application image. |
 | `tools/database/backup-maintenance.mjs` | Backup freshness/integrity checks, reviewed retention plans and journaled bounded expiry; see [retention](../deployment/backup-retention.md). No database credentials or scheduler installation. |
 | `tools/database/backup-encryption.mjs` | Authenticated encrypted bundle export, read-only verification and isolated recovery; see [encrypted backups](../deployment/encrypted-backups.md). No database access, remote transfer or automatic restore. |
+| `tools/database/backup-transfer.mjs`, `src/infrastructure/backup/s3-client.ts`, `src/infrastructure/backup/s3-files.ts` | Offline versioned S3 transport, explicit GOVERNANCE retention, complete readback and checkpoint-pinned download; see [off-host backups](../deployment/off-host-backups.md). AWS CLI adapter stays outside application/browser graphs. |
 | `tools/database/validation/` | Artifact tests and synthetic migration/role/account/content/public/HTTP cases invoked by the disposable sidecar. These are not operational CLI commands. |
 | `scripts/` | Application build/start/cache/media scripts used by package commands and Docker. Database tooling stays in `tools/`. |
+| `scripts/testing/verify-application.mjs` | Sequential local application acceptance: hashes selected inputs, runs unit/HTTP/native/build/public-browser/disposable PostgreSQL checks and writes ignored private stage logs/report. No production origin, remote transfer or caller DSN. |
 | `infra/systemd/` | Optional check-only service/timer and nonsecret configuration examples; destination validation/activation is operational work. |
+| `infra/aws/` | Reviewable dedicated backup-operator IAM policy template; placeholders require actual destination review. No automatic account/bucket/policy provisioning. |
 | `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |
 | `scripts/media/` | Isolated Sharp upload decoder worker. The connected Node package needs this worker, its pure domain policy and installed native Sharp dependencies; cwd is the package root. |
 | `public/manifest.webmanifest`, `public/app-icons/` | Public installation metadata and existing-pin application icons; explicitly allowlisted in static/connected public output. Regenerate PNGs with `node scripts/generate-app-icons.mjs`. See [PWA foundation](../frontend/discovery/pwa-foundation.md). |
@@ -126,6 +130,9 @@ Use `npm run dev:public` for the static discovery catalog without login.
 ```powershell
 npm.cmd run check
 npm.cmd test
+npm.cmd run test:unit
+npm.cmd run test:integration:http
+npm.cmd run test:application
 npm.cmd run test:database-tools
 npm.cmd run db:verify
 npm.cmd run test:dev-build

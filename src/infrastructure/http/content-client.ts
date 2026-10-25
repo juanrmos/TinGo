@@ -1,6 +1,12 @@
 import { AuthClientError, createPrivateClient } from './auth-client.ts';
 import type { ContentRequest, ContentSet, ContentMember, CategorySnapshot, PlaceSnapshot } from '../../application/catalog/content-service.ts';
 import type { CatalogWorkspace, EditableContent, CatalogSource } from '../../application/catalog/workspace-service.ts';
+import { compareContentSnapshots, type ContentDifference } from '../../domain/catalog/content-comparison.ts';
+
+export interface ContentReviewComparison {
+  state: 'ready' | 'stale';
+  members: { kind: 'category' | 'place'; entityId: string; action: 'upsert' | 'withdraw'; differences: ContentDifference[] }[];
+}
 
 const uuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 const version = (value: unknown, zero = false): value is string => typeof value === 'string' && /^(0|[1-9][0-9]{0,18})$/.test(value) && (zero || value !== '0') && BigInt(value) <= 9223372036854775807n;
@@ -56,6 +62,27 @@ export function createContentClient(send: typeof fetch = fetch) {
     },
     async create() { return proposal((await http.mutate('manage/content-requests', {}))?.request); },
     async read(id: string) { return proposal((await http.request(path(id)))?.request); },
+    async comparison(request: ContentRequest): Promise<ContentReviewComparison> {
+      if (request.state !== 'submitted' || request.blockedByRemovalId || request.members.length ||
+          [...request.categories, ...request.places].some(row => row.redacted || !row.publicId)) throw new AuthClientError('blocked_request');
+      const result: ContentReviewComparison = { state: 'ready', members: [] };
+      for (const kind of ['category', 'place'] as const) {
+        for (const proposed of kind === 'category' ? request.categories : request.places) {
+          if (proposed.currentHeadVersion !== proposed.baseHeadVersion) return { state: 'stale', members: [] };
+          let previous = null;
+          if (proposed.baseHeadVersion !== '0') {
+            const response = await http.request(`manage/catalog/${kind}/${proposed.entityId}`);
+            const live = member((response as { member?: EditableContent })?.member, kind === 'category') as EditableContent;
+            if (live.entityId !== proposed.entityId || live.publicId !== proposed.publicId) return unavailable();
+            if (live.baseHeadVersion !== proposed.baseHeadVersion) return { state: 'stale', members: [] };
+            previous = live.snapshot;
+          }
+          result.members.push({ kind, entityId: proposed.entityId, action: proposed.action,
+            differences: compareContentSnapshots(previous, proposed.action === 'withdraw' ? null : proposed.snapshot) });
+        }
+      }
+      return result;
+    },
     async save(request: ContentRequest, set: ContentSet) {
       return proposal((await http.mutate(path(request.id) + '/members', { version: request.version, ...set }, 'PUT'))?.request);
     },

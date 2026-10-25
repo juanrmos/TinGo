@@ -1,5 +1,11 @@
 # TinGO requirements baseline — draft 0.4
 
+Current verification, 2026-10-25: use the [application readiness matrix](../quality/application-readiness.md)
+for requirement precedence, implemented behavior, executable tests and remaining
+functional/manual gates. The owner-approved [separate public and account pages](../data-platform/identity/access-pages.md)
+supersede the older common blurred-map login below. Dated design-only statements
+are historical context, not the current implementation verdict.
+
 ## Landing/dashboard/price-report scope — 2026-10-21
 
 The [latest owner answers](../data-platform/requirements/landing-dashboard-alerts.md) add common
