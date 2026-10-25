@@ -1,5 +1,21 @@
 # Implementation status and traceability — 2026-10-25
 
+## Current integrated checkpoint
+
+Verified origin after publication: PR #48 merged the shared-resource feature
+through `ce38d18` into `develop` at `48560ab`. The integrated implementation and
+delivery commits are `8b9ea54` and `379c6e3`. This documentation follow-up is on
+`docs/shared-resource-handoff`, based on that updated develop. Earlier feature
+branch and no-push/no-merge statements below are historical checkpoints.
+
+The [current handoff](session-handoff.md) records the ordered resumption steps,
+test timestamps/prerequisites, local evidence limits and preserved private state.
+Shared media/source/business removal is delivered; scalar/category/literal-copy
+coverage remains partial. Device/accessibility/performance, editorial evidence
+and operational recovery/deployment gates stay open in the
+[readiness matrix](../quality/application-readiness.md). No production deployment
+or real data erasure follows from the merge.
+
 ## GitFlow publication branch
 
 After PR #47 merged the previous storage branch, created
