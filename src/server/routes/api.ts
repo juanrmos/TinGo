@@ -9,7 +9,7 @@ export const ALL: APIRoute=async(context)=>{
     catch { return failure(request,503,'temporarily_unavailable'); }
   }
   if (['auth/','admin/','manage/','owner/'].some((prefix)=>(params.path??'').startsWith(prefix)) && process.env.TINGO_AUTH_ENABLED==='1') {
-    try { return await getRuntime().auth!.handle(request,params.path!,context.clientAddress); }
+    try { return await getRuntime().auth!.handle(request,params.path!,context.locals.transportPeer ?? context.clientAddress); }
     catch { return failure(request,503,'temporarily_unavailable'); }
   }
   if (!['GET','HEAD'].includes(request.method)) { const response=failure(request,405,'method_not_allowed');response.headers.set('Allow','GET, HEAD');return response; }

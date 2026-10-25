@@ -18,7 +18,9 @@
     "test": "node --test \"tests/unit/**/*.test.mjs\" \"tests/integration/http/*.test.mjs\"",
     "test:public-content": "node --test tests/integration/build/public-content-build.test.mjs",
     "test:release": "node --test tests/integration/build/release-build.test.mjs",
+    "test:ingress": "node --test tests/integration/build/trusted-ingress.test.mjs",
     "test:container": "node --test tests/container/container.test.mjs",
+    "test:container:connected": "node --test tests/container/connected-server.test.mjs",
     "test:image-service": "node --test tests/integration/media/image-service.test.mjs",
     "build:server": "node scripts/build-server.mjs",
     "start:server": "node scripts/start-server.mjs"

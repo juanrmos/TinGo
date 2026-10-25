@@ -112,9 +112,9 @@ export function createAuthHttp({origin,secret,identity,throttle,accounts,ownersh
     return payload+'.'+sign(payload,session);
   }
   function originCheck(request: Request,mutation: boolean) {
-    // The installed Astro Node adapter trusts X-Forwarded-For when constructing
-    // clientAddress. Until a trusted ingress policy exists, reject forwarded
-    // authentication requests instead of accepting an attacker-selected bucket.
+    // Direct callers cannot choose their peer through forwarded headers. The
+    // optional native transport validates the socket proxy and strips these
+    // headers before Astro; its visitor address arrives through server locals.
     if (['X-Forwarded-For','Forwarded','X-Real-IP'].some((name)=>request.headers.has(name))) throw new AuthHttpError(403,'untrusted_proxy');
     const source=request.headers.get('Origin'),site=request.headers.get('Sec-Fetch-Site');
     if ((mutation && source!==origin) || (source!==null && source!==origin) ||
