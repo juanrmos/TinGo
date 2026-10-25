@@ -50,6 +50,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
 | `src/infrastructure/removal/` | Bounded independent removal-ledger persistence and dataset-bound private media cleanup/reconciliation. PostgreSQL status/restore verification adapters remain in `src/infrastructure/postgres/`. |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |
+| `src/server/node-transport.ts`, `scripts/start-server.mjs` | Optional checked Node middleware entry, socket/header validation and bounded public asset delivery. See [ingress contract](../deployment/trusted-ingress.md). |
 | `src/server/identity/` | Account lifecycle HTTP operations and access-page session guards behind the shared boundary in `src/server/auth.ts`. Connected login/workspace route composition stays in `src/server/routes/`. |
 | `src/server/catalog/` | Ownership/content proposal HTTP operations, catalog lookup/search, field allowlists and private DTOs behind the shared auth boundary. |
 | `src/data/`, `src/config/` | Concrete public fixtures/province instance and product/runtime configuration. |
@@ -89,6 +90,8 @@ adapters. The browser must not reach private server or database modules.
 | `tests/integration/media/` | Installed native image-library integration. |
 | `tests/browser/` | Playwright scenarios and their local `browser_controls.py` helper. |
 | `tests/container/` | Linux image/runtime verification; requires local Docker. |
+| `Dockerfile.connected`, `Dockerfile.connected.dockerignore`, `scripts/server-health.mjs` | Separate checked Node runtime image/context and TCP liveness probe. `tests/container/connected-server.test.mjs` owns its disposable database/TLS/browser/native-decoder fixture. See [packaging](../deployment/connected-container.md). |
+| `scripts/runtime-files.mjs` | Bounded, private runtime file loading before server startup. Structural trust validation stays in `src/config/server.ts`. See [runtime secrets/TLS](../deployment/runtime-secrets.md); file/CA regressions live in `tests/integration/http/runtime-files.test.mjs`. |
 | `tests/postgres/` | Disposable database runner, SQL and concurrent-storage checks. |
 | `tests/performance/` | Separate synthetic fixtures and performance measurements. |
 | `tools/database/` | Stable database CLI entry points (`verify`, `migrate`, `roles`, administrator bootstrap) and isolated tool package/lockfile. |
@@ -98,6 +101,7 @@ adapters. The browser must not reach private server or database modules.
 | `scripts/` | Application build/start/cache/media scripts used by package commands and Docker. Database tooling stays in `tools/`. |
 | `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |
 | `scripts/media/` | Isolated Sharp upload decoder worker. The connected Node package needs this worker, its pure domain policy and installed native Sharp dependencies; cwd is the package root. |
+| `public/manifest.webmanifest`, `public/app-icons/` | Public installation metadata and existing-pin application icons; explicitly allowlisted in static/connected public output. Regenerate PNGs with `node scripts/generate-app-icons.mjs`. See [PWA foundation](../frontend/discovery/pwa-foundation.md). |
 | `tests/unit/development/` | Startup options, instance isolation and private state validation without Docker. |
 
 The root `npm.cmd test` discovers all `*.test.mjs` files under `tests/unit/` and
@@ -122,6 +126,8 @@ npm.cmd run test:image-service
 node --test tests/integration/media/upload-images.test.mjs
 node --test tests/integration/build/private-media-dev.test.mjs
 npm.cmd run test:release
+npm.cmd run test:ingress
+npm.cmd run test:container:connected
 python tests/integration/build/public-places-output.test.py --site https://tingo.example
 ```
 

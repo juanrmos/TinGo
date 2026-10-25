@@ -1,5 +1,87 @@
 # Implementation status and traceability — 2026-10-24
 
+## Latest source delivery: committed PWA and connected runtime
+
+The owner's commit request is delivered locally on `feature/pwa-foundation`:
+`4c51224` contains the public PWA/static packaging; `011b36e` contains checked
+ingress, the connected image, mounted credentials and verified PostgreSQL TLS.
+The containing documentation commit records the implementation/runbooks and
+closure. Exact staged source trees pass TypeScript and 169/181 default tests;
+the executed integration/build/container evidence is retained in the owning docs.
+Earlier uncommitted statements below describe implementation checkpoints.
+
+No source push, merge, image publication, deployment, managed migration or real
+credential change. Environment-specific storage/backup/removal scheduling and
+deployed trust/device acceptance remain pending.
+
+## Latest local implementation: runtime files and database CA trust
+
+[Runtime file inputs](../deployment/runtime-secrets.md) now resolve DB URL,
+auth secret and CA from protected absolute regular-file mounts before startup.
+Conflicting/malformed inputs fail privately. Explicit PostgreSQL CA enables
+verified TLS, including loopback, without URL overrides or global trust changes.
+
+TypeScript/181 tests and seven actual Linux container results pass. The TLS-only
+PostgreSQL fixture proves encrypted restricted sessions, specific wrong CA/name
+and non-TLS refusal, mounted credentials absent from the initial container env,
+native Chromium login/session/SSR/logout and existing image/outage checks. Four
+host ingress results pass. This continues the same uncommitted PWA branch.
+Deployed secret distribution/rotation, real database trust and durable storage/
+backup/device acceptance remain open; no real data or deployment changes.
+
+## Latest local implementation: connected Node image
+
+The [connected image](../deployment/connected-container.md) now packages the
+checked middleware artifact, production dependencies, native decoder and exact
+transport source dependencies, running as UID 1000. Its dedicated context omits
+local state, original photos and database/development tooling. Startup validates
+configuration privately; TCP liveness and checked database readiness are distinct.
+
+Actual Linux image validation passes six Node results, including synthetic
+PostgreSQL/Argon2 login through TLS in native Chromium, secure session/SSR/logout,
+native Sharp output, runtime filesystem restrictions and database outage/recovery.
+TypeScript, 177 default tests and four host ingress build/TLS/browser results pass.
+All work remains uncommitted on `feature/pwa-foundation` alongside the PWA changes.
+No production publication/deployment, managed migration or real account change.
+Deployed secrets/proxy/database/storage/backup and device acceptance remain open.
+
+## Latest local implementation: checked Node ingress
+
+Continued on `feature/pwa-foundation`, preserving its PWA work, with an optional
+[middleware/native Node transport](../deployment/trusted-ingress.md). The socket
+proxy and single-hop HTTPS/visitor headers are checked before adapter request
+construction; private peer throttling uses server locals. Exact build/runtime
+mode/origin agreement and a narrow static asset handler preserve the PWA boundary.
+Default direct/standalone access remains unchanged.
+
+TypeScript, all 175 default tests, four actual ingress build/TLS/browser results,
+default connected build, two static release checks and the complete existing
+PostgreSQL/Chromium workspace journey pass. This proves local synthetic TLS cookie
+acceptance; deployed proxy chains/certificate trust and authenticated production
+HTTPS remain separate gates. See ADR-014 and the linked verification matrix.
+Changes remain uncommitted; no push, deployment or managed-database changes.
+
+## Latest local implementation: PWA installation foundation
+
+Local `develop` now matches fetched `origin/develop` at `54d692c` (PR #43),
+including management-list commit `dddf741`. Continued on `feature/pwa-foundation`
+with [FR-015 public installation metadata](../frontend/discovery/pwa-foundation.md):
+stable manifest identity/start/scope, standalone display, existing-pin icons and
+public discovery/place head links. Static and connected builds explicitly include
+these assets. No worker or offline cache is registered.
+
+TypeScript, 169 default tests, two release checks, three public-output checks,
+connected build/asset comparison and Chromium metadata/icon/mobile checks pass.
+Source remains uncommitted. Native installation, device/Safari, production HTTPS
+and ingress acceptance remain pending; this is not full FR-015 acceptance.
+Shared/partial removal remains separate. No database changes, push or deployment.
+
+Container follow-up: corrected Docker's exact manifest/icon context allowlist and
+explicit Nginx manifest MIME. Host types/169 tests and the actual local Linux image
+build, six Node container results and all three browser scripts pass, including
+PWA assets, revalidation and Chromium diagnostics under Nginx CSP. See the linked
+PWA evidence. The disposable container was removed; source remains uncommitted.
+
 ## Latest local implementation: management lists and search
 
 Updated local `develop` from `af7eefa` to remote `9ccbfdb` by fast-forward, then
@@ -423,7 +505,9 @@ local results.
 | Deployment prerequisite | Trusted proxy/peer extraction, HTTPS and native browser cookie behavior | Explicit ingress trust configuration and end-to-end browser validation |
 | Release gates | Production Node/native packaging/configuration, resource caps, backup/restore and removal handling, accessibility/device/performance acceptance | Environment-specific implementation and documented acceptance evidence |
 
-Auth remains disabled by default and supports direct Node connections only when
-explicitly enabled. Forwarded-peer headers are rejected. Real provisioning,
+Auth remains disabled by default; the default enabled path supports direct Node
+connections and rejects forwarded identity. The optional checked middleware
+transport is described above and requires separate deployed-topology acceptance.
+Real provisioning,
 migration and deployment require their own concrete environment work; this
 source push does not perform them.

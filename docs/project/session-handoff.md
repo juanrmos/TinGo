@@ -1,5 +1,140 @@
 # Session handoff — updated 2026-10-24
 
+## Latest delivery: implementation commits saved locally
+
+At the owner's explicit commit request, delivered the accumulated work on
+`feature/pwa-foundation` as two coherent implementation commits:
+
+| Commit | Scope |
+| --- | --- |
+| `4c51224` | Public PWA manifest/icons/head metadata, exact static asset/Docker allowlists and release/container/browser checks |
+| `011b36e` | Checked Node ingress, connected Linux image, bounded runtime secret files, verified PostgreSQL CA trust and HTTP/TLS/container/browser coverage |
+| Containing documentation commit | Architecture, operating contracts, evidence, contributor/index links and this delivery record |
+
+Each implementation's exact staged tree was exported to an ignored isolated
+checkpoint and passed TypeScript plus its complete default suite: 169 tests for
+the PWA tree and 181 for the final server tree. Staged whitespace checks pass.
+The previously executed release/PostgreSQL/Chromium, seven-result connected
+container and four-result ingress evidence remains recorded in the owning
+runbooks; no production source changed while arranging commits. Documentation
+references were checked at closure. Private keys, credentials, media, reports,
+browser logs and staged-tree checkpoints remain ignored and uncommitted.
+
+This delivery creates local commits only: no push, merge, image publication,
+deployment, real credential change or managed database migration. Earlier
+uncommitted statements below are historical implementation checkpoints. Continue
+on this branch; durable storage/backup/removal scheduling, deployed environment
+acceptance and device/PWA installation remain open.
+
+## Latest continuation: mounted runtime secrets and verified PostgreSQL TLS
+
+Added bounded file inputs for the database URL, signing secret and PostgreSQL CA
+bundle through the standard startup entry. Direct/file conflicts, invalid paths,
+nonregular/symlink files, malformed UTF-8 and oversized/control-bearing credentials
+fail without echo. Explicit CA trust forces verified TLS even on loopback; URL
+TLS overrides stay disallowed. The image packages the loader, not the secrets.
+[Contract and evidence](../deployment/runtime-secrets.md).
+
+TypeScript and 181 default tests pass. The real Linux container suite now passes
+seven Node results with read-only secret mounts and TLS-only PostgreSQL: encrypted
+runtime sessions, specific wrong-CA/hostname/non-TLS denials, linked-file refusal,
+Argon2/Chromium login/SSR/logout, private files, native Sharp and readiness
+outage/recovery. Four host ingress build/TLS/browser results also pass.
+
+Latest test image: `tingo-connected-test:1792898902185`, ID recorded in the linked
+runbook/report. Containers, temporary keys/certificates/secrets and listeners are
+removed; ignored reports/images/cache remain. Continue on `feature/pwa-foundation`
+with all PWA/ingress/packaging changes still uncommitted. Restore the default host
+connected artifact after ingress tests. No commit, push, managed migration, real
+credential/trust-store change or deployment. Next: durable media/independent
+removal storage and backup/scheduling, deployed environment acceptance and devices.
+
+## Latest continuation: connected Linux image and authenticated HTTPS fixture
+
+Continued on `feature/pwa-foundation`, preserving PWA/ingress work. Added
+`Dockerfile.connected` with a dedicated context allowlist, separate dependency/
+build/runtime stages, UID 1000 and only the executable artifact/transport/decoder
+source dependencies. Protected runtime configuration is checked before listening
+without echoing malformed credential URLs. Known slashless page/health links now
+normalize through relative 308 redirects.
+[Image contract and evidence](../deployment/connected-container.md).
+
+Actual Linux Docker validation passes six Node results: restricted runtime files,
+native Sharp decoder, TLS ingress/readiness/private-file denial, real synthetic
+Argon2/PostgreSQL administrator login/secure cookie/SSR reload/logout in Chromium,
+and database-outage readiness/liveness distinction with recovery. Containers and
+temporary TLS files are removed; image/cache and ignored reports remain. Host
+TypeScript/177 tests and four host ingress build/TLS/browser results pass.
+
+The final image is `tingo-connected-test:1792897380513`, with its ID in the linked
+report. It uses a temporary loopback origin and is not a production release.
+Restore the default host connected build after ingress tests. No managed local
+migration, real account change, source commit, push, image publication or deployment.
+Next: deployed proxy/secret/database TLS acceptance, persistent media/independent
+removal storage/backup/scheduling and real-device/PWA installation; shared/partial
+removal remains separate feature work.
+
+## Latest continuation: optional checked Node ingress and local TLS
+
+Continued implementation on `feature/pwa-foundation`, preserving all uncommitted
+PWA/container changes. Added an opt-in middleware build/native entry that checks
+the raw socket proxy, exact Host, one visitor IP and HTTPS scheme before Astro.
+Private routes use validated server locals for peer throttling. The default
+standalone/direct path remains available and still rejects forwarded identity.
+[Contract, verification and deployment limits](../deployment/trusted-ingress.md),
+with [ADR-014](../adr/ADR-014-node-ingress.md).
+
+Six new HTTP/configuration cases pass; TypeScript and all 175 default tests pass.
+`npm.cmd run test:ingress` builds the real middleware artifact and passes four
+Node results, including native Chromium secure-cookie/CSRF/logout checks through
+an owned one-day loopback TLS proxy. No real account/database is used by this TLS
+fixture. The complete existing PostgreSQL/Chromium workspace regression separately
+passes with default standalone access. Default connected and static release builds
+pass; restore the default connected build after any future ingress build test.
+
+Owned listeners/processes and temporary TLS files are cleaned up. Source remains
+uncommitted; no push, production ingress, managed migration or deployment. Next:
+connected production packaging, concrete deployed proxy-chain/network/certificate
+acceptance and real-device/PWA installation; shared/partial removal stays separate.
+
+## Latest continuation: PWA container delivery verified
+
+Continued on `feature/pwa-foundation`, preserving the existing uncommitted PWA
+work. Corrected the omitted Docker-context manifest/icon allowlist and explicitly
+set Nginx's manifest MIME without changing its inherited cache/security policy.
+[Container scope and evidence](../frontend/discovery/pwa-foundation.md#container-delivery-continuation--2026-10-24).
+
+Host TypeScript and 169 default tests pass. The full local Linux container suite
+with `TINGO_BROWSER_TESTS=1` passes all six Node results and three browser scripts,
+including exact icon inventory, MIME/HEAD/ETag/304/no-cache, existing public and
+restricted-file behavior, actual Nginx CSP and mocked staging-map/PWA journeys.
+Chromium diagnostics contain no manifest/installability errors on three routes;
+native installation and HTTPS ingress acceptance remain unverified.
+
+The test container was removed; local image/cache and started Docker Desktop
+remain. No production or managed-database changes, commit or push. Next: real
+device/HTTPS acceptance and trusted ingress/connected production packaging, or
+the separately reviewed shared/partial removal work.
+
+## Latest continuation: develop synchronized and PWA foundation
+
+Fetched origin and verified `dddf741` is included in remote `develop` through
+PR #43, merge `54d692c`. At the owner's request, fast-forwarded local `develop`
+to the same commit and created `feature/pwa-foundation`. The owner requested a
+recommendation; selected the bounded FR-015 installation foundation and continued.
+
+[PWA scope and verification](../frontend/discovery/pwa-foundation.md) records
+manifest, existing-pin icons and metadata on public discovery/place pages, with
+explicit asset allowlisting in both builds. No service worker or offline cache.
+TypeScript, 169 default tests, two release checks, three output checks, connected
+build/asset comparison and Chromium manifest/icon/mobile checks pass. Native
+installation, real devices and HTTPS/production acceptance remain pending.
+
+Changes remain local and uncommitted on the new branch. No push or deployment.
+Prior management-list work is merged; earlier branch/continuation entries below
+are historical. Next: native installation/HTTPS ingress acceptance, or the
+separately reviewed shared/partial removal workflow.
+
 ## Latest continuation: account and assignment directories
 
 The owner authorized updating local `develop` from the remote, creating a new

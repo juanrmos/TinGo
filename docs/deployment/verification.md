@@ -1,5 +1,12 @@
 # Local container verification — 2026-10-20
 
+Latest PWA delivery verification (2026-10-24): the exact manifest/icon Docker
+allowlist and explicit Nginx manifest MIME pass the actual Linux build, six Node
+container results and all three browser scripts under `TINGO_BROWSER_TESTS=1`.
+See [PWA container evidence and remaining acceptance](../frontend/discovery/pwa-foundation.md#container-delivery-continuation--2026-10-24).
+The snapshot below is historical. No production deployment or real HTTPS/native
+installation acceptance is implied by either checkpoint.
+
 Preparation branch: `chore/dokploy-preparation`, baseline `d94a0c9` plus the
 uncommitted changes described here. No approved release commit exists yet.
 

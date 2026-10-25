@@ -11,6 +11,12 @@ private-ingress verification. The procedure is not deployment authorization.
 
 ## Architecture and scope
 
+The historical procedure below targets the static image. The separate
+[connected Node image](connected-container.md) is now locally validated with
+PostgreSQL, native image decoding and authenticated TLS/Chromium. Its environment,
+storage and checked proxy contract require their own deployed review; selecting
+that Dockerfile does not make this older static deployment procedure sufficient.
+
 Pinned Node build -> static Astro output -> pinned unprivileged Nginx -> existing
 Dokploy Application / Traefik. Nginx listens on 8080; it does not terminate TLS or
 redirect HTTP to HTTPS. Reuse the existing private ingress and certificate setup.
@@ -45,6 +51,10 @@ must be checked immediately before any future deployment.
   New public assets require explicit policy review; approved image additions also
   require the matching Docker context allowlist entry. Development `public/`
   still contains evaluation assets and is not an authorized public server.
+- The [PWA foundation](../frontend/discovery/pwa-foundation.md) explicitly includes
+  its manifest and four icon files in both the release asset list and Docker
+  context. Nginx serves the manifest with a JSON MIME type and revalidates stable
+  installation assets. Native installation/HTTPS acceptance remains separate.
 - OSMF raster tiles are now allowed on the explicit staging hostname and loopback
   development; other deployed hosts remain disabled. CSP adds only the raster
   image endpoint. See [staging basemap policy and verification](staging-basemap.md),
