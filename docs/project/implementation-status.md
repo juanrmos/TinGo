@@ -1,4 +1,26 @@
-# Implementation status and traceability — 2026-10-24
+# Implementation status and traceability — 2026-10-25
+
+## Source delivery checkpoint
+
+Encrypted bundle export/recovery and its tests/operating contract are committed
+locally as `394b5d9`; the containing documentation commit records delivery.
+The owner authorized continued implementation. No push, merge or deployment.
+Earlier uncommitted statements below describe the implementation checkpoint.
+
+## Latest continuation: encrypted backup export and isolated recovery
+
+The storage branch adds authenticated encrypted bundle export, read-only
+verification after transport and recovery into a fresh empty private root.
+No database credentials are required; no database restore runs automatically.
+Per-package keys derive from a separately protected random key; current removal
+history remains independent. See [contract](../deployment/encrypted-backups.md).
+
+TypeScript, 211 Windows default tests (one POSIX case skipped), 26 Linux
+backup/retention/encryption cases, actual PostgreSQL encryption/recovery/restore/
+removal replay, 17 migration checksums, eight artifact tests and connected build
+pass. Source remains uncommitted. Real off-host transfer/retention, independent
+ledger/key custody, host scheduler/alerts and deployed/device acceptance remain
+pending. No real backup, remote expiry, scheduler activation, push or deployment.
 
 ## Latest delivery: storage and backup operations committed
 

@@ -1,4 +1,29 @@
-# Project progress and continuation — updated 2026-10-24
+# Project progress and continuation — updated 2026-10-25
+
+## Encrypted backup source delivery — 2026-10-25
+
+Saved the validated encryption/recovery increment as `394b5d9`, including owning
+documentation and Windows/Linux/real PostgreSQL recovery tests. The containing
+documentation commit preserves progress and the local application review notes.
+The owner authorized commits followed by continued implementation; no push,
+merge or deployment was requested. Remote destination selection remains pending.
+
+## Encrypted backup transport preparation — 2026-10-25
+
+Added dependency-free authenticated encryption of verified database/media bundles,
+read-only verification and isolated recovery without original database access.
+Private key custody, per-package HKDF, identity/member authentication, exclusive
+output and incomplete-attempt preservation are documented in the
+[runbook](../deployment/encrypted-backups.md). Real remote transfer/retention and
+independent current-ledger custody remain operational follow-ups.
+
+TypeScript and 211 Windows default tests pass (one POSIX case skipped); all 26
+Linux backup/retention/encryption tests pass without network or image download.
+Actual PostgreSQL dump/restore now traverses encrypted export/recovery before
+current-history replay, retaining the erasure protections. Seventeen migration
+hashes, eight artifacts and connected build pass. Owned fixtures are removed;
+ignored evidence remains. Source is uncommitted on the existing storage branch;
+no production backup/remote deletion, scheduler activation, push or deployment.
 
 ## Ordered source commits — 2026-10-24
 

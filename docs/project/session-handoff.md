@@ -1,4 +1,68 @@
-# Session handoff — updated 2026-10-24
+# Session handoff — updated 2026-10-25
+
+## Latest source delivery: encrypted backup increment committed locally
+
+At the owner's request, saved encrypted export, verification, isolated recovery,
+its Windows/Linux/PostgreSQL tests and operating contract in `394b5d9`. The
+containing documentation commit records this delivery and preserves the prior
+local application review notes. Existing executed verification remains recorded
+below. No source push, merge or deployment was requested or performed.
+The owner also authorized continued implementation on the existing branch.
+Remote destination selection is pending; continue independent recovery and
+operational work while clarifying transport/provider details.
+
+## Latest continuation: encrypted backup export and isolated recovery
+
+Continued implementation on the existing storage branch with owner authorization.
+Added `tools/database/backup-encryption.mjs` for explicit offline export of a
+verified UUID bundle, read-only encrypted verification and recovery into a new
+empty private root. Streaming AES-256-GCM with HKDF package keys authenticates
+receipt/identity/member order and all payloads. Only fully verified output is
+published; failures preserve private incomplete attempts. The key stays in a
+separate protected file; current independent removal history stays outside the
+bundle. See [contract and recovery procedure](../deployment/encrypted-backups.md).
+
+TypeScript passes; the default Windows suite discovers 212 tests (211 pass, one
+POSIX case skipped). The restricted networkless Linux fixture passes all 26
+backup/retention/encryption cases. Real disposable PostgreSQL dump/restore passes
+through encryption/recovery before replaying newer independent removal history;
+removed bytes remain absent and the survivor remains usable. Seventeen migration
+checksums, eight database artifacts and the default connected build pass.
+Docker Desktop was started for the fixtures; their owned containers/private
+keys/media are removed. Ignored evidence/images remain. No packages were added.
+
+Changes are uncommitted; the earlier local application-review handoff edits were
+preserved. No source push, remote transfer/expiry, production backup, scheduler
+activation, credential change or deployment occurred. Next: choose the actual
+off-host destination and transport/retention contract; preserve independent
+current-ledger/key recovery copies; validate host scheduling/alerts and deployed
+recovery/device/PWA behavior. Admin workspace visual review remains pending.
+Earlier clean/committed-only statements below describe the prior checkpoint.
+
+## Local application review and next-session entry point
+
+The connected application was started with `npm.cmd start` on
+`feature/durable-storage-operations` at `c148e54`. Its local PostgreSQL database
+and existing reference catalog were reused; startup reported `already_imported`
+and did not reset data. The public map at `http://127.0.0.1:4321/` was open and
+showed catalog places. Start the app in a later session with `npm.cmd start` and
+follow [local development](../contributing/local-development.md) if Docker or
+the server is no longer running. Preserve the local database volume and
+`.cache/local-development/` state.
+
+The admin entry points are `/login/` and `/workspace/`. The generated local
+administrator credential file is
+`.cache/local-development/default/administrator.txt`; its initial password
+expires after 24 hours and requires a change at first sign-in. Never copy the
+credential into tracked documentation. The workspace UI still needs a visual
+review after signing in. Browser automation was unable to continue in the
+previous session, so the admin screen was not confirmed there.
+
+Repository state is clean on `feature/durable-storage-operations`, tracking
+`origin/feature/durable-storage-operations` at `c148e54`. The branch contains
+the private-storage, coordinated-backup and retention/expiry implementation
+commits below; it was previously pushed. Resume feature work from the existing
+branch after reviewing the current status and pending operational acceptance.
 
 ## Latest source delivery: storage and backup operations committed locally
 
