@@ -101,7 +101,7 @@ adapters. The browser must not reach private server or database modules.
 | `tests/performance/` | Separate synthetic fixtures and performance measurements. |
 | `tools/database/` | Stable database CLI entry points (`verify`, `migrate`, `roles`, administrator bootstrap) and isolated tool package/lockfile. |
 | `tools/database/removal-manifest.mjs` | Offline independent-ledger initialization/export/verification with an explicit restricted migration connection; see the [runbook](../data-platform/catalog/removal-manifest-runbook.md). |
-| `tools/database/removal-workflow.mjs` | Offline reviewed-place preparation/execution, leased physical cleanup and restore replay/reconciliation; see the [operational runbook](../data-platform/catalog/removal-execution-runbook.md). |
+| `tools/database/removal-workflow.mjs` | Offline reviewed-place and grouped replacement resource preparation/execution, leased physical cleanup and restore replay/reconciliation; see the [operational runbook](../data-platform/catalog/removal-execution-runbook.md). |
 | `tools/database/backup.mjs` | Offline coordinated snapshot/media backups and read-only verification; see the [backup runbook](../deployment/coordinated-backups.md). Excluded from the application image. |
 | `tools/database/backup-maintenance.mjs` | Backup freshness/integrity checks, reviewed retention plans and journaled bounded expiry; see [retention](../deployment/backup-retention.md). No database credentials or scheduler installation. |
 | `tools/database/backup-encryption.mjs` | Authenticated encrypted bundle export, read-only verification and isolated recovery; see [encrypted backups](../deployment/encrypted-backups.md). No database access, remote transfer or automatic restore. |

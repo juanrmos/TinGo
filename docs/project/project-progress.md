@@ -1,5 +1,36 @@
 # Project progress and continuation — updated 2026-10-25
 
+## GitFlow publication preparation — 2026-10-25
+
+The requested origin refresh showed PR #47 had already merged the storage branch
+into `develop` at `3565b24`. Created `feature/shared-resource-erasure` from that
+updated base and replayed only the two new commits: `8b9ea54` and `379c6e3`.
+Their combined Git tree is byte-identical to `2183d4d`, preserving the verified
+implementation. The owner requested publication of this feature branch; later
+integration targets `develop`. No merge, force push or deployment is included.
+
+## Shared-resource erasure and recovery delivery — 2026-10-25
+
+Continued application implementation from `a342103` without a new branch. Added
+reviewed grouped replacement/withdrawal and offline removal for shared images,
+sources and businesses. Exact historical/draft coverage is derived in SQL;
+clean publications and retained resources survive. The eighteenth forward-only
+migration preserves all previous checksums and runtime grants. Later whole-place
+erasure remains possible after partial removal.
+
+Extended real recovery tests pass for all three resource kinds, including dumps
+from before/after replacement, private history/notes, retained public IDs/views,
+an unrelated place, denied resurrection, aliases and composed later erasure.
+The application acceptance's 12 stages pass; broad SQL/lifecycle/role/workflow
+checks also pass after updating old validator version counts. Final local input
+identity evidence is in `.cache/application-acceptance/report.json`. At the owner's
+request, saved implementation, tests and contracts locally in `6901d04`; the
+containing documentation commit records delivery. No push, production/local managed
+data, AWS service or deployment changed.
+Generic scalar/category/literal-copy erasure and native/manual/operational gates
+remain open. See the [updated handoff](session-handoff.md) and
+[removal contract](../data-platform/catalog/removal-execution-runbook.md).
+
 ## Source push and next-session checkpoint — 2026-10-25
 
 The requested push published the complete implementation through `778ae84` on

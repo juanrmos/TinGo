@@ -55,9 +55,9 @@ const scratch = async (label) => {
 try {
   const manifest = await verifyArtifacts();
   assert.equal((await main.query("SELECT count(*)::int AS n FROM pg_tables WHERE schemaname='public'")).rows[0].n, 0);
-  assert.equal((await applyMigrations(main)).length, 17);
+  assert.equal((await applyMigrations(main)).length, manifest.migrations.length);
   assert.deepEqual((await history(main)).map(({ name }) => name), manifest.migrations.map(({ file }) => file.slice(0, -4)));
-  passed.push('M01 clean install records all seventeen ordered migration versions');
+  passed.push('M01 clean install records all ordered migration versions');
   const before = await signature(main);
   assert.deepEqual(await applyMigrations(main), []);
   assert.equal((await main.query('SELECT count(*)::int AS n FROM roles')).rows[0].n, 3);
@@ -87,15 +87,16 @@ try {
 
   const injected = await mkdtemp('/tmp/tingo-migration-failure-');
   await cp(migrationsDir, injected, { recursive: true });
-  await writeFile(resolve(injected, '1792627200017_probe.sql'), '-- Up Migration\nCREATE TABLE migration_failure_probe(id integer);\n');
-  await writeFile(resolve(injected, '1792627200018_failure.sql'), '-- Up Migration\nSELECT missing_column FROM migration_failure_probe;\n');
+  const probeVersion=Number(manifest.migrations.at(-1).file.split('_')[0])+1;
+  await writeFile(resolve(injected, `${probeVersion}_probe.sql`), '-- Up Migration\nCREATE TABLE migration_failure_probe(id integer);\n');
+  await writeFile(resolve(injected, `${probeVersion+1}_failure.sql`), '-- Up Migration\nSELECT missing_column FROM migration_failure_probe;\n');
   await assert.rejects(runner(runnerOptions(main, injected)), sqlState('42703'));
   assert.equal((await main.query("SELECT to_regclass('public.migration_failure_probe') AS name")).rows[0].name, null);
-  assert.equal((await history(main)).length, 17);
+  assert.equal((await history(main)).length, manifest.migrations.length);
   passed.push('M05 a later failure rolls back both pending migrations and their history entries');
 
   await assert.rejects(runner({ ...runnerOptions(main), direction: 'down', count: 1 }), sqlState('0A000'));
-  assert.equal((await history(main)).length, 17);
+  assert.equal((await history(main)).length, manifest.migrations.length);
   assert.deepEqual(await signature(main), before);
   passed.push('M06 destructive down is refused without schema or history loss');
 

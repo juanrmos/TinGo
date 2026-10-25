@@ -1,5 +1,51 @@
 # Session handoff — updated 2026-10-25
 
+## GitFlow publication entry point
+
+Continue on `feature/shared-resource-erasure`, created from updated `origin/develop`
+at `3565b24`. PR #47 already merged the previous storage branch. The two new
+local commits were replayed as `8b9ea54` (implementation) and `379c6e3` (delivery
+notes), with a byte-identical Git tree to `2183d4d` before this documentation
+follow-up. The owner requested normal publication of this new feature branch.
+Its integration target is `develop`; no merge or deployment is included.
+Earlier branch names and local-only delivery statements below are historical.
+
+## Latest local delivery: reviewed shared-resource erasure
+
+Continued application work on `feature/durable-storage-operations` from `a342103`.
+At the owner's request, committed the complete implementation, tests and operating
+contract locally as `6901d04` (`feat(catalog): add reviewed shared-resource erasure`).
+The containing documentation commit records delivery and continuation priorities.
+Migration eighteen adds offline shared `media`, `source` and `business` removal
+after an administrator approves a grouped replacement/withdrawal for every
+affected place. SQL derives exact historical/draft coverage; clean replacements,
+public IDs, unrelated resources and place metrics survive. Exported independent
+intent still precedes erasure and leased cleanup. Later whole-place erasure can
+cover prior redacted envelopes without overwriting their irreversible markers.
+See the [updated operating contract](../data-platform/catalog/removal-execution-runbook.md).
+
+The extended disposable recovery suite has four passing cases: original whole-place
+recovery plus each shared resource kind, with actual dumps before/after replacement,
+private-history/note absence (including a reviewed withdrawn head), reference resurrection denial, retained publications/
+files, metric conservation, alias/incomplete review refusal and composed whole-place
+replay. The final full 12-stage application run passed at `2026-10-25T10:09:02.067Z`:
+150 unit and 81 HTTP passes, one POSIX-only skip, native/build/public-browser and
+real workspace/recovery checks. All 333 recorded input hashes still match.
+The broad SQL suite also
+passes after updating old migration-count assertions and synthetic failure versions
+for eighteen migrations. Its prior failures were test bookkeeping, not waived
+validators. The final SQL run passed at `2026-10-25T10:06:00.067269+00:00`.
+Final source-identity acceptance is recorded in the ignored local report.
+
+This is local source delivery. No push, real data erasure, managed local database
+migration, AWS operation or deployment occurred. Owned disposable containers and
+private fixtures are removed; preserve the managed local database and private state.
+The earlier clean/pushed checkpoint below is historical. PLATFORM-FR-021 remains
+partial for generic scalar/category selectors and unrelated literal copies; define
+their reviewed coverage/replacement contract before further extension. Native
+device/accessibility/performance, editorial evidence and operational recovery
+remain open in the [readiness matrix](../quality/application-readiness.md).
+
 ## Next-session entry point: implementation pushed and priorities preserved
 
 The owner-authorized push published all implementation commits through `778ae84`

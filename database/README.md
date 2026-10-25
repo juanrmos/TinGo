@@ -13,6 +13,12 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+Migration eighteen adds [reviewed shared-resource removal](../docs/data-platform/catalog/removal-execution-runbook.md):
+offline plans for media, sources and businesses after grouped approved replacement
+or withdrawal. Exact affected snapshots are redacted while clean publications
+remain usable. Restore replay also composes with subsequent whole-place erasure.
+All previous checksums and runtime grants are preserved.
+
 Migration seventeen adds [management directories](../docs/data-platform/catalog/management-lists-search.md):
 administrator account search and staff business/active-owner/assignment-proposal
 search. Two passive security-definer functions receive narrow runtime EXECUTE
@@ -73,6 +79,7 @@ provision, migrate or deploy a production database.
 | `1792627200014_removal_manifest.sql` | Dataset-bound independent manifest export/acknowledgement, completion guards, private status and configured restore proof | PLATFORM-FR-021 / QR-015 prerequisite |
 | `1792627200015_removal_execution.sql` | Reviewed whole-place scope, immutable resource fences, atomic erasure/rebucketing, cleanup leases, persistent maintenance and restore replay/reconciliation receipts | PLATFORM-FR-021 / QR-015 operational slice |
 | `1792627200016_management_directory.sql` | Passive administrator account search, staff business/active-owner candidates and author-scoped assignment proposal pages | Account/ownership HTTP/UI follow-up |
+| `1792627200017_shared_resource_removal.sql` | Reviewed grouped resource replacement, derived historical/draft redaction, retained publication fences and composable whole-place replay | PLATFORM-FR-021 bounded shared-resource slice |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

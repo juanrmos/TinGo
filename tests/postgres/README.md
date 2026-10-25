@@ -1,5 +1,19 @@
 # Isolated PostgreSQL draft validation
 
+## Reviewed shared-resource removal — 2026-10-25
+
+The current manifest has eighteen migrations. The removal execution suite now
+also runs independent shared `media`, `source` and `business` fixtures. Each checks
+approved complete replacement groups and a mixed replacement/withdrawal group,
+retained live publications/public IDs/view
+totals, erased private history/notes, resource resurrection denial and later
+whole-place erasure. Actual dumps from before and after replacement prove replay
+withdraws obsolete heads, preserves available replacements and retains unrelated
+publication/files. Alias, privilege, unexported intent and conflicting retry
+checks fail closed. Containers, restored databases and private files are disposable.
+See the [current removal runbook](../../docs/data-platform/catalog/removal-execution-runbook.md)
+for scope and commands; generic scalar/category/literal-copy erasure remains open.
+
 ## Application closure and subtype rendering — 2026-10-25
 
 The current [application readiness matrix](../../docs/quality/application-readiness.md)
