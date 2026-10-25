@@ -1,5 +1,40 @@
 # Session handoff — updated 2026-10-25
 
+## Next-session entry point: implementation pushed and priorities preserved
+
+The owner-authorized push published all implementation commits through `778ae84`
+to `origin/feature/durable-storage-operations`. Local HEAD and that remote-tracking
+branch were verified equal at `778ae847c51658198a7f2f115732b34f13f8ed74`, with a clean
+working tree. This containing documentation follow-up records the pushed state.
+Earlier local-only, uncommitted and no-push statements below are historical.
+No pull request, merge, deployment or live AWS resource was created.
+
+Resume in this order:
+
+1. Read `AGENTS.md`, the [repository guide](../contributing/repository-structure.md)
+   and the [application readiness matrix](../quality/application-readiness.md).
+   Check actual Git status/branch/log before editing; preserve any new user work.
+2. Continue application implementation before further infrastructure features.
+   The next functional gap is reviewed shared/partial permanent erasure for
+   PLATFORM-FR-021. Read the [current conservative removal boundary](../data-platform/catalog/removal-execution-runbook.md)
+   and define target/replacement rules before extending it. Test retained/shared
+   resources, private/history absence, cleanup and actual older-backup replay.
+3. Keep native-device/PWA, accessibility, current connected performance and real
+   photo/price/arrival evidence explicitly open. S3 CLI/account/IAM acceptance,
+   independently encrypted current-ledger custody and scheduling/alerts remain
+   operational follow-ups. Do not describe the system as fully accepted.
+4. Use `npm.cmd run test:application` for the sequential unit/HTTP/native/build/
+   public-browser/disposable PostgreSQL/recovery checks. Its last complete run
+   passed all 12 stages, with 150 unit-directory passes, 81 HTTP passes and one
+   POSIX-only skip; the broad SQL suite also passed as recorded below.
+   Existing dependencies, Python Playwright/Chromium, Docker and cached test
+   images are prerequisites. Reports under `.cache/` are ignored workstation
+   evidence; if unavailable or source changes, rerun the relevant checks.
+5. Preserve the managed local PostgreSQL volume and `.cache/local-development/`.
+   Local startup uses `npm.cmd start`; see [local development](../contributing/local-development.md).
+   Administrator credentials stay in the private generated file, never tracked
+   documentation. Local admin workspace visual review remains open.
+
 ## Latest delivery: all pending implementation increments committed
 
 At the owner's explicit request, saved all pending work on the existing

@@ -1,5 +1,16 @@
 # Project progress and continuation — updated 2026-10-25
 
+## Source push and next-session checkpoint — 2026-10-25
+
+The requested push published the complete implementation through `778ae84` on
+`origin/feature/durable-storage-operations`. Local and remote-tracking hashes
+matched and the working tree was clean. This containing documentation follow-up
+updates continuation context after the push. No PR, merge or deployment.
+The [handoff](session-handoff.md) now names the exact starting documents,
+functional priority, test command/prerequisites and private local-state rules.
+The [readiness matrix](../quality/application-readiness.md) remains authoritative
+for what is implemented, partial and awaiting manual/operational acceptance.
+
 ## Pending implementation commits delivered — 2026-10-25
 
 At the owner's request, saved S3 transport as `0a72ea1`, application review/public

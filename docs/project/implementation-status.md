@@ -1,5 +1,16 @@
 # Implementation status and traceability — 2026-10-25
 
+## Pushed checkpoint and continuation
+
+All implementation/delivery commits through `778ae84` were pushed at the owner's
+request to `origin/feature/durable-storage-operations`; local and remote-tracking
+HEAD matched with a clean working tree. This documentation follow-up records the
+next-session entry point. Earlier uncommitted/local-only/no-push statements below
+are historical. No PR, merge, deployment or live AWS setup was performed.
+Resume with the [handoff](session-handoff.md) and [requirement matrix](../quality/application-readiness.md):
+shared/partial permanent erasure and its unit/integration/recovery proof remain
+the next functional priority; native/manual and operational acceptance stays open.
+
 ## Latest local delivery
 
 The owner-requested commits now save the pending S3 transport as `0a72ea1`,
