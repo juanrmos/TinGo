@@ -1,6 +1,13 @@
 ---
 name: 05-clean-code
-description: Improve code readability, naming, control flow and local design while preserving behavior. Use for clean-code cleanup or readability evaluation; for feature implementation prefer 05-clean-implementation.
+description: >
+  Improve code readability, naming, control flow and local design while preserving behavior.
+  Trigger: For clean-code cleanup or readability evaluation; for feature implementation prefer
+  05-clean-implementation.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Clean code cleanup

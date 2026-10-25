@@ -1,5 +1,23 @@
 # Isolated PostgreSQL draft validation
 
+## Application closure and subtype rendering — 2026-10-25
+
+The current [application readiness matrix](../../docs/quality/application-readiness.md)
+maps accepted requirements to executable coverage and explicit remaining gates.
+`content-workspace.test.mjs` now verifies exact before/after administrator review,
+missing/stale-base approval refusal, rejection availability and late private
+response cleanup in the browser. Its `public-subtypes-cases.mjs` continuation
+publishes complete synthetic hotel/restaurant data and verifies room capacity,
+menu sections, featured dishes, independent PEN/USD quotes and bilingual escaped
+no-JavaScript HTML against the actual built server and PostgreSQL.
+
+Use `npm.cmd run test:application` for the sequential unit/HTTP/native/build/
+public-browser/database/recovery verification. The connected build finishes
+before either disposable PostgreSQL test starts. For focused database checks use
+`npm.cmd run build:server` followed by `npm.cmd run test:integration:database`.
+No managed development database or production data is used. Existing image,
+Python/Playwright and dependency prerequisites below still apply.
+
 ## Coordinated backup and current-ledger restore — 2026-10-24
 
 `node --test tests/postgres/removal-execution.test.mjs` now creates a coordinated

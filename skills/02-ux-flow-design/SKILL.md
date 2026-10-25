@@ -1,6 +1,14 @@
 ---
 name: 02-ux-flow-design
-description: Design information architecture, end-to-end user journeys, task flows and UI states from accepted requirements. Use when defining navigation, multistep interactions, permissions, edge cases or handoffs before UI prototyping.
+description: >
+  Design information architecture, end-to-end user journeys, task flows and UI states from
+  accepted requirements.
+  Trigger: When defining navigation, multistep interactions, permissions, edge cases or handoffs
+  before UI prototyping.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # UX journey and flow design

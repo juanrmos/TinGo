@@ -1,6 +1,14 @@
 ---
 name: 03-architecture-design
-description: Design or substantially evolve application architecture, module boundaries, interfaces and data flow from agreed requirements. Use when structural tradeoffs matter; not for cosmetic changes or straightforward local fixes.
+description: >
+  Design or substantially evolve application architecture, module boundaries, interfaces and
+  data flow from agreed requirements.
+  Trigger: When structural tradeoffs matter; not for cosmetic changes or straightforward local
+  fixes.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Architecture design

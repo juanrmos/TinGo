@@ -4,6 +4,13 @@ Status: implemented locally on `feature/durable-storage-operations`, 2026-10-24.
 No host task, service, timer or production expiry has been activated.
 Extends [coordinated backups](coordinated-backups.md).
 
+[Encrypted export and isolated recovery](encrypted-backups.md) now prepare
+bundles for off-host transport. Local expiry still requires the operator to
+review remote copies; it does not enforce remote retention or verify a provider.
+
+[S3 transfer](off-host-backups.md) additionally requests and verifies per-version
+GOVERNANCE retention. It does not activate automatic remote or local expiry.
+
 ## Scope and acceptance
 
 The previous increment creates verified database/media recovery units. This

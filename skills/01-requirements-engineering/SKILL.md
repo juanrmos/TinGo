@@ -1,6 +1,14 @@
 ---
 name: 01-requirements-engineering
-description: Translate a feature idea or ambiguous stakeholder request into verifiable functional and quality requirements before design or coding. Use for new feature discovery, requirement clarification, or scope changes; not for a simple isolated bug fix.
+description: >
+  Translate a feature idea or ambiguous stakeholder request into verifiable functional and
+  quality requirements before design or coding.
+  Trigger: For new feature discovery, requirement clarification, or scope changes; not for a
+  simple isolated bug fix.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Requirements engineering

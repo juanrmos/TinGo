@@ -1,6 +1,14 @@
 ---
 name: 05-modular-development
-description: Define or improve module boundaries, dependency directions and cohesive components during feature development. Use when multiple modules interact or coupling makes changes risky; not for trivial local changes.
+description: >
+  Define or improve module boundaries, dependency directions and cohesive components during
+  feature development.
+  Trigger: When multiple modules interact or coupling makes changes risky; not for trivial local
+  changes.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Modular development

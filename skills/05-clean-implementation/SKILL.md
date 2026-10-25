@@ -1,6 +1,14 @@
 ---
 name: 05-clean-implementation
-description: Implement approved application features and bug fixes with simple, readable, correct, modular and maintainable code following repository conventions. Use when actually writing or changing production code; coordinate with requirements, plan and tests as needed.
+description: >
+  Implement approved application features and bug fixes with simple, readable, correct, modular
+  and maintainable code following repository conventions.
+  Trigger: When actually writing or changing production code; coordinate with requirements, plan
+  and tests as needed.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Clean implementation

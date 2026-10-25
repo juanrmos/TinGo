@@ -1,6 +1,13 @@
 ---
 name: 04-task-decomposition
-description: Break an approved feature or implementation plan into independent, testable engineering tasks with ordering and clear completion conditions. Use when scope needs a backlog or agent-parallel work allocation.
+description: >
+  Break an approved feature or implementation plan into independent, testable engineering tasks
+  with ordering and clear completion conditions.
+  Trigger: When scope needs a backlog or agent-parallel work allocation.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Task decomposition

@@ -27,6 +27,7 @@ import { ownerBusinessCases } from './owner-business-cases.mjs';
 import { dashboardCases } from './dashboard-cases.mjs';
 import { removalManifestCases } from './removal-manifest-cases.mjs';
 import { managementDirectoryCases } from './management-directory-cases.mjs';
+import { publicSubtypeCases } from './public-subtypes-cases.mjs';
 
 test('real catalog workspace guards private reads and preserves approval through HTTP/browser editing', { timeout: 180000 }, async () => {
   const docker = dockerClient();
@@ -160,6 +161,7 @@ test('real catalog workspace guards private reads and preserves approval through
       output = ''; browser.stdout.on('data', (v) => { output += v; }); browser.stderr.on('data', (v) => { output += v; });
       const [reportCode] = await once(browser, 'exit'); assert.equal(reportCode, 0, output); process.stdout.write(output);
     } });
+    await publicSubtypeCases({ runtime, workspace, token: tokens.administrator, origin });
   } finally {
     if (browser && browser.exitCode === null) { browser.kill(); await once(browser, 'exit'); }
     if (server && server.exitCode === null) { server.kill(); await once(server, 'exit'); }

@@ -1,6 +1,14 @@
 ---
 name: 06-quality-audit
-description: Audit an existing codebase or change set for maintainability, reliability, security, testability and other relevant software quality attributes using concrete evidence. Use for quality assessments, technical-debt triage or quality gates; not as a replacement for functional tests.
+description: >
+  Audit an existing codebase or change set for maintainability, reliability, security,
+  testability and other relevant software quality attributes using concrete evidence.
+  Trigger: For quality assessments, technical-debt triage or quality gates; not as a replacement
+  for functional tests.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Software quality audit

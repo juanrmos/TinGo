@@ -1,6 +1,14 @@
 ---
 name: 04-implementation-planning
-description: Create a scoped, dependency-aware technical execution plan from agreed requirements and repository architecture. Use before nontrivial feature implementations, migrations, or refactors; do not use for one-line routine edits.
+description: >
+  Create a scoped, dependency-aware technical execution plan from agreed requirements and
+  repository architecture.
+  Trigger: Before nontrivial feature implementations, migrations, or refactors; do not use for
+  one-line routine edits.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Implementation planning

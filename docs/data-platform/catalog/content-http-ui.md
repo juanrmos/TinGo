@@ -1,5 +1,30 @@
 # Catalog content HTTP and workspace — 2026-10-23
 
+## Application closure continuation — 2026-10-25
+
+Administrator review now includes a safe-text before/after comparison for every
+category/place member, satisfying the explicit old/new-value part of
+PLATFORM-FR-011. Normalized rows match stable IDs and locale/foreign-key identities,
+not incidental array position; decimals remain exact strings. Existing public
+values are accepted only when the protected live-read identity/public ID and head
+version match the submitted member's base. New entries compare against absence;
+withdrawals clearly compare against removal from publication, not permanent erasure.
+
+Unavailable or stale bases block the approval action while preserving rejection.
+Retry is read-only. Closing/changing the request invalidates pending comparison
+callbacks and clears private rendered values. PostgreSQL still repeats current
+authority/version/publication checks on decision; this UI comparison never grants
+permission or bypasses a race. No migration or new HTTP endpoint is introduced.
+
+Evidence: [comparison unit/client cases](../../../tests/unit/catalog/content-comparison.test.mjs)
+and the extended [real PostgreSQL/browser content workflow](../../../tests/browser/content-management-browser.py).
+The workflow verifies exact old/new values, safe markup, stale/unavailable-base
+approval denial, rejection availability, mobile reflow and late-response cleanup.
+Current full-suite outcome and remaining functional gates are in the
+[application readiness matrix](../../quality/application-readiness.md).
+
+## Initial implementation checkpoint
+
 Status: owner-authorized continuation after separate public/account pages.
 Implements the next catalog editing/review increment over the existing content
 service, typed revision storage and atomic administrator approval. No production

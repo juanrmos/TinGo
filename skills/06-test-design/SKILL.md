@@ -1,6 +1,13 @@
 ---
 name: 06-test-design
-description: Derive a risk-based automated testing strategy and concrete test cases from acceptance criteria and existing behavior. Use when introducing features, correcting bugs, or addressing missing test coverage.
+description: >
+  Derive a risk-based automated testing strategy and concrete test cases from acceptance
+  criteria and existing behavior.
+  Trigger: When introducing features, correcting bugs, or addressing missing test coverage.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Test design

@@ -3,6 +3,7 @@
 Never point this scenario at the owner's development or deployed database.
 """
 import argparse
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -155,6 +156,88 @@ with sync_playwright() as p:
     logout()
 
     login('operator')
+    # Existing-public-entry review must show actual old/new values, fail closed
+    # on missing/stale bases and ignore a late private comparison after close.
+    page.locator('#content-places').get_by_role('button', name='Synthetic reviewed attraction', exact=True).click()
+    wait()
+    texts = details('Name and visitor information')
+    reviewed_name = 'Updated attraction <script>comparison-test</script>'
+    texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True).fill(reviewed_name)
+    click('#content-save')
+    click('#content-submit')
+    expect(page.locator('#content-summary')).to_contain_text('Awaiting administrator review')
+    changed_id = next(row['id'] for row in catalog()['requests'] if row['name'] == reviewed_name)
+    changed = get_private('/api/v1/manage/content-requests/' + changed_id + '/')['body']['request']
+    changed_entity = changed['places'][0]['entityId']
+    expect(page.locator('#content-review')).to_be_hidden()
+    logout()
+
+    login('admin')
+    base_url = '**/api/v1/manage/catalog/place/' + changed_entity + '/'
+    def missing_base(route):
+        route.fulfill(status=503, content_type='application/json', body=json.dumps({'error': {'code': 'temporarily_unavailable'}}))
+    page.route(base_url, missing_base)
+    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · submitted', exact=True).click()
+    wait()
+    expect(page.locator('#content-comparison-status')).to_contain_text('could not be verified')
+    page.locator('#content-password').fill(password)
+    click('#content-reauth button')
+    expect(page.locator('#content-decide')).to_be_disabled()
+    page.locator('#content-outcome').select_option('rejected')
+    expect(page.locator('#content-decide')).to_be_enabled()
+    page.locator('#content-outcome').select_option('approved')
+    expect(page.locator('#content-decide')).to_be_disabled()
+    page.unroute(base_url, missing_base)
+    page.locator('#content-comparison-retry').click()
+    expect(page.locator('#content-comparison-status')).to_contain_text('match the proposal’s base version')
+    expect(page.locator('#content-comparison')).to_contain_text('Synthetic reviewed attraction')
+    expect(page.locator('#content-comparison')).to_contain_text(reviewed_name)
+    expect(page.locator('#content-comparison script')).to_have_count(0)
+    expect(page.locator('#content-decide')).to_be_enabled()
+    for width in (320, 360):
+        page.set_viewport_size({'width': width, 'height': 800})
+        assert page.locator('body').evaluate('(node)=>node.scrollWidth<=window.innerWidth')
+    page.locator('#content-comparison-title').scroll_into_view_if_needed()
+    page.screenshot(path=str(evidence / 'review-comparison-mobile.png'))
+    page.set_viewport_size({'width': 1440, 'height': 900})
+    def changed_base(route):
+        response = route.fetch()
+        payload = response.json()
+        payload['member']['baseHeadVersion'] = str(int(payload['member']['baseHeadVersion']) + 1)
+        route.fulfill(response=response, json=payload)
+    page.route(base_url, changed_base)
+    page.locator('#content-comparison-retry').click()
+    expect(page.locator('#content-comparison-status')).to_contain_text('public version changed')
+    expect(page.locator('#content-decide')).to_be_disabled()
+    expect(page.locator('#content-comparison')).to_be_empty()
+    page.unroute(base_url, changed_base)
+    pending_comparison = []
+    def delay_base(route):
+        pending_comparison.append(route)
+    page.route(base_url, delay_base)
+    with page.expect_request(lambda request: request.url.endswith('/manage/catalog/place/' + changed_entity + '/')):
+        page.locator('#content-comparison-retry').click()
+    page.locator('#content-back').click()
+    expect(page.locator('#content-management')).to_be_hidden()
+    assert pending_comparison
+    for route in pending_comparison:
+        route.continue_()
+    page.unroute(base_url, delay_base)
+    expect(page.locator('#content-comparison')).to_be_empty()
+    page.locator('#content-open').click()
+    wait()
+    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · submitted', exact=True).click()
+    wait()
+    expect(page.locator('#content-comparison-status')).to_contain_text('match the proposal’s base version')
+    page.locator('#content-password').fill(password)
+    click('#content-reauth button')
+    page.locator('#content-confirm').check()
+    click('#content-decide')
+    expect(page.locator('#content-summary')).to_contain_text('Approved')
+    assert next(place for place in public_places() if place['id'] == place_id)['name'] == reviewed_name
+    logout()
+
+    login('operator')
     published = catalog()
     hotel = next(row for row in published['places'] if row['publicId'] == 'hotel-shushupe')
     before = get_private('/api/v1/manage/catalog/place/' + hotel['entityId'] + '/')['body']['member']['snapshot']
@@ -190,4 +273,4 @@ with sync_playwright() as p:
     assert not external, external
     context.close()
     browser.close()
-    print('Real PostgreSQL/browser content workflow passed: draft privacy, explicit approval, operator/owner denials, safe source/image selection, frozen review, bilingual public output, hotel snapshot preservation, honest publication validation and mobile reflow. No external requests/page errors.')
+    print('Real PostgreSQL/browser content workflow passed: draft privacy, explicit approval, exact before/after review, failed/stale-base approval denial, late-response privacy, safe text, operator/owner denials, bilingual public output, hotel snapshot preservation, honest publication validation and mobile reflow. No external requests/page errors.')

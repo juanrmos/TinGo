@@ -1,6 +1,14 @@
 ---
 name: 02-ux-wireframes-prototypes
-description: Turn approved user flows into low-fidelity screen specifications, wireframes and testable prototype plans before frontend implementation. Use when layout, content hierarchy, interaction states or navigation needs validation; complement existing frontend-design skill instead of replacing it.
+description: >
+  Turn approved user flows into low-fidelity screen specifications, wireframes and testable
+  prototype plans before frontend implementation.
+  Trigger: When layout, content hierarchy, interaction states or navigation needs validation;
+  complement existing frontend-design skill instead of replacing it.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Wireframes and prototype specification

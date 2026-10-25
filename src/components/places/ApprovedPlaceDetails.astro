@@ -36,13 +36,15 @@ const money=(amount: string,currency: string)=>new Intl.NumberFormat(locale==='e
     {content.map((field)=>{ const value=publicText(detail.texts,field,locale);return value && <p lang={value.lang} data-public-field={field}>{value.text}</p>; })}
     {detail.address && <p>{detail.address}</p>}
     {detail.items.length>0 && <section>
-      <h2>{text(detail.kind==='lodging'?'roomsAndRates':'entryPrice')}</h2>
+      <h2>{text(detail.kind==='lodging'?'roomsAndRates':detail.kind==='restaurant'?'menuAndPrices':'entryPrice')}</h2>
       <ul>{detail.items.map((item)=>{
         const label=publicText(item.texts,'name',locale),features=publicText(item.texts,'features',locale);
         const section=detail.menuSections.find((section)=>section.id===item.sectionId);
         return <li>
           {section && <p lang={section.names[locale]?locale:'es'}>{section.names[locale]??section.names.es}</p>}
           {label && <strong lang={label.lang}>{label.text}</strong>}
+          {detail.kind==='restaurant' && item.kind==='dish' && item.featured && <p data-featured-dish>{text('featuredDish')}</p>}
+          {detail.kind==='lodging' && item.kind==='room' && item.guests!==null && <p data-room-capacity>{text('upToGuests')} {item.guests}</p>}
           {features && <p lang={features.lang}>{features.text}</p>}
           <ul>{item.quotes.map((quote)=><li>
             <span lang={quote.audience[locale]?locale:'es'}>{quote.audience[locale]??quote.audience.es}</span>{' · '}

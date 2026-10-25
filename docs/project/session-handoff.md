@@ -1,4 +1,199 @@
-# Session handoff — updated 2026-10-24
+# Session handoff — updated 2026-10-25
+
+## Next-session entry point: implementation pushed and priorities preserved
+
+The owner-authorized push published all implementation commits through `778ae84`
+to `origin/feature/durable-storage-operations`. Local HEAD and that remote-tracking
+branch were verified equal at `778ae847c51658198a7f2f115732b34f13f8ed74`, with a clean
+working tree. This containing documentation follow-up records the pushed state.
+Earlier local-only, uncommitted and no-push statements below are historical.
+No pull request, merge, deployment or live AWS resource was created.
+
+Resume in this order:
+
+1. Read `AGENTS.md`, the [repository guide](../contributing/repository-structure.md)
+   and the [application readiness matrix](../quality/application-readiness.md).
+   Check actual Git status/branch/log before editing; preserve any new user work.
+2. Continue application implementation before further infrastructure features.
+   The next functional gap is reviewed shared/partial permanent erasure for
+   PLATFORM-FR-021. Read the [current conservative removal boundary](../data-platform/catalog/removal-execution-runbook.md)
+   and define target/replacement rules before extending it. Test retained/shared
+   resources, private/history absence, cleanup and actual older-backup replay.
+3. Keep native-device/PWA, accessibility, current connected performance and real
+   photo/price/arrival evidence explicitly open. S3 CLI/account/IAM acceptance,
+   independently encrypted current-ledger custody and scheduling/alerts remain
+   operational follow-ups. Do not describe the system as fully accepted.
+4. Use `npm.cmd run test:application` for the sequential unit/HTTP/native/build/
+   public-browser/disposable PostgreSQL/recovery checks. Its last complete run
+   passed all 12 stages, with 150 unit-directory passes, 81 HTTP passes and one
+   POSIX-only skip; the broad SQL suite also passed as recorded below.
+   Existing dependencies, Python Playwright/Chromium, Docker and cached test
+   images are prerequisites. Reports under `.cache/` are ignored workstation
+   evidence; if unavailable or source changes, rerun the relevant checks.
+5. Preserve the managed local PostgreSQL volume and `.cache/local-development/`.
+   Local startup uses `npm.cmd start`; see [local development](../contributing/local-development.md).
+   Administrator credentials stay in the private generated file, never tracked
+   documentation. Local admin workspace visual review remains open.
+
+## Latest delivery: all pending implementation increments committed
+
+At the owner's explicit request, saved all pending work on the existing
+`feature/durable-storage-operations` branch:
+
+| Commit | Delivered scope |
+| --- | --- |
+| `0a72ea1` | Retained version-pinned S3 upload/download, complete readback, scoped IAM template and contract tests |
+| `e83b474` | Exact content review, public restaurant/hotel presentation, requirement coverage and sequential application acceptance |
+| `ac61017` | All 18 repository skill headers standardized in English with Apache-2.0, author paultb and version 1.0; bodies preserved |
+| Containing documentation commit | Current delivery state, verification evidence and next priorities |
+
+The preceding cipher and delivery commits `394b5d9` and `4d75377` remain on this
+branch. All 332 inputs in the successful 12-stage application acceptance report
+still match before delivery; broad PostgreSQL verification also remains passed.
+The 18 skill frontmatters parse as valid YAML and their instruction bodies match
+the prior revision. Staged whitespace checks pass. Test reports, private runtime
+state, credentials and synthetic fixture evidence remain ignored and outside Git.
+
+These are local commits only; no push, merge, remote resource, production change
+or deployment. Earlier uncommitted statements below describe historical
+checkpoints. Continue with the functional priorities in the
+[application readiness matrix](../quality/application-readiness.md), beginning
+with reviewed shared/partial erasure and its unit/SQL/restore proof. Native
+device/accessibility/performance, real editorial evidence and operational
+recovery/deployment acceptance remain open.
+
+## Latest priority: application closure before infrastructure continuation
+
+The owner explicitly prioritizes functional implementation and unit/integration
+verification before further AWS/deployment work. Use the new
+[requirement-to-test matrix and ordered gaps](../quality/application-readiness.md)
+as the current closure map. It reconciles later access/role decisions and marks
+partial erasure, device/accessibility/performance and operational gates explicitly;
+neither an implemented feature list nor a test count proves full acceptance.
+
+Closed two concrete application gaps: administrator content review now renders
+exact old/new scalar values against matching protected base versions, blocking
+approval when stale/unavailable while retaining rejection and safe retry/close;
+approved restaurant/hotel pages now show menu heading, featured dishes and known
+room capacity. No migration or new HTTP mutation is added. Nine new unit/client
+cases and real PostgreSQL/browser/JSON/no-JavaScript subtype checks cover them.
+
+Added `test:unit`, `test:integration:http`, `test:integration:database` and
+`test:application`. The combined runner hashes selected inputs, runs 12 stages
+sequentially and writes private ignored logs/report. The complete permitted run
+passes at `2026-10-25T07:40:10.808Z`: 150 unit-directory and 81 HTTP cases pass
+(one POSIX skip), native processing, release/content, ten public browser suites,
+actual role/catalog/media/owner/report/dashboard workflows and real dump/restore/
+current-removal replay. Source hashes match before/after. The first restricted
+run stopped at Docker access; overlapping-build and incomplete fixture attempts
+were corrected before the full passing result. No validator was weakened.
+
+The broader real PostgreSQL suite also passes: 96 SQL/two storage races, eight
+migration lifecycle, 16 role, 12 identity, 12 account, 17 ownership, 18 content,
+seven public and 24 private HTTP/throttle/account cases. Its disposable containers
+are removed. All 332 recorded application input hashes still match, and changed
+Markdown file references/whitespace pass. Ignored synthetic browser evidence is
+retained; no real local catalog/account/media was modified.
+
+Next application priority: explicitly scoped shared/partial permanent erasure
+and its unit/SQL/restore proof, then native device/accessibility and current
+connected performance acceptance. Real content rights/prices/arrival evidence
+remains a publication gate. Off-host current-ledger/S3 activation and scheduling
+remain operational work after the functional priorities. The earlier S3 work is
+preserved unchanged. All new application/S3 changes remain uncommitted on the
+existing branch, with `394b5d9` and `4d75377` still local-only. No commit/push,
+production data mutation, dependency download, real erasure or deployment.
+
+## Latest continuation: version-pinned off-host S3 transport
+
+After the requested local commits `394b5d9` and `4d75377`, continued implementation
+as authorized. The owner delegated destination choice; selected Amazon S3 Standard
+with versioning, blocked public access and per-version GOVERNANCE retention.
+Added an optional reviewed AWS CLI v2 adapter and `backup-transfer.mjs` upload/
+download commands, checksummed conditional writes, exact version/owner checks,
+full encrypted readback before a final versioned receipt, trusted-checkpoint
+download and a scoped IAM policy template. See [operating contract](../deployment/off-host-backups.md).
+
+TypeScript and default connected build pass; the Windows default suite discovers
+223 tests (222 pass, one POSIX case skipped). All 37 Linux backup/retention/
+encryption/S3 contract cases pass using the existing image with no network.
+The fixture now runs suites sequentially to preserve its 64-PID/256-MiB limits;
+the initial concurrent attempt could not start a child. Real subprocess tests
+and an injected versioned S3 backend cover actual ciphertext round-trip recovery,
+failure/retention/version/corruption and private diagnostics. No AWS CLI/package
+was downloaded, remote service contacted or managed database changed.
+
+The new S3 implementation remains uncommitted; the two earlier delivery commits
+are local and have not been pushed. Owned fixtures are removed. Next: separately
+encrypt/retain the current independent removal ledger; provision/review the actual
+AWS CLI/profile/account/bucket and run live acceptance; then host scheduling,
+alerts, deployed recovery and device/PWA checks. The admin workspace visual review
+remains pending. No bucket/policy provisioning, paid resource, remote retention
+activation, remote deletion or deployment occurred.
+
+## Latest source delivery: encrypted backup increment committed locally
+
+At the owner's request, saved encrypted export, verification, isolated recovery,
+its Windows/Linux/PostgreSQL tests and operating contract in `394b5d9`. The
+containing documentation commit records this delivery and preserves the prior
+local application review notes. Existing executed verification remains recorded
+below. No source push, merge or deployment was requested or performed.
+The owner also authorized continued implementation on the existing branch.
+Remote destination selection is pending; continue independent recovery and
+operational work while clarifying transport/provider details.
+
+## Latest continuation: encrypted backup export and isolated recovery
+
+Continued implementation on the existing storage branch with owner authorization.
+Added `tools/database/backup-encryption.mjs` for explicit offline export of a
+verified UUID bundle, read-only encrypted verification and recovery into a new
+empty private root. Streaming AES-256-GCM with HKDF package keys authenticates
+receipt/identity/member order and all payloads. Only fully verified output is
+published; failures preserve private incomplete attempts. The key stays in a
+separate protected file; current independent removal history stays outside the
+bundle. See [contract and recovery procedure](../deployment/encrypted-backups.md).
+
+TypeScript passes; the default Windows suite discovers 212 tests (211 pass, one
+POSIX case skipped). The restricted networkless Linux fixture passes all 26
+backup/retention/encryption cases. Real disposable PostgreSQL dump/restore passes
+through encryption/recovery before replaying newer independent removal history;
+removed bytes remain absent and the survivor remains usable. Seventeen migration
+checksums, eight database artifacts and the default connected build pass.
+Docker Desktop was started for the fixtures; their owned containers/private
+keys/media are removed. Ignored evidence/images remain. No packages were added.
+
+Changes are uncommitted; the earlier local application-review handoff edits were
+preserved. No source push, remote transfer/expiry, production backup, scheduler
+activation, credential change or deployment occurred. Next: choose the actual
+off-host destination and transport/retention contract; preserve independent
+current-ledger/key recovery copies; validate host scheduling/alerts and deployed
+recovery/device/PWA behavior. Admin workspace visual review remains pending.
+Earlier clean/committed-only statements below describe the prior checkpoint.
+
+## Local application review and next-session entry point
+
+The connected application was started with `npm.cmd start` on
+`feature/durable-storage-operations` at `c148e54`. Its local PostgreSQL database
+and existing reference catalog were reused; startup reported `already_imported`
+and did not reset data. The public map at `http://127.0.0.1:4321/` was open and
+showed catalog places. Start the app in a later session with `npm.cmd start` and
+follow [local development](../contributing/local-development.md) if Docker or
+the server is no longer running. Preserve the local database volume and
+`.cache/local-development/` state.
+
+The admin entry points are `/login/` and `/workspace/`. The generated local
+administrator credential file is
+`.cache/local-development/default/administrator.txt`; its initial password
+expires after 24 hours and requires a change at first sign-in. Never copy the
+credential into tracked documentation. The workspace UI still needs a visual
+review after signing in. Browser automation was unable to continue in the
+previous session, so the admin screen was not confirmed there.
+
+Repository state is clean on `feature/durable-storage-operations`, tracking
+`origin/feature/durable-storage-operations` at `c148e54`. The branch contains
+the private-storage, coordinated-backup and retention/expiry implementation
+commits below; it was previously pushed. Resume feature work from the existing
+branch after reviewing the current status and pending operational acceptance.
 
 ## Latest source delivery: storage and backup operations committed locally
 

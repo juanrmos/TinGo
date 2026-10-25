@@ -8,6 +8,10 @@ now provide policy-bound plans, resumable cleanup and optional check-only timer
 templates. Backup creation refuses pending expiry state. Scheduling/expiry
 statements below retain the earlier backup-creation checkpoint's scope.
 
+Continuation: [encrypted export and isolated recovery](encrypted-backups.md)
+prepare verified bundles for separately managed off-host transport. Actual remote
+transfer/retention and independent current-ledger durability remain pending.
+
 ## Scope and implementation plan
 
 Create one private, verifiable recovery unit from a PostgreSQL snapshot and the
