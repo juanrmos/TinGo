@@ -1,5 +1,15 @@
 # Session handoff — updated 2026-10-25
 
+## GitFlow publication entry point
+
+Continue on `feature/shared-resource-erasure`, created from updated `origin/develop`
+at `3565b24`. PR #47 already merged the previous storage branch. The two new
+local commits were replayed as `8b9ea54` (implementation) and `379c6e3` (delivery
+notes), with a byte-identical Git tree to `2183d4d` before this documentation
+follow-up. The owner requested normal publication of this new feature branch.
+Its integration target is `develop`; no merge or deployment is included.
+Earlier branch names and local-only delivery statements below are historical.
+
 ## Latest local delivery: reviewed shared-resource erasure
 
 Continued application work on `feature/durable-storage-operations` from `a342103`.

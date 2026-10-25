@@ -1,5 +1,14 @@
 # Implementation status and traceability — 2026-10-25
 
+## GitFlow publication branch
+
+After PR #47 merged the previous storage branch, created
+`feature/shared-resource-erasure` from `origin/develop` at `3565b24` for the
+owner-requested publication. Replayed the two new commits as `8b9ea54` and
+`379c6e3`; their combined tree matches `2183d4d` exactly. Continue on this feature
+branch with `develop` as the integration target. No merge or deployment is part
+of publication. The earlier branch/delivery checkpoints below are historical.
+
 ## Current local delivery: bounded shared-resource removal
 
 Implemented reviewed shared media/source/business erasure in migration eighteen

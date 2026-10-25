@@ -1,5 +1,14 @@
 # Project progress and continuation — updated 2026-10-25
 
+## GitFlow publication preparation — 2026-10-25
+
+The requested origin refresh showed PR #47 had already merged the storage branch
+into `develop` at `3565b24`. Created `feature/shared-resource-erasure` from that
+updated base and replayed only the two new commits: `8b9ea54` and `379c6e3`.
+Their combined Git tree is byte-identical to `2183d4d`, preserving the verified
+implementation. The owner requested publication of this feature branch; later
+integration targets `develop`. No merge, force push or deployment is included.
+
 ## Shared-resource erasure and recovery delivery — 2026-10-25
 
 Continued application implementation from `a342103` without a new branch. Added
