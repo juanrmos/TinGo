@@ -5,6 +5,7 @@ import { placePath } from '../../../domain/navigation/place-links';
 import type { Locale } from '../../../i18n/locale';
 import { localizedText } from '../../../domain/localization/localized-text';
 import DiscoveryShell from '../../../components/discovery/DiscoveryShell.astro';
+import AppMetadata from '../../../components/discovery/AppMetadata.astro';
 import PageViewSignal from '../../../components/discovery/PageViewSignal.astro';
 import PlaceDetails from '../../../components/places/PlaceDetails.astro';
 import ApprovedPlaceDetails from '../../../components/places/ApprovedPlaceDetails.astro';
@@ -41,7 +42,7 @@ const description=place?localizedText(place.description,place.descriptionEn,lang
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <link rel="icon" href="data:," />
+    <AppMetadata />
     <title>{name} | TinGO</title>
     {description && <meta name="description" content={description.text} lang={description.lang} />}
     {canonical && <link rel="canonical" href={canonical} />}

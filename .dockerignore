@@ -12,6 +12,12 @@
 !src/
 !src/**
 !public/
+!public/manifest.webmanifest
+!public/app-icons/
+!public/app-icons/icon.svg
+!public/app-icons/icon-180.png
+!public/app-icons/icon-192.png
+!public/app-icons/icon-512.png
 !public/images/
 !public/images/places/
 !public/images/places/cueva-lechuzas.jpg

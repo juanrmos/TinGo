@@ -94,9 +94,44 @@ test('local Linux container serves the approved release under runtime restrictio
     }
     assert.match((await request('/images/places/cueva-lechuzas.jpg')).headers.get('content-type'), /image\/jpeg/);
   });
+  await t.test('public PWA assets survive the Docker allowlist and revalidate under the production CSP', async () => {
+    assert.deepEqual(docker('exec', id, 'ls', `${htmlRoot}/app-icons`).split(/\r?\n/).sort(),
+      ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon.svg']);
+    const response = await request('/manifest.webmanifest');
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /^application\/manifest\+json(?:;|$)/);
+    assert.equal(response.headers.get('cache-control'), 'no-cache');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
+    const manifest = await response.json();
+    assert.equal(manifest.id, '/');
+    assert.equal(manifest.start_url, '/');
+    assert.equal(manifest.scope, '/');
+    assert.equal(manifest.display, 'standalone');
+    assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192'));
+    assert.ok(manifest.icons.some((icon) => icon.sizes === '512x512' && icon.purpose.includes('maskable')));
+    for (const asset of ['/manifest.webmanifest', '/app-icons/icon.svg', '/app-icons/icon-180.png',
+      ...manifest.icons.map((icon) => icon.src)]) {
+      const loaded = await request(asset);
+      assert.equal(loaded.status, 200, asset);
+      assert.equal(loaded.headers.get('cache-control'), 'no-cache');
+      if (asset.endsWith('.png')) assert.match(loaded.headers.get('content-type'), /^image\/png/);
+      if (asset.endsWith('.svg')) assert.match(loaded.headers.get('content-type'), /^image\/svg\+xml/);
+      const head = await request(asset, { method: 'HEAD' });
+      assert.equal(head.status, 200);
+      assert.equal(head.headers.get('content-type'), loaded.headers.get('content-type'));
+      assert.equal(await head.text(), '');
+      const etag = loaded.headers.get('etag');
+      assert.ok(etag);
+      const revalidated = await request(asset, { headers: { 'If-None-Match': etag } });
+      assert.equal(revalidated.status, 304);
+      assert.equal(revalidated.headers.get('cache-control'), 'no-cache');
+      assert.equal(await revalidated.text(), '');
+    }
+  });
   await t.test('unknown paths, restricted files and methods fail with real status codes', async () => {
     for (const pathname of ['/missing/', '/en/places/withdrawn/', '/_astro/missing.js', '/.env',
-      '/package.json', '/images/places/gloriapata.jpg', '/images/places/honolulu.jpg',
+      '/package.json', '/app-icons/missing.png', '/images/places/gloriapata.jpg', '/images/places/honolulu.jpg',
       '/images/places/shushupe.jpg', '/images/places/villa-rosa.webp']) {
       const response = await request(pathname);
       assert.equal(response.status, 404, pathname);
@@ -115,7 +150,8 @@ test('local Linux container serves the approved release under runtime restrictio
   assert.equal(config.StopSignal, 'SIGQUIT');
   assert.ok(!config.Env.some((value) => value.startsWith('PUBLIC_SITE_URL=')));
   if (process.env.TINGO_BROWSER_TESTS === '1') {
-    for (const script of ['tests/browser/container-browser.py', 'tests/browser/staging-map-browser.py']) {
+    for (const script of ['tests/browser/container-browser.py', 'tests/browser/staging-map-browser.py',
+      'tests/browser/pwa-browser.py']) {
       const browser = spawnSync('python', [script, '--origin', origin], {
         cwd: root, encoding: 'utf8', timeout: 120000
       });
