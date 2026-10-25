@@ -1,5 +1,101 @@
 # Session handoff — updated 2026-10-25
 
+## Latest delivery: all pending implementation increments committed
+
+At the owner's explicit request, saved all pending work on the existing
+`feature/durable-storage-operations` branch:
+
+| Commit | Delivered scope |
+| --- | --- |
+| `0a72ea1` | Retained version-pinned S3 upload/download, complete readback, scoped IAM template and contract tests |
+| `e83b474` | Exact content review, public restaurant/hotel presentation, requirement coverage and sequential application acceptance |
+| `ac61017` | All 18 repository skill headers standardized in English with Apache-2.0, author paultb and version 1.0; bodies preserved |
+| Containing documentation commit | Current delivery state, verification evidence and next priorities |
+
+The preceding cipher and delivery commits `394b5d9` and `4d75377` remain on this
+branch. All 332 inputs in the successful 12-stage application acceptance report
+still match before delivery; broad PostgreSQL verification also remains passed.
+The 18 skill frontmatters parse as valid YAML and their instruction bodies match
+the prior revision. Staged whitespace checks pass. Test reports, private runtime
+state, credentials and synthetic fixture evidence remain ignored and outside Git.
+
+These are local commits only; no push, merge, remote resource, production change
+or deployment. Earlier uncommitted statements below describe historical
+checkpoints. Continue with the functional priorities in the
+[application readiness matrix](../quality/application-readiness.md), beginning
+with reviewed shared/partial erasure and its unit/SQL/restore proof. Native
+device/accessibility/performance, real editorial evidence and operational
+recovery/deployment acceptance remain open.
+
+## Latest priority: application closure before infrastructure continuation
+
+The owner explicitly prioritizes functional implementation and unit/integration
+verification before further AWS/deployment work. Use the new
+[requirement-to-test matrix and ordered gaps](../quality/application-readiness.md)
+as the current closure map. It reconciles later access/role decisions and marks
+partial erasure, device/accessibility/performance and operational gates explicitly;
+neither an implemented feature list nor a test count proves full acceptance.
+
+Closed two concrete application gaps: administrator content review now renders
+exact old/new scalar values against matching protected base versions, blocking
+approval when stale/unavailable while retaining rejection and safe retry/close;
+approved restaurant/hotel pages now show menu heading, featured dishes and known
+room capacity. No migration or new HTTP mutation is added. Nine new unit/client
+cases and real PostgreSQL/browser/JSON/no-JavaScript subtype checks cover them.
+
+Added `test:unit`, `test:integration:http`, `test:integration:database` and
+`test:application`. The combined runner hashes selected inputs, runs 12 stages
+sequentially and writes private ignored logs/report. The complete permitted run
+passes at `2026-10-25T07:40:10.808Z`: 150 unit-directory and 81 HTTP cases pass
+(one POSIX skip), native processing, release/content, ten public browser suites,
+actual role/catalog/media/owner/report/dashboard workflows and real dump/restore/
+current-removal replay. Source hashes match before/after. The first restricted
+run stopped at Docker access; overlapping-build and incomplete fixture attempts
+were corrected before the full passing result. No validator was weakened.
+
+The broader real PostgreSQL suite also passes: 96 SQL/two storage races, eight
+migration lifecycle, 16 role, 12 identity, 12 account, 17 ownership, 18 content,
+seven public and 24 private HTTP/throttle/account cases. Its disposable containers
+are removed. All 332 recorded application input hashes still match, and changed
+Markdown file references/whitespace pass. Ignored synthetic browser evidence is
+retained; no real local catalog/account/media was modified.
+
+Next application priority: explicitly scoped shared/partial permanent erasure
+and its unit/SQL/restore proof, then native device/accessibility and current
+connected performance acceptance. Real content rights/prices/arrival evidence
+remains a publication gate. Off-host current-ledger/S3 activation and scheduling
+remain operational work after the functional priorities. The earlier S3 work is
+preserved unchanged. All new application/S3 changes remain uncommitted on the
+existing branch, with `394b5d9` and `4d75377` still local-only. No commit/push,
+production data mutation, dependency download, real erasure or deployment.
+
+## Latest continuation: version-pinned off-host S3 transport
+
+After the requested local commits `394b5d9` and `4d75377`, continued implementation
+as authorized. The owner delegated destination choice; selected Amazon S3 Standard
+with versioning, blocked public access and per-version GOVERNANCE retention.
+Added an optional reviewed AWS CLI v2 adapter and `backup-transfer.mjs` upload/
+download commands, checksummed conditional writes, exact version/owner checks,
+full encrypted readback before a final versioned receipt, trusted-checkpoint
+download and a scoped IAM policy template. See [operating contract](../deployment/off-host-backups.md).
+
+TypeScript and default connected build pass; the Windows default suite discovers
+223 tests (222 pass, one POSIX case skipped). All 37 Linux backup/retention/
+encryption/S3 contract cases pass using the existing image with no network.
+The fixture now runs suites sequentially to preserve its 64-PID/256-MiB limits;
+the initial concurrent attempt could not start a child. Real subprocess tests
+and an injected versioned S3 backend cover actual ciphertext round-trip recovery,
+failure/retention/version/corruption and private diagnostics. No AWS CLI/package
+was downloaded, remote service contacted or managed database changed.
+
+The new S3 implementation remains uncommitted; the two earlier delivery commits
+are local and have not been pushed. Owned fixtures are removed. Next: separately
+encrypt/retain the current independent removal ledger; provision/review the actual
+AWS CLI/profile/account/bucket and run live acceptance; then host scheduling,
+alerts, deployed recovery and device/PWA checks. The admin workspace visual review
+remains pending. No bucket/policy provisioning, paid resource, remote retention
+activation, remote deletion or deployment occurred.
+
 ## Latest source delivery: encrypted backup increment committed locally
 
 At the owner's request, saved encrypted export, verification, isolated recovery,

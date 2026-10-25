@@ -1,5 +1,58 @@
 # Implementation status and traceability — 2026-10-25
 
+## Latest local delivery
+
+The owner-requested commits now save the pending S3 transport as `0a72ea1`,
+functional/application acceptance as `e83b474`, and the 18 standardized skill
+headers as `ac61017`. The containing documentation commit closes traceability.
+All previously verified application input hashes still match; the successful
+12-stage acceptance and broad PostgreSQL evidence below remain applicable.
+Skills are YAML-validated with instruction bodies preserved. No push, merge,
+real S3 setup or deployment. Earlier uncommitted statements are historical;
+functional and manual/operational gaps remain in the
+[current readiness matrix](../quality/application-readiness.md).
+
+## Current priority: application verification and functional closure
+
+The owner prioritizes software requirements and unit/integration checks over
+further infrastructure features. The [current requirement matrix](../quality/application-readiness.md)
+links implemented, partial, superseded and manual/operational acceptance scopes.
+Do not infer complete implementation from the historical feature list below.
+
+Implemented exact before/after administrator content review with protected
+base-version checks, failed/stale comparison approval denial, safe text and
+late-response cleanup. Also render restaurant menu/highlights and known room
+capacity in the bilingual connected public page. New unit/client and actual
+PostgreSQL/browser/HTML checks cover those concrete gaps without a migration.
+
+`npm.cmd run test:application` passes all 12 stages with matching input hashes:
+150 unit-directory cases and 81 HTTP cases pass, one POSIX case is skipped;
+native media, 17 migration hashes/eight artifacts, release/content builds, ten
+public browser suites, actual private workflows and database recovery/replay pass.
+Source remains uncommitted alongside the preserved S3 increment; no push/deploy.
+The separate broad SQL suite also passes 96 SQL/two races, eight lifecycle,
+16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public and 24
+private HTTP cases against the current build; its owned containers are removed.
+Shared/partial permanent erasure remains the next functional gap. Native devices,
+accessibility/performance, real editorial evidence and off-host/deployment
+acceptance remain open; the system is not declared fully accepted or released.
+
+## Latest continuation: retained off-host S3 transfer contract
+
+Owner-delegated destination choice is Amazon S3 Standard, versioning and Object
+Lock. New offline upload/download commands use checksummed conditional writes,
+explicit owner/profile/HTTPS, GOVERNANCE retention and full version-pinned readback
+before a final receipt. Download trusts a separately retained checkpoint and
+authenticates the encrypted package before local publication. A scoped IAM
+template denies deletion and retention bypass. See [runbook](../deployment/off-host-backups.md).
+
+TypeScript, connected build and 222 Windows default tests pass (one POSIX skip);
+37 restricted networkless Linux cases pass. S3 contract tests use an injected
+backend; no AWS CLI or live remote acceptance was available. Source is uncommitted
+after local delivery commits `394b5d9` and `4d75377`. Independent current-ledger
+encryption/retention, real AWS setup/acceptance, host schedules/alerts and deployed
+device/recovery review remain open. No push, paid resource or deployment.
+
 ## Source delivery checkpoint
 
 Encrypted bundle export/recovery and its tests/operating contract are committed

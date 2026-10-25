@@ -1,5 +1,58 @@
 # Project progress and continuation — updated 2026-10-25
 
+## Pending implementation commits delivered — 2026-10-25
+
+At the owner's request, saved S3 transport as `0a72ea1`, application review/public
+subtype/readiness/acceptance as `e83b474`, and the 18 skill headers as `ac61017`.
+The containing documentation commit records current delivery. No implementation
+changed while arranging the commits: all 332 verified application input hashes
+still match, and the passing 12-stage/broad PostgreSQL evidence remains valid.
+Skill frontmatters parse correctly and their bodies are preserved. Private
+reports/credentials/fixtures remain ignored. This is local delivery only, with
+no push, merge, paid resource or deployment. Remaining functional and acceptance
+priorities are unchanged in the [readiness matrix](../quality/application-readiness.md).
+
+## Application-first functional closure — 2026-10-25
+
+The owner changed the immediate priority to requirements, unit/integration proof
+and application readiness. Added a [current coverage/priority matrix](../quality/application-readiness.md)
+instead of treating accumulated delivery notes as full requirement acceptance.
+Implemented exact before/after administrator review and reliable approval gating,
+plus public menu/highlight/room-capacity presentation. Tests cover exact strings/
+decimals/identity, stale/failure/close races and actual SQL approval through
+bilingual no-JavaScript subtype rendering. No migration or new dependency.
+
+The new sequential `test:application` passes all 12 stages at
+`2026-10-25T07:40:10.808Z`, with stable selected input hashes, 150 unit-directory
+passes/one POSIX skip, 81 HTTP passes, native/build/public-browser and actual
+PostgreSQL workspace/recovery proof. Private stage evidence stays ignored.
+The broad PostgreSQL suite subsequently passes 96 SQL/two races, eight lifecycle,
+16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public and 24
+private HTTP cases; its disposable containers are removed.
+Earlier failed overlap, restricted Docker and incomplete synthetic publication
+attempts were corrected before the full passing run. S3 work is preserved;
+functional changes remain uncommitted, with no push/production mutation/deploy.
+Next: shared/partial erasure with tests, then remaining native accessibility,
+device and connected performance acceptance; operational recovery remains open.
+
+## S3 transport and protected version readback — 2026-10-25
+
+The owner requested commits followed by continued implementation and delegated
+the remote destination choice. Saved the cipher increment as `394b5d9` and its
+delivery notes as `4d75377`, then implemented an AWS CLI adapter for existing
+private versioned/Object-Lock S3 storage. Upload checks per-object SHA-256/version/
+retention and downloads/authenticates all bytes before publishing its receipt.
+Recovery downloads exact versions from a separately trusted checkpoint. A scoped
+operator IAM template denies deletion/bypass; see [contract](../deployment/off-host-backups.md).
+
+TypeScript/connected build and 222 Windows tests pass (one POSIX skip); all 37
+Linux cases pass without network or downloads. Suites run sequentially inside
+the unchanged restricted fixture after an initial child-start failure under
+concurrent execution. Real subprocess and injected S3 adapter tests pass; actual
+AWS CLI/service/IAM acceptance and independent ledger encryption remain pending.
+S3 source is uncommitted; earlier commits are local only. No account/bucket/policy
+creation, production transfer/expiry, host scheduler, push or deployment.
+
 ## Encrypted backup source delivery — 2026-10-25
 
 Saved the validated encryption/recovery increment as `394b5d9`, including owning
