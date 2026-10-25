@@ -1,6 +1,14 @@
 ---
 name: 02-ux-usability-accessibility
-description: Review user flows or existing interfaces for usability, accessible interaction, content clarity and error recovery. Use before approving UI designs, during acceptance review or for usability regressions; report evidence and WCAG concerns without claiming certification.
+description: >
+  Review user flows or existing interfaces for usability, accessible interaction, content
+  clarity and error recovery.
+  Trigger: Before approving UI designs, during acceptance review or for usability regressions;
+  report evidence and WCAG concerns without claiming certification.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Usability and accessibility review

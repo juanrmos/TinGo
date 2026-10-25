@@ -1,6 +1,14 @@
 ---
 name: 03-api-contract-design
-description: Design explicit HTTP, event or RPC interface contracts from approved user requirements and domain rules. Use when multiple modules/services/clients integrate or when an API change may affect compatibility; skip for purely internal code without a contract boundary.
+description: >
+  Design explicit HTTP, event or RPC interface contracts from approved user requirements and
+  domain rules.
+  Trigger: When multiple modules/services/clients integrate or when an API change may affect
+  compatibility; skip for purely internal code without a contract boundary.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # API and integration contract design

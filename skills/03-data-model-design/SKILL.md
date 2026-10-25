@@ -1,6 +1,13 @@
 ---
 name: 03-data-model-design
-description: Design and review logical relational or document data models from approved domain rules, including identifiers, integrity constraints, lifecycle and migration safety. Use when storing or evolving persistent data; do not invoke for UI-only changes.
+description: >
+  Design and review logical relational or document data models from approved domain rules,
+  including identifiers, integrity constraints, lifecycle and migration safety.
+  Trigger: When storing or evolving persistent data; do not invoke for UI-only changes.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Persistent data model design

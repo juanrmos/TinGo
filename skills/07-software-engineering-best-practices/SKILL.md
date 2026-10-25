@@ -1,6 +1,16 @@
 ---
 name: 07-software-engineering-best-practices
-description: Enforce pragmatic, language-independent engineering practices during software implementation, refactoring, code review, Git branching, commits, pull requests, testing, quality gates, CI/CD, and releases. Use when implementing changes, establishing repository conventions, preparing commits/PRs, or reviewing delivery readiness. Respect existing project policies and avoid unnecessary process.
+description: >
+  Enforce pragmatic, language-independent engineering practices during software implementation,
+  refactoring, code review, Git branching, commits, pull requests, testing, quality gates,
+  CI/CD, and releases.
+  Trigger: When implementing changes, establishing repository conventions, preparing
+  commits/PRs, or reviewing delivery readiness. Respect existing project policies and avoid
+  unnecessary process.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Software Engineering Best Practices

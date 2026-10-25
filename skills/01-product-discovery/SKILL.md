@@ -1,6 +1,14 @@
 ---
 name: 01-product-discovery
-description: Clarify a new software product idea, users, problem, value proposition, MVP boundaries and risky assumptions before requirements or implementation. Use when starting a product or significantly changing its direction; not for routine coding.
+description: >
+  Clarify a new software product idea, users, problem, value proposition, MVP boundaries and
+  risky assumptions before requirements or implementation.
+  Trigger: When starting a product or significantly changing its direction; not for routine
+  coding.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Product discovery and MVP definition

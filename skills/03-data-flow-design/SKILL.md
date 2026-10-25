@@ -1,6 +1,14 @@
 ---
 name: 03-data-flow-design
-description: Trace sensitive or complex information through inputs, processing, stores and external systems using data-flow diagrams and trust boundaries. Use for data-intensive workflows, integrations, privacy/security reviews or unclear data ownership.
+description: >
+  Trace sensitive or complex information through inputs, processing, stores and external systems
+  using data-flow diagrams and trust boundaries.
+  Trigger: For data-intensive workflows, integrations, privacy/security reviews or unclear data
+  ownership.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Data-flow design (DFD)

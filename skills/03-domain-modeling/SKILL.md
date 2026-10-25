@@ -1,6 +1,13 @@
 ---
 name: 03-domain-modeling
-description: Model business concepts, ubiquitous language, invariants, states and bounded contexts from requirements and user flows before designing persistence or module boundaries. Use for business rules, complex workflows or competing entity definitions.
+description: >
+  Model business concepts, ubiquitous language, invariants, states and bounded contexts from
+  requirements and user flows before designing persistence or module boundaries.
+  Trigger: For business rules, complex workflows or competing entity definitions.
+license: Apache-2.0
+metadata:
+  author: paultb
+  version: "1.0"
 ---
 
 # Domain model and business invariants
