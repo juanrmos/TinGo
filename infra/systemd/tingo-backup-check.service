@@ -1,0 +1,16 @@
+[Unit]
+Description=Verify TinGO backup integrity and freshness
+
+[Service]
+Type=oneshot
+User=tingo-backup
+Group=tingo-backup
+WorkingDirectory=/opt/tingo
+EnvironmentFile=/etc/tingo/backup-check.env
+ExecStart=/usr/bin/node /opt/tingo/tools/database/backup-maintenance.mjs check
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0077
+TimeoutStartSec=1h

@@ -1,7 +1,7 @@
 import { Client } from 'pg';
 import { spawn } from 'node:child_process';
 import { randomUUID, createHash } from 'node:crypto';
-import { mkdir, rename, rmdir, open } from 'node:fs/promises';
+import { mkdir, rename, rmdir, open, readdir } from 'node:fs/promises';
 import { resolve, join, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkDatabase, assumeMigrationRole } from './roles.mjs';
@@ -27,6 +27,7 @@ export async function createCoordinatedBackup(database, options, dumpDatabase) {
   const lock = join(paths.backup, '.backup-lock'); await mkdir(lock, { mode: 0o700 });
   let transaction = false;
   try {
+    if ((await readdir(paths.backup)).some(name => name === '.expiry.json' || name.startsWith('.expired-'))) throw new Error('Backup expiry recovery required');
     const manifest = await readRemovalManifest(paths.ledger);
     if (manifest.datasetId !== options.datasetId) throw new Error('Foreign backup dataset');
     await verifyMediaStore(paths.media, options.datasetId);
