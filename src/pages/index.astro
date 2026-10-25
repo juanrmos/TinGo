@@ -1,5 +1,6 @@
 ---
 import DiscoveryShell from '../components/discovery/DiscoveryShell.astro';
+import AppMetadata from '../components/discovery/AppMetadata.astro';
 import PageViewSignal from '../components/discovery/PageViewSignal.astro';
 import { message, type MessageKey } from '../i18n/messages';
 import '../styles/place-page.css';
@@ -22,7 +23,7 @@ if (connected) try { catalog=await getRuntime().store.catalog(); } catch { Astro
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <link rel="icon" href="data:," />
+    <AppMetadata />
     <title>{text('pageTitle')}</title>
   </head>
 

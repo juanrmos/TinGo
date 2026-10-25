@@ -4,7 +4,7 @@ import { accessPage } from '../identity/access-pages';
 import { getRuntime } from '../runtime';
 let auth;
 try { auth = getRuntime().auth; } catch { return new Response('Account access is temporarily unavailable.', { status: 503, headers: { 'Cache-Control': 'no-store' } }); }
-const access = await accessPage(Astro.request, auth, 'login', Astro.clientAddress);
+const access = await accessPage(Astro.request, auth, 'login', Astro.locals.transportPeer ?? Astro.clientAddress);
 if (access.response) return access.response;
 access.headers.forEach((value, key) => Astro.response.headers.set(key, value));
 ---

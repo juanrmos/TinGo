@@ -6,6 +6,8 @@ Current access flow: [separate public discovery, login and workspace pages](iden
 Current catalog editing: [content HTTP and workspace](catalog/content-http-ui.md).
 Current account/assignment discovery: [management lists and search](catalog/management-lists-search.md).
 Current photo workflow: [private upload and rights review](catalog/media-upload-http-ui.md).
+Connected delivery: [checked ingress](../deployment/trusted-ingress.md) and
+[locally verified Node image](../deployment/connected-container.md).
 The public root opens places directly; the earlier shared login/map landing is
 superseded by this owner-confirmed adjustment.
 

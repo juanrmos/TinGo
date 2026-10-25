@@ -1,5 +1,86 @@
 # Project progress and continuation — updated 2026-10-24
 
+## Local commit delivery — 2026-10-24
+
+At the owner's request, committed PWA/static packaging as `4c51224` and checked
+connected delivery/runtime secrets/PostgreSQL TLS as `011b36e`, preserving the
+existing `feature/pwa-foundation` branch. Each staged source tree passes TypeScript
+and its 169/181 default tests in an isolated ignored checkpoint. Previously
+executed release/database/browser/container evidence remains applicable because
+production source was unchanged during commit arrangement. The containing
+documentation commit records the final source delivery and operating contracts.
+Private state/evidence remains ignored. No push, merge, publication or deployment.
+
+## Runtime file secrets and PostgreSQL TLS continuation — 2026-10-24
+
+Added [bounded file inputs and explicit database CA trust](../deployment/runtime-secrets.md)
+to the startup/image path. Existing direct inputs remain supported; ambiguous or
+invalid mounted values fail without disclosure. CA trust is scoped to verified
+PostgreSQL TLS and cannot be overridden through connection URL options.
+
+TypeScript/181 default tests, four host ingress results and seven actual Linux
+container results pass. The latter now uses TLS-only PostgreSQL and read-only
+credential mounts, checks actual encrypted runtime sessions and specific wrong
+CA/hostname/non-TLS errors, and retains Chromium login/SSR/logout, Sharp and
+readiness recovery. Owned temporary secrets/TLS files/containers are removed.
+Source remains uncommitted on `feature/pwa-foundation`; no source/image publication,
+managed database, real credential/trust-store change or deployment.
+
+## Connected Linux image continuation — 2026-10-24
+
+Added a separate [Node runtime image and dedicated context](../deployment/connected-container.md),
+preserving the static Nginx image. It packages the checked middleware output,
+production dependencies and isolated native decoder, with UID 1000, private media
+mount and a TCP liveness probe. Startup rejects invalid runtime configuration
+without credential echo; known page/health links normalize trailing slashes.
+
+Host TypeScript/177 tests, four host ingress results and six actual Linux
+container results pass. The latter include restricted PostgreSQL/Argon2 login
+over local TLS in Chromium, native secure cookie/SSR/logout, Sharp metadata
+stripping, private/read-only files and readiness outage/recovery while liveness
+remains available. Disposable resources/TLS files are removed; reports/images
+remain local. No commit/push, image publication, production ingress/deployment,
+managed database or real account change. Environment/device gates remain.
+
+## Checked Node ingress and local HTTPS continuation — 2026-10-24
+
+Added an opt-in middleware/native entry before Astro header processing: exact
+socket proxy, canonical Host, one validated visitor IP, checked HTTPS scheme,
+normalized server-local peer and bounded public asset serving. Build/runtime
+origin/mode disagreement fails before listening; default standalone/direct access
+is retained. [Contract and evidence](../deployment/trusted-ingress.md) and
+[ADR-014](../adr/ADR-014-node-ingress.md).
+
+Six new HTTP/config tests, TypeScript/175 default tests and four actual middleware
+build/local TLS/native-browser results pass. Existing complete PostgreSQL/Chromium
+workspace workflows, default connected build and two static release checks pass.
+One-day synthetic TLS files/listeners/processes are removed. No production trust,
+proxy chain, connected production image or device-installation acceptance is
+claimed. Source remains uncommitted alongside the PWA work; no push or deployment.
+
+## PWA Docker/Nginx delivery continuation — 2026-10-24
+
+Continued the existing PWA branch after the owner's implementation request.
+Fixed the Docker-context omission of the manifest/icons with exact allowlisted
+paths and set Nginx's manifest MIME explicitly. Added real container assertions
+for packaged icons, MIME, HEAD, ETag/304/no-cache and integrated PWA browser checks.
+Host types/169 tests, actual Linux image build, six container Node results and
+three browser scripts pass. [Evidence and limits](../frontend/discovery/pwa-foundation.md#container-delivery-continuation--2026-10-24).
+The test container was removed. Changes remain uncommitted, with no push or
+deployment. Native installation, real devices and HTTPS/trusted ingress remain.
+
+## Develop synchronization and PWA foundation — 2026-10-24
+
+Confirmed remote `develop` includes `dddf741` through PR #43 (`54d692c`), then
+fast-forwarded local `develop` and created `feature/pwa-foundation` as requested.
+Recommended and implemented the bounded [FR-015 installation foundation](../frontend/discovery/pwa-foundation.md):
+public manifest/head metadata and existing-pin PNG/SVG icons, explicitly included
+in static/connected public output. No service worker/offline cache or new dependency.
+TypeScript, all 169 default tests, two release checks, three public-output checks,
+connected build/asset comparison and Chromium metadata/icon/mobile checks pass.
+Source remains local and uncommitted; native installation/device/HTTPS acceptance
+is pending. No database migration, push or deployment.
+
 ## Management lists and search — 2026-10-24
 
 At the owner's request, fetched origin, fast-forwarded local `develop` to `9ccbfdb`

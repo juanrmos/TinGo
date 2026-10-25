@@ -1,0 +1,40 @@
+# Same reviewed Linux/Node pin as the existing static builder.
+FROM node:24.22.0-trixie-slim@sha256:7f486cabe892bff8fef04c0f7da8dba84a560be3e4e2740b7a86afc57ebec315 AS dependencies
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --omit=dev --ignore-scripts
+
+FROM node:24.22.0-trixie-slim@sha256:7f486cabe892bff8fef04c0f7da8dba84a560be3e4e2740b7a86afc57ebec315 AS build
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --ignore-scripts
+COPY astro.config.mjs tsconfig.json ./
+COPY scripts/ ./scripts/
+COPY src/ ./src/
+COPY public/ ./public/
+ARG PUBLIC_SITE_URL
+ENV PUBLIC_SITE_URL=${PUBLIC_SITE_URL} TINGO_NODE_MODE=middleware ASTRO_TELEMETRY_DISABLED=1
+RUN node scripts/validate-build-origin.mjs && npm run check && npm run build:server
+
+FROM node:24.22.0-trixie-slim@sha256:7f486cabe892bff8fef04c0f7da8dba84a560be3e4e2740b7a86afc57ebec315 AS runtime
+WORKDIR /app
+ARG SOURCE_REVISION=unknown
+LABEL org.opencontainers.image.title="TinGO connected server" \
+      org.opencontainers.image.revision="${SOURCE_REVISION}"
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 TINGO_NODE_MODE=middleware \
+    TINGO_MEDIA_ROOT=/var/lib/tingo/media
+COPY --from=dependencies /app/node_modules/ ./node_modules/
+COPY package.json ./
+COPY --from=build /app/.cache/connected-dist/ ./.cache/connected-dist/
+COPY scripts/start-server.mjs scripts/server-health.mjs scripts/runtime-files.mjs ./scripts/
+COPY scripts/media/process-image.mjs ./scripts/media/
+COPY src/server/node-transport.ts src/server/http.ts ./src/server/
+COPY src/config/server.ts ./src/config/
+COPY src/domain/catalog/media-policy.ts ./src/domain/catalog/
+RUN mkdir -p /var/lib/tingo/media && chown node:node /var/lib/tingo/media
+USER 1000:1000
+EXPOSE 8080
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+  CMD ["node", "scripts/server-health.mjs"]
+ENTRYPOINT ["node", "scripts/start-server.mjs"]

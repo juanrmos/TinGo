@@ -19,14 +19,16 @@ Apply the ninth migration through the existing reviewed migration workflow and
 refresh runtime function grants. The first eight migration hashes are unchanged.
 No real migration or account provisioning has been performed.
 
-This increment supports **direct connections to Node only**. Authentication
+The default path supports **direct connections to Node only**. Authentication
 rejects `X-Forwarded-For`, `Forwarded` and `X-Real-IP` with 403 `untrusted_proxy`.
 An actual built-server test found that the installed Astro adapter derives
 `clientAddress` from forwarded headers. Rejecting these headers prevents a client
-from selecting its own IP throttle bucket. A trusted ingress, peer extraction,
-HTTPS deployment and browser-native secure-cookie acceptance require separate
-implementation and verification before production use. The static Nginx build
-cannot execute these endpoints.
+from selecting its own IP throttle bucket. The optional [checked Node ingress](../../deployment/trusted-ingress.md)
+now validates an exact socket proxy before Astro, strips its forwarding identity
+and passes the visitor IP through server locals. Local HTTP/TLS and native-cookie
+checks pass for that contract. Deployed proxy topology, real certificate trust,
+authenticated production HTTPS and native-device acceptance remain pending.
+The static Nginx build cannot execute these endpoints.
 
 ## Implemented contract
 

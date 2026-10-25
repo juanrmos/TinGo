@@ -12,6 +12,12 @@ export async function preparePublicAssets(includeFixtureImages = true) {
   const cache = path.join(root, '.cache', 'release-public');
   await mkdir(cache, { recursive: true });
   const directory = await mkdtemp(path.join(cache, 'build-'));
+  for (const relative of ['manifest.webmanifest', 'app-icons/icon.svg',
+    'app-icons/icon-180.png', 'app-icons/icon-192.png', 'app-icons/icon-512.png']) {
+    const destination = path.join(directory, relative);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await copyFile(path.join(root, 'public', relative), destination);
+  }
   for (const asset of includeFixtureImages ? policy.approvedImages : []) {
     if (!/^\/images\/places\/[a-z0-9-]+\.(jpg|webp|png)$/.test(asset)) {
       throw new Error('Invalid approved public asset path.');

@@ -1,5 +1,15 @@
 # Connected public runtime
 
+Latest runtime configuration (2026-10-24): [file-based credentials and PostgreSQL CA trust](../../deployment/runtime-secrets.md)
+are supported by the checked startup entry and tested against TLS-only disposable
+PostgreSQL. Default direct development configuration remains supported.
+
+Latest packaging continuation (2026-10-24): the separate [connected Node image](../../deployment/connected-container.md)
+now packages the checked middleware entry, native decoder and production
+dependencies. Actual Linux/PostgreSQL/TLS/Chromium login and database-outage
+recovery pass locally. Deployed environment acceptance remains separate; earlier
+statements below describe their original checkpoints.
+
 Implemented locally, 2026-10-22. [Plan](public-server-plan.md) and
 [executed evidence](../delivery/validation.md). The Node runtime defaults to read-only public
 operation. The opt-in [HTTP identity backend](../identity/http-identity.md), implemented
