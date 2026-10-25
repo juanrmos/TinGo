@@ -1,5 +1,25 @@
 # Implementation status and traceability — 2026-10-25
 
+## Current local delivery: bounded shared-resource removal
+
+Implemented reviewed shared media/source/business erasure in migration eighteen
+and the existing offline workflow. Every affected current head must belong to
+the approved replacement/withdrawal group. Derived historical/draft snapshots
+and related notes are erased while clean publications, identifiers and retained
+resources remain usable. New references to removed resources are denied. A later
+whole-place operation composes with earlier partial redaction and restore replay.
+
+Four actual PostgreSQL/recovery cases pass, including dumps both before and after
+replacement, unrelated-place survival, private absence, alias/incomplete review
+denial and composed removal. The 12-stage application acceptance has passed; broad
+SQL/migration/role/workflow verification also passes after synchronizing migration
+fixture counts and failure versions. See [handoff](session-handoff.md) and the
+[operating contract](../data-platform/catalog/removal-execution-runbook.md).
+The owner-requested implementation commit is `6901d04` on the existing branch;
+the containing documentation commit records delivery. No push, real database,
+AWS or deployment change. Generic scalar/category/literal-copy scope remains partial, with manual
+and operational gates preserved in the [readiness matrix](../quality/application-readiness.md).
+
 ## Pushed checkpoint and continuation
 
 All implementation/delivery commits through `778ae84` were pushed at the owner's
