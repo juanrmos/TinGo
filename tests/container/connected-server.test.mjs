@@ -17,6 +17,7 @@ import { applyMigrations } from '../../tools/database/migrate.mjs';
 import { createIdentityService } from '../../src/application/identity/identity-service.ts';
 import { createPostgresIdentityStore } from '../../src/infrastructure/postgres/identity-store.ts';
 import { identitySecurity } from '../../src/infrastructure/security/identity-security.mjs';
+import { exportRemovalManifest } from '../../tools/database/removal-manifest.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const context = process.env.TINGO_DOCKER_CONTEXT || 'desktop-linux';
@@ -54,6 +55,7 @@ test('connected Linux image runs restricted PostgreSQL auth, TLS ingress and nat
   await writeFile(join(fixture, 'postgres-tls.sh'),
     (await readFile(join(root, 'tests/container/fixtures/postgres-tls.sh'), 'utf8')).replaceAll('\r\n', '\n'));
   await copyFile(join(root, 'tests/container/fixtures/runtime-security.mjs'), join(fixture, 'runtime-security.mjs'));
+  await copyFile(join(root, 'tests/container/fixtures/runtime-storage.mjs'), join(fixture, 'runtime-storage.mjs'));
   await writeFile(join(fixture, 'auth-secret'), 'A'.repeat(43) + '\n');
   const database = 'tingo_connected_test', password = randomUUID();
   await writeFile(join(fixture, 'database-url'), `postgresql://tingo_connected_runtime:disposable-local-only@127.0.0.1:5432/${database}\n`);
@@ -65,7 +67,7 @@ test('connected Linux image runs restricted PostgreSQL auth, TLS ingress and nat
     '--mount', `type=bind,source=${join(fixture, 'postgres-tls.sh')},target=/docker-entrypoint-initdb.d/01-test-tls.sh,readonly`,
     '--tmpfs', '/tmp:rw,size=192m', '--memory', '384m', POSTGRES_IMAGE);
   assert.match(db, /^[0-9a-f]{64}$/);
-  let app, migration, runtime, proxy;
+  let app, migration, runtime, proxy, mediaVolume, ledgerVolume;
   try {
     await docker('start', db);
     const ports = JSON.parse(await docker('inspect', db, '--format', '{{json .NetworkSettings.Ports}}'));
@@ -82,6 +84,8 @@ test('connected Linux image runs restricted PostgreSQL auth, TLS ingress and nat
     await provisionRoles(migration, database);
     await migration.query("CREATE ROLE tingo_connected_runtime LOGIN PASSWORD 'disposable-local-only' IN ROLE tingo_runtime");
     await migration.query('SET ROLE tingo_migrator'); await applyMigrations(migration); await grantRuntimeAccess(migration);
+    await exportRemovalManifest(migration, join(fixture, 'independent'), true);
+    const { datasetId } = JSON.parse(await readFile(join(fixture, 'independent/ledger.json'), 'utf8'));
     const initial = await createIdentityService(createPostgresIdentityStore(migration), identitySecurity).bootstrapAdministrator('admin@connected.example.invalid');
     runtime = new Client({ ...connection, user: 'tingo_connected_runtime', password: 'disposable-local-only' }); await runtime.connect();
     const identity = createIdentityService(createPostgresIdentityStore(runtime), identitySecurity);
@@ -93,15 +97,27 @@ test('connected Linux image runs restricted PostgreSQL auth, TLS ingress and nat
     console.log('Building connected image with a reserved loopback origin.');
     await docker('build', '--platform', 'linux/amd64', '--file', 'Dockerfile.connected', '--build-arg', 'PUBLIC_SITE_URL=' + origin,
       '--build-arg', 'SOURCE_REVISION=local-working-tree', '-t', image, '.');
-    app = await docker('run', '--detach', '--read-only', '--network', 'container:' + db,
-      '--tmpfs', '/tmp:rw,noexec,nosuid,size=64m', '--tmpfs', '/var/lib/tingo/media:rw,noexec,nosuid,uid=1000,gid=1000,mode=0700,size=32m',
+    mediaVolume = await docker('volume', 'create', '--label', 'dev.tingo.purpose=connected-container-test', 'tingo-test-media-' + randomUUID());
+    ledgerVolume = await docker('volume', 'create', '--label', 'dev.tingo.purpose=connected-container-test', 'tingo-test-ledger-' + randomUUID());
+    const storageMounts = (readonlyMedia = false) => [
+      '--mount', `type=volume,source=${mediaVolume},target=/var/lib/tingo/media${readonlyMedia ? ',readonly' : ''}`,
+      '--mount', `type=volume,source=${ledgerVolume},target=/var/lib/tingo/removals,readonly`];
+    await docker('run', '--rm', '--user', '0:0', '--network', 'none', '--entrypoint', 'node',
+      '--mount', `type=volume,source=${mediaVolume},target=/var/lib/tingo/media`,
+      '--mount', `type=volume,source=${ledgerVolume},target=/var/lib/tingo/removals`,
+      '--mount', `type=bind,source=${fixture},target=/run/tingo-test,readonly`,
+      '--env', 'TINGO_STORAGE_DATASET_ID=' + datasetId, image, '/run/tingo-test/runtime-storage.mjs', 'provision');
+    const appArgs = ['run', '--detach', '--read-only', '--network', 'container:' + db,
+      '--tmpfs', '/tmp:rw,noexec,nosuid,size=64m', ...storageMounts(),
       '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges=true', '--memory', '512m', '--cpus', '1', '--pids-limit', '96',
       '--log-driver', 'local', '--log-opt', 'max-size=5m', '--log-opt', 'max-file=2', '--stop-timeout', '45',
       '--mount', `type=bind,source=${fixture},target=/run/tingo-test,readonly`,
       '--env', 'TINGO_ORIGIN=' + origin, '--env', 'TINGO_TRUSTED_PROXY_IP=127.0.0.1',
       '--env', 'TINGO_DATABASE_NAME=' + database,
       '--env', 'TINGO_DATABASE_URL_FILE=/run/tingo-test/database-url', '--env', 'TINGO_DATABASE_CA_FILE=/run/tingo-test/cert.pem',
-      '--env', 'TINGO_AUTH_ENABLED=1', '--env', 'TINGO_AUTH_SECRET_FILE=/run/tingo-test/auth-secret', image);
+      '--env', 'TINGO_STORAGE_DATASET_ID=' + datasetId, '--env', 'TINGO_REMOVAL_MANIFEST_DIR=/var/lib/tingo/removals',
+      '--env', 'TINGO_AUTH_ENABLED=1', '--env', 'TINGO_AUTH_SECRET_FILE=/run/tingo-test/auth-secret', image];
+    app = await docker(...appArgs);
     assert.match(app, /^[0-9a-f]{64}$/);
     for (let attempt = 0; attempt < 80; attempt++) {
       const state = JSON.parse(await docker('inspect', app, '--format', '{{json .State}}'));
@@ -178,9 +194,31 @@ test('connected Linux image runs restricted PostgreSQL auth, TLS ingress and nat
       await migration.query('ALTER ROLE tingo_connected_runtime LOGIN');
       assert.equal((await get('/health/')).status, 200);
     });
+    await t.test('private named volumes survive application replacement; ledger is read-only and unsafe mounts fail preflight', async () => {
+      await docker('exec', app, 'node', '/run/tingo-test/runtime-storage.mjs', 'write');
+      for (const [action, readonly] of [['readonly-denial', true], ['symlink-denial', false]]) {
+        await docker('run', '--rm', '--read-only', '--network', 'none', '--cap-drop', 'ALL',
+          '--security-opt', 'no-new-privileges=true', '--tmpfs', '/tmp:rw,noexec,nosuid,size=16m',
+          ...storageMounts(readonly), '--mount', `type=bind,source=${fixture},target=/run/tingo-test,readonly`,
+          '--env', 'TINGO_STORAGE_DATASET_ID=' + datasetId, '--entrypoint', 'node', image,
+          '/run/tingo-test/runtime-storage.mjs', action);
+      }
+      if (proxy && proxy.exitCode === null) proxy.kill();
+      await docker('stop', '--time', '45', app); await docker('rm', app); app = undefined;
+      app = await docker(...appArgs);
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const state = JSON.parse(await docker('inspect', app, '--format', '{{json .State}}'));
+        assert.equal(state.Running, true, 'Replacement failed storage preflight');
+        if (state.Health?.Status === 'healthy') break;
+        assert.ok(attempt < 79, 'Replacement did not become live'); await delay(250);
+      }
+      await docker('exec', app, 'node', '/run/tingo-test/runtime-storage.mjs', 'verify');
+      assert.equal(await docker('exec', app, 'node', 'scripts/server-health.mjs'), '');
+    });
     const imageId = await docker('image', 'inspect', image, '--format', '{{.Id}}');
     await writeFile(join(evidence, 'report.json'), JSON.stringify({ image, imageId, origin,
-      user: '1000:1000', readOnlyRoot: true, privateMedia: 'disposable tmpfs',
+      user: '1000:1000', readOnlyRoot: true, privateMedia: 'owned disposable named volume',
+      storagePreflight: true, replacementPersistence: true, independentReadOnlyLedger: true,
       database: 'disposable restricted runtime', authenticatedBrowser: true,
       nativeSharp: true, databaseOutageRecovery: true, runtimeSecretFiles: true, databaseTls: true,
       healthcheck: 'TCP liveness; readiness through checked /health/' }, null, 2));
@@ -188,6 +226,8 @@ test('connected Linux image runs restricted PostgreSQL auth, TLS ingress and nat
   } finally {
     if (proxy && proxy.exitCode === null) proxy.kill();
     if (app) { await docker('stop', '--time', '45', app); await docker('rm', app); }
+    if (mediaVolume) await docker('volume', 'rm', mediaVolume);
+    if (ledgerVolume) await docker('volume', 'rm', ledgerVolume);
     await runtime?.end(); await migration?.end();
     await docker('stop', '--time', '5', db); await docker('rm', db);
   }
