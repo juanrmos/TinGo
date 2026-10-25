@@ -5,6 +5,10 @@ Extends [coordinated backups](coordinated-backups.md) and
 [local retention](backup-retention.md). No real backup, remote transfer, remote
 expiry, scheduler installation, credential change or deployment was performed.
 
+Continuation: [versioned S3 transfer and retained readback](off-host-backups.md)
+now implement the transport contract. Actual AWS setup and live acceptance remain
+pending; independent current-ledger custody remains separate.
+
 ## Objective, plan and acceptance
 
 Prepare a verified database/media bundle for transport to independently managed

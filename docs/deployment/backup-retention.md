@@ -8,6 +8,9 @@ Extends [coordinated backups](coordinated-backups.md).
 bundles for off-host transport. Local expiry still requires the operator to
 review remote copies; it does not enforce remote retention or verify a provider.
 
+[S3 transfer](off-host-backups.md) additionally requests and verifies per-version
+GOVERNANCE retention. It does not activate automatic remote or local expiry.
+
 ## Scope and acceptance
 
 The previous increment creates verified database/media recovery units. This
