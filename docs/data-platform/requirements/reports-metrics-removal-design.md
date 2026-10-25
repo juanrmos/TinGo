@@ -11,7 +11,9 @@ Subsequent owner-authorized continuation: [offline whole-place erasure, physical
 cleanup and restore replay](../catalog/removal-execution-runbook.md) are now
 implemented. This conservative operational slice starts after a normal approved
 withdrawal, with a separate explicit permanent-removal intent. It does not add a
-browser erase endpoint or generic shared/partial-field removal. Its runbook
+browser erase endpoint or generic scalar-field removal. The 2026-10-25 continuation
+adds reviewed shared media/source/business replacement and erasure, including
+historical/draft snapshot redaction and actual older-backup replay. Its runbook
 supersedes design-only statements below for that delivered scope.
 
 Status: reviewable design continuation, 2026-10-22. Applies PLATFORM-FR-017–021

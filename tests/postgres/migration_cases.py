@@ -117,7 +117,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
                stdin_bytes=archive.read_bytes())
         output = docker('exec', container, 'node', '/work/tools/database/validation/disposable-cases.mjs', timeout=90).stdout.strip()
         result = json.loads(output)
-        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 17:
+        if len(result.get('passed', [])) != 8 or len(result.get('versions', [])) != 18:
             raise RuntimeError('Unexpected migration case result: ' + output)
         roles = result.get('roleCases', {})
         if len(roles.get('passed', [])) != 16 or not roles.get('databaseRemoved') or not roles.get('rolesRemoved'):

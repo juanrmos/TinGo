@@ -1,6 +1,6 @@
 # Reviewed removal, physical cleanup and restore replay
 
-Status: implemented locally, 2026-10-24. Extends the [manifest/status prerequisite](removal-manifest-runbook.md)
+Status: implemented locally, updated 2026-10-25. Extends the [manifest/status prerequisite](removal-manifest-runbook.md)
 and the [accepted removal design](../requirements/reports-metrics-removal-design.md).
 The owner authorized this implementation. No real catalog or media was erased by
 the development session; all destructive verification used owned disposable data.
@@ -37,15 +37,18 @@ remain. Related draft/submitted requests are blocked without changing historical
 decision states. Public-ID removal makes old URLs unavailable. A fixed generic
 removed-place bucket receives historic page views without retaining route labels.
 
-Any associated media, physical storage key, source or business used by another
+In the whole-place flow, any associated media, physical storage key, source or business used by another
 place's live, historical or draft snapshot rejects preparation/erasure with
 `removal_plan_required`. No unrelated place or shared asset is silently removed.
-Such cases need a separately reviewed replacement or broader scope first.
+Use the reviewed resource-replacement flow below for shared media, sources or
+businesses. Aliases pointing to the same physical storage key still require a
+separate explicit coverage plan; they are never silently expanded.
 Database fences reject new payloads, mappings, upload metadata, notes and new
 associations for covered identities. Existing redaction guards remain active.
 
-This is complete-place operational removal, not a generic partial-field/category
-editor or arbitrary text search. Unlinked copies or external source repositories,
+The resource flow erases complete typed resources and the snapshots containing
+them. It is not a generic scalar-field/category editor or arbitrary text search.
+Unlinked copies or external source repositories,
 CDNs, third-party/browser caches and independently served static deployments
 require their own coverage/serving controls. Connected builds exclude static
 fixture images and media serving rechecks current eligibility before ETags.
@@ -70,6 +73,61 @@ with links, hard-linked bytes, unsupported files or unbounded nesting. The marke
 contains only the dataset UUID; it authorizes management of this private media
 tree, not an arbitrary project/backup directory. Public/build roots are refused.
 Do not bind a root containing unrelated files.
+
+## Reviewed shared-resource replacement
+
+Migration eighteen adds an offline resource plan for `media`, `source` or
+`business`, selected by an opaque UUID. This is partial removal of a place's
+content, with complete removal of the selected resource. It adds no browser
+erasure endpoint, runtime grant or automatic erasure on ordinary approval.
+
+First approve a normal grouped content request that replaces or withdraws the
+resource in **every affected place**. All affected identities, including places
+with historical/draft usage, must have their current head in that approved group.
+The reviewer must remain an active unrestricted administrator at preparation and
+execution. A surviving head must not reference the resource. The offline operator
+then separately authorizes permanent erasure. An incomplete group, stale head,
+unapproved request, resource alias or missing usage fails closed.
+
+SQL derives every referencing revision from media associations, source associations,
+price-quote sources or business links. A reviewed withdrawn head still retains a
+private snapshot, so that current payload is included too. The plan removes those
+entire withdrawn, historical and draft snapshots, their related review notes and selected resource metadata;
+business ownership request notes are included. Revision envelopes, opaque IDs,
+decision/report/audit receipts remain. A blocked draft cannot be reused. Clean
+replacement snapshots, their public IDs, retained assets and per-place metrics
+remain available. Resources merely appearing alongside the target are retained.
+Literal copies in unrelated free text are outside this typed selector's coverage.
+
+With the same stopped-writer/store configuration as whole-place removal:
+
+```powershell
+node tools/database/removal-workflow.mjs inspect-resource $approvedReplacementId media $resourceId
+$removalOperationId = [guid]::NewGuid().ToString()
+node tools/database/removal-workflow.mjs prepare-resource $approvedReplacementId $removalOperationId rights media $resourceId
+node tools/database/removal-workflow.mjs execute-resource $removalOperationId
+```
+
+Replace `media` with `source` or `business` when applicable. The inspection returns
+only the kind, opaque ID and derived target count. Preparation commits immutable
+coverage and maintenance. Identical retries preserve intent; different arguments
+under the same operation ID fail. Execution rechecks the exact derived coverage,
+current approved heads and reviewer before database erasure, and requires durable
+independent export. The existing leased cleanup and replay commands apply.
+Future snapshots cannot reference the removed resource, while clean edits to the
+same place remain possible. A later reviewed whole-place removal can cover already
+redacted envelopes without changing their original irreversible markers.
+
+On restore, apply the current versioned migrations before replaying the current
+independent ledger. A backup that already contains approved replacements preserves
+them. If a backup predates those replacements, replay redacts its covered old
+heads and withdraws those places; it never fabricates missing replacement content.
+Public IDs remain unless a later whole-place operation explicitly removes them.
+Unrelated publications/files survive, and view totals remain conserved. Completion
+requires absence proofs for every operation, including overlapping historic
+revision coverage from a later whole-place removal. If an older backup contains
+extra referencing revisions outside the independent coverage, replay stays closed
+pending a reviewed coverage repair; never clear the gate to serve them.
 
 ## Commands
 
@@ -150,7 +208,10 @@ is configured by this increment.
 
 | Acceptance | Evidence |
 | --- | --- |
-| Reviewed current single-place withdrawal and shared-resource rejection | `tests/postgres/removal-execution.test.mjs` |
+| Reviewed current single-place withdrawal and unsafe shared-resource rejection | `tests/postgres/removal-execution.test.mjs` |
+| Shared media/source/business replacement, mixed replacement/withdrawal group; incomplete review, aliases, runtime privilege and manifest denial | Three disposable resource cases in the same suite |
+| Retained replacement/public IDs/metrics, blocked private drafts, notes and future reference denial | Actual SQL/application-service assertions in each resource case |
+| Backups before/after replacement; later whole-place erasure after partial removal | Two actual dumps per resource kind; replay preserves clean heads or withdraws covered old heads, retains unrelated publication/files and supports idempotent retry |
 | Independent intent precedes database erasure; uncertain execute recovery | Real export/read-back assertion and simulated lost cleanup receipt |
 | Private/history/business/URL removal; honest audit and view totals | Relational absence, null historical snapshots, stable audit and rebucketing assertions |
 | Missing-file retry, retained-byte protection and safe path handling | New worker tests plus `tests/unit/catalog/removal-cleanup.test.mjs` |
@@ -159,7 +220,18 @@ is configured by this increment.
 | Failed reconciliation cannot reopen serving | Unknown-file injection, persistent maintenance and denied premature completion |
 | Existing workflows remain usable | Default, build/release, disposable PostgreSQL and Chromium workspace suites |
 
-Executed checks include TypeScript, 165 default tests, eight database artifacts,
+Latest verification, 2026-10-25: the final application acceptance passes all 12
+stages with all 333 recorded input hashes unchanged. It includes 150 unit and
+81 HTTP passes (one POSIX-only skip), native media, static/connected builds,
+ten public browser suites, real workspace/browser workflows and all four removal
+recovery cases, including the mixed replacement/withdrawal private snapshot.
+All eighteen migration checksums and eight artifact cases pass. The broader
+PostgreSQL run passes 96 SQL cases/two races, eight lifecycle, 16 role, 12 identity,
+12 account, 17 ownership, 18 content, seven public and 24 private HTTP cases.
+The final local reports are `.cache/application-acceptance/report.json` and
+`.cache/postgres-migrations/report.json`; all fixtures are disposable.
+
+Initial 2026-10-24 checks included TypeScript, 165 default tests, eight database artifacts,
 sixteen-migration verification, connected build, static release checks and the
 new real-dump erasure/replay test. The existing PostgreSQL/Chromium workspace
 flows pass. Full PostgreSQL integration passes 96 SQL cases/two races, eight

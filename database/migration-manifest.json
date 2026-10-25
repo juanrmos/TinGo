@@ -69,6 +69,10 @@
     {
       "file": "1792627200016_management_directory.sql",
       "sha256": "6690ce4ae5ec9ea70af28000981903a52497e12c17011b37fdfba8f4c304af75"
+    },
+    {
+      "file": "1792627200017_shared_resource_removal.sql",
+      "sha256": "336c2f563f6bcaf1f9577aa2dbfff1932857b7816370773a6ab8a01df3013987"
     }
   ]
 }

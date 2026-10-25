@@ -19,18 +19,26 @@ async function stores(database,directory,mediaRoot) {
   }
   return manifest;
 }
-export async function preparePlaceRemoval(database,directory,mediaRoot,requestId,operationId,reason) {
+async function prepareRemoval(database,directory,mediaRoot,requestId,operationId,reason,resource) {
   if(!uuid.test(requestId)||!uuid.test(operationId)||!['owner_request','privacy','rights','editorial'].includes(reason))throw new Error('Invalid removal intent');
+  if(resource&&(!['media','source','business'].includes(resource.kind)||!uuid.test(resource.id)))throw new Error('Invalid resource removal intent');
   const manifest=await stores(database,directory,mediaRoot);
   const current=removalManifest((await database.query('SELECT tingo_review.removal_manifest() AS manifest',[])).rows[0]?.manifest);
   if(!extendsRemovalManifest(manifest,current))throw new Error('Restore replay required');
   await database.query('BEGIN',[]);
   try {
     await database.query('SELECT tingo_review.begin_removal_maintenance($1::jsonb,false)',[JSON.stringify(manifest)]);
-    const result=(await database.query('SELECT tingo_review.prepare_place_removal($1,$2,$3) AS result',[operationId,requestId,reason])).rows[0]?.result;
+    const result=(await database.query(resource?
+      'SELECT tingo_review.prepare_resource_removal($1,$2,$3,$4,$5) AS result':
+      'SELECT tingo_review.prepare_place_removal($1,$2,$3) AS result',
+      resource?[operationId,requestId,reason,resource.kind,resource.id]:[operationId,requestId,reason])).rows[0]?.result;
     await database.query('COMMIT',[]);return result;
   } catch(error) {await database.query('ROLLBACK',[]);throw error;}
 }
+export const preparePlaceRemoval=(database,directory,mediaRoot,requestId,operationId,reason)=>
+  prepareRemoval(database,directory,mediaRoot,requestId,operationId,reason);
+export const prepareResourceRemoval=(database,directory,mediaRoot,requestId,operationId,reason,kind,id)=>
+  prepareRemoval(database,directory,mediaRoot,requestId,operationId,reason,{kind,id});
 export async function runRemovalCleanup(database,mediaRoot,datasetId,limit=100) {
   if(!Number.isInteger(limit)||limit<1||limit>1000)throw new Error('Invalid cleanup batch bound');
   await verifyMediaStore(mediaRoot,datasetId);
@@ -49,17 +57,19 @@ export async function runRemovalCleanup(database,mediaRoot,datasetId,limit=100) 
   const completed=(await database.query('SELECT tingo_review.complete_ready_removals() AS completed',[])).rows[0]?.completed;
   return {done,failed,files,completed};
 }
-export async function executePlaceRemoval(database,directory,mediaRoot,operationId) {
+async function executeRemoval(database,directory,mediaRoot,operationId,resource) {
   if(!uuid.test(operationId))throw new Error('Invalid removal identity');
   const prior=await stores(database,directory,mediaRoot);
   await database.query('SELECT tingo_review.begin_removal_maintenance($1::jsonb,false)',[JSON.stringify(prior)]);
   await exportRemovalManifest(database,directory);
-  await database.query('SELECT tingo_review.execute_place_removal($1)',[operationId]);
+  await database.query(resource?'SELECT tingo_review.execute_resource_removal($1)':'SELECT tingo_review.execute_place_removal($1)',[operationId]);
   const manifest=await readRemovalManifest(directory),result=await runRemovalCleanup(database,mediaRoot,manifest.datasetId);
   if(result.failed)throw new Error('Removal cleanup requires retry');
   await database.query('SELECT tingo_review.finish_removal_maintenance($1::jsonb,$2)',[JSON.stringify(manifest),result.files]);
   return result;
 }
+export const executePlaceRemoval=(database,directory,mediaRoot,operationId)=>executeRemoval(database,directory,mediaRoot,operationId,false);
+export const executeResourceRemoval=(database,directory,mediaRoot,operationId)=>executeRemoval(database,directory,mediaRoot,operationId,true);
 export async function replayRemovals(database,directory,mediaRoot) {
   const manifest=await stores(database,directory,mediaRoot);
   // This durable fence commits before replay. Any later failure keeps serving off.
@@ -77,9 +87,9 @@ export async function replayRemovals(database,directory,mediaRoot) {
 
 async function main() {
   const [action,...args]=process.argv.slice(2),directory=process.env.TINGO_REMOVAL_MANIFEST_DIR,mediaRoot=process.env.TINGO_MEDIA_ROOT;
-  if(!['inspect','bind-media','prepare','execute','cleanup','replay'].includes(action)||!directory||!mediaRoot||
+  if(!['inspect','inspect-resource','bind-media','prepare','prepare-resource','execute','execute-resource','cleanup','replay'].includes(action)||!directory||!mediaRoot||
     !process.env.TINGO_MIGRATION_DATABASE_URL||!process.env.TINGO_MIGRATION_DATABASE ||
-    action!=='inspect'&&process.env.TINGO_REMOVAL_OFFLINE!=='1')throw new Error('Explicit offline removal configuration required');
+    !['inspect','inspect-resource'].includes(action)&&process.env.TINGO_REMOVAL_OFFLINE!=='1')throw new Error('Explicit offline removal configuration required');
   const client=new Client({connectionString:process.env.TINGO_MIGRATION_DATABASE_URL,connectionTimeoutMillis:5000,
     statement_timeout:15000,lock_timeout:3000,application_name:'tingo_removal_workflow',options:'-c timezone=UTC'});
   try {
@@ -89,9 +99,16 @@ async function main() {
       const scope=(await client.query('SELECT tingo_review.place_removal_scope($1) AS scope',[args[0]])).rows[0].scope;
       return {placeId:scope.placeId,headVersion:scope.headVersion,targetCount:scope.targets.length};
     }
+    if(action==='inspect-resource') {
+      if(args.length!==3||!uuid.test(args[0])||!['media','source','business'].includes(args[1])||!uuid.test(args[2]))throw new Error('Invalid resource review request');
+      const scope=(await client.query('SELECT tingo_review.resource_removal_scope($1,$2,$3) AS scope',args)).rows[0].scope;
+      return {resourceKind:scope.resourceKind,resourceId:scope.resourceId,targetCount:scope.targets.length};
+    }
     if(action==='bind-media') {if(args.length)throw new Error('Invalid arguments');const manifest=await readRemovalManifest(directory);await bindMediaStore(mediaRoot,manifest.datasetId);await stores(client,directory,mediaRoot);return{bound:true};}
     if(action==='prepare') {if(args.length!==3)throw new Error('Expected request, operation UUID and reason');return preparePlaceRemoval(client,directory,mediaRoot,...args);}
+    if(action==='prepare-resource') {if(args.length!==5)throw new Error('Expected request, operation UUID, reason, kind and resource UUID');return prepareResourceRemoval(client,directory,mediaRoot,...args);}
     if(action==='execute') {if(args.length!==1)throw new Error('Expected operation UUID');return executePlaceRemoval(client,directory,mediaRoot,args[0]);}
+    if(action==='execute-resource') {if(args.length!==1)throw new Error('Expected operation UUID');return executeResourceRemoval(client,directory,mediaRoot,args[0]);}
     if(args.length)throw new Error('Invalid arguments');
     if(action==='replay')return replayRemovals(client,directory,mediaRoot);
     const manifest=await stores(client,directory,mediaRoot),result=await runRemovalCleanup(client,mediaRoot,manifest.datasetId);

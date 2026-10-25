@@ -31,7 +31,7 @@ Administrator-only editing in FR-011 is superseded by reviewed operator editing.
 | P0 | Exact previous/proposed content review, PLATFORM-FR-011 | Implemented in this increment. Every proposed member is compared with its matching base version; unavailable/stale comparison blocks approval and retains rejection. Tests must cover exact values, identity, mixed/redacted requests, safe text, failures and late-response privacy. |
 | P0 | Required public subtype information, PLATFORM-FR-014–016 | Menu heading, featured-dish labels and known room capacity are rendered in both languages. Real PostgreSQL approval → public JSON → no-JavaScript HTML must preserve independently sourced PEN/USD quotes and escape content. |
 | P0 | Repeatable application verification | `npm.cmd run test:application` runs the fixed unit/HTTP/media/build/public-browser/real database workflows sequentially. A passing report must name the executed inputs and all stages; a failed stage stops closure. |
-| P1 | Shared/partial permanent removal, PLATFORM-FR-021 | Still partial. Review the target/replacement rules, implement bounded shared/partial coverage and regression-test retained resources, history/preview absence, cleanup and restore. Whole-place refusal is safe but is not full requirement acceptance. |
+| P1 | Shared/partial permanent removal, PLATFORM-FR-021 | Bounded shared media/source/business removal now follows an approved grouped replacement/withdrawal, erases affected historical/draft snapshots and replays backups safely. Generic scalar-field/category redaction and unrelated literal copies remain outside this scope; full requirement acceptance stays partial. See the removal runbook. |
 | P1 | Device, accessibility and measured performance acceptance | Native GPS/permissions/battery, phone/WhatsApp handoff, actual PWA installation, iOS Safari/Firefox, screen-reader/keyboard/200% zoom and target-host workload results remain required. Chromium emulation/unit tests cannot replace them. |
 | P1 | Publication data readiness | Obtain photo permission/replacements and current price/address/entrance/source evidence for real catalog data. Synthetic approval fixtures are not editorial approval of the reference catalog. |
 | P2 | Operational recovery and deployment | Independent encrypted current removal ledger, real S3/profile/IAM acceptance, coordinated daily backup scheduling/alerts, restore timing, secrets/proxy/HTTPS and deployment-specific resource checks remain open. Existing S3 source is preserved without further provider work in this increment. |
@@ -66,7 +66,7 @@ database transaction/race suites have a separate command below.
 | PLATFORM-FR-018 | Implemented / automated local: administrator-only summaries and defined aggregate metrics | [Dashboard HTTP](../../tests/integration/http/dashboard-http.test.mjs), [real database](../../tests/postgres/dashboard-cases.mjs), [browser](../../tests/browser/admin-dashboard-browser.py) |
 | PLATFORM-FR-019 | Implemented / automated local: responsive content/media task flows; physical device/accessibility acceptance open | [Content browser](../../tests/browser/content-management-browser.py), [media browser](../../tests/browser/media-management-browser.py), [directory browser](../../tests/browser/management-directory-browser.py) |
 | PLATFORM-FR-020 | Implemented / automated local: assigned-owner changed/unchanged reports, inbox and no direct publication | [Report HTTP](../../tests/integration/http/price-report-http.test.mjs), [real reports](../../tests/postgres/price-report-cases.mjs), [owner/staff browser](../../tests/browser/price-reports-browser.py) |
-| PLATFORM-FR-021 | Partial: metadata-only whole-place erasure/cleanup/restore pass; shared/partial scopes remain unsupported | [Metadata unit](../../tests/unit/catalog/removal-manifest.test.mjs), [cleanup unit](../../tests/unit/catalog/removal-cleanup.test.mjs), [actual dump/replay](../../tests/postgres/removal-execution.test.mjs) |
+| PLATFORM-FR-021 | Partial: whole-place and reviewed shared media/source/business erasure/cleanup/restore are implemented; scalar-field/category scopes and unrelated literal-copy coverage remain open | [Metadata unit](../../tests/unit/catalog/removal-manifest.test.mjs), [cleanup unit](../../tests/unit/catalog/removal-cleanup.test.mjs), [actual before/after replacement dumps and composed replay](../../tests/postgres/removal-execution.test.mjs) |
 
 Optional report notes, automatic currency conversion, bookings/payments, visitor
 accounts, generic cancellation and full offline downloads remain deferred
@@ -76,13 +76,13 @@ proposals/exclusions. Do not count them as accepted missing requirements.
 
 | Quality requirement | Current evidence and remaining gate |
 | --- | --- |
-| PLATFORM-QR-010 functional suitability | Unit, HTTP, native media, real PostgreSQL and browser workflows; shared/partial erasure is still a functional gap. |
+| PLATFORM-QR-010 functional suitability | Unit, HTTP, native media, real PostgreSQL and browser workflows; generic scalar/category erasure remains a functional boundary beyond bounded shared-resource removal. |
 | PLATFORM-QR-011 accessibility | Automated mobile reflow/focus/form checks; full keyboard, screen-reader, zoom and native browser acceptance remains open. No WCAG certification. |
 | PLATFORM-QR-012 mobile responsiveness | Mocked viewport regression exists; repeat 30/100/200-place throttled runs against the current connected application and record actual-device results. |
 | PLATFORM-QR-013 backend efficiency | Required target-host 10-minute workload/p95 evidence is not supplied by fast unit tests. |
 | PLATFORM-QR-014 reliability | Stale/duplicate/retry/outage and uncertain-write cases exist. Native interruption and target-host timing remain separate. |
 | PLATFORM-QR-015 recoverability | Local real dump/encrypt/restore/removal replay exists; daily off-host recovery point, seven daily points, four-hour timed restore and current-ledger custody are not fully accepted. |
-| PLATFORM-QR-016 privacy/analyzability | Allowlisted public projections, aggregate metrics, private authorization and whole-place erase/restore tests; shared/partial erasure and production log policy remain open. |
+| PLATFORM-QR-016 privacy/analyzability | Allowlisted public projections, aggregate metrics, private authorization, whole-place and shared-resource erase/restore tests; scalar/category/literal-copy coverage and production log policy remain open. |
 
 ## Reproducible checks
 
