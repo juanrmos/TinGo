@@ -1,5 +1,64 @@
 # Implementation status and traceability — 2026-10-24
 
+## Latest delivery: storage and backup operations committed
+
+The owner's commit request is delivered locally on the existing storage branch:
+`be58f5a` contains private storage startup/persistence; `b553671` contains
+coordinated snapshot/media backups and restore validation; `5e8cd3f` contains
+reviewed retention/expiry and check-only scheduler templates. The containing
+documentation commit records contracts and delivery evidence. Exact staged trees
+pass TypeScript and 186/194/203 default tests; prior integration/build evidence
+remains applicable. Earlier uncommitted entries are historical checkpoints.
+
+No push, merge, deployment, real backup/expiry or scheduler activation occurred.
+Encrypted off-host retention and destination operational/device acceptance remain
+pending; see the [delivery handoff](session-handoff.md).
+
+## Latest continuation: backup retention and periodic checking
+
+The storage feature branch now implements bounded retention/freshness/holds,
+read-only backup health checking, exact reviewed plans and journaled resumable
+expiry. It preserves configured recovery points and never recursively deletes
+caller-selected paths. Pending expiry blocks creation. Optional check-only Linux
+service/timer templates remain uninstalled. See [retention contract](../deployment/backup-retention.md).
+
+TypeScript/203 tests, 17 backup/retention cases in Linux, actual PostgreSQL
+snapshot/restore/removal, 17 migration hashes, eight artifacts and connected build
+pass. No production expiry, scheduling, dependency download, commit/push or
+deployment occurred. Native scheduler/alerts, encrypted off-host copies/retention,
+deployed restore drills and device/PWA acceptance remain pending.
+
+## Latest continuation: coordinated offline recovery units
+
+`tools/database/backup.mjs` creates/validates private PostgreSQL custom-dump/media
+bundles from an exported snapshot with explicit stopped writers. Integrity,
+dataset binding, retained media and unchanged current removal coverage gate
+publication. The independent ledger remains outside backups; current-ledger
+replay gates actual recovery. See [contract](../deployment/coordinated-backups.md).
+
+TypeScript/194 tests, seventeen migration hashes, eight artifact checks and the
+connected build pass. A real restricted-login PostgreSQL snapshot/dump restores
+into fresh DB/media destinations and newer removal replay prevents resurrection.
+All fixture state is removed. This remains uncommitted on the storage feature
+branch. No real backup, account change, deployment or scheduling occurred.
+Encrypted off-host retention/expiry, operational automation and deployed/device
+acceptance remain pending. Earlier storage evidence below remains applicable.
+
+## Latest continuation: dataset-bound storage startup
+
+On `feature/durable-storage-operations`, based on updated `develop` at `5019e56`
+(PR #45), the normal connected entry now optionally verifies separate private
+dataset-bound media/ledger stores and actual media writes before listening.
+It reuses existing ledger/media contracts; no provisioning, erasure, migrations
+or credential changes run at startup. See [storage contract](../deployment/persistent-storage.md).
+
+TypeScript/186 default tests and four ingress build/TLS/browser results pass.
+Eight Linux container results cover named-volume retention across application
+replacement, read-only ledger, unsafe-mount refusal and existing authenticated
+database/TLS/native-image/outage behavior. Source is uncommitted; no push or
+deployment. Independent off-host durability, coordinated backups/retention,
+restore acceptance, operational schedules and native devices remain pending.
+
 ## Latest source delivery: committed PWA and connected runtime
 
 The owner's commit request is delivered locally on `feature/pwa-foundation`:

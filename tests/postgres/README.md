@@ -1,5 +1,15 @@
 # Isolated PostgreSQL draft validation
 
+## Coordinated backup and current-ledger restore — 2026-10-24
+
+`node --test tests/postgres/removal-execution.test.mjs` now creates a coordinated
+custom PostgreSQL dump and private media bundle from an exported snapshot using
+a restricted migration-member login. It verifies the bundle, restores into a
+fresh database/media tree and replays the current independent ledger after newer
+erasure. Existing maintenance, cleanup failure/retry, retained-media and runtime
+catalog assertions remain. Binary transfer is streamed for Windows/Linux parity;
+all owned fixture state is removed. See the [backup runbook](../../docs/deployment/coordinated-backups.md).
+
 ## Reviewed removal, physical cleanup and actual backup replay — 2026-10-24
 
 The manifest has seventeen migrations. Management directory PostgreSQL/browser

@@ -1,5 +1,69 @@
 # Project progress and continuation — updated 2026-10-24
 
+## Ordered source commits — 2026-10-24
+
+At the owner's request, saved private storage as `be58f5a`, coordinated backup/
+recovery as `b553671`, and retention/expiry/check scheduling as `5e8cd3f` on
+`feature/durable-storage-operations`. Their exact staged trees pass TypeScript
+and 186/194/203 default tests in isolated ignored checkpoints. The containing
+documentation commit closes the operating contracts, references and traceability.
+No source was changed during commit arrangement; existing executed integration
+evidence remains recorded in the runbooks. No push, merge, real backup/expiry,
+scheduler activation or deployment. Prior uncommitted statements are historical.
+
+## Backup retention and operational checks — 2026-10-24
+
+Added explicit age/latest-point/hold policy, a read-only periodic health command,
+reviewable root/receipt-bound expiry plans and journaled bounded cleanup/retry.
+Creation is denied while an expiry requires recovery. Completion receipts prevent
+repeated deletion; current media and independent history are separate untouched
+stores. Check-only systemd examples are source templates, not installed jobs.
+See the [runbook](../deployment/backup-retention.md).
+
+TypeScript/203 default tests, 17 backup/retention checks in restricted Linux,
+actual PostgreSQL backup/restore/removal regression, 17 migration hashes, eight
+artifacts and connected build pass. All owned test resources are removed; ignored
+evidence/images remain. Work stays uncommitted on the storage branch. No real
+expiry, managed data change, scheduler activation, push or deployment. Next:
+encrypted off-host copies/retention, native host scheduling/alert acceptance and
+deployed restore/device validation.
+
+## Coordinated offline backups and restore — 2026-10-24
+
+On the existing storage feature branch, added explicit stopped-writer creation
+and verification of PostgreSQL snapshot/media recovery bundles. Private incomplete
+attempts are never published; canonical receipts record bounded inventories and
+integrity hashes. Independent removal history stays outside recovery units.
+The [runbook](../deployment/coordinated-backups.md) documents protected file/TLS
+inputs, restricted tooling and explicit fresh-target restore/replay.
+
+TypeScript/194 default tests, eight database artifacts, seventeen migration hashes,
+connected build and actual restricted-login custom-dump restore pass. Restored
+old media/database cannot reopen serving until current-ledger replay completes;
+retained catalog bytes survive and removed copies remain absent. Owned disposable
+container/files/accounts are cleaned up. No dependency, migration, real backup,
+deployment, source commit or push. Next: encrypted off-host retention, explicit
+expiry/scheduling and deployed recovery/device acceptance.
+
+## Dataset-bound persistent storage — 2026-10-24
+
+Updated local `develop` to fetched `origin/develop` at `5019e56` (PWA/connected
+PR #45 merged), then created `feature/durable-storage-operations` as requested.
+Implemented an optional existing-dataset startup preflight over private media
+and independent ledger, bounded real write/sync/read-back and source packaging.
+The [storage runbook](../deployment/persistent-storage.md) defines provisioning,
+read-only ledger mounts and remaining backup/durability limits.
+
+TypeScript/186 default tests, four ingress results and eight Linux container
+results pass. Synthetic media survives actual application container removal and
+replacement using retained named volumes. Read-only media and linked-directory
+inputs fail; the app cannot write its ledger mount. Existing real database/TLS,
+Chromium login and native image checks pass. Owned test resources are disposable;
+reports/images/cache remain ignored. Source remains uncommitted; no push,
+deployment, real erasure, credential change or managed migration. Next:
+coordinated backup/restore, independent ledger durability, retention/scheduling
+and deployed/device acceptance.
+
 ## Local commit delivery — 2026-10-24
 
 At the owner's request, committed PWA/static packaging as `4c51224` and checked
