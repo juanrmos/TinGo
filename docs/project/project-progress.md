@@ -1,5 +1,22 @@
 # Project progress and continuation — updated 2026-10-25
 
+## Published and integrated shared-resource checkpoint — 2026-10-25
+
+Normal push published `feature/shared-resource-erasure` through `ce38d18`, with
+implementation `8b9ea54` and delivery notes `379c6e3`. A subsequent origin refresh
+confirms PR #48 merged that feature into `develop` at `48560ab`. This documentation
+follow-up starts on `docs/shared-resource-handoff` from the updated develop.
+The old storage/shared-resource branches are completed integration history.
+
+The [handoff](session-handoff.md) now gives one current entry point: begin the next
+feature from synchronized develop after this documentation follow-up is integrated;
+define remaining scalar/category/literal-copy erasure coverage before implementation,
+then retain the device, accessibility, performance, editorial and operational gates
+in the [readiness matrix](../quality/application-readiness.md). Final application
+and broad SQL evidence, timestamps, prerequisites and private-state preservation
+are recorded there. No deployment, AWS operation or real erasure accompanied
+publication or merge.
+
 ## GitFlow publication preparation — 2026-10-25
 
 The requested origin refresh showed PR #47 had already merged the storage branch

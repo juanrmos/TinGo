@@ -1,5 +1,47 @@
 # Session handoff — updated 2026-10-25
 
+## Current entry point: shared-resource erasure merged into develop
+
+Origin verification confirms PR #48 merged `feature/shared-resource-erasure`
+through `ce38d18` into `develop` at `48560ab`. The published implementation is
+`8b9ea54`, delivery notes are `379c6e3`, and GitFlow publication notes are
+`ce38d18`. The original pre-transfer commits `6901d04` and `2183d4d` remain
+historical references; the new feature's implementation tree matched them exactly.
+This documentation follow-up uses `docs/shared-resource-handoff` from that updated
+develop. Earlier instructions to continue on the merged feature are historical.
+
+Resume with these steps:
+
+1. Check Git status, fetch origin, read `AGENTS.md`, the
+   [repository guide](../contributing/repository-structure.md) and
+   [readiness matrix](../quality/application-readiness.md). Preserve user work.
+   After this documentation follow-up is integrated, create the next feature
+   from synchronized `develop`; do not continue implementation on merged branches.
+2. Continue application closure before infrastructure. Shared media/source/business
+   erasure is delivered. PLATFORM-FR-021 remains partial for scalar fields,
+   categories and unrelated literal copies. Define their reviewed target,
+   replacement and restore coverage before implementing another removal scope;
+   use the [current removal contract](../data-platform/catalog/removal-execution-runbook.md).
+3. Keep native-device/PWA, accessibility, measured current connected performance,
+   photo rights and current price/address/arrival evidence open. Independent
+   encrypted current-ledger custody, actual S3/IAM acceptance, scheduling/alerts
+   and destination recovery/deployment checks remain operational follow-ups.
+4. Existing evidence: the final 12-stage application run passed at
+   `2026-10-25T10:09:02.067Z`, with 150 unit and 81 HTTP passes, one POSIX-only skip,
+   four actual erasure/recovery cases and 333 recorded input hashes. The broad
+   SQL run passed at `2026-10-25T10:06:00.067269+00:00`. Reports in `.cache/` are
+   ignored workstation evidence; rerun relevant checks after source changes or
+   if those reports are unavailable. `npm.cmd run test:application` requires the
+   installed dependencies, Python Playwright/Chromium, Docker and cached images.
+5. Preserve the managed PostgreSQL volume and `.cache/local-development/`.
+   Start locally with `npm.cmd start`; credentials stay only in the private
+   generated file. The local administrator workspace visual review remains open.
+
+PR #48 is source integration, not production acceptance. No real erasure,
+managed local database migration, AWS provisioning or deployment was performed
+by this implementation/delivery work. The sections below are dated checkpoints
+and do not supersede this entry point.
+
 ## GitFlow publication entry point
 
 Continue on `feature/shared-resource-erasure`, created from updated `origin/develop`
