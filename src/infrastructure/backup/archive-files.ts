@@ -23,8 +23,8 @@ async function directory(path: string) {
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('Unsafe backup directory');
   return realpath(path);
 }
-export async function backupStoragePaths(backup: string, media: string, ledger: string) {
-  const roots = await Promise.all([backup, media, ledger].map(directory));
+export async function privateBackupPaths(paths: string[]) {
+  const roots = await Promise.all(paths.map(directory));
   for (let i = 0; i < roots.length; i++) {
     for (const other of roots.slice(i + 1)) if (contains(roots[i], other) || contains(other, roots[i])) throw new Error('Backup stores overlap');
     for (const name of ['public', 'dist', '.cache/connected-dist']) {
@@ -32,6 +32,10 @@ export async function backupStoragePaths(backup: string, media: string, ledger: 
       if (contains(surface, roots[i]) || contains(roots[i], surface)) throw new Error('Private backup storage required');
     }
   }
+  return roots;
+}
+export async function backupStoragePaths(backup: string, media: string, ledger: string) {
+  const roots = await privateBackupPaths([backup, media, ledger]);
   return { backup: roots[0], media: roots[1], ledger: roots[2] };
 }
 function mediaKey(key: string) {
@@ -158,10 +162,15 @@ export async function readBackupReceipt(path: string, datasetId: string): Promis
       length += bytesRead;
     }
     if (length !== info.size || length > 16 * 1024 * 1024) throw new Error('Changed backup receipt');
-    const data = new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, length));
-    value = receipt(JSON.parse(data));
-    if (data !== JSON.stringify(value) + '\n' || value.datasetId !== datasetId) throw new Error('Foreign or noncanonical backup');
+    value = parseBackupReceipt(buffer.subarray(0, length), datasetId);
   } finally { await file.close(); }
+  return value;
+}
+export function parseBackupReceipt(data: Uint8Array, datasetId: string): BackupReceipt {
+  if (data.byteLength > 16 * 1024 * 1024) throw new Error('Backup receipt exceeds bound');
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+  const value = receipt(JSON.parse(text));
+  if (text !== JSON.stringify(value) + '\n' || value.datasetId !== datasetId) throw new Error('Foreign or noncanonical backup');
   return value;
 }
 export async function verifyBackup(path: string, datasetId: string): Promise<BackupReceipt> {

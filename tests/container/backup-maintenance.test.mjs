@@ -21,7 +21,7 @@ async function docker(args) {
     });
   });
 }
-test('offline backup integrity and reviewed expiry run on Linux with a read-only source mount', { timeout: 90000 }, async () => {
+test('offline backup, encryption/recovery and reviewed expiry run on Linux with a read-only source mount', { timeout: 90000 }, async () => {
   const image = process.env.TINGO_BACKUP_TEST_IMAGE;
   assert.match(image ?? '', /^[A-Za-z0-9][A-Za-z0-9_./:@-]{0,255}$/, 'Set TINGO_BACKUP_TEST_IMAGE to an existing reviewed connected image; no image is pulled');
   const cache = resolve(root, '.cache'); await mkdir(cache, { recursive: true });
@@ -31,6 +31,7 @@ test('offline backup integrity and reviewed expiry run on Linux with a read-only
     const files = ['package.json', 'scripts/runtime-files.mjs', 'src/config/server.ts',
       'src/domain/backup/retention.ts', 'src/domain/catalog/removal-manifest.ts',
       'src/infrastructure/backup/archive-files.ts', 'src/infrastructure/backup/retention-files.ts',
+      'src/infrastructure/backup/encrypted-files.ts', 'tools/database/backup-encryption.mjs', 'tests/unit/backup/encrypted-backup.test.mjs',
       'src/infrastructure/removal/cleanup-files.ts', 'src/infrastructure/removal/manifest-files.ts',
       'src/infrastructure/postgres/removal-restore.ts', 'tools/database/roles.mjs', 'tools/database/backup.mjs',
       'tools/database/backup-maintenance.mjs', 'tests/unit/backup/coordinated-backup.test.mjs', 'tests/unit/backup/retention.test.mjs'];
@@ -42,7 +43,7 @@ test('offline backup integrity and reviewed expiry run on Linux with a read-only
       '--read-only', '--network', 'none', '--user', '1000:1000', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges=true',
       '--tmpfs', '/tmp:rw,noexec,nosuid,size=96m', '--memory', '256m', '--pids-limit', '64', '--workdir', '/app/operational-fixture',
       '--mount', `type=bind,source=${fixture},target=/app/operational-fixture,readonly`, '--entrypoint', 'node', image,
-      '--test', '--test-reporter=tap', 'tests/unit/backup/coordinated-backup.test.mjs', 'tests/unit/backup/retention.test.mjs']);
+      '--test', '--test-reporter=tap', 'tests/unit/backup/coordinated-backup.test.mjs', 'tests/unit/backup/retention.test.mjs', 'tests/unit/backup/encrypted-backup.test.mjs']);
     assert.match(container, /^[0-9a-f]{64}$/);
     const output = await docker(['start', '--attach', container]);
     const state = JSON.parse(await docker(['inspect', container, '--format', '{{json .State}}']));

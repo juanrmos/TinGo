@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes } from 'node:crypto';
 import { mkdir, mkdtemp, rm, readFile, writeFile, copyFile, access } from 'node:fs/promises';
 import { resolve, join, basename } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -31,6 +31,7 @@ import { bindMediaStore } from '../../src/infrastructure/removal/cleanup-files.t
 import { verifyRemovalRestore } from '../../src/infrastructure/postgres/removal-restore.ts';
 import { createCoordinatedBackup } from '../../tools/database/backup.mjs';
 import { verifyBackup, copyBackupMedia } from '../../src/infrastructure/backup/archive-files.ts';
+import { exportEncryptedBackup, verifyEncryptedBackup, recoverEncryptedBackup } from '../../src/infrastructure/backup/encrypted-files.ts';
 
 async function streamDockerArchive(args,path,restore=false) {
   const context=process.env.TINGO_DEV_DOCKER_CONTEXT??(process.platform==='win32'?'desktop-linux':'default');
@@ -83,7 +84,13 @@ test('reviewed erasure cleans private copies/files and replays an actual older d
     const backup=await createCoordinatedBackup(backupClient,{offline:true,datasetId,backupRoot,mediaRoot,ledgerRoot:ledger},async(snapshot,destination)=>{
       await streamDockerArchive(['exec',id,'pg_dump','-U','tingo_backup_operator','-d',database,'--role=tingo_migrator','--format=custom','--no-owner','--no-privileges','--snapshot='+snapshot],destination);
     });
-    const bundle=join(backupRoot,backup.id);await verifyBackup(bundle,datasetId);
+    const originalBundle=join(backupRoot,backup.id);await verifyBackup(originalBundle,datasetId);
+    const encryptedRoot=join(directory,'encrypted'),recoveryRoot=join(directory,'recovered-bundles'),keyRoot=join(directory,'keys');
+    for(const path of [encryptedRoot,recoveryRoot,keyRoot])await mkdir(path,{mode:0o700});
+    const keyFile=join(keyRoot,'backup.key');await writeFile(keyFile,randomBytes(32),{mode:0o600});
+    const encryption={id:backup.id,datasetId,backupRoot,mediaRoot,ledgerRoot:ledger,encryptedRoot,recoveryRoot,keyFile,offline:true};
+    await exportEncryptedBackup(encryption);await verifyEncryptedBackup(encryption);await recoverEncryptedBackup(encryption);
+    const bundle=join(recoveryRoot,backup.id);assert.deepEqual(await verifyBackup(bundle,datasetId),await verifyBackup(originalBundle,datasetId));
     const survivorRevision=(await migration.query('SELECT live_revision_id FROM places WHERE id=$1',[survivor.id])).rows[0].live_revision_id;
     await migration.query('BEGIN');
     try {

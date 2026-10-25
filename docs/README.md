@@ -19,6 +19,8 @@ they do not imply that a proposal has been approved or implemented.
 ## Documentation areas
 
 Connected operations continuation: [dataset-bound persistent storage](deployment/persistent-storage.md).
+
+Backup transport preparation: [encrypted export and isolated recovery](deployment/encrypted-backups.md).
 Offline recovery: [coordinated database/media backups](deployment/coordinated-backups.md).
 Operational checks and expiry: [backup retention](deployment/backup-retention.md).
 
