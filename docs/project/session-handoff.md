@@ -1,5 +1,117 @@
 # Session handoff — updated 2026-10-24
 
+## Latest source delivery: storage and backup operations committed locally
+
+At the owner's request, saved the implementation on
+`feature/durable-storage-operations` in dependency order:
+
+| Commit | Scope |
+| --- | --- |
+| `be58f5a` | Dataset-bound private storage preflight, connected packaging and persistence tests |
+| `b553671` | Coordinated PostgreSQL snapshot/media recovery bundles, integrity and actual restore regression |
+| `5e8cd3f` | Retention/freshness/holds, reviewed resumable expiry and optional check-only scheduler templates |
+| Containing documentation commit | Operating contracts, structure/index links, evidence and source-delivery traceability |
+
+Each exact staged implementation tree was exported to an ignored isolated
+checkpoint and passed TypeScript plus its full default suite: 186, 194 and 203
+tests respectively. Staged whitespace checks pass. The previously executed
+build/ingress/container/PostgreSQL/Linux evidence remains in the owning runbooks;
+no production source changed while arranging the commits. The expiry guard in
+the shared backup entry is included with retention. Documentation links were
+checked at closure. Private media, credentials, reports, local images and staged
+checkpoints remain outside Git.
+
+This is local source delivery only: no push, merge, image publication, real
+backup/expiry, scheduler activation, managed migration or deployment. Earlier
+uncommitted statements below are historical implementation checkpoints. Continue
+on this branch with encrypted off-host copies/retention and destination
+scheduler/alert/recovery/device acceptance still pending.
+
+## Latest continuation: retention checks and reviewed expiry
+
+Continued on `feature/durable-storage-operations`, preserving prior uncommitted
+storage/backup work. Added a pure bounded policy for latest recovery points,
+minimum age, freshness and manual holds; a read-only scheduled CLI check; and
+exact-inventory expiry plans bound to policy, receipt hashes and root identity.
+Explicit UUID/hash plus stopped backup writers authorize resumable expiry.
+A durable journal precedes retirement, known files are verified/unlinked with
+nonrecursive directory cleanup, and protected/current media and ledger paths
+remain outside targets. Completion receipts make retry idempotent. Pending
+expiry blocks backup creation and checks. See [operational contract](../deployment/backup-retention.md).
+
+Added optional Linux check-only service/timer/environment templates; nothing
+installed or enabled. TypeScript/203 default tests, all 17 backup/retention cases
+in an existing restricted Linux container, the real PostgreSQL dump/restore/
+removal regression, 17 migration hashes, eight artifact tests and connected build
+pass. Owned Linux container/private sources and PostgreSQL fixture are removed;
+ignored reports/images remain. Native systemd validation/execution still needs
+the destination host; no new image/package download was required.
+
+All source remains uncommitted; no push, production expiry, host scheduling,
+service stop/start or deployment. Next: reviewed encrypted off-host storage and
+remote retention, destination scheduler/alert acceptance, actual restore drills
+and deployed ingress/device/PWA validation. Keep pending journals/plans and never
+clear locks or markers to bypass failed recovery.
+
+## Latest continuation: coordinated offline backup and verified restore
+
+Continued as authorized on `feature/durable-storage-operations`, preserving the
+uncommitted storage-preflight increment. Added `tools/database/backup.mjs` for
+explicit stopped-writer creation and read-only verification of a PostgreSQL
+custom archive plus dataset-bound media. A repeatable-read exported snapshot
+stays open through dump/copy; removal coverage, media completeness, file hashes
+and current history are checked before atomic UUID publication. Failed attempts
+remain private/incomplete; no existing backup/source data is recursively removed.
+The current independent ledger remains outside the bundle. See the
+[backup/recovery contract](../deployment/coordinated-backups.md).
+
+TypeScript/194 default tests, eight database artifact tests, seventeen-migration
+verification and the connected build pass. The real disposable PostgreSQL test
+uses restricted migration membership, exported snapshot and custom dump; restores
+the verified DB/media into fresh destinations; then replays newer independent
+history, keeping removed bytes absent and retained catalog usable. Its owned
+container, private bundle/media and synthetic accounts are removed. Host CLI
+arguments/file loading and actual CLI verify are covered; real dump/restore use
+existing Linux PostgreSQL tools, without host package installation. Native
+Windows dump/provider TLS and encrypted off-host recovery remain unverified.
+
+Source remains uncommitted, including the earlier storage increment; no push,
+real managed backup/migration/erasure or deployment. Next: reviewed encrypted
+off-host retention, explicit backup expiry and safe operational scheduling,
+followed by deployed recovery/ingress and device/PWA acceptance. This increment
+does not install a scheduler or automatically stop services/restore a database.
+
+## Latest continuation: dataset-bound persistent storage
+
+Fetched origin, confirmed PWA/connected delivery merged through PR #45, and
+fast-forwarded local `develop` to `5019e56`. At the owner's request created
+`feature/durable-storage-operations` and continued implementation. The older
+local-only/no-push PWA statements below are historical checkpoints.
+
+Added optional `TINGO_STORAGE_DATASET_ID` startup preflight for existing separate
+private media/ledger directories, matching dataset identities, existing media
+binding and actual bounded media write/sync/read-back. Invalid storage stops the
+normal server entry before adapter import or listening with a private error.
+The connected image includes the required source dependencies. See the
+[storage contract and implementation plan](../deployment/persistent-storage.md).
+
+TypeScript and 186 default tests pass. The Linux fixture passes eight Node
+results with owned named media/ledger volumes, a read-only runtime ledger,
+read-only-media/link refusal, app removal/replacement and retained synthetic
+bytes, alongside existing TLS/PostgreSQL/Chromium/native-image/outage checks.
+Four host ingress build/TLS/browser results pass. Reports remain ignored in
+`.cache/connected-container-review/`; test volumes, containers, certificates and
+synthetic credentials are disposable. No real data or managed migration changes.
+The suite has finished and its labeled containers/volumes are confirmed removed.
+The default standalone host connected build is restored and passes.
+
+Work remains uncommitted on the new branch; no push or deployment. Next:
+coordinated database/media backup and restore acceptance, independent off-host
+ledger retention, explicit backup expiry and safe operational scheduling.
+Dataset preflight does not prove underlying mount durability. Device/PWA and
+deployed ingress acceptance remain pending. Restore the default connected host
+build after future ingress checks.
+
 ## Latest delivery: implementation commits saved locally
 
 At the owner's explicit commit request, delivered the accumulated work on

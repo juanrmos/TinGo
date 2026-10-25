@@ -1,5 +1,8 @@
 # TinGO versioned database migrations
 
+Offline operations: [coordinated database/media backup and verified recovery](../docs/deployment/coordinated-backups.md)
+uses existing migration membership and adds no migration or runtime grants.
+
 Architecture: [ADR-013](../docs/adr/ADR-013-connected-platform-stack.md).
 Scope: PostgreSQL 18, versioned clean installation and upgrades between these
 versions. Separate role bootstrap and restricted identity transaction grants are

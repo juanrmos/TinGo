@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { createNodeTransport, nodeTransportConfig } from '../src/server/node-transport.ts';
 import { serverConfig } from '../src/config/server.ts';
 import { resolveRuntimeFiles } from './runtime-files.mjs';
+import { verifyRuntimeStorage } from '../src/infrastructure/removal/runtime-storage.ts';
 
 async function start() {
   // Disable adapter autostart until transport and build mode have been checked.
   const config = nodeTransportConfig(process.env);
   try {
     const environment = resolveRuntimeFiles(process.env);
-    serverConfig(environment);
+    await verifyRuntimeStorage(serverConfig(environment));
     Object.assign(process.env, environment);
   }
   catch { console.error('Invalid connected runtime configuration'); process.exitCode = 1; return; }

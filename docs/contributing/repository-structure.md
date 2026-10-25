@@ -38,6 +38,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/domain/catalog/` | Place/contact/category models, pure catalog validation and image format/size policy. |
 | `src/domain/discovery/` | Geographic calculations, provincial membership and selection state. |
 | `src/domain/identity/` | Pure password acceptance rules; account/session contracts stay with application services. |
+| `src/domain/backup/` | Pure backup retention policy, age/hold selection and freshness checks; no filesystem or scheduling dependencies. |
 | `src/domain/navigation/` | Stable place links and external directions URLs. |
 | `src/domain/localization/` | Pure localized-content selection. UI dictionaries and locale preference remain in `src/i18n/`. |
 | `src/ui/discovery/` | Browser entry `discovery.ts`, category/radius/location coordination and category icons. |
@@ -48,7 +49,9 @@ adapters. The browser must not reach private server or database modules.
 | `src/application/catalog/` | Public projections, administrator summaries/aggregate metrics, ownership, assigned-business lookup, owner price reports/staff triage, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
 | `src/infrastructure/` | HTTP transport, PostgreSQL, security and filesystem/media adapters. |
+| `src/infrastructure/backup/` | Bounded private media snapshots, backup receipts and filesystem integrity checks; offline database orchestration stays in tools. |
 | `src/infrastructure/removal/` | Bounded independent removal-ledger persistence and dataset-bound private media cleanup/reconciliation. PostgreSQL status/restore verification adapters remain in `src/infrastructure/postgres/`. |
+| `src/infrastructure/removal/runtime-storage.ts` | Optional connected startup preflight for separate dataset-bound ledger/media stores and actual media writes; called before adapter import/listening, never provisions or removes catalog objects. See [persistent storage](../deployment/persistent-storage.md). |
 | `src/server/` | Connected runtime composition, HTTP handling and routes. |
 | `src/server/node-transport.ts`, `scripts/start-server.mjs` | Optional checked Node middleware entry, socket/header validation and bounded public asset delivery. See [ingress contract](../deployment/trusted-ingress.md). |
 | `src/server/identity/` | Account lifecycle HTTP operations and access-page session guards behind the shared boundary in `src/server/auth.ts`. Connected login/workspace route composition stays in `src/server/routes/`. |
@@ -83,6 +86,7 @@ adapters. The browser must not reach private server or database modules.
 | Folder | Contents and execution |
 | --- | --- |
 | `tests/unit/catalog/` | Pure catalog rules and isolated catalog/ownership/content service tests. |
+| `tests/unit/backup/` | Backup integrity, safe filesystem handling, offline orchestration and child-process checks; included in the default test command. |
 | `tests/unit/discovery/` | Radius, region, map policy and mocked location lifecycle. |
 | `tests/unit/identity/`, `i18n/`, `places/` | Identity/security with fake stores, dictionaries/locale policy, links/selection/card geometry. |
 | `tests/integration/http/` | In-process public/auth HTTP handling with injected stores; included in `npm.cmd test`. |
@@ -97,8 +101,11 @@ adapters. The browser must not reach private server or database modules.
 | `tools/database/` | Stable database CLI entry points (`verify`, `migrate`, `roles`, administrator bootstrap) and isolated tool package/lockfile. |
 | `tools/database/removal-manifest.mjs` | Offline independent-ledger initialization/export/verification with an explicit restricted migration connection; see the [runbook](../data-platform/catalog/removal-manifest-runbook.md). |
 | `tools/database/removal-workflow.mjs` | Offline reviewed-place preparation/execution, leased physical cleanup and restore replay/reconciliation; see the [operational runbook](../data-platform/catalog/removal-execution-runbook.md). |
+| `tools/database/backup.mjs` | Offline coordinated snapshot/media backups and read-only verification; see the [backup runbook](../deployment/coordinated-backups.md). Excluded from the application image. |
+| `tools/database/backup-maintenance.mjs` | Backup freshness/integrity checks, reviewed retention plans and journaled bounded expiry; see [retention](../deployment/backup-retention.md). No database credentials or scheduler installation. |
 | `tools/database/validation/` | Artifact tests and synthetic migration/role/account/content/public/HTTP cases invoked by the disposable sidecar. These are not operational CLI commands. |
 | `scripts/` | Application build/start/cache/media scripts used by package commands and Docker. Database tooling stays in `tools/`. |
+| `infra/systemd/` | Optional check-only service/timer and nonsecret configuration examples; destination validation/activation is operational work. |
 | `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |
 | `scripts/media/` | Isolated Sharp upload decoder worker. The connected Node package needs this worker, its pure domain policy and installed native Sharp dependencies; cwd is the package root. |
 | `public/manifest.webmanifest`, `public/app-icons/` | Public installation metadata and existing-pin application icons; explicitly allowlisted in static/connected public output. Regenerate PNGs with `node scripts/generate-app-icons.mjs`. See [PWA foundation](../frontend/discovery/pwa-foundation.md). |

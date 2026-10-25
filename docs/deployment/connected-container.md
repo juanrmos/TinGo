@@ -7,6 +7,11 @@ and its own exact build-context allowlist.
 
 Source delivery is committed at `011b36e`; see the [delivery record](../project/session-handoff.md).
 
+Storage continuation: the optional [dataset-bound storage preflight](persistent-storage.md)
+checks private mounted stores before listening. The current Linux fixture uses
+two disposable named volumes and tests application replacement instead of media
+tmpfs; historical test counts and tmpfs descriptions below record earlier runs.
+
 Latest continuation: [runtime files and PostgreSQL TLS](runtime-secrets.md) now
 support read-only secret/CA mounts and verified database TLS in the actual Linux
 fixture. Its seven-result container suite and 181 default tests supersede the

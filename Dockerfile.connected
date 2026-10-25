@@ -30,7 +30,8 @@ COPY scripts/start-server.mjs scripts/server-health.mjs scripts/runtime-files.mj
 COPY scripts/media/process-image.mjs ./scripts/media/
 COPY src/server/node-transport.ts src/server/http.ts ./src/server/
 COPY src/config/server.ts ./src/config/
-COPY src/domain/catalog/media-policy.ts ./src/domain/catalog/
+COPY src/domain/catalog/media-policy.ts src/domain/catalog/removal-manifest.ts ./src/domain/catalog/
+COPY src/infrastructure/removal/runtime-storage.ts src/infrastructure/removal/manifest-files.ts src/infrastructure/removal/cleanup-files.ts ./src/infrastructure/removal/
 RUN mkdir -p /var/lib/tingo/media && chown node:node /var/lib/tingo/media
 USER 1000:1000
 EXPOSE 8080

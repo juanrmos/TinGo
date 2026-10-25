@@ -1,0 +1,11 @@
+[Unit]
+Description=Check TinGO backup integrity daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15m
+Unit=tingo-backup-check.service
+
+[Install]
+WantedBy=timers.target
