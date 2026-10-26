@@ -10,7 +10,7 @@ exist only here, outside `src/`, and are excluded from production builds.
 From the repository root:
 
 ```powershell
-python C:/Users/pmben/.agents/skills/webapp-testing/scripts/with_server.py --server "node scripts/astro.mjs dev --root tests/browser/fixtures/access-site --host 127.0.0.1 --port 4358" --port 4358 -- python tests/browser/access-entry-browser.py
+python skills/06-webapp-testing/scripts/with_server.py --server "node scripts/astro.mjs dev --root tests/browser/fixtures/access-site --host 127.0.0.1 --port 4358" --port 4358 -- python tests/browser/access-entry-browser.py
 ```
 
 Alternatively start that loopback server and run the Python scenario directly.
