@@ -83,6 +83,14 @@ adapters. The browser must not reach private server or database modules.
 
 ## Tests and engineering tools
 
+`skills/` owns the 26 numbered, versioned project workflow skills and their
+supporting resources. Follow the [skill catalog](../../skills/README.md) and
+the routing in [AGENTS.md](../../AGENTS.md); read project-local instructions
+instead of relying on personal installation paths. The original 18 engineering
+skills remain unchanged, while the additional snapshots carry source/checksum
+evidence in `skills/sources.json`. Skill helpers are authoring/testing tools,
+not application runtime dependencies or inputs to the default test runner.
+
 | Folder | Contents and execution |
 | --- | --- |
 | `tests/unit/catalog/` | Pure catalog rules and isolated catalog/ownership/content service tests. |

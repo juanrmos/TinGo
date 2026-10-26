@@ -6,10 +6,15 @@ Use Spanish for conversations between the user and the agent, including progress
 
 ## Primary skills
 
-The following 18 skills with numeric prefixes are priorities for this project. Prefer them when they match the scope and type of task:
+The following 26 skills with numeric prefixes are priorities for this project.
+Their project-local instructions and supporting resources live in `skills/`.
+Prefer those copies when they match the scope and type of task; read
+`skills/<skill-name>/SKILL.md` before applying a skill.
 
 - `01-product-discovery`
 - `01-requirements-engineering`
+- `02-frontend-design`
+- `02-impeccable`
 - `02-ux-flow-design`
 - `02-ux-usability-accessibility`
 - `02-ux-wireframes-prototypes`
@@ -25,9 +30,24 @@ The following 18 skills with numeric prefixes are priorities for this project. P
 - `05-modular-development`
 - `06-quality-audit`
 - `06-test-design`
+- `06-webapp-testing`
+- `07-documentation-writer`
+- `07-feature-finish`
 - `07-software-engineering-best-practices`
+- `08-computer-use`
+- `08-openai-docs`
+- `08-skill-creator`
 
-Select the skills relevant to each task; running all 18 for every change is unnecessary. Other available skills may complement them when relevant.
+Select the skills relevant to each task; running all 26 for every change is
+unnecessary. Other available skills may complement them when relevant.
+Unprefixed names such as `webapp-testing`, `impeccable`, `documentation-writer`,
+`frontend-design`, `feature-finish`, `computer-use`, `openai-docs` and
+`skill-creator` refer to the corresponding numeric project copies above.
+See [the skill catalog](skills/README.md) for aliases, provenance and runtime
+dependencies. Copying or maintaining a skill does not invoke its workflow.
+When adding or maintaining project skills, keep them under `skills/` with the
+matching numeric stage prefix. Preserve instructions, supporting resources and
+upstream license/attribution; follow the catalog's metadata and provenance format.
 
 ## Repository organization and modularity
 

@@ -1,0 +1,754 @@
+{
+  "snapshotDate": "2026-10-26",
+  "purpose": "Project-local copies of all eight additional skills observed in the historical TinGO usage report.",
+  "authorMeaning": "paultb identifies the project adapter; upstream attribution and license terms are preserved, not reassigned.",
+  "skills": [
+    {
+      "name": "06-webapp-testing",
+      "upstreamName": "webapp-testing",
+      "source": "~/.agents/skills/webapp-testing",
+      "upstreamFrontmatter": {
+        "name": "webapp-testing",
+        "description": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.",
+        "license": "Complete terms in LICENSE.txt"
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata.",
+        "Use the full project-relative helper path in entrypoint examples so commands run from the repository root."
+      ],
+      "files": [
+        {
+          "path": "examples/console_logging.py",
+          "sourcePath": "examples/console_logging.py",
+          "sourceSha256": "f06fbca7cdfa44ecf5bae40813b30fc758ec3280af1aab5586aa2dd384db7ad6",
+          "projectSha256": "f06fbca7cdfa44ecf5bae40813b30fc758ec3280af1aab5586aa2dd384db7ad6"
+        },
+        {
+          "path": "examples/element_discovery.py",
+          "sourcePath": "examples/element_discovery.py",
+          "sourceSha256": "7e99c7caf1593a75a8b2e36847128c41962fefc604f7947426581c2b9fc2361b",
+          "projectSha256": "7e99c7caf1593a75a8b2e36847128c41962fefc604f7947426581c2b9fc2361b"
+        },
+        {
+          "path": "examples/static_html_automation.py",
+          "sourcePath": "examples/static_html_automation.py",
+          "sourceSha256": "6633d0b7c3b3bef31e6baa9cef6fac57490767ee481702fe11c281d8d013b769",
+          "projectSha256": "6633d0b7c3b3bef31e6baa9cef6fac57490767ee481702fe11c281d8d013b769"
+        },
+        {
+          "path": "LICENSE.txt",
+          "sourcePath": "LICENSE.txt",
+          "sourceSha256": "52b223c318576d65c32f70cb745f31352730e9f4c2c2c2570a66ce700f4f5a64",
+          "projectSha256": "52b223c318576d65c32f70cb745f31352730e9f4c2c2c2570a66ce700f4f5a64"
+        },
+        {
+          "path": "scripts/with_server.py",
+          "sourcePath": "scripts/with_server.py",
+          "sourceSha256": "529b5f10f6ecf2e6234747be6d6601be7ef9011ee29a3eee0879e7823f608238",
+          "projectSha256": "529b5f10f6ecf2e6234747be6d6601be7ef9011ee29a3eee0879e7823f608238"
+        },
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "8bc27790f6e6dfc2bfa6692326d4518baacf6a31dcc646d963c729adad2f7e34",
+          "projectSha256": "3adfbb9cb838736aa8e136e3f3935ae68e109369849c2fe92a77785b316efa73"
+        }
+      ]
+    },
+    {
+      "name": "02-impeccable",
+      "upstreamName": "impeccable",
+      "source": "~/.agents/skills/impeccable",
+      "upstreamFrontmatter": {
+        "name": "impeccable",
+        "description": "Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review, hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks.",
+        "metadata": {
+          "version": "4.7.0"
+        }
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata.",
+        "Rewrite project invocation paths and $impeccable skill references to the numeric local name; retain the complete bundled engine and launchers.",
+        "Route the existing UI default prompt to the numeric project skill name."
+      ],
+      "files": [
+        {
+          "path": "agents/impeccable_asset_producer.toml",
+          "sourcePath": "agents/impeccable_asset_producer.toml",
+          "sourceSha256": "4dbdb0cfdc2466961da6b22d200f3ec7bf8bb47c27448a2e6e3c03cdbf589831",
+          "projectSha256": "92ac270d668ec9430534a7bf64c8467feb6bd60c14cefe02296578a65965219c"
+        },
+        {
+          "path": "agents/impeccable_documenter.toml",
+          "sourcePath": "agents/impeccable_documenter.toml",
+          "sourceSha256": "2feb3768125ba6469c92a50d516727e6d42f44579165ddfd33409948e2a3803d",
+          "projectSha256": "2feb3768125ba6469c92a50d516727e6d42f44579165ddfd33409948e2a3803d"
+        },
+        {
+          "path": "agents/impeccable_finish_reviewer.toml",
+          "sourcePath": "agents/impeccable_finish_reviewer.toml",
+          "sourceSha256": "1b80232e22d52b06a7278b9ca1f24f871a181c62cd91f4b18728807e7cf49dbd",
+          "projectSha256": "1b80232e22d52b06a7278b9ca1f24f871a181c62cd91f4b18728807e7cf49dbd"
+        },
+        {
+          "path": "agents/impeccable_manual_edit_applier.toml",
+          "sourcePath": "agents/impeccable_manual_edit_applier.toml",
+          "sourceSha256": "6c9ce3e27ec4520ead001da3aad2a2ebba481c4e5cd22873db8890259ee579fe",
+          "projectSha256": "6c9ce3e27ec4520ead001da3aad2a2ebba481c4e5cd22873db8890259ee579fe"
+        },
+        {
+          "path": "agents/openai.yaml",
+          "sourcePath": "agents/openai.yaml",
+          "sourceSha256": "ce9967ad70f99cf04456f3347c266723c2fbbb600267d10a822b7cd20562c321",
+          "projectSha256": "7c6efa109851b812f29fc3ddc5aae17a8e91f397ae59f66ff77049205ad34221"
+        },
+        {
+          "path": "reference/adapt.md",
+          "sourcePath": "reference/adapt.md",
+          "sourceSha256": "9807cdc112b8bcbdeff9cd2516cda4d07129f1d47f29df4d57645344f34950c1",
+          "projectSha256": "82e2357a4ce050276c1a83bac9910da17bc892caeb4b3940ac6f5e101aec6c72"
+        },
+        {
+          "path": "reference/adapt.native.md",
+          "sourcePath": "reference/adapt.native.md",
+          "sourceSha256": "2455a2613e1fa29b986521c73cbad9424ccda70ef6cbe505779dbca5e16272a2",
+          "projectSha256": "d0aceeb62de1d43d3e7ba62b143aeea355e707da5f653da412a8c8cddcb5eb50"
+        },
+        {
+          "path": "reference/android.md",
+          "sourcePath": "reference/android.md",
+          "sourceSha256": "058f81f256134841875fd3183e06b37a023de0c877fd2b9eecd97011640791fe",
+          "projectSha256": "058f81f256134841875fd3183e06b37a023de0c877fd2b9eecd97011640791fe"
+        },
+        {
+          "path": "reference/animate.md",
+          "sourcePath": "reference/animate.md",
+          "sourceSha256": "d658c48ffbe0031e8e3b318996cad6ceafe29e40aa50d5bb25e4bf1d6839dc7c",
+          "projectSha256": "f78f5e669f00b20351b7b4a8ab5a8f0555795bdbf46a20c60a350dcfb23a6fd7"
+        },
+        {
+          "path": "reference/audit.md",
+          "sourcePath": "reference/audit.md",
+          "sourceSha256": "4b726d8f13ca1dbb82ca8179cbfefca8c53c13766fef4d7b8870f5d4324da2d6",
+          "projectSha256": "3fd8432e6c3f97854561575a52ba269e2683a1f82f6cd5f4f1d9c7c91b82d5c4"
+        },
+        {
+          "path": "reference/audit.native.md",
+          "sourcePath": "reference/audit.native.md",
+          "sourceSha256": "2898eff507738f9102107809e671df3e69f889dee30073030fe96fb2483d8ea3",
+          "projectSha256": "8bca3ace35afd59be6c9f2fb7ffd2d8b7d9adc8e40e29a094286fd04fd31a88e"
+        },
+        {
+          "path": "reference/bolder.md",
+          "sourcePath": "reference/bolder.md",
+          "sourceSha256": "05b78fb0595e4d5afbf5f17470c84e89cf82f205fea3a6e9b6d8d779b7c4aab1",
+          "projectSha256": "7ad7210400c9d4d61630754931a495b941d050774b158fc20fa0887041147773"
+        },
+        {
+          "path": "reference/clarify.md",
+          "sourcePath": "reference/clarify.md",
+          "sourceSha256": "173dd66abe65633910dcb04a51f40d6ff2a793f87088f022a02fc4cad24dd133",
+          "projectSha256": "d82dcd736ee0ea77ac6f67e9aa14836af06b28a856415f35fa7ff0fb41fb7939"
+        },
+        {
+          "path": "reference/colorize.md",
+          "sourcePath": "reference/colorize.md",
+          "sourceSha256": "bc5f71f1129d0f2c310d913d07c8dc609a1d25644121bd78c308f42d52a0b9e9",
+          "projectSha256": "62220cfe5d36f4431c9b16ecd3b9b62c262a68f00fada5d7e09327e834dc3954"
+        },
+        {
+          "path": "reference/component-review.md",
+          "sourcePath": "reference/component-review.md",
+          "sourceSha256": "10489e5265e49a4ef2737cd0e674c149ed41e1f703efe922e53ea3c91e833427",
+          "projectSha256": "3312646348103cbb3d55fed3b2a8fbffe93f2b2d6205b32650aba5b015ee3e14"
+        },
+        {
+          "path": "reference/craft-floor.md",
+          "sourcePath": "reference/craft-floor.md",
+          "sourceSha256": "52b523e92b76daff71be2ec8c732c374c670f8d03e1296388738e581479ec1bb",
+          "projectSha256": "52b523e92b76daff71be2ec8c732c374c670f8d03e1296388738e581479ec1bb"
+        },
+        {
+          "path": "reference/craft.md",
+          "sourcePath": "reference/craft.md",
+          "sourceSha256": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c",
+          "projectSha256": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c"
+        },
+        {
+          "path": "reference/critique.md",
+          "sourcePath": "reference/critique.md",
+          "sourceSha256": "c210c9506877c6c8d88880a337fddd95d4315daf70ed6bc631ee6520481f1a0c",
+          "projectSha256": "abd86f7143102b5e287f5d8c4a305e702dbe5a789e7d589470a0122215b1052c"
+        },
+        {
+          "path": "reference/degraded/asset-producer.md",
+          "sourcePath": "reference/degraded/asset-producer.md",
+          "sourceSha256": "877d274f41500c780bad25b2bca7fa95eff1a32a7b95397dd388c72848e86a6c",
+          "projectSha256": "1b6fa39298f11518d6fb2e566fb10a944a8cd7031e6eb4cf7fedfb59d3b8790c"
+        },
+        {
+          "path": "reference/degraded/documenter.md",
+          "sourcePath": "reference/degraded/documenter.md",
+          "sourceSha256": "bcc05ea92faebb5c74037a9d4263a5ce9a56f5ab07c8ab3c59ee704d8cade745",
+          "projectSha256": "bcc05ea92faebb5c74037a9d4263a5ce9a56f5ab07c8ab3c59ee704d8cade745"
+        },
+        {
+          "path": "reference/degraded/finish-reviewer.md",
+          "sourcePath": "reference/degraded/finish-reviewer.md",
+          "sourceSha256": "c33c4cfa7f0ce0bedde80d4fc3b595e747d0e9b43a77f06cacb8e899802f709d",
+          "projectSha256": "c33c4cfa7f0ce0bedde80d4fc3b595e747d0e9b43a77f06cacb8e899802f709d"
+        },
+        {
+          "path": "reference/degraded/manual-edit-applier.md",
+          "sourcePath": "reference/degraded/manual-edit-applier.md",
+          "sourceSha256": "5fae7f8a2fc3ddd49ad0a413446dc44daedef5b6b7de5eb935bd2fbfad646d58",
+          "projectSha256": "5fae7f8a2fc3ddd49ad0a413446dc44daedef5b6b7de5eb935bd2fbfad646d58"
+        },
+        {
+          "path": "reference/delight.md",
+          "sourcePath": "reference/delight.md",
+          "sourceSha256": "098a891028ce59c212b747d3c70468dd750aff7053a703d1336045ed31e0da7c",
+          "projectSha256": "9cf6cf2f1426844bdbe1a06238e2437aa79b6b734b67b4df7cfe24524a7d5906"
+        },
+        {
+          "path": "reference/distill.md",
+          "sourcePath": "reference/distill.md",
+          "sourceSha256": "56ca75d680eb8b61ca3a298d18e895cd4a0dcc520c31d7938a4807ff8dcf18ea",
+          "projectSha256": "a37da10d5ac11480f2103fc338281b6c775c057ff4fa10739127d63676fde545"
+        },
+        {
+          "path": "reference/doctor.md",
+          "sourcePath": "reference/doctor.md",
+          "sourceSha256": "3dbef3fe606de4de0f1b5cab5f19902799e05cf566eb8223e9aa1632eeb04698",
+          "projectSha256": "29097f30936c3fecd4aa756ffdbc235ba4a9a92b188f2d7c8424cebbafe0f18b"
+        },
+        {
+          "path": "reference/document.md",
+          "sourcePath": "reference/document.md",
+          "sourceSha256": "531d2b6c8c9affc7b794de7904905ff9b73962b986968fd1e90273eb26930b6e",
+          "projectSha256": "b38dbc142024ef9245e1000139fae9b1f408b044c1ed040891e38174d0aafe3c"
+        },
+        {
+          "path": "reference/extract.md",
+          "sourcePath": "reference/extract.md",
+          "sourceSha256": "5477ae97189e5c1236cee71a25a5ae50014429a5a2e6da28355c8021a6cdeddd",
+          "projectSha256": "5477ae97189e5c1236cee71a25a5ae50014429a5a2e6da28355c8021a6cdeddd"
+        },
+        {
+          "path": "reference/generate.md",
+          "sourcePath": "reference/generate.md",
+          "sourceSha256": "11385badfb532196cec249e73bac2b7f58ada033ed8c4b02b9f0d64ddb46f0dc",
+          "projectSha256": "7a5e4ef748dab063e7590e78012cffe1af153d772ebdb66b987d4598315be401"
+        },
+        {
+          "path": "reference/harden.md",
+          "sourcePath": "reference/harden.md",
+          "sourceSha256": "f69f1f0b3f97c194795ece67131b533e951130eeb8f202cf40e364b7a6badb7c",
+          "projectSha256": "cda9a24a0e8f43a1f088fc2a4cc91c199c71836932b3151d3322d6d4acad662b"
+        },
+        {
+          "path": "reference/hooks.md",
+          "sourcePath": "reference/hooks.md",
+          "sourceSha256": "3c623f602043dcbdad8c043491e57ece96f699106f8378cc8a720e6b39c0ddcd",
+          "projectSha256": "19a2a4a54b59ad7dcd0a6405044fa9b48f3bfb0af62302da4aafd19e7d5b0c4b"
+        },
+        {
+          "path": "reference/init.md",
+          "sourcePath": "reference/init.md",
+          "sourceSha256": "51349b3a32c7f907102dd680d8e2df9da27082caf46ee15c673be7ce14a5363b",
+          "projectSha256": "810f8e85e1c1ceb7ca450834367b56c57cdd52d36b42aae15780e4510874da22"
+        },
+        {
+          "path": "reference/ios.md",
+          "sourcePath": "reference/ios.md",
+          "sourceSha256": "40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668",
+          "projectSha256": "40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668"
+        },
+        {
+          "path": "reference/layout.md",
+          "sourcePath": "reference/layout.md",
+          "sourceSha256": "0bc7d7971b3edf2acd0580e847458dc6d84129d90715b452799ace3bed815c7c",
+          "projectSha256": "dc84fa6fb24880b1d7c3a56f5375de83dd310882def91fe94d74f447f2ec92df"
+        },
+        {
+          "path": "reference/live-setup.md",
+          "sourcePath": "reference/live-setup.md",
+          "sourceSha256": "2b5b2fbf5f658f34ea1997fb1aeebe01604d05187f75c6a4f1f55a5bc78520a4",
+          "projectSha256": "40340401fc71ace51bd6e7ee06d61cb2b3873bc08e55345a91c2906ecb115289"
+        },
+        {
+          "path": "reference/live.md",
+          "sourcePath": "reference/live.md",
+          "sourceSha256": "7caeecefe54d68bc915a7f2978cba5e88eda69a239cb09dcce78c6d94e93df84",
+          "projectSha256": "7b31662233930d45acdba2500dcda726ae44348d565977e07eac0e9fac4218f4"
+        },
+        {
+          "path": "reference/mode-operate.md",
+          "sourcePath": "reference/mode-operate.md",
+          "sourceSha256": "7a52dd7a94ee75f6ae89542c86a1b6e1d306812b16e0d9dbf12d4acad44d148b",
+          "projectSha256": "7a52dd7a94ee75f6ae89542c86a1b6e1d306812b16e0d9dbf12d4acad44d148b"
+        },
+        {
+          "path": "reference/mode-persuade.md",
+          "sourcePath": "reference/mode-persuade.md",
+          "sourceSha256": "21e78c8a77badb3f83290cd4577ed3b24bd4dd3b57136d7da75733d4f3ee9ac0",
+          "projectSha256": "21e78c8a77badb3f83290cd4577ed3b24bd4dd3b57136d7da75733d4f3ee9ac0"
+        },
+        {
+          "path": "reference/mode-read.md",
+          "sourcePath": "reference/mode-read.md",
+          "sourceSha256": "a569989e6a3d6453b4c45e9474e162a15cc54e11732ac6baa7990a6e7cccc0b5",
+          "projectSha256": "a569989e6a3d6453b4c45e9474e162a15cc54e11732ac6baa7990a6e7cccc0b5"
+        },
+        {
+          "path": "reference/new-work.md",
+          "sourcePath": "reference/new-work.md",
+          "sourceSha256": "c2eb99db2f30598ef0d2e2f7163bb8a62ca2e5524de42a784b0d1f7117b1800f",
+          "projectSha256": "da9d16aaf97751f6065e4fbb73ada4980ed12d79d226a978b27c0df86b252b05"
+        },
+        {
+          "path": "reference/onboard.md",
+          "sourcePath": "reference/onboard.md",
+          "sourceSha256": "a2b8fd01ea12139b39b3285393f805bb8c326e11b2234dbff4c26c17b4e9c280",
+          "projectSha256": "d436a92dbed9414cf603e46889c70e409daa584a901819a3321a09d373deeefb"
+        },
+        {
+          "path": "reference/operate.md",
+          "sourcePath": "reference/operate.md",
+          "sourceSha256": "a9d2203acd45ca33a13d5c68b02b23ed512425ac15f0e8438318ed124b43729d",
+          "projectSha256": "a9d2203acd45ca33a13d5c68b02b23ed512425ac15f0e8438318ed124b43729d"
+        },
+        {
+          "path": "reference/optimize.md",
+          "sourcePath": "reference/optimize.md",
+          "sourceSha256": "89d679ec08e55fe7661d54addc950c2ff77cf574aa97e593ec6da089fd1efedf",
+          "projectSha256": "528d38ad88280f3ba89f23aad29e575e1d691e5ced3de372f9055203c52139df"
+        },
+        {
+          "path": "reference/overdrive.md",
+          "sourcePath": "reference/overdrive.md",
+          "sourceSha256": "0a0d4ae6eea720c6d6e1c073fc77192d7c2100f78a44d9a8d262ddf22270cf4d",
+          "projectSha256": "0a0d4ae6eea720c6d6e1c073fc77192d7c2100f78a44d9a8d262ddf22270cf4d"
+        },
+        {
+          "path": "reference/polish.md",
+          "sourcePath": "reference/polish.md",
+          "sourceSha256": "81666fc7f783b4e3514db6554e713dc0479bd9cdedb06e93d15f8b579aae869a",
+          "projectSha256": "1aef897ae6208c75b78b2ac1718949f526ad84be47f6d3d930ef6e30f276f5df"
+        },
+        {
+          "path": "reference/quieter.md",
+          "sourcePath": "reference/quieter.md",
+          "sourceSha256": "9e03b55c6bbdd4acba28cfa9c3b74ba1a4448cdbd35a7200990ab460c6eecaa0",
+          "projectSha256": "72c9ece8663aa95ce33e71e50d2d0fe9f455b1c8cb5cbd633e52c6928bbea640"
+        },
+        {
+          "path": "reference/region-map.md",
+          "sourcePath": "reference/region-map.md",
+          "sourceSha256": "778cedc9199b407d3e23fa1041e38d548b00b1101a33517aa2a2eb299f9d0edc",
+          "projectSha256": "11e5e396a8ae1732604995abce4697b01da61eb8ccdedf70136a981537752cfb"
+        },
+        {
+          "path": "reference/routing.md",
+          "sourcePath": "reference/routing.md",
+          "sourceSha256": "77ae09542fbc10aa4e8b119d6fd19359908a47c13c30068d6a150bfdb50e3e10",
+          "projectSha256": "444327994a996b0c86ec9c053fbe04d9e839b3f67de68c7ee306a92136e1a37d"
+        },
+        {
+          "path": "reference/shape.md",
+          "sourcePath": "reference/shape.md",
+          "sourceSha256": "a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23",
+          "projectSha256": "a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23"
+        },
+        {
+          "path": "reference/typeset.md",
+          "sourcePath": "reference/typeset.md",
+          "sourceSha256": "c26c5b4524f3ccb650ed0680c10c25fd18083f8ebfd00a54c4d983c4747aab70",
+          "projectSha256": "e76f81da86b01b89b0f9a7fe65ddafd45c76ad8adf38f9b910d610b4cb33b717"
+        },
+        {
+          "path": "reference/visualize.md",
+          "sourcePath": "reference/visualize.md",
+          "sourceSha256": "1c81a831f9dd28b908306fa06e2f2944ca4595ff3df6570750c10bf806465f00",
+          "projectSha256": "b81e8178e26a4629b313f132f7a2f7857ff09e18c40b9d03ba9e332f66a3863d"
+        },
+        {
+          "path": "scripts/bin/windows-x64/impeccable.exe",
+          "sourcePath": "scripts/bin/windows-x64/impeccable.exe",
+          "sourceSha256": "c7dfa8846ec59ceb3a40be99b89fba29e4f3bdd16f3c412a33f19ad8a68ccff2",
+          "projectSha256": "c7dfa8846ec59ceb3a40be99b89fba29e4f3bdd16f3c412a33f19ad8a68ccff2"
+        },
+        {
+          "path": "scripts/command-metadata.json",
+          "sourcePath": "scripts/command-metadata.json",
+          "sourceSha256": "e8720f3aa41135211cc58cc299a39eeda86c75651f4279cc1ede8db10dcc0584",
+          "projectSha256": "e8720f3aa41135211cc58cc299a39eeda86c75651f4279cc1ede8db10dcc0584"
+        },
+        {
+          "path": "scripts/data/font-index-failures.json",
+          "sourcePath": "scripts/data/font-index-failures.json",
+          "sourceSha256": "835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4",
+          "projectSha256": "835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4"
+        },
+        {
+          "path": "scripts/data/font-index.json",
+          "sourcePath": "scripts/data/font-index.json",
+          "sourceSha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da",
+          "projectSha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da"
+        },
+        {
+          "path": "scripts/impeccable",
+          "sourcePath": "scripts/impeccable",
+          "sourceSha256": "f5d9fcd37559ed6af782306f71b7688ad1ec5e1a4f8ae1ef4d3168f42523b1b1",
+          "projectSha256": "f5d9fcd37559ed6af782306f71b7688ad1ec5e1a4f8ae1ef4d3168f42523b1b1"
+        },
+        {
+          "path": "scripts/impeccable.cmd",
+          "sourcePath": "scripts/impeccable.cmd",
+          "sourceSha256": "e0dcc4cd739c8a6ac9e8ce637c216cf8bd4ddae36a8bac458345bdb5a5d7e252",
+          "projectSha256": "e0dcc4cd739c8a6ac9e8ce637c216cf8bd4ddae36a8bac458345bdb5a5d7e252"
+        },
+        {
+          "path": "scripts/live-browser-dom.js",
+          "sourcePath": "scripts/live-browser-dom.js",
+          "sourceSha256": "4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e",
+          "projectSha256": "4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e"
+        },
+        {
+          "path": "scripts/live-browser-ignores.js",
+          "sourcePath": "scripts/live-browser-ignores.js",
+          "sourceSha256": "c1cb6877ca99a0c1b38ba0c7d59f32702d3022f6821d8045f7133f7c40b6362f",
+          "projectSha256": "c1cb6877ca99a0c1b38ba0c7d59f32702d3022f6821d8045f7133f7c40b6362f"
+        },
+        {
+          "path": "scripts/live-browser-session.js",
+          "sourcePath": "scripts/live-browser-session.js",
+          "sourceSha256": "2b45c12bef4e25d40b673044c9f124d1da6dfa72ef3f0c09ff30fdb419048e5d",
+          "projectSha256": "2b45c12bef4e25d40b673044c9f124d1da6dfa72ef3f0c09ff30fdb419048e5d"
+        },
+        {
+          "path": "scripts/live-browser.js",
+          "sourcePath": "scripts/live-browser.js",
+          "sourceSha256": "0fc9a1c47540fd088a7d917a478bf3341fc477dd3d87489cfc1fdb1009c00b98",
+          "projectSha256": "0fc9a1c47540fd088a7d917a478bf3341fc477dd3d87489cfc1fdb1009c00b98"
+        },
+        {
+          "path": "scripts/modern-screenshot.umd.js",
+          "sourcePath": "scripts/modern-screenshot.umd.js",
+          "sourceSha256": "bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b",
+          "projectSha256": "bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b"
+        },
+        {
+          "path": "scripts/VERSION",
+          "sourcePath": "scripts/VERSION",
+          "sourceSha256": "7470694a0b5af87394b523c1a640e2ad099efbe0e6d9e6d2f7a70703e4d04457",
+          "projectSha256": "7470694a0b5af87394b523c1a640e2ad099efbe0e6d9e6d2f7a70703e4d04457"
+        },
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "88e9a46a91b6ddd1059f03f578bd0f9bbe6d212d6a395124379b9bb5c97c5cf2",
+          "projectSha256": "696ebd4d2792dad21054ae4ad84b2d6131ee4e9d03a7979dbc2a843fe521de8f"
+        }
+      ]
+    },
+    {
+      "name": "07-documentation-writer",
+      "upstreamName": "documentation-writer",
+      "source": "~/.agents/skills/documentation-writer",
+      "upstreamFrontmatter": {
+        "name": "documentation-writer",
+        "description": "Diátaxis Documentation Expert. An expert technical writer specializing in creating high-quality software documentation, guided by the principles and structure of the Diátaxis technical documentation authoring framework."
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "7e8244988c9f4eb63bf8c0edf160578544621eb96e5e51e2d848f1401c5de8f1",
+          "projectSha256": "aa1afbb2723c5b9fe45333a80680de344e9881a4f29d704f9a6576d488c14116"
+        }
+      ]
+    },
+    {
+      "name": "02-frontend-design",
+      "upstreamName": "frontend-design",
+      "source": "~/.agents/skills/frontend-design",
+      "upstreamFrontmatter": {
+        "name": "frontend-design",
+        "description": "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults.",
+        "license": "Complete terms in LICENSE.txt"
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata."
+      ],
+      "files": [
+        {
+          "path": "LICENSE.txt",
+          "sourcePath": "LICENSE.txt",
+          "sourceSha256": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549",
+          "projectSha256": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549"
+        },
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "35c43b9d10c2388dbb228047ad028c989a14033750812125f351c85aa42c7a4a",
+          "projectSha256": "95fc35fe24804a01a053f23ec190236f75601013f03982166b3a7a0ffd7c50a7"
+        }
+      ]
+    },
+    {
+      "name": "07-feature-finish",
+      "upstreamName": "feature-finish",
+      "source": "~/.codex/skills/feature-finish",
+      "upstreamFrontmatter": {
+        "name": "feature-finish",
+        "description": "Finaliza un feature documentando cambios y pendientes, validando la implementación, creando commits y realizando push. Usar cuando el usuario solicite cerrar o entregar un feature; crear o instalar esta skill no ejecuta el flujo."
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata.",
+        "Translate the full workflow into English, preserving all five phases and every step; point documentation to the project skill."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "e0d1572bbda2f89ad21709f3065e3e411f514c1085fed28cc3782a410f0c9c56",
+          "projectSha256": "44d6109cc580ed4011ba7b9417bc0adbca7d66d9953075e484c40cbf04c97dc7"
+        }
+      ]
+    },
+    {
+      "name": "08-skill-creator",
+      "upstreamName": "skill-creator",
+      "source": "~/.codex/skills/.system/skill-creator",
+      "upstreamFrontmatter": {
+        "name": "skill-creator",
+        "description": "Create or update a Codex skill with appropriately scoped instructions and any needed supporting resources.",
+        "metadata": {
+          "short-description": "Create or update a skill"
+        }
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata."
+      ],
+      "files": [
+        {
+          "path": "agents/openai.yaml",
+          "sourcePath": "agents/openai.yaml",
+          "sourceSha256": "b750627cdd588fdbb5b46e854d3384d1a504fad3b8ed73ca5d7ead3804df78b6",
+          "projectSha256": "b750627cdd588fdbb5b46e854d3384d1a504fad3b8ed73ca5d7ead3804df78b6"
+        },
+        {
+          "path": "assets/skill-creator-small.svg",
+          "sourcePath": "assets/skill-creator-small.svg",
+          "sourceSha256": "edb19a0c59f9a1b5253b9af6d2f9f03cac27b2fe6a0275ebccbbdbff07891a1a",
+          "projectSha256": "edb19a0c59f9a1b5253b9af6d2f9f03cac27b2fe6a0275ebccbbdbff07891a1a"
+        },
+        {
+          "path": "assets/skill-creator.png",
+          "sourcePath": "assets/skill-creator.png",
+          "sourceSha256": "a4024b0306ddb05847e1012879d37aaf1e658205199da596f5145ed7a88d9162",
+          "projectSha256": "a4024b0306ddb05847e1012879d37aaf1e658205199da596f5145ed7a88d9162"
+        },
+        {
+          "path": "license.txt",
+          "sourcePath": "license.txt",
+          "sourceSha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+          "projectSha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+        },
+        {
+          "path": "references/openai_yaml.md",
+          "sourcePath": "references/openai_yaml.md",
+          "sourceSha256": "7039d465b05342cbacf861f08d20192ab1eeee112bc5d8ff0fb66234756887a9",
+          "projectSha256": "7039d465b05342cbacf861f08d20192ab1eeee112bc5d8ff0fb66234756887a9"
+        },
+        {
+          "path": "scripts/generate_openai_yaml.py",
+          "sourcePath": "scripts/generate_openai_yaml.py",
+          "sourceSha256": "30c73f1ea7d47dbab2b231bb92c5bf9026f1ad14ba8e3b3a4a544092c4d24ebe",
+          "projectSha256": "30c73f1ea7d47dbab2b231bb92c5bf9026f1ad14ba8e3b3a4a544092c4d24ebe"
+        },
+        {
+          "path": "scripts/init_skill.py",
+          "sourcePath": "scripts/init_skill.py",
+          "sourceSha256": "74dfa9361a93bee6932d6cbb332ed19ac26a27ba3800e69fb07ba7512c1025f9",
+          "projectSha256": "74dfa9361a93bee6932d6cbb332ed19ac26a27ba3800e69fb07ba7512c1025f9"
+        },
+        {
+          "path": "scripts/quick_validate.py",
+          "sourcePath": "scripts/quick_validate.py",
+          "sourceSha256": "6068513d924ed3559e186dfcdead7439129828dcf402167fd925c06dffbf2806",
+          "projectSha256": "6068513d924ed3559e186dfcdead7439129828dcf402167fd925c06dffbf2806"
+        },
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "cccd291077ec57c6f50ca6529f0f3fb93212da09473effb2fcec808e81b21288",
+          "projectSha256": "9035c7f9a2ba31855084784fcb728f752129e7aac2e7698ae7f430af89a12ad5"
+        }
+      ]
+    },
+    {
+      "name": "08-openai-docs",
+      "upstreamName": "openai-docs",
+      "source": "~/.codex/skills/.system/openai-docs",
+      "upstreamFrontmatter": {
+        "name": "openai-docs",
+        "description": "Use for Codex models/pricing, scheduled tasks, skills, settings, setup, troubleshooting, customization, automations, and self-knowledge—including 'you,' 'your,' 'this app,' or 'this coding agent' when they refer to Codex—and for OpenAI APIs/products and ChatGPT Work. Also use for model choice/migration, prompting, SDKs, Responses, Realtime, agents, evals, and Chat/Work/Codex comparisons. Do not use for generic app/software tasks that merely mention Codex.",
+        "metadata": {
+          "short-description": "Codex models/pricing, scheduled tasks, skills, settings, setup, troubleshooting, and self-knowledge; OpenAI APIs and ChatGPT Work. 'You'/'this app' means Codex only."
+        }
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata.",
+        "Route the existing UI default prompt to the numeric project skill name."
+      ],
+      "files": [
+        {
+          "path": "agents/openai.yaml",
+          "sourcePath": "agents/openai.yaml",
+          "sourceSha256": "0dd6c5ffa81a09782fd24cfa9fe1ec5c9633c90500b166ae18a462e613e876be",
+          "projectSha256": "bfbd56eb3291015d7d276231ae239f40fe46a98aa35ec4f110b7965a5082162f"
+        },
+        {
+          "path": "assets/openai-small.svg",
+          "sourcePath": "assets/openai-small.svg",
+          "sourceSha256": "85ef0a2cde497872edec1525f1d538ccc42b33ff47acdbb88499a1631a4bdb21",
+          "projectSha256": "85ef0a2cde497872edec1525f1d538ccc42b33ff47acdbb88499a1631a4bdb21"
+        },
+        {
+          "path": "assets/openai.png",
+          "sourcePath": "assets/openai.png",
+          "sourceSha256": "156cc84d7332bfe95b310350bd470b690d22aa33d65340cc6c2e06022946194c",
+          "projectSha256": "156cc84d7332bfe95b310350bd470b690d22aa33d65340cc6c2e06022946194c"
+        },
+        {
+          "path": "LICENSE.txt",
+          "sourcePath": "LICENSE.txt",
+          "sourceSha256": "44e03f7e263eb3ad256440c1eeab5e49168baff5a78ecef9a5447261cf3a91bc",
+          "projectSha256": "44e03f7e263eb3ad256440c1eeab5e49168baff5a78ecef9a5447261cf3a91bc"
+        },
+        {
+          "path": "references/codex-self-knowledge.md",
+          "sourcePath": "references/codex-self-knowledge.md",
+          "sourceSha256": "f945bf2a7cea6892d7a11ac38fb18b744fefd6d273654a8410c4c79e9f647fbe",
+          "projectSha256": "f945bf2a7cea6892d7a11ac38fb18b744fefd6d273654a8410c4c79e9f647fbe"
+        },
+        {
+          "path": "references/latest-model.md",
+          "sourcePath": "references/latest-model.md",
+          "sourceSha256": "66303f714cd51408fcd6eaa81acef1769cbeb6af844883fef2847926fe324fe4",
+          "projectSha256": "66303f714cd51408fcd6eaa81acef1769cbeb6af844883fef2847926fe324fe4"
+        },
+        {
+          "path": "references/mcp-diagnostics.md",
+          "sourcePath": "references/mcp-diagnostics.md",
+          "sourceSha256": "e9df2b2f8faa28930db4a2937cdb3665b4548ac958e80a8601a5dd0da1e6fad0",
+          "projectSha256": "e9df2b2f8faa28930db4a2937cdb3665b4548ac958e80a8601a5dd0da1e6fad0"
+        },
+        {
+          "path": "references/model-migration.md",
+          "sourcePath": "references/model-migration.md",
+          "sourceSha256": "3c08623b8870ef5e38fc16b945f4b8f231e00f61deb422e68575703d97a3a5ad",
+          "projectSha256": "3c08623b8870ef5e38fc16b945f4b8f231e00f61deb422e68575703d97a3a5ad"
+        },
+        {
+          "path": "references/model-selection.md",
+          "sourcePath": "references/model-selection.md",
+          "sourceSha256": "ce020100a28004500c927abcd57cff154c5c360eb72d918ef7d72492e2484cce",
+          "projectSha256": "ce020100a28004500c927abcd57cff154c5c360eb72d918ef7d72492e2484cce"
+        },
+        {
+          "path": "references/official-docs.md",
+          "sourcePath": "references/official-docs.md",
+          "sourceSha256": "b2301d72b8092be5f5727d8d1cbc75740887d836f4f13b469f40c1db16b39fe3",
+          "projectSha256": "b2301d72b8092be5f5727d8d1cbc75740887d836f4f13b469f40c1db16b39fe3"
+        },
+        {
+          "path": "references/prompting-guide.md",
+          "sourcePath": "references/prompting-guide.md",
+          "sourceSha256": "69517cde6c3bac945100a9da946d65c9effdd145d7600dead41f8adc1c1a7e38",
+          "projectSha256": "69517cde6c3bac945100a9da946d65c9effdd145d7600dead41f8adc1c1a7e38"
+        },
+        {
+          "path": "references/upgrade-guide.md",
+          "sourcePath": "references/upgrade-guide.md",
+          "sourceSha256": "3ec7763f8adab0e2d35d752cc762f1382726108e166bbf10dbe9d38608d3fc5a",
+          "projectSha256": "3ec7763f8adab0e2d35d752cc762f1382726108e166bbf10dbe9d38608d3fc5a"
+        },
+        {
+          "path": "references/upgrading-to-gpt-6-astra.md",
+          "sourcePath": "references/upgrading-to-gpt-6-astra.md",
+          "sourceSha256": "789fcaf0999f56cebf801d0f6e6bdfe347dcfb5eff3d9a40ff815c15336f8699",
+          "projectSha256": "789fcaf0999f56cebf801d0f6e6bdfe347dcfb5eff3d9a40ff815c15336f8699"
+        },
+        {
+          "path": "scripts/fetch-codex-manual.mjs",
+          "sourcePath": "scripts/fetch-codex-manual.mjs",
+          "sourceSha256": "6172bd2caa95593b735c3e60c0bd5d7ae49ca0a345440f2d2a36e0dfc556801a",
+          "projectSha256": "6172bd2caa95593b735c3e60c0bd5d7ae49ca0a345440f2d2a36e0dfc556801a"
+        },
+        {
+          "path": "scripts/resolve-latest-model-info",
+          "sourcePath": "scripts/resolve-latest-model-info",
+          "sourceSha256": "8f5006efa15c034ede29821b627d7b86c43f7dfaab422d335f45b9be8d04e2d5",
+          "projectSha256": "8f5006efa15c034ede29821b627d7b86c43f7dfaab422d335f45b9be8d04e2d5"
+        },
+        {
+          "path": "scripts/resolve-latest-model-info.cjs",
+          "sourcePath": "scripts/resolve-latest-model-info.cjs",
+          "sourceSha256": "2eee6052aa77c9e98d7ea8a59caca73c3158eded7ee707308ec563211c30692f",
+          "projectSha256": "2eee6052aa77c9e98d7ea8a59caca73c3158eded7ee707308ec563211c30692f"
+        },
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "8ce8021101bcea594ff92ee6cfd8ca7641a49ee66d7bc6070555f1a33fc239d9",
+          "projectSha256": "c4e2cf6e650830a4868aa988bc82eec91d47b78024ce5494ae186509db2a3727"
+        }
+      ]
+    },
+    {
+      "name": "08-computer-use",
+      "upstreamName": "computer-use",
+      "source": "~/.codex/plugins/cache/openai-bundled/computer-use/26.1021.31345/skills/computer-use",
+      "upstreamFrontmatter": {
+        "name": "computer-use",
+        "description": "Control Windows apps from ChatGPT"
+      },
+      "adaptations": [
+        "Numeric project name and Trigger description; project adapter metadata.",
+        "Bundle the three external plugin documents under references/ and update their entrypoint paths. Runtime tools remain an external dependency."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "8211e4b11a19a0dc4f0ace91096c74c5b36037ca4cb2c8988f0f535bb209e951",
+          "projectSha256": "11b8c465830cb4831894d4a6ee3bbf2d20b2592a9c4ca94394b71e5970d229dd"
+        },
+        {
+          "path": "references/api.md",
+          "sourcePath": "../../docs/api.md",
+          "sourceSha256": "c36d005fb98ed79837a1a5d4605ebad036cec95864e5646f451425163d5c16af",
+          "projectSha256": "c36d005fb98ed79837a1a5d4605ebad036cec95864e5646f451425163d5c16af"
+        },
+        {
+          "path": "references/confirmations.md",
+          "sourcePath": "../../docs/confirmations.md",
+          "sourceSha256": "9c45b3eb20e4a7fb14860e50f635e200b321a52fef6d26f39f7b936bd44be11a",
+          "projectSha256": "9c45b3eb20e4a7fb14860e50f635e200b321a52fef6d26f39f7b936bd44be11a"
+        },
+        {
+          "path": "references/guidance.md",
+          "sourcePath": "../../docs/guidance.md",
+          "sourceSha256": "b171b26bc19f49226bb594bf3ed3f36666e5dd063a996c297986b2b461ac8efd",
+          "projectSha256": "b171b26bc19f49226bb594bf3ed3f36666e5dd063a996c297986b2b461ac8efd"
+        }
+      ]
+    }
+  ]
+}
