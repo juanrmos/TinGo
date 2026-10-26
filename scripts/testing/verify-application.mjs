@@ -55,7 +55,7 @@ async function run(name, args, environment) {
 }
 async function verify() {
   const report = { startedAt: new Date().toISOString(), outcome: 'running', scope: 'Local automated application acceptance; not full requirements or release acceptance',
-    inputs: await inputIdentity(), stages: [], remainingGates: ['Generic scalar/category erasure and unrelated literal-copy coverage', 'Real-device/PWA, screen-reader and target-host performance acceptance',
+    inputs: await inputIdentity(), stages: [], remainingGates: ['Nontext or standalone-resource/unlinked-note literal coverage and external copies', 'Real-device/PWA, screen-reader and target-host performance acceptance',
       'Content rights/location/tariff evidence', 'Production deployment and independent off-host removal-ledger recovery'] };
   const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(TINGO_|PUBLIC_SITE_URL$|NODE_OPTIONS$)/i.test(key)));
   environment.ASTRO_TELEMETRY_DISABLED = '1';

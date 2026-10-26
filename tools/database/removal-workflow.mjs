@@ -6,6 +6,7 @@ import { checkDatabase, assumeMigrationRole } from './roles.mjs';
 import { exportRemovalManifest } from './removal-manifest.mjs';
 import { readRemovalManifest } from '../../src/infrastructure/removal/manifest-files.ts';
 import { removalManifest, extendsRemovalManifest } from '../../src/domain/catalog/removal-manifest.ts';
+import { isRemovalSelector } from '../../src/domain/catalog/removal-selectors.ts';
 import { bindMediaStore, verifyMediaStore, cleanMediaObject, reconcileMediaStore } from '../../src/infrastructure/removal/cleanup-files.ts';
 
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -21,7 +22,7 @@ async function stores(database,directory,mediaRoot) {
 }
 async function prepareRemoval(database,directory,mediaRoot,requestId,operationId,reason,resource) {
   if(!uuid.test(requestId)||!uuid.test(operationId)||!['owner_request','privacy','rights','editorial'].includes(reason))throw new Error('Invalid removal intent');
-  if(resource&&(!['media','source','business'].includes(resource.kind)||!uuid.test(resource.id)))throw new Error('Invalid resource removal intent');
+  if(resource&&(!isRemovalSelector(resource.kind)||!uuid.test(resource.id)))throw new Error('Invalid resource removal intent');
   const manifest=await stores(database,directory,mediaRoot);
   const current=removalManifest((await database.query('SELECT tingo_review.removal_manifest() AS manifest',[])).rows[0]?.manifest);
   if(!extendsRemovalManifest(manifest,current))throw new Error('Restore replay required');
@@ -100,7 +101,7 @@ async function main() {
       return {placeId:scope.placeId,headVersion:scope.headVersion,targetCount:scope.targets.length};
     }
     if(action==='inspect-resource') {
-      if(args.length!==3||!uuid.test(args[0])||!['media','source','business'].includes(args[1])||!uuid.test(args[2]))throw new Error('Invalid resource review request');
+      if(args.length!==3||!uuid.test(args[0])||!isRemovalSelector(args[1])||!uuid.test(args[2]))throw new Error('Invalid resource review request');
       const scope=(await client.query('SELECT tingo_review.resource_removal_scope($1,$2,$3) AS scope',args)).rows[0].scope;
       return {resourceKind:scope.resourceKind,resourceId:scope.resourceId,targetCount:scope.targets.length};
     }

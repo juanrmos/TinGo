@@ -6,6 +6,11 @@ Current access flow: [separate public discovery, login and workspace pages](iden
 Current catalog editing: [content HTTP and workspace](catalog/content-http-ui.md).
 Current account/assignment discovery: [management lists and search](catalog/management-lists-search.md).
 Current photo workflow: [private upload and rights review](catalog/media-upload-http-ui.md).
+Current partial erasure: [reviewed scalar replacement and category retirement](catalog/scalar-category-removal.md).
+Contact erasure: [reviewed phone/WhatsApp number removal](catalog/contact-removal.md).
+Price erasure: [reviewed currency/unit amount sets](catalog/price-removal.md).
+Menu erasure: [reviewed source-menu trees and copied labels](catalog/menu-removal.md).
+Literal erasure: [bounded snapshot paths and explicit replacement groups](catalog/literal-removal.md).
 Connected delivery: [checked ingress](../deployment/trusted-ingress.md) and
 [locally verified Node image](../deployment/connected-container.md).
 The public root opens places directly; the earlier shared login/map landing is

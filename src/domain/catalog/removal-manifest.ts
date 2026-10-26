@@ -1,7 +1,7 @@
 export interface RemovalTarget {
   resourceKind: 'place' | 'category' | 'business' | 'media' | 'source' | 'request';
   resourceId: string; revisionId: string;
-  fieldCode: 'all_content' | 'name' | 'contact' | 'price' | 'menu' | 'media' | 'source' | 'public_id' | 'review_note';
+  fieldCode: 'all_content' | 'name' | 'contact' | 'price' | 'menu' | 'media' | 'source' | 'public_id' | 'review_note' | 'scalar_scope' | 'coverage_revision';
 }
 export interface RemovalManifest {
   format: 1; datasetId: string;
@@ -34,7 +34,7 @@ export function removalManifest(value: unknown): RemovalManifest {
       return {
         resourceKind: enumeration(item.resourceKind, ['place', 'category', 'business', 'media', 'source', 'request'] as const),
         resourceId: uuid(item.resourceId), revisionId: uuid(item.revisionId),
-        fieldCode: enumeration(item.fieldCode, ['all_content', 'name', 'contact', 'price', 'menu', 'media', 'source', 'public_id', 'review_note'] as const)
+        fieldCode: enumeration(item.fieldCode, ['all_content', 'name', 'contact', 'price', 'menu', 'media', 'source', 'public_id', 'review_note', 'scalar_scope', 'coverage_revision'] as const)
       };
     }).sort((a, b) => targetKey(a).localeCompare(targetKey(b), 'en'));
     if (new Set(entries.map(targetKey)).size !== entries.length) return invalid();
