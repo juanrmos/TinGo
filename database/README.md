@@ -13,6 +13,32 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+Migration twenty-three adds [literal snapshot-path removal](../docs/data-platform/catalog/literal-removal.md).
+Bounded paths select source text without command-line values. Embedded copies
+within one place or an explicitly reviewed group derive opaque snapshot coverage;
+each affected place receives restore markers. All twenty-two prior files remain.
+
+Migration twenty-two adds [reviewed source-menu removal](../docs/data-platform/catalog/menu-removal.md).
+Section/dish/child-quote identities and localized menu names/features cover
+structural reuse and copied text within one place. Existing opaque restore
+coverage remains; all preceding twenty-one files/checksums are preserved.
+
+Migration twenty-one adds [reviewed numeric price removal](../docs/data-platform/catalog/price-removal.md).
+PEN/USD source revisions select numeric bounds by currency/charging unit, covering
+copies across quote aliases, audience/order changes and moved range bounds within
+the same place. Existing opaque restore coverage and prior checksums are preserved.
+
+Migration twenty adds [reviewed contact-number removal](../docs/data-platform/catalog/contact-removal.md).
+Phone/WhatsApp source-channel sets cover matching numbers in either channel of
+the same place, regardless of contact identity or order. Existing opaque coverage
+and recovery fences apply; previous checksums and runtime grants stay unchanged.
+
+Migration nineteen adds [reviewed scalar replacement and category retirement](../docs/data-platform/catalog/scalar-category-removal.md).
+Exact scalar copies in one place and references to a withdrawn category derive
+opaque snapshot coverage for the existing offline erasure/replay flow. Clean
+approved replacement publications survive. Previous checksums and runtime grants
+remain unchanged.
+
 Migration eighteen adds [reviewed shared-resource removal](../docs/data-platform/catalog/removal-execution-runbook.md):
 offline plans for media, sources and businesses after grouped approved replacement
 or withdrawal. Exact affected snapshots are redacted while clean publications
@@ -80,6 +106,11 @@ provision, migrate or deploy a production database.
 | `1792627200015_removal_execution.sql` | Reviewed whole-place scope, immutable resource fences, atomic erasure/rebucketing, cleanup leases, persistent maintenance and restore replay/reconciliation receipts | PLATFORM-FR-021 / QR-015 operational slice |
 | `1792627200016_management_directory.sql` | Passive administrator account search, staff business/active-owner candidates and author-scoped assignment proposal pages | Account/ownership HTTP/UI follow-up |
 | `1792627200017_shared_resource_removal.sql` | Reviewed grouped resource replacement, derived historical/draft redaction, retained publication fences and composable whole-place replay | PLATFORM-FR-021 bounded shared-resource slice |
+| `1792627200018_scalar_category_removal.sql` | Reviewed exact scalar replacement, grouped category retirement and removed-category reference fences | PLATFORM-FR-021 bounded scalar/category slice |
+| `1792627200019_contact_number_removal.sql` | Reviewed source-channel number sets, contact aliases and cross-channel snapshot coverage | PLATFORM-FR-021 bounded contact slice |
+| `1792627200020_price_amount_removal.sql` | Reviewed currency/unit numeric bounds, quote aliases and min/max position changes | PLATFORM-FR-021 bounded numeric-price slice |
+| `1792627200021_menu_removal.sql` | Reviewed source-menu identities, dish/section text aliases and opaque recovery coverage | PLATFORM-FR-021 bounded menu slice |
+| `1792627200022_literal_snapshot_removal.sql` | Bounded snapshot paths, literal string copies, explicit reviewed groups and per-place opaque recovery coverage | PLATFORM-FR-021 place-snapshot literal slice |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

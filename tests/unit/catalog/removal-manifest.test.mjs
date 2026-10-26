@@ -38,6 +38,20 @@ test('independent ledger initialization is explicit, export is monotonic and com
   await mkdir(join(directory,'.export-lock'));await assert.rejects(writeRemovalManifest(directory,populated()),e=>e.code==='EEXIST');
 }));
 
+test('scalar restore coverage stays opaque, canonical and append-only',async()=>fixture(async directory=>{
+  const manifest=populated();
+  manifest.operations[0].targets.push(
+    {resourceKind:'place',resourceId:id,revisionId:other,fieldCode:'scalar_scope'},
+    {resourceKind:'place',resourceId:id,revisionId:other,fieldCode:'coverage_revision'}
+  );
+  const canonical=removalManifest(manifest);
+  await writeRemovalManifest(directory,empty(),true);await writeRemovalManifest(directory,canonical);
+  assert.deepEqual(await readRemovalManifest(directory),canonical);
+  assert.equal(extendsRemovalManifest(canonical,populated()),false);
+  const leaking=structuredClone(manifest);leaking.operations[0].targets[1].value='SECRET';
+  assert.throws(()=>removalManifest(leaking),/Invalid removal manifest/);
+}));
+
 test('missing, corrupt and oversized ledger files fail closed rather than resetting history',async()=>fixture(async directory=>{
   await assert.rejects(readRemovalManifest(directory));
   await writeFile(join(directory,'ledger.json'),'{broken');await assert.rejects(readRemovalManifest(directory));

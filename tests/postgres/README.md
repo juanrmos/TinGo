@@ -1,5 +1,61 @@
 # Isolated PostgreSQL draft validation
 
+## Reviewed literal snapshot paths — 2026-10-25
+
+The manifest has twenty-three migrations. Fourteen disposable recovery cases
+include a root text path for one place and an array text path for an explicit
+two-place group. Embedded/metacharacter copies, changed fields, case distinction,
+incomplete approved groups, public-ID collisions and nontext/missing source
+denials are checked. SQL and pure path validators agree on bounded canonical
+paths. The group replay case injects an unknown old draft into its second place
+before any later whole-place removal, proving per-place coverage. See the
+[literal contract](../../docs/data-platform/catalog/literal-removal.md).
+Earlier open-path statements and migration counts below are historical.
+
+## Reviewed source-menu removal — 2026-10-25
+
+The current manifest has twenty-two migrations. Twelve disposable recovery cases
+include a bilingual restaurant menu with sections, featured dishes and sourced
+numeric quotes. Separate approved unsafe heads reuse a section, move an old dish
+to another item type, move an old child quote outside the menu, or copy an English
+section name into Spanish dish features with new identities. Each scope is denied;
+an empty replacement restaurant and empty source menu are also refused. The clean
+replacement and an unrelated same-text menu survive. Actual before/after dumps,
+standalone unknown-draft refusal and later whole-place replay use existing opaque
+coverage. See the [menu contract](../../docs/data-platform/catalog/menu-removal.md).
+Earlier migration counts and open-menu scope statements below are historical.
+
+## Reviewed numeric price removal — 2026-10-25
+
+The current manifest has twenty-one migrations. Eleven disposable removal/recovery
+fixtures include independent PEN/USD source-revision amount sets. Exact, range and
+zero values are covered by currency/charging unit, including changed quote/item
+IDs, audience/order and minimum-to-maximum movement. Other currencies/units and
+another place's same amount survive. Empty numeric source scope fails closed;
+before/after dumps and standalone unknown-draft refusal exercise existing opaque
+recovery coverage. See the [price contract](../../docs/data-platform/catalog/price-removal.md).
+Earlier migration counts and open-price scope statements below are historical.
+
+## Reviewed contact-number removal — 2026-10-25
+
+The current manifest has twenty migrations. Nine disposable removal/recovery
+fixtures include phone and WhatsApp source-channel sets. Selected numbers are
+matched across renamed contact IDs, reordered entries and either channel of the
+same place. A partially overlapping approved head is refused; unrelated numbers
+and another place's contacts survive. Actual before/after dumps and independent
+unknown-draft refusal exercise the existing opaque recovery coverage.
+See the [contact contract](../../docs/data-platform/catalog/contact-removal.md).
+Earlier migration counts and open contact-scope statements below are historical.
+
+## Reviewed scalar/category removal — 2026-10-25
+
+The current manifest has nineteen migrations. The removal suite adds category,
+address and Spanish-name cases to the original whole-place/media/source/business
+fixtures. Actual before/after-replacement dumps exercise opaque replay coverage,
+retained publications, private absence, category fences and later whole-place
+composition. See the [bounded selector contract](../../docs/data-platform/catalog/scalar-category-removal.md).
+Earlier migration counts and open-scope statements below are historical.
+
 ## Reviewed shared-resource removal — 2026-10-25
 
 The current manifest has eighteen migrations. The removal execution suite now

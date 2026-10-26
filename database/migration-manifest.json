@@ -73,6 +73,26 @@
     {
       "file": "1792627200017_shared_resource_removal.sql",
       "sha256": "336c2f563f6bcaf1f9577aa2dbfff1932857b7816370773a6ab8a01df3013987"
+    },
+    {
+      "file": "1792627200018_scalar_category_removal.sql",
+      "sha256": "357709343a5496827a0346547196e8df31d9c249bb4350586ff9bdee2dc9aa08"
+    },
+    {
+      "file": "1792627200019_contact_number_removal.sql",
+      "sha256": "3999c855a813bb529d27de4cf2a13dac55cb9eccbe4416a01a4261c1b98c2bd1"
+    },
+    {
+      "file": "1792627200020_price_amount_removal.sql",
+      "sha256": "aa7d152a28a6ba4f801076017a56eaf2b34614df8df64659cd282751ac849d5c"
+    },
+    {
+      "file": "1792627200021_menu_removal.sql",
+      "sha256": "3b97322d0f114043d21da4aef8e8d368ac3cd3b4446ee43a63ea1dcf8c2d7c91"
+    },
+    {
+      "file": "1792627200022_literal_snapshot_removal.sql",
+      "sha256": "d58aef35b926a2669bac9d8f2f4dee79020ff0242f1d810eaff7c54b7ea22c67"
     }
   ]
 }
