@@ -1,5 +1,254 @@
 # Session handoff — updated 2026-10-25
 
+## Current local delivery: partial and literal erasure committed
+
+At the owner's request, saved the implementation, five additive migrations,
+tests and operating contracts in `5a14772`
+(`feat(catalog): add reviewed partial and literal erasure`) on
+`feature/partial-catalog-erasure`. The containing documentation commit records
+this delivery and the preceding implementation checkpoints. No push, merge or
+deployment was requested or performed. Earlier uncommitted statements below are
+historical; continue from this delivery entry point after checking Git status.
+
+Before committing, verified all 340 input hashes still match the successful
+twelve-stage application report at `2026-10-26T00:22:25.370Z`: 154 unit/81 HTTP
+passes, one POSIX skip and fourteen actual removal/recovery cases. Broad SQL
+evidence remains passed at `2026-10-26T00:18:28.354695+00:00`; twenty-three migration
+checksums/snapshot agree. Every staged implementation file matched its reviewed
+working copy after line-ending normalization, and whitespace checks passed.
+No source change required another full application run. Reports stay ignored in
+`.cache/`; rerun relevant checks after changes or if local evidence is unavailable.
+
+PLATFORM-FR-021 remains partial for nontext/standalone-resource/category metadata,
+unlinked notes and external copies. Keep native device/PWA, accessibility,
+measured performance, editorial and operational acceptance open. Preserve the
+managed PostgreSQL volume and `.cache/local-development/`; no real erasure,
+managed-local migration, AWS operation or dependency download occurred.
+
+## Current entry point: reviewed snapshot-path literal erasure
+
+Continued owner-authorized work on `feature/partial-catalog-erasure`, preserving
+the preceding uncommitted increments. Migration twenty-three adds `literal:/path`
+for one place and explicit `literal-group:/path` for dataset place snapshots. A
+bounded source-revision path selects text without command-line values; literal
+case-sensitive substring matching covers embedded/cross-field copies. Every
+affected current head must belong to the approved clean replacement/withdrawal
+group. Place public-ID matches refuse the plan pending separately reviewed
+whole-place coverage. See the [literal contract](../data-platform/catalog/literal-removal.md).
+
+Matching immutable snapshots and related notes are erased in full. Each affected
+place receives independent opaque scope/known-retained-revision markers, so even
+an unknown older draft in a group's second place keeps recovery closed. Text,
+hashes and field values never enter the ledger. Single-place mode preserves
+another place's copies; group mode preserves nonmatching case and unrelated data.
+Nontext JSON sources, standalone resource/category metadata, unlinked notes and
+external copies still require separately reviewed coverage; this is not a
+future-value blacklist or arbitrary SQL/filesystem search. PLATFORM-FR-021 stays partial.
+
+Focused type/artifact/selector checks and both final literal recovery cases pass.
+They cover embedded metacharacter text moved to another field, an incomplete
+approved group, public-ID collisions, missing/nontext/container paths, SQL/CLI path
+validation parity, private helper denial and before/after dump replay. The group
+case tests the second affected place's unknown-draft fence before any later
+whole-place operation. All twenty-two prior migration entries remain unchanged.
+
+Final `npm.cmd run test:application` passes all twelve stages at
+`2026-10-26T00:22:25.370Z`: 154 unit/81 HTTP passes, one POSIX-only skip, native
+media/build/public-browser/actual administrator workflows and all fourteen
+disposable removal/recovery cases. All 340 recorded input hashes match the final
+sources. Broad SQL verification passes at `2026-10-26T00:18:28.354695+00:00`:
+96 SQL cases, two storage races, eight migration lifecycle, 16 role, 12 identity,
+12 account, 17 ownership, 18 content, seven public and 24 HTTP cases. Twenty-three
+migration checksums/snapshot and eight artifact tests agree; Markdown reference
+and whitespace checks pass. All owned disposable containers/stores are removed.
+Reports in `.cache/` remain ignored workstation evidence; rerun relevant checks
+after source changes or if unavailable. No validator was weakened.
+
+Changes remain uncommitted and unpushed on the same feature. No real erasure,
+managed-local migration, dependency download, AWS operation or deployment occurred.
+Preserve the managed PostgreSQL volume and `.cache/local-development/`. Review
+standalone/nontext/unlinked-note coverage before further erasure extension. Keep
+native device/PWA, accessibility, measured performance, editorial and operational
+gates open in the [readiness matrix](../quality/application-readiness.md).
+Earlier entries below retain their dated scope and do not supersede this entry point.
+
+## Current entry point: reviewed source-menu erasure
+
+Continued owner-authorized work on `feature/partial-catalog-erasure`, preserving
+the preceding uncommitted increments. Migration twenty-two adds `menu`, selected
+from an opaque place revision: source section/dish/child-quote identities and
+section/dish names/features cover reused identities and exact menu-field text
+copies across locales within the same place. A normal administrator-approved clean
+replacement must pass publication rules, including a complete menu for a retained
+restaurant, or the place must have a reviewed withdrawal. See the
+[menu contract](../data-platform/catalog/menu-removal.md).
+
+Matching immutable snapshots and related notes are erased in full. The clean
+approved replacement, unrelated menu/place data, public place IDs, independent
+resources and view totals survive. Existing opaque scope/retained-revision
+metadata and unknown-draft restore fences apply unchanged. No menu text/hash is
+retained in the independent ledger; copied numeric bounds and generic quote
+audience/note text require their own reviewed scope. This is not a future-value
+blacklist. Arbitrary paths and unrelated literal copies keep PLATFORM-FR-021 partial.
+
+Focused type/artifact/selector checks pass. The final menu case passes with an old dish moved
+to another item type, a child quote moved outside the menu, cross-field/locale
+text copying and empty-restaurant submission denial. Empty source, privileged
+helper access, old-dump replay, unrelated-menu survival and composed whole-place
+removal are covered. All twenty-one prior migration entries remain unchanged.
+
+Final `npm.cmd run test:application` passes all twelve stages at
+`2026-10-25T23:43:47.702Z`: 153 unit/81 HTTP passes, one POSIX-only skip, native
+media/build/public-browser/actual administrator workflows and all twelve
+disposable removal/recovery cases. All 339 recorded input hashes match the final
+sources. Broad SQL verification passes at `2026-10-25T23:39:20.065614+00:00`:
+96 SQL cases, two storage races, eight migration lifecycle, 16 role, 12 identity,
+12 account, 17 ownership, 18 content, seven public and 24 HTTP cases. Twenty-two
+migration checksums/snapshot and eight artifact tests agree; Markdown reference
+and whitespace checks pass. All owned disposable containers/stores are removed.
+Reports in `.cache/` remain ignored workstation evidence; rerun relevant checks
+after source changes or when that evidence is unavailable. No validator was weakened.
+
+Work remains uncommitted and unpushed on the same feature. No real erasure,
+managed-local migration, dependency download, AWS operation or deployment occurred.
+Preserve the managed PostgreSQL volume and `.cache/local-development/`. Define
+reviewed target/replacement/restore coverage before any arbitrary-path/literal-copy
+extension. Keep native device/PWA, accessibility, measured performance, editorial
+and operational gates open in the [readiness matrix](../quality/application-readiness.md).
+Earlier entries below retain their dated scope and do not supersede this entry point.
+
+## Current entry point: reviewed numeric-price erasure
+
+Continued owner-authorized work on `feature/partial-catalog-erasure`, preserving
+the preceding uncommitted scalar/category/contact increments. Migration twenty-one
+adds `prices.PEN` and `prices.USD` from an opaque source place revision. Selected
+numeric bounds are grouped by charging unit; copies in the same place/currency/unit
+match despite quote/item aliases, audience/order changes or movement between
+minimum and maximum. Clean approved replacements, other currencies/units and
+other places survive. See the [price contract](../data-platform/catalog/price-removal.md).
+
+The existing full-snapshot erase policy and independent opaque scope/retained
+revision markers apply unchanged. No amount, quote text, currency/unit tuple or
+value hash enters the ledger. Unknown older drafts keep recovery closed; a later
+whole-place removal still composes. This is not a newly typed future-value
+blacklist. Menu structures, arbitrary paths and unrelated literal copies remain
+open under PLATFORM-FR-021.
+
+Focused verification passes: TypeScript, twenty-one migration checksums/snapshot,
+eight artifact tests, selector policy and all eleven actual disposable
+erasure/recovery fixtures. PEN/USD cases include exact/range/zero amounts, decimal
+scale equivalence, changed quote/item IDs/audience/order, moved range bounds,
+empty numeric source denial, retained currency/unit/place copies and standalone
+unknown-draft refusal before later whole-place erasure. All previous twenty
+migration entries remain unchanged.
+
+Final `npm.cmd run test:application` passes all twelve stages at
+`2026-10-25T23:28:09.650Z`: 153 unit/81 HTTP passes, one POSIX-only skip, native
+media/build/public-browser/actual administrator workflows and all eleven
+disposable removal/recovery fixtures. All 338 recorded input hashes match the
+final sources. The broad SQL run passes at
+`2026-10-25T23:23:56.583153+00:00`: 96 SQL cases, two storage races, eight migration
+lifecycle, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+and 24 HTTP cases. Twenty-one checksums/snapshot and eight artifact tests agree;
+Markdown references and whitespace checks pass. All owned disposable fixture
+containers/stores are removed. Reports in `.cache/` remain ignored workstation
+evidence; rerun relevant verification after source changes or if unavailable.
+No validator was weakened.
+
+All changes remain uncommitted and unpushed on the same feature. No real erasure,
+managed-local migration, dependency download, AWS operation or deployment occurred.
+Preserve the managed PostgreSQL volume and `.cache/local-development/`. Continue
+with reviewed menu scope; keep native device/PWA, accessibility, measured current
+performance, editorial and operational gates in the
+[readiness matrix](../quality/application-readiness.md). Earlier entries below
+retain their dated verification scope and do not supersede this entry point.
+
+## Current entry point: reviewed contact-number erasure
+
+Continued owner-authorized work on `feature/partial-catalog-erasure`, preserving
+the uncommitted scalar/category increment below. Migration twenty adds
+`contacts.phone` and `contacts.whatsapp`: an opaque source revision selects all
+numbers in its chosen channel, and SQL covers their appearances in either channel
+of that same place. Renamed contact IDs, reordered entries or switching channel
+cannot hide a selected number. The approved replacement must remove every selected
+number or withdraw the place. See the [contact contract](../data-platform/catalog/contact-removal.md).
+
+The existing whole-snapshot erase policy, independent opaque scope/retained-revision
+markers, cleanup and restore gates apply unchanged. Numbers and hashes are not
+retained in the ledger. A number in another place, unrelated free text or a newly
+typed future revision remains a separate reviewed scope; this is not a blacklist.
+Numeric prices, menus, arbitrary paths and unrelated literal copies remain open.
+
+Focused verification passes: TypeScript, twenty migration checksums/review snapshot,
+eight artifact tests, selector tests and all nine actual disposable erasure/recovery
+fixtures. Phone and WhatsApp cases cover partial-overlap rejection after ID/order/
+channel changes, empty source channel, erased private copies, unrelated contact
+survival, dumps before/after replacement, standalone unknown-draft refusal and
+later whole-place composition. All previous nineteen migration entries are
+preserved, including the earlier uncommitted nineteenth migration.
+
+Final `npm.cmd run test:application` passes all twelve stages at
+`2026-10-25T23:14:18.327Z`: 153 unit and 81 HTTP passes, one POSIX-only skip,
+native media/build/public-browser/actual administrator workflows and all nine
+disposable removal/recovery fixtures. All 337 recorded input hashes match the
+final sources. The final broad SQL run passes at
+`2026-10-25T23:10:05.201224+00:00`: 96 SQL cases, two storage races, eight migration
+lifecycle, 16 role, 12 identity, 12 account, 17 ownership, 18 content, seven public
+and 24 HTTP cases. Its disposable container and all recovery fixture stores are
+removed. Current reports stay in ignored `.cache/`; rerun relevant checks after
+source changes or when workstation evidence is unavailable. Markdown reference
+and whitespace checks pass. No validator was weakened.
+
+Changes remain uncommitted/unpushed on the existing feature. No managed local
+database migration, real erasure, dependency download, AWS operation or deployment
+was performed. Preserve the managed PostgreSQL volume and `.cache/local-development/`.
+Continue functional closure with prices/menu scope definition; retain native
+device/PWA, accessibility, measured performance, editorial and operational gates
+in the [readiness matrix](../quality/application-readiness.md). Earlier entries
+below are historical verification/integration checkpoints.
+
+## Current entry point: bounded scalar/category erasure implementation
+
+Working on owner-requested `feature/partial-catalog-erasure`, created from clean,
+synchronized `develop` at `a33f0a6` after PRs #48 and #49 merged. The owner then
+authorized continuing the pending implementation. Changes are uncommitted and
+the new branch has not been pushed; older integration checkpoints below remain
+historical.
+
+Migration nineteen extends offline reviewed removal to exact address/localized
+text values selected from an opaque source revision, and grouped category
+retirement. Matching historical/draft snapshots are erased in full; clean current
+replacements and unrelated resources survive. Independent scalar scope/retained
+revision markers keep recovery closed for unknown older draft identities, without
+retaining values or hashes. See the [selector contract](../data-platform/catalog/scalar-category-removal.md).
+
+Final `npm.cmd run test:application` passes all twelve stages at
+`2026-10-25T23:02:16.000Z`: 153 unit passes, 81 HTTP passes, one POSIX-only skip,
+native media/build/public-browser/actual administrator workflows and seven
+disposable dump/restore cases. Those cases include unknown older draft coverage
+refusal before any later whole-place removal, and composed whole-place replay.
+All 336 recorded input hashes match the final working sources. Nineteen migration
+checksums/snapshot and eight artifact cases pass; the previous eighteen entries
+remain unchanged. All 475 checked local Markdown references resolve and whitespace
+checks pass.
+
+The final broad SQL run passes at `2026-10-25T22:54:50.241089+00:00`: 96 SQL cases,
+two storage races, eight migration lifecycle, 16 role, 12 identity, 12 account,
+17 ownership, 18 content, seven public and 24 HTTP cases. All owned disposable
+containers/files are removed. Reports under `.cache/` remain ignored workstation
+evidence. The first fixture expansion accidentally touched an unrelated test's
+setup; that was corrected before passing recovery runs. A later acceptance run
+passed every stage but correctly rejected changed input identity while the new
+unknown-draft test was isolated from the whole-place gate. The final run above
+used frozen inputs and passed both stages and identity; no validator was weakened.
+
+Continue application closure before infrastructure. PLATFORM-FR-021 remains
+partial for contacts, numeric prices, menus, arbitrary field paths and unrelated
+literal copies. Native device/PWA, accessibility, measured connected performance,
+editorial evidence and operational recovery/deployment gates remain open. Preserve
+the managed PostgreSQL volume and `.cache/local-development/`; no managed local
+migration, real erasure, AWS operation, commit/push or deployment was performed.
+
 ## Current entry point: shared-resource erasure merged into develop
 
 Origin verification confirms PR #48 merged `feature/shared-resource-erasure`

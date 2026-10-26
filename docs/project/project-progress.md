@@ -1,5 +1,101 @@
 # Project progress and continuation — updated 2026-10-25
 
+## Local partial/literal erasure delivery — 2026-10-25
+
+At the owner's explicit request, committed the implementation, tests and contracts
+as `5a14772` (`feat(catalog): add reviewed partial and literal erasure`) on the
+existing GitFlow feature. This saves the five migration increments for scalar/
+category, contacts, prices, menus and bounded literal snapshot paths with opaque
+restore coverage. The containing documentation commit records delivery and the
+earlier implementation checkpoints.
+
+All 340 application inputs still match the successful twelve-stage report;
+broad SQL and twenty-three migration artifacts remain verified. Staged source
+copies match after line-ending normalization and whitespace checks pass. See the
+[handoff](session-handoff.md) for evidence limits and remaining requirements.
+These are local commits only; no push, merge, real erasure, managed-local migration,
+AWS operation or deployment was requested or performed. Earlier uncommitted
+statements below retain their historical scope.
+
+## Reviewed literal snapshot paths — 2026-10-25
+
+Continued the existing feature with migration twenty-three and bounded text-source
+paths. Single-place or explicit complete-group replacement derives snapshot
+coverage for embedded/cross-field literal copies. Public-ID collisions refuse the
+plan; each affected place receives opaque restore coverage, including unknown
+older drafts in another group member. Final application acceptance passes all
+twelve stages at `2026-10-26T00:22:25.370Z`, with 154 unit/81 HTTP passes, one POSIX
+skip, fourteen actual recovery cases and all 340 input hashes matching. Broad SQL
+verification passes at `2026-10-26T00:18:28.354695+00:00`. Prerequisites and evidence
+limits are tracked in the
+[handoff](session-handoff.md). The [literal contract](../data-platform/catalog/literal-removal.md)
+records remaining nontext/standalone/unlinked-note/external-copy boundaries. All
+changes remain local and uncommitted, with no real erasure or deployment.
+
+## Reviewed source-menu erasure — 2026-10-25
+
+Continued the existing feature with migration twenty-two and complete source-menu
+selection. Reused section/dish/child-quote identities and copied names/features
+across menu fields/locales derive snapshot coverage within one place. Existing
+opaque recovery metadata preserves clean replacements/unrelated menus, rejects
+unknown older drafts and composes with later whole-place erasure. Final application
+acceptance passes all twelve stages at `2026-10-25T23:43:47.702Z`, with 153 unit/
+81 HTTP passes, one POSIX skip, twelve actual recovery cases and all 339 input
+hashes matching. Broad SQL verification passes at `2026-10-25T23:39:20.065614+00:00`.
+Prerequisites and evidence limits are in the
+[handoff](session-handoff.md). The [menu contract](../data-platform/catalog/menu-removal.md)
+records publication constraints and remaining arbitrary-path/literal-copy boundaries.
+Changes remain local and uncommitted, with no real erasure or deployment.
+
+## Reviewed numeric-price erasure — 2026-10-25
+
+Continued the existing feature with migration twenty-one and PEN/USD source
+revision selectors. Numeric bounds are matched by currency/charging unit within
+the same place, including aliases and moved range bounds. Independent currencies,
+units and places survive with the clean approved replacement. Existing opaque
+coverage, unknown-draft recovery fences and later whole-place composition apply.
+Final application acceptance passes all twelve stages at
+`2026-10-25T23:28:09.650Z`, with 153 unit/81 HTTP passes, one POSIX skip, eleven
+actual recovery cases and all 338 input hashes matching. Broad SQL verification
+passes at `2026-10-25T23:23:56.583153+00:00`. Prerequisites and evidence limits are
+in the [handoff](session-handoff.md).
+The [price contract](../data-platform/catalog/price-removal.md) records scope and
+remaining menu/arbitrary-field/literal-copy boundaries. Changes remain local and
+uncommitted; no real erasure or deployment occurred.
+
+## Reviewed contact-number erasure — 2026-10-25
+
+Continued on `feature/partial-catalog-erasure` as requested. Added migration twenty
+and phone/WhatsApp source-channel selectors, matching selected numbers across
+contact ID/order/channel changes within one place. Existing whole-snapshot erasure,
+opaque coverage and restore fences preserve clean replacements and unrelated
+contacts. Final application acceptance passes all twelve stages at
+`2026-10-25T23:14:18.327Z`, with 153 unit/81 HTTP passes, one POSIX skip, nine
+actual recovery cases and all 337 input hashes matching. The broad SQL run passes
+at `2026-10-25T23:10:05.201224+00:00`. Prerequisites and evidence limits are in the
+[handoff](session-handoff.md). The [contact contract](../data-platform/catalog/contact-removal.md)
+records requirements, commands and remaining price/menu/arbitrary-field/literal-copy
+boundaries. Changes remain local and uncommitted, with no real erasure or deployment.
+
+## Bounded scalar/category erasure implementation — 2026-10-25
+
+Created the owner-requested GitFlow feature `feature/partial-catalog-erasure` from
+clean updated `develop` at `a33f0a6`, then continued implementation as requested.
+The nineteenth additive migration covers reviewed exact address/localized-text
+replacement and grouped category retirement, preserving clean publications and
+the existing offline export/cleanup/replay workflow. New opaque scope metadata
+blocks recovery of unrecorded older draft identities without retaining erased
+values. Final twelve-stage application acceptance passes at
+`2026-10-25T23:02:16.000Z`, including seven actual erasure/recovery cases,
+153 unit/81 HTTP passes and one POSIX skip. All 336 inputs match; broad SQL and
+migration/role/workflow checks pass. Timestamps, prerequisites and evidence limits
+are tracked in the [handoff](session-handoff.md).
+
+The [selector contract](../data-platform/catalog/scalar-category-removal.md)
+defines snapshot erasure and the remaining contact/price/menu/arbitrary-path and
+unrelated literal-copy boundaries. Changes are uncommitted and unpushed; no real
+catalog/media, managed local database, AWS service or deployment was changed.
+
 ## Published and integrated shared-resource checkpoint — 2026-10-25
 
 Normal push published `feature/shared-resource-erasure` through `ce38d18`, with

@@ -1,5 +1,111 @@
 # Implementation status and traceability — 2026-10-25
 
+## Current local delivery: partial and literal erasure committed
+
+Owner-requested implementation commit `5a14772` saves reviewed scalar/category,
+contact, price, menu and snapshot-path literal erasure, five additive migrations,
+opaque recovery coverage, tests and operating contracts on
+`feature/partial-catalog-erasure`. The containing documentation commit records
+delivery. Earlier uncommitted states below are historical; no push/merge/deployment
+was requested or performed.
+
+All 340 input hashes still match the passed twelve-stage application run; broad
+SQL, twenty-three migration checksums/snapshot and staged whitespace/source-copy
+checks pass. See the [handoff](session-handoff.md) for timestamps and prerequisites.
+Nontext/standalone/unlinked-note/external-copy scopes and manual/operational
+acceptance remain open. No real data or managed local database was changed.
+
+## Current working implementation: reviewed snapshot-path literals
+
+The same feature now includes migration twenty-three with bounded text-source
+paths and explicit single-place/group literal coverage. Embedded/cross-field
+copies derive opaque snapshot targets; all affected approved heads must be clean
+or withdrawn. Matching place public IDs refuse preparation pending whole-place
+coverage. Every affected place receives unknown-draft restore protection, without
+retained literals or hashes. All twenty-two prior migration entries remain intact.
+
+All twelve application stages pass with 154 unit/81 HTTP passes, one POSIX skip,
+fourteen actual recovery cases and all 340 input hashes matching. Twenty-three
+migration checksums/snapshot, eight artifact tests and broad SQL/lifecycle/role
+verification pass. Final timestamps and evidence limits are tracked in the
+[handoff](session-handoff.md).
+See the [literal contract](../data-platform/catalog/literal-removal.md). Nontext,
+standalone-resource/category, unlinked-note and external-copy coverage remains
+partial. Changes remain uncommitted/unpushed, with no real erasure, managed-local
+migration or deployment.
+
+## Current working implementation: reviewed source-menu erasure
+
+The same owner-authorized feature now includes migration twenty-two and `menu`
+source-revision selection. Source section/dish/child-quote identities and exact
+section/dish names/features cover structural reuse and textual copies across menu
+fields/locales within one place. Clean approved replacements and unrelated menus
+survive. Existing opaque restore coverage, unknown-draft fences and later whole-place
+composition apply; all twenty-one prior migration entries and runtime grants remain.
+
+All twelve application stages pass with 153 unit/81 HTTP passes, one POSIX skip,
+twelve actual removal/recovery cases and all 339 input hashes matching. Twenty-two
+migration checksums/snapshot, eight artifact tests and broad SQL/lifecycle/role
+verification pass. Final timestamps and evidence limits are tracked in the
+[handoff](session-handoff.md). See the
+[menu contract](../data-platform/catalog/menu-removal.md). Arbitrary paths and
+unrelated literal copies remain partial. All changes remain uncommitted/unpushed,
+with no real erasure, managed-local migration or deployment.
+
+## Current working implementation: reviewed numeric-price erasure
+
+The same owner-authorized feature now includes migration twenty-one and PEN/USD
+source-revision amount sets grouped by charging unit. Matching numeric bounds
+cover quote/item aliases, audience/order and min/max movement within the same
+place/currency/unit. Clean approved replacements and other currency/unit/place
+copies remain. Existing opaque restore coverage and unknown-draft gates apply;
+the preceding twenty migration entries and runtime grants remain unchanged.
+
+All twelve application stages pass with 153 unit/81 HTTP passes, one POSIX skip,
+eleven actual erasure/recovery cases and all 338 input hashes matching. Twenty-one
+migration checksums/snapshot, eight artifact tests and broad SQL/lifecycle/role
+verification pass. Final timestamps and evidence limits are recorded in the
+[handoff](session-handoff.md). See the [price contract](../data-platform/catalog/price-removal.md).
+Menus, arbitrary paths and unrelated literal copies remain partial. All changes
+are uncommitted/unpushed, with no real erasure, managed-local migration or deployment.
+
+## Current working implementation: reviewed phone/WhatsApp erasure
+
+The same owner-authorized feature now includes migration twenty and reviewed
+contact-number sets. Source channel/revision selection covers matching numbers
+in either channel of the same place, independently of IDs/order, while preserving
+the clean approved replacement and unrelated contacts. Existing opaque recovery
+coverage, unknown-draft fences and later whole-place composition apply unchanged.
+The previous nineteen migrations and runtime grants remain unchanged.
+
+All twelve application stages pass with 153 unit/81 HTTP passes, one POSIX skip,
+nine actual erasure/recovery cases and all 337 input hashes matching. Twenty
+migration checksums/snapshot, eight artifact tests and broad SQL/lifecycle/role
+verification pass. Final timestamps and evidence limits are recorded in the
+[handoff](session-handoff.md).
+See the [contact contract](../data-platform/catalog/contact-removal.md). Prices,
+menus, arbitrary paths and unrelated literal copies remain partial. Work stays
+uncommitted and unpushed, with no real data, managed-local migration or deployment.
+
+## Current working implementation: bounded scalar/category erasure
+
+Owner-authorized work continues on `feature/partial-catalog-erasure` from merged
+`develop` at `a33f0a6`. Migration nineteen adds exact address/localized-text
+snapshot selection and grouped category retirement to offline removal/replay.
+Opaque scalar scope and retained-revision markers reject unknown older backup
+drafts while preserving clean approved replacements. Previous migration hashes
+and runtime grants remain unchanged; no HTTP mutation or dependency was added.
+
+All twelve application stages pass with 153 unit and 81 HTTP passes, one POSIX
+skip and seven actual disposable erasure/recovery cases. All 336 recorded inputs
+match. Nineteen migration artifacts and the broad SQL/lifecycle/role/workflow run
+pass; final timestamps and evidence limits are in the [handoff](session-handoff.md).
+Work remains uncommitted and unpushed, with no real
+erasure, managed-local migration, AWS change or deployment. See the
+[bounded selector contract](../data-platform/catalog/scalar-category-removal.md)
+for requirements and remaining contact/price/menu/arbitrary-field/literal-copy
+coverage. Full PLATFORM-FR-021 and the manual/operational gates remain partial.
+
 ## Current integrated checkpoint
 
 Verified origin after publication: PR #48 merged the shared-resource feature
