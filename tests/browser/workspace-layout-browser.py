@@ -1,0 +1,135 @@
+"""Workspace navigation and responsive presentation over the isolated access fixture."""
+import argparse
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright, expect
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--origin', default='http://127.0.0.1:4358')
+origin = parser.parse_args().origin.rstrip('/')
+if urlparse(origin).hostname != '127.0.0.1':
+    raise ValueError('Isolated loopback access fixture required')
+evidence = Path(__file__).resolve().parents[2] / '.cache/workspace-layout'
+evidence.mkdir(parents=True, exist_ok=True)
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    context = browser.new_context(viewport={'width': 1440, 'height': 1000})
+    page = context.new_page()
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.route('**/*', lambda route: route.continue_() if urlparse(route.request.url).netloc == urlparse(origin).netloc else route.abort())
+    # Metrics are synthetic presentation data; authentication and task controllers are real.
+    page.route('**/api/v1/admin/dashboard/**', lambda route: route.fulfill(json={
+        'catalog': {'published': {'attraction': '3', 'restaurant': '0', 'hotel': '2'}, 'draftRequests': '2', 'pendingReviews': '1', 'updatedAt': '2026-10-27T12:00:00Z'},
+        'metrics': {'status': 'available', 'timezone': 'UTC', 'from': '2026-10-21', 'to': '2026-10-27', 'updatedAt': '2026-10-27T12:00:00Z', 'collectionStartedAt': None, 'total': None, 'days': [], 'topPlaces': []}
+    }))
+    def nav_control(selector):
+        control = page.locator(selector)
+        menu = page.locator('#workspace-menu-toggle')
+        if control.count() and not control.is_visible() and menu.is_visible() and menu.get_attribute('aria-expanded') == 'false':
+            menu.click()
+        return control
+    def login(role):
+        context.clear_cookies()
+        page.goto(origin+'/login/')
+        page.locator('#access-email').fill(role+'@example.invalid')
+        page.locator('#access-password').fill('Temporary access password')
+        page.locator('#access-login button').click()
+        expect(page).to_have_url(origin+'/workspace/')
+        expect(page.locator('#access-entry')).to_have_attribute('aria-busy', 'false')
+        if page.locator('#workspace-menu-toggle').is_visible():
+            page.locator('#workspace-menu-toggle').click()
+        expect(page.locator('#workspace-navigation')).to_be_visible()
+        expect(page.locator('#access-entry')).to_have_attribute('aria-busy', 'false')
+    def fits():
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Horizontal page overflow'
+    context.request.post(origin+'/api/v1/test/reset/')
+    login('admin')
+    expect(page.locator('#dashboard-catalog dd')).to_have_count(5)
+    for width in [375, 768, 1280, 1440]:
+        page.set_viewport_size({'width':width, 'height':1000})
+        fits()
+        expect(nav_control('#content-open')).to_be_visible()
+        page.screenshot(path=str(evidence/f'admin-overview-{width}.png'),full_page=True)
+        nav_control('#management-open').click()
+        expect(page.locator('#account-management')).to_be_visible()
+        expect(page.locator('#admin-dashboard')).to_be_hidden()
+        expect(page.locator('#access-signed-in')).to_be_hidden()
+        expect(nav_control('#management-open')).to_have_attribute('aria-current','page')
+        fits()
+        page.screenshot(path=str(evidence/f'admin-accounts-{width}.png'),full_page=True)
+        nav_control('#ownership-open').click()
+        expect(page.locator('#account-management')).to_be_hidden()
+        expect(page.locator('#ownership-management')).to_be_visible()
+        fits()
+        nav_control('[data-workspace-home]').click()
+        expect(page.locator('#ownership-management')).to_be_hidden()
+        expect(page.locator('#admin-dashboard')).to_be_visible()
+        expect(page.locator('#account-title')).to_be_focused()
+    nav_control('#management-open').focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('#management-password')).to_be_focused()
+    nav_control('[data-workspace-home]').focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('#account-title')).to_be_focused()
+    nav_control('#workspace-media-open').click()
+    expect(page.locator('#media-management')).to_have_attribute('open', '')
+    expect(nav_control('#workspace-media-open')).to_have_attribute('aria-current', 'page')
+    nav_control('[data-workspace-home]').click()
+    # Existing assignment edit guards must also protect sidebar navigation.
+    nav_control('#ownership-open').click()
+    page.locator('#ownership-create').click()
+    expect(page.locator('#ownership-record')).to_be_visible()
+    page.locator('#ownership-business-id').fill('55555555-5555-4555-8555-555555555555')
+    page.locator('#ownership-business-version').fill('1')
+    page.locator('#ownership-owner-id').fill('33333333-3333-4333-8333-333333333333')
+    page.locator('#ownership-member button').click()
+    expect(page.locator('#ownership-dirty')).to_be_visible()
+    def dismiss(dialog):
+        dialog.dismiss()
+    page.on('dialog',dismiss)
+    nav_control('#management-open').click()
+    expect(page.locator('#ownership-management')).to_be_visible()
+    expect(page.locator('#account-management')).to_be_hidden()
+    expect(page.locator('#ownership-dirty')).to_be_visible()
+    page.locator('#access-change-open').click()
+    expect(page.locator('#ownership-management')).to_be_visible()
+    expect(page.locator('#access-change')).to_be_hidden()
+    page.remove_listener('dialog',dismiss)
+    page.once('dialog',lambda dialog:dialog.accept())
+    nav_control('#management-open').click()
+    expect(page.locator('#ownership-management')).to_be_hidden()
+    expect(page.locator('#account-management')).to_be_visible()
+    nav_control('[data-workspace-home]').click()
+    page.locator('#access-change-open').click()
+    expect(page.locator('#workspace-navigation')).to_be_hidden()
+    page.locator('#access-change-cancel').click()
+    nav_control('[data-workspace-home]')
+    expect(page.locator('#workspace-navigation')).to_be_visible()
+    page.set_viewport_size({'width':640,'height':900})
+    fits()
+    # Zoom-equivalent reflow and long task labels keep navigation reachable.
+    page.set_viewport_size({'width':320,'height':900})
+    fits()
+    if page.locator('#workspace-menu-toggle').get_attribute('aria-expanded') == 'true':
+        page.locator('#workspace-menu-toggle').click()
+    expect(page.locator('#workspace-navigation')).to_be_hidden()
+    page.locator('#workspace-menu-toggle').click()
+    expect(page.locator('#workspace-navigation')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#workspace-navigation')).to_be_hidden()
+    expect(page.locator('#workspace-menu-toggle')).to_be_focused()
+    page.screenshot(path=str(evidence/'admin-reflow-320.png'),full_page=True)
+    for role in ['operator','owner']:
+        login(role)
+        expect(nav_control('#management-open')).to_have_count(0)
+        if role=='owner':
+            expect(page.locator('#content-open, #ownership-open')).to_have_count(0)
+            expect(nav_control('a[href="#owner-businesses"]')).to_be_visible()
+        else:
+            expect(page.locator('#content-open, #ownership-open')).to_have_count(2)
+        fits()
+        page.screenshot(path=str(evidence/f'{role}-320.png'),full_page=True)
+    assert not errors, errors
+    browser.close()
+print('Workspace layout passed: four viewports, 320px reflow, role navigation, task switching, focus, password state and unsaved-change guard. Synthetic screenshots: '+str(evidence))

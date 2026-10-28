@@ -6,6 +6,7 @@ import { bindContentManagement } from '../catalog/content-management';
 import { bindOwnerBusinesses } from '../catalog/owner-businesses';
 import { bindPriceReports } from '../catalog/price-reports';
 import { bindAdminDashboard } from '../catalog/admin-dashboard';
+import { bindWorkspaceNavigation } from './workspace-navigation';
 
 const feedback: Record<string, string> = {
   invalid_credentials: 'The email or password is incorrect. Check your details and try again.',
@@ -61,6 +62,8 @@ export function bindAccessEntry(root: HTMLElement) {
   });
   const dashboard = bindAdminDashboard(surface, () => { principal = null; changing = false; routeAccount(); render(); });
 
+  const navigation = bindWorkspaceNavigation(surface);
+
   function clearPasswords() {
     surface!.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((field) => { field.value = ''; });
   }
@@ -75,6 +78,14 @@ export function bindAccessEntry(root: HTMLElement) {
     find('access-description').textContent = password
       ? principal?.passwordChangeRequired ? 'Replace your temporary password before using your account.' : 'Choose a new password. Your other sessions will be signed out.'
       : 'For administrators, operators and business owners.';
+    const navigationElement = surface!.querySelector<HTMLElement>('#workspace-navigation');
+    if (navigationElement) navigationElement.hidden = !principal || Boolean(password);
+    const accountActions = surface!.querySelector<HTMLElement>('#workspace-account-actions');
+    if (accountActions) accountActions.hidden = !principal;
+    const menuToggle = surface!.querySelector<HTMLButtonElement>('#workspace-menu-toggle');
+    if (menuToggle) menuToggle.hidden = !principal || Boolean(password);
+    find('access-change-open').hidden = !principal || Boolean(password);
+    surface!.classList.toggle('is-changing-password', Boolean(password));
     login.hidden = workspace || Boolean(principal) || unavailable;
     change.hidden = !password;
     find('access-signed-in').hidden = !principal || Boolean(password);
@@ -180,5 +191,5 @@ export function bindAccessEntry(root: HTMLElement) {
   listen(window, 'pagehide', () => { dashboard.close(); clearPasswords(); management.close(); ownership.close(); content.close(); businesses.close(); reports.close(); });
   render();
   void restore();
-  return { destroy() { dashboard.destroy(); reports.destroy(); businesses.destroy(); content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
+  return { destroy() { navigation.destroy(); dashboard.destroy(); reports.destroy(); businesses.destroy(); content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
 }

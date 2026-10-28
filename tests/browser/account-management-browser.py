@@ -56,6 +56,8 @@ with sync_playwright() as p:
             expect(page.locator('#account-management')).to_have_attribute('aria-busy', 'false')
 
     login(page, 'admin@example.invalid', password)
+    if not page.locator('#management-open').is_visible():
+        page.locator('#workspace-menu-toggle').click()
     page.locator('#management-open').click()
     unlock('Incorrect synthetic password')
     expect(page.locator('#management-error')).to_contain_text('password is incorrect')
@@ -114,6 +116,8 @@ with sync_playwright() as p:
     expect(owner.locator('#management-open')).to_be_hidden()
     owner_context.close()
 
+    if not page.locator('#management-open').is_visible():
+        page.locator('#workspace-menu-toggle').click()
     page.locator('#management-open').click()
     unlock()
     page.locator('#management-id').fill(target_id)

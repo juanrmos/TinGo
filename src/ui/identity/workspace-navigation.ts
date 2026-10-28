@@ -1,0 +1,80 @@
+// Coordinate presentation navigation through each task's existing close guard.
+export function bindWorkspaceNavigation(surface: HTMLElement) {
+  const navigation = surface.querySelector<HTMLElement>('#workspace-navigation');
+  if (!navigation) return { destroy() {} };
+  const events = new AbortController();
+  const tasks = [
+    { state: 'is-managing', opener: 'management-open', back: 'management-back' },
+    { state: 'is-assigning', opener: 'ownership-open', back: 'ownership-back' },
+    { state: 'is-editing-content', opener: 'content-open', back: 'content-back' }
+  ];
+  const menu = surface.querySelector<HTMLButtonElement>('#workspace-menu-toggle');
+  let detailId = '';
+  function setMenu(open: boolean) {
+    surface.dataset.navigationOpen = String(open);
+    menu?.setAttribute('aria-expanded', String(open));
+  }
+  menu?.addEventListener('click', () => setMenu(surface.dataset.navigationOpen !== 'true'), { signal: events.signal });
+  surface.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && surface.dataset.navigationOpen === 'true') {
+      setMenu(false); menu?.focus();
+    }
+  }, { signal: events.signal });
+  surface.addEventListener('click', (event) => {
+    const action = (event.target as HTMLElement).closest('#access-change-open, #access-logout');
+    if (!action) return;
+    const active = tasks.find((task) => surface.classList.contains(task.state));
+    if (!active) return;
+    surface.querySelector<HTMLButtonElement>('#' + active.back)?.click();
+    if (surface.classList.contains(active.state)) { event.preventDefault(); event.stopImmediatePropagation(); }
+  }, { capture: true, signal: events.signal });
+  function update() {
+    const active = tasks.find((task) => surface.classList.contains(task.state));
+    const hash = window.location.hash;
+    navigation!.querySelectorAll<HTMLElement>('a, button').forEach((control) => {
+      const selected = active ? (detailId ? control.dataset.workspaceDetail === detailId : control.id === active.opener) :
+        control.getAttribute('href') === (hash === '#price-reports' || hash === '#owner-businesses' ? hash : '#account-title');
+      if (selected) control.setAttribute('aria-current', 'page');
+      else control.removeAttribute('aria-current');
+    });
+  }
+  navigation.addEventListener('click', (event) => {
+    const control = (event.target as HTMLElement).closest<HTMLAnchorElement | HTMLButtonElement>('a, button');
+    if (!control) return;
+    if (control.dataset.workspaceTrigger) {
+      const opener = surface.querySelector<HTMLButtonElement>('#' + control.dataset.workspaceTrigger);
+      if (!opener || opener.disabled || opener.hidden) { event.preventDefault(); return; }
+    }
+    const active = tasks.find((task) => surface.classList.contains(task.state));
+    if (active) {
+      // Going back invokes the controller's unsaved-change confirmation and cleanup.
+      surface.querySelector<HTMLButtonElement>('#' + active.back)?.click();
+      if (surface.classList.contains(active.state)) {
+        event.preventDefault(); event.stopImmediatePropagation(); return;
+      }
+    }
+    detailId = control.dataset.workspaceDetail ?? '';
+    if (control.dataset.workspaceTrigger) {
+      const requestedDetail = detailId;
+      surface.querySelector<HTMLButtonElement>('#' + control.dataset.workspaceTrigger)?.click();
+      detailId = requestedDetail;
+      const detail = surface.querySelector<HTMLDetailsElement>('#' + requestedDetail);
+      if (detail && surface.classList.contains('is-editing-content')) {
+        detail.open = true;
+        detail.querySelector<HTMLElement>('summary')?.focus();
+      }
+    }
+    setMenu(false);
+    update();
+    if (control instanceof HTMLAnchorElement) {
+      const target = surface.querySelector<HTMLElement>(control.hash);
+      target?.querySelector<HTMLElement>('h2, h3')?.focus();
+      if (control.hasAttribute('data-workspace-home')) surface.querySelector<HTMLElement>('#account-title')?.focus();
+    }
+  }, { capture: true, signal: events.signal });
+  const observer = new MutationObserver(update);
+  observer.observe(surface, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('hashchange', update, { signal: events.signal });
+  update();
+  return { destroy() { observer.disconnect(); events.abort(); } };
+}

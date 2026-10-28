@@ -1,0 +1,23 @@
+---
+import WorkspaceIcon from './WorkspaceIcon.astro';
+interface Props { administrator: boolean; operator: boolean; owner: boolean }
+const { administrator, operator, owner } = Astro.props;
+---
+<nav id="workspace-navigation" class="workspace-navigation" aria-label="Workspace tasks" hidden>
+  <a href="#account-title" data-workspace-home aria-current="page"><WorkspaceIcon name="overview" /><span>Overview</span></a>
+  {operator && <div class="workspace-nav-group">
+    <p>Catalog</p>
+    <button id="content-open" type="button" hidden><WorkspaceIcon name="catalog" /><span>Catalog content</span></button>
+    <button id="workspace-media-open" type="button" data-workspace-trigger="content-open" data-workspace-detail="media-management"><WorkspaceIcon name="media" /><span>Images and rights</span></button>
+  </div>}
+  {(operator || administrator) && <div class="workspace-nav-group">
+    <p>Administration</p>
+    {operator && <button id="ownership-open" type="button" hidden><WorkspaceIcon name="assignments" /><span>Business assignments</span></button>}
+    {administrator && <button id="management-open" type="button" hidden><WorkspaceIcon name="accounts" /><span>Manage accounts</span></button>}
+  </div>}
+  <div class="workspace-nav-group">
+    <p>{owner ? 'Your businesses' : 'Monitoring'}</p>
+    {owner && <a href="#owner-businesses"><WorkspaceIcon name="business" /><span>Assigned businesses</span></a>}
+    <a href="#price-reports"><WorkspaceIcon name="reports" /><span>{owner ? 'Your price reports' : 'Owner price reports'}</span></a>
+  </div>
+</nav>
