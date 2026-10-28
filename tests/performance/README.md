@@ -54,3 +54,54 @@ No new package, production optimization, commit/push, hosting or live-provider t
 
 References: [CDP network](https://chromedevtools.github.io/devtools-protocol/tot/Network/),
 [CPU emulation](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/).
+
+
+## Authenticated catalog lab
+
+The separate `catalog-workspace.py` runner measures the built authenticated
+workspace using the disposable PostgreSQL harness. It does not reuse discovery
+fixtures or accept production performance results from them. Build first, then
+run from PowerShell (do not run another benchmark concurrently):
+
+```powershell
+npm.cmd run build:server
+$env:TINGO_CATALOG_PERFORMANCE = '1'
+try {
+  node --test tests/postgres/content-workspace.test.mjs
+} finally {
+  Remove-Item Env:TINGO_CATALOG_PERFORMANCE
+}
+```
+
+The flag is opt-in; normal workspace/application acceptance does not run this
+benchmark. The harness creates synthetic accounts and an ephemeral server/DB,
+runs the lab before mutations from its normal browser regressions, then executes
+those regressions and cleans up. Never invoke the Python script against the
+managed local server or any deployed database.
+
+Five sequential fresh Chromium contexts use a 360x800 touch/mobile viewport,
+1.6Mbps down / 750kbps up / 150ms latency and 4x CPU slowdown. HTTP cache is
+disabled; service workers are blocked and external requests fail the run. Server,
+OS and browser process caches remain warm. Authentication occurs outside timing;
+each measured navigation restores an actual synthetic administrator session.
+CDP emulation and a five-place catalog do not establish target-host, capacity or
+physical-device acceptance. No dependency is installed.
+
+The injected test-only observers record workspace navigation LCP, maximum CLS
+session-window score excluding recent-input shifts, and maximum observed Event
+Timing duration across the scripted trusted interactions (menu, open, search,
+clear). The latter is a lab interaction observation, not field INP or a field
+percentile. Null means no qualifying entries, never zero latency. LCP stops on
+initial interaction and does not measure later catalog opening. Catalog-open and
+search readiness separately include Playwright transport, API wait and two-frame
+paint opportunities. The 250ms observation flush is outside those milestones.
+Resource transfer bytes exclude the navigation document; no gzip assumption is
+added to the actual built-server response.
+
+Ignored evidence: `.cache/catalog-performance/report.json`, five screenshots,
+source/build hashes and numeric layout-shift attribution. Old reports are marked
+running before measuring, so a failed run cannot leave a current complete report.
+Measurements contain no passwords, session cookies, text values or query strings.
+The report records exact conditions and every sample without discarding outliers.
+The implementation/final observations are tracked in the
+[catalog acceptance document](../../docs/data-platform/catalog/content-http-ui.md#catalog-performance-continuation---2026-10-27).

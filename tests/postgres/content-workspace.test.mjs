@@ -29,7 +29,7 @@ import { removalManifestCases } from './removal-manifest-cases.mjs';
 import { managementDirectoryCases } from './management-directory-cases.mjs';
 import { publicSubtypeCases } from './public-subtypes-cases.mjs';
 
-test('real catalog workspace guards private reads and preserves approval through HTTP/browser editing', { timeout: 180000 }, async () => {
+test('real catalog workspace guards private reads and preserves approval through HTTP/browser editing', { timeout: process.env.TINGO_CATALOG_PERFORMANCE === '1' ? 300000 : 180000 }, async () => {
   const docker = dockerClient();
   assert.match(JSON.parse(await docker(['context', 'inspect', '--format', '{{json .Endpoints.docker.Host}}'])), /^(npipe:\/\/|unix:\/\/)/);
   const name = 'tingo-content-workspace-test-' + randomUUID(), password = randomUUID(), database = 'tingo_content_test';
@@ -106,6 +106,12 @@ test('real catalog workspace guards private reads and preserves approval through
     assert.equal(removalStatus.status, 200); assert.equal(removalStatus.headers.get('Cache-Control'), 'no-store');
     const removalBody = await removalStatus.json(); assert.equal(removalBody.removal.state, 'complete'); assert.equal(JSON.stringify(removalBody).includes('SECRET'), false);
     assert.equal((await fetch(origin + '/api/v1/admin/removals/' + removalFixture.id + '/', { headers: { Cookie: '__Host-tingo_session=' + tokens.operator } })).status, 403);
+    if (process.env.TINGO_CATALOG_PERFORMANCE === '1') {
+      browser = spawn('python', ['tests/performance/catalog-workspace.py', '--origin', origin],
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      let measurements = ''; browser.stdout.on('data', (value) => { measurements += value; }); browser.stderr.on('data', (value) => { measurements += value; });
+      const [measurementCode] = await once(browser, 'exit'); assert.equal(measurementCode, 0, measurements); process.stdout.write(measurements + '\n');
+    }
     browser = spawn('python', ['tests/browser/admin-dashboard-browser.py', '--origin', origin], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     let dashboardOutput = ''; browser.stdout.on('data', (v) => { dashboardOutput += v; }); browser.stderr.on('data', (v) => { dashboardOutput += v; });
     const [dashboardCode] = await once(browser, 'exit'); assert.equal(dashboardCode, 0, dashboardOutput); process.stdout.write(dashboardOutput);
