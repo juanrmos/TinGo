@@ -1,5 +1,11 @@
 # Separate public discovery and account pages — 2026-10-23
 
+Current delivery: frontend refinement is committed on
+`feature/workspace-frontend-refinement`, based on synchronized `develop` at
+`9978c7a`. See the [source delivery checkpoint](../../project/session-handoff.md#source-delivery-on-git-flow-feature-branch---2026-10-27).
+Earlier local/uncommitted statements retain their historical checkpoint scope.
+No push, merge or deployment is included.
+
 Status: owner-requested adjustment, implemented locally. The owner confirmed `/`
 as the public link. This supersedes ACCESS-FR-001 and the common blurred-map
 landing composition in PLATFORM-FR-017. Role permissions, shared public-place
