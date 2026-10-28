@@ -6,13 +6,14 @@ Use Spanish for conversations between the user and the agent, including progress
 
 ## Primary skills
 
-The following 26 skills with numeric prefixes are priorities for this project.
+The following 30 skills with numeric prefixes are priorities for this project.
 Their project-local instructions and supporting resources live in `skills/`.
 Prefer those copies when they match the scope and type of task; read
 `skills/<skill-name>/SKILL.md` before applying a skill.
 
 - `01-product-discovery`
 - `01-requirements-engineering`
+- `02-design-system-engineering`
 - `02-frontend-design`
 - `02-impeccable`
 - `02-ux-flow-design`
@@ -23,12 +24,15 @@ Prefer those copies when they match the scope and type of task; read
 - `03-data-flow-design`
 - `03-data-model-design`
 - `03-domain-modeling`
+- `04-frontend-refinement`
 - `04-implementation-planning`
 - `04-task-decomposition`
 - `05-clean-code`
 - `05-clean-implementation`
+- `05-component-composition`
 - `05-modular-development`
 - `06-quality-audit`
+- `06-responsive-visual-qa`
 - `06-test-design`
 - `06-webapp-testing`
 - `07-documentation-writer`
@@ -38,7 +42,7 @@ Prefer those copies when they match the scope and type of task; read
 - `08-openai-docs`
 - `08-skill-creator`
 
-Select the skills relevant to each task; running all 26 for every change is
+Select the skills relevant to each task; running all 30 for every change is
 unnecessary. Other available skills may complement them when relevant.
 Unprefixed names such as `webapp-testing`, `impeccable`, `documentation-writer`,
 `frontend-design`, `feature-finish`, `computer-use`, `openai-docs` and
@@ -48,6 +52,17 @@ dependencies. Copying or maintaining a skill does not invoke its workflow.
 When adding or maintaining project skills, keep them under `skills/` with the
 matching numeric stage prefix. Preserve instructions, supporting resources and
 upstream license/attribution; follow the catalog's metadata and provenance format.
+
+## Frontend refinement: post-functional UI work
+
+When UI logic and existing tests are complete, select `04-frontend-refinement` to coordinate refinement without rewriting domain logic. Read `skills/04-frontend-refinement/SKILL.md` first.
+
+- For shared visual tokens and component variants: `02-design-system-engineering`.
+- For presentation-component boundaries and composition: `05-component-composition`.
+- For screenshots, breakpoints and visual regressions: `06-responsive-visual-qa`.
+- Reuse existing `02-frontend-design`, `02-impeccable`, `02-ux-usability-accessibility`, `05-modular-development`, `06-webapp-testing`, and `06-quality-audit` only as relevant.
+
+The skills/ directory is a project snapshot, not automatically a Codex skill registry. Read these guides through AGENTS.md, or copy/link them into `.agents/skills/` if discoverability with `$` is required. Avoid duplicate registrations with identical names. Runtime dependencies (browser, Playwright, Impeccable engine) are separate.
 
 ## Repository organization and modularity
 
