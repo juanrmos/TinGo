@@ -31,8 +31,18 @@ Not run: `local-development` and `trusted-ingress` browser scripts (only pinned 
 Settings keeps its existing unsaved-change confirmation. Untranslated data and browser/server text
 are listed in the [workspace translations guide](../frontend/workspace/workspace-i18n.md).
 
-Pending, in order:
-1. Open the PR from `feature/workspace-i18n` into `develop` (not opened yet; nothing merged).
+Follow-up verification, 2026-10-29: PRs #57 and #58 merged the translations into `develop`
+(`fa0e93a`). `removal-execution` fails with the same Windows `EPERM` rename on `f0427c8`
+(before the translations), so it predates this work; the other 13 cases pass. The access-fixture
+scripts (`workspace-language`, `access-entry`, `account-management`, `workspace-layout`,
+`ownership-management`) pass. `test:ingress` had a translation regression (the SSR login now
+renders Spanish; `trusted-ingress.test.mjs` expected `Sign in`), fixed on
+`fix/ingress-test-spanish-login` and passing 4/4. `test:application` passes every stage up to
+`database-workspace-browser` and fails at `database-removal-recovery` only through that `EPERM`.
+Still not run: `local-development` browser script and the container suites.
+
+Superseded pending list (kept for the unrun items):
+1. ~~Open the PR~~ merged as #57/#58.
 2. Rerun `npm run test:integration:database`; check `removal-execution` on `develop` to settle
    whether the Windows `EPERM` rename failure predates this branch. Run `npm run build:server`
    first (the harness uses `.cache/connected-dist`).
