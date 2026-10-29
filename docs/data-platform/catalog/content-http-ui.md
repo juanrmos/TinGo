@@ -42,7 +42,7 @@ Login and workspace used a duplicated 3px `#a7470c` outline on `:focus-visible`,
 which matched every click on text fields. It is now one 2px `#175e42` outline,
 offset 0 on fields and 2px elsewhere (kept for keyboard and forced-colors use).
 Computed styles and a focused-field screenshot were checked. Contrast against
-the green selected sidebar item was not measured. Headings with `tabindex="-1"`
+the green selected sidebar item was measured afterwards (see below). Headings with `tabindex="-1"`
 (focused by script, not controls) draw no ring; a login assertion failed before
 this rule and passes now.
 
@@ -64,6 +64,19 @@ reproduced against a warm server). Not run: the disposable PostgreSQL/Chromium
 harness for the four steps; the later shell commit ran it (above). CAT-ACCEPT-02/03
 remain open (no screen reader, native zoom, device or other-engine claims).
 The three-row mobile navbar was superseded by the single-row shell.
+
+## Focus ring contrast - 2026-10-29
+
+Measured the `#175e42` 2px focus ring against its backgrounds: white 7.73:1,
+sidebar surface `#edf4ef` 6.92:1, nav hover `#dfece3` 6.35:1, button hover
+`#e2eee5` 6.48:1 (WCAG 1.4.11 needs 3:1). Against the same-colored selected sidebar
+item or avatar the ring is 1:1, but a 2px outline offset leaves a visible gap of
+the surrounding surface, so the ring is still distinguishable; computed styles
+(2px width, 2px offset on items and avatar, 0 offset on fields) and a
+zoomed screenshot of the focused selected item confirm it. No stylesheet change was
+needed; `workspace-layout-browser.py` now asserts the 2px ring, 2px gap and a 3:1
+ratio against the sidebar surface. Not measured: forced-colors rendering, other
+engines and screen readers; CAT-ACCEPT-02 stays open.
 
 ## Keyboard focus continuation - 2026-10-28
 
