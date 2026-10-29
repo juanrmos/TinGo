@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', required=True)
@@ -18,6 +19,7 @@ with sync_playwright() as p:
 
     def session(role):
         context = browser.new_context(viewport={'width': 1440, 'height': 1000})
+        use_english_workspace(context)
         page = context.new_page()
         page.on('pageerror', lambda error: errors.append(str(error)))
 
@@ -99,7 +101,7 @@ with sync_playwright() as p:
     expect(page.locator('#ownership-error')).to_have_text('')
     proposal_id = page.locator('#ownership-request-id').input_value()
     page.locator('#ownership-submit').click()
-    expect(page.locator('#ownership-metadata')).to_contain_text('submitted')
+    expect(page.locator('#ownership-metadata')).to_contain_text('Submitted')
     page.locator('#ownership-directory-requests summary').click()
     page.locator('#ownership-query-requests').fill('Directory fixture 00')
     page.locator('#ownership-search-state').select_option('submitted')

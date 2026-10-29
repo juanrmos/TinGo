@@ -1,17 +1,39 @@
 # Session handoff — updated 2026-10-29
 
-## Workspace navigation refinement - 2026-10-29
+## Continue here: workspace shell delivered - 2026-10-29
 
-Continue on `feature/workspace-navigation-refinement` (from `develop` at `5a27891`;
-local commits `c8db2ef`, `327e0b6`, `5d26f5b`, `136e202`, `0f8d218`, `129cb1b`; not
-pushed). Delivered the mobile overlay menu, named sidebar groups, focus/`inert`
-management, token coherence, the 64px navbar with avatar menu, the grouped sidebar
-with Settings and a thin green focus ring; see [scope and evidence](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
-Warm the fixture dev server before running browser scripts. Next screens for the
-step-by-step workspace review: catalog, accounts/assignments, overview. The focus ring
-contrast was measured on `feature/workspace-focus-contrast` (no CSS change; see the
-[evidence](../data-platform/catalog/content-http-ui.md#focus-ring-contrast---2026-10-29)). The PostgreSQL harness passed for the shell;
-CAT-ACCEPT-01/02/03/05 stay open.
+State: `develop` includes PR #55 (workspace shell) and PR #56 (focus-ring contrast and
+screen titles), at `f0427c8`. Both feature branches are merged and deleted, locally and
+on `origin`. Start the next increment from synchronized `develop` on a new branch.
+
+Delivered: 64px navbar with an avatar menu (role, Sign out); 230px grouped sidebar
+(Workspace, Management) with Settings (General, Account, Security) anchored at the
+bottom; mobile overlay drawer with focus management and `inert` page content; thin
+green focus ring (none on script-focused headings); task screens named Accounts and
+Places with **Back to overview** buttons and one visible title. A desktop
+collapse control was tried and removed. Evidence and commands:
+[workspace shell, focus ring, contrast and titles](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
+
+Next (owner-guided, step by step): review the remaining workspace screens the same way
+(baseline screenshots at 375 and 1440, failing assertion, minimal change, evidence):
+catalog/Places lists and editing, Business assignments, Accounts after unlock, Images &
+rights, Reports, owner and operator variants (not captured individually), and the Settings
+and password-change views on mobile.
+
+Running browser checks:
+- Start the fixture yourself and request `/login/` and `/workspace/` once before a
+  script; `with_server.py` accepts the port before it serves, causing intermittent
+  `ERR_CONNECTION_REFUSED` and an `ownership-management` `aria-busy` timeout (also on
+  `develop`; passes warm). A readiness wait in `skills/06-webapp-testing` is a
+  separate tooling improvement.
+- After `npm run test:ingress`, run `npm run build:server` (not `npm run build`) to
+  restore the default connected build before the PostgreSQL harness.
+- Windows: a PowerShell process-kill command exits 255 and aborts chained commands.
+
+Open: forced-colors rendering, other engines, screen readers, native zoom and devices
+(CAT-ACCEPT-01/02/03/05 stay open); managed authentication acceptance; field
+performance. Not run for the shell: `test:application` and container suites.
+Earlier sections retain their dated scope.
 
 ## Keyboard focus continuation - 2026-10-28
 

@@ -1,31 +1,36 @@
 ---
 import AccessEntry from './AccessEntry.astro';
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import type { PageAccount } from '../../server/identity/access-pages';
 interface Props { page: 'login' | 'workspace'; account: PageAccount | null }
 const { page, account } = Astro.props;
+const { t, i } = workspaceMarkup();
+const title = page === 'login' ? 'workspacePageTitleLogin' : 'workspacePageTitleWorkspace';
 ---
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="data:," />
-    <title>{page === 'login' ? 'Sign in' : 'Workspace'} · TinGO</title>
+    <title {...i(title)}>{t(title)}</title>
   </head>
   <body class="access-page">
-    <a class="access-skip" href="#account-title">Skip to account</a>
+    <a class="access-skip" href="#account-title" {...i('workspacePageSkipToAccount')}>{t('workspacePageSkipToAccount')}</a>
     {page === 'login' && <header class="access-header">
       <a class="access-brand" href="/">TinGO<span aria-hidden="true">.</span></a>
-      <a id="access-explore" href="/">View public places</a>
+      <a id="access-explore" href="/" {...i('workspacePagePublicPlaces')}>{t('workspacePagePublicPlaces')}</a>
     </header>}
     <main>
       <AccessEntry page={page} account={account} />
     </main>
     <script>
       import { bindAccessEntry } from '../../ui/identity/access-entry';
-      const access = bindAccessEntry(document.querySelector('main')!);
-      if (import.meta.hot) import.meta.hot.dispose(() => access.destroy());
+      import { createWorkspaceLanguage } from '../../ui/settings/workspace-language';
+      const language = createWorkspaceLanguage();
+      const access = bindAccessEntry(document.querySelector('main')!, language);
+      if (import.meta.hot) import.meta.hot.dispose(() => { access.destroy(); language.destroy(); });
     </script>
   </body>
 </html>

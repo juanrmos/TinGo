@@ -1,28 +1,32 @@
+---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+const { t, i } = workspaceMarkup();
+---
 <section id="admin-dashboard" hidden aria-labelledby="dashboard-title">
-  <h2 id="dashboard-title" tabindex="-1">Catalog overview</h2>
+  <h2 id="dashboard-title" tabindex="-1" {...i('workspaceOverviewTitle')}>{t('workspaceOverviewTitle')}</h2>
   <p id="dashboard-status" role="status" aria-live="polite"></p>
   <p id="dashboard-error" role="alert"></p>
   <div class="workspace-overview">
     <section class="workspace-catalog-summary" aria-labelledby="dashboard-published-title">
-      <h3 id="dashboard-published-title">Published catalog and reviews</h3>
+      <h3 id="dashboard-published-title" {...i('workspaceOverviewCatalogTitle')}>{t('workspaceOverviewCatalogTitle')}</h3>
       <dl id="dashboard-catalog"></dl>
     </section>
     <section class="workspace-page-views" aria-labelledby="dashboard-views-title">
-      <h3 id="dashboard-views-title">Public page views</h3>
-      <p>Page views are not unique visitors. Reloads and bots may add views; blocked or lost signals may omit them.</p>
+      <h3 id="dashboard-views-title" {...i('workspaceOverviewViewsTitle')}>{t('workspaceOverviewViewsTitle')}</h3>
+      <p {...i('workspaceOverviewViewsNote')}>{t('workspaceOverviewViewsNote')}</p>
       <form id="dashboard-range">
-        <div class="workspace-date"><label for="dashboard-from">From (UTC)</label><input id="dashboard-from" type="date" required /></div>
-        <div class="workspace-date"><label for="dashboard-to">To (UTC)</label><input id="dashboard-to" type="date" required /></div>
-        <div class="management-actions"><button type="button" data-dashboard-days="7">Last 7 days</button><button type="button" data-dashboard-days="30">Last 30 days</button></div>
-        <button type="submit">Refresh overview</button>
+        <div class="workspace-date"><label for="dashboard-from" {...i('workspaceOverviewFrom')}>{t('workspaceOverviewFrom')}</label><input id="dashboard-from" type="date" required /></div>
+        <div class="workspace-date"><label for="dashboard-to" {...i('workspaceOverviewTo')}>{t('workspaceOverviewTo')}</label><input id="dashboard-to" type="date" required /></div>
+        <div class="management-actions"><button type="button" data-dashboard-days="7" {...i('workspaceOverviewLast7')}>{t('workspaceOverviewLast7')}</button><button type="button" data-dashboard-days="30" {...i('workspaceOverviewLast30')}>{t('workspaceOverviewLast30')}</button></div>
+        <button type="submit" {...i('workspaceOverviewRefresh')}>{t('workspaceOverviewRefresh')}</button>
       </form>
       <p id="dashboard-metrics-status"></p>
       <div id="dashboard-metrics" hidden>
         <p id="dashboard-total"></p>
-        <details><summary>Daily page views</summary><table><caption id="dashboard-days-caption">Daily totals (UTC)</caption><thead><tr><th scope="col">Date</th><th scope="col">Page views</th></tr></thead><tbody id="dashboard-days"></tbody></table></details>
-        <h3>Most viewed published places</h3>
+        <details><summary {...i('workspaceOverviewDailyViews')}>{t('workspaceOverviewDailyViews')}</summary><table><caption id="dashboard-days-caption" {...i('workspaceOverviewDailyCaption')}>{t('workspaceOverviewDailyCaption')}</caption><thead><tr><th scope="col" {...i('workspaceOverviewDate')}>{t('workspaceOverviewDate')}</th><th scope="col" {...i('workspaceOverviewPageViews')}>{t('workspaceOverviewPageViews')}</th></tr></thead><tbody id="dashboard-days"></tbody></table></details>
+        <h3 {...i('workspaceOverviewTopTitle')}>{t('workspaceOverviewTopTitle')}</h3>
         <ol id="dashboard-top"></ol>
-        <p id="dashboard-top-empty" hidden>No published place page views in this range.</p>
+        <p id="dashboard-top-empty" hidden {...i('workspaceOverviewTopEmpty')}>{t('workspaceOverviewTopEmpty')}</p>
       </div>
     </section>
   </div>

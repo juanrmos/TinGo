@@ -43,7 +43,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/domain/localization/` | Pure localized-content selection. UI dictionaries and locale preference remain in `src/i18n/`. |
 | `src/ui/discovery/` | Browser entry `discovery.ts`, category/radius/location coordination and category icons. |
 | `src/ui/places/` | Browser selection, cards, modal details, photos, contact actions and sharing. |
-| `src/ui/settings/` | Language controls and map options. |
+| `src/ui/settings/` | Language controls, map options and the workspace language binding (`workspace-language.ts`). Workspace dictionaries live in `src/i18n/workspace-*`; see [workspace translations](../frontend/workspace/workspace-i18n.md). |
 | `src/ui/identity/` | Session/login/password and administrator account workflows and workspace navigation through existing task close guards; no database or Node imports. |
 | `src/ui/catalog/` | Administrator overview, business assignment and content draft/review interactions, snapshot-preserving editor and private view lifecycle. |
 | `src/application/catalog/` | Public projections, administrator summaries/aggregate metrics, ownership, assigned-business lookup, owner price reports/staff triage, content review and private image use cases/contracts. |

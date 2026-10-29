@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', required=True)
@@ -15,6 +16,7 @@ evidence.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 1000})
+    use_english_workspace(context)
     page = context.new_page()
     errors, external = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))

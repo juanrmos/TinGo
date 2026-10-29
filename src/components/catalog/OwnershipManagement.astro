@@ -1,80 +1,83 @@
 ---
-const directories = [
-  { kind: 'requests', title: 'Find assignment proposals', label: 'Business name or proposal ID', action: 'Search proposals' },
-  { kind: 'businesses', title: 'Find a business', label: 'Business name contains', action: 'Search businesses' },
-  { kind: 'owners', title: 'Find an owner', label: 'Owner email contains', action: 'Search owners' }
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+const { t, i, a } = workspaceMarkup();
+const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceMessageKey; action: WorkspaceMessageKey; help: WorkspaceMessageKey; results: WorkspaceMessageKey; pages: WorkspaceMessageKey }[] = [
+  { kind: 'requests', title: 'workspaceAssignmentsFindRequests', label: 'workspaceAssignmentsRequestsQuery', action: 'workspaceAssignmentsRequestsSearch', help: 'workspaceAssignmentsRequestsHelp', results: 'workspaceAssignmentsRequestsResults', pages: 'workspaceAssignmentsRequestsPages' },
+  { kind: 'businesses', title: 'workspaceAssignmentsFindBusinesses', label: 'workspaceAssignmentsBusinessesQuery', action: 'workspaceAssignmentsBusinessesSearch', help: 'workspaceAssignmentsCandidatesHelp', results: 'workspaceAssignmentsBusinessesResults', pages: 'workspaceAssignmentsBusinessesPages' },
+  { kind: 'owners', title: 'workspaceAssignmentsFindOwners', label: 'workspaceAssignmentsOwnersQuery', action: 'workspaceAssignmentsOwnersSearch', help: 'workspaceAssignmentsCandidatesHelp', results: 'workspaceAssignmentsOwnersResults', pages: 'workspaceAssignmentsOwnersPages' }
 ];
 ---
 <section id="ownership-management" hidden aria-labelledby="ownership-title">
-  <h3 id="ownership-title" tabindex="-1">Business assignments</h3>
-  <p>Propose who owns a business. The current assignment stays active until an administrator approves the proposal.</p>
+  <h3 id="ownership-title" tabindex="-1" {...i('workspaceAssignmentsTitle')}>{t('workspaceAssignmentsTitle')}</h3>
+  <p {...i('workspaceAssignmentsIntro')}>{t('workspaceAssignmentsIntro')}</p>
   <p id="ownership-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="ownership-error" role="alert" aria-atomic="true"></p>
   <details id="ownership-business-options">
-  <summary>Reserve a new business</summary>
+  <summary {...i('workspaceAssignmentsReserve')}>{t('workspaceAssignmentsReserve')}</summary>
   <form id="ownership-business">
-    <label for="ownership-business-name">New business name</label>
+    <label for="ownership-business-name" {...i('workspaceAssignmentsNewBusinessName')}>{t('workspaceAssignmentsNewBusinessName')}</label>
     <input id="ownership-business-name" type="text" maxlength="200" required />
-    <button type="submit">Reserve business</button>
+    <button type="submit" {...i('workspaceAssignmentsReserveSubmit')}>{t('workspaceAssignmentsReserveSubmit')}</button>
   </form>
   <p id="ownership-business-result" hidden></p>
   </details>
-  <nav class="management-actions" aria-label="Assignment proposal tasks">
-    <button id="ownership-create" type="button">New proposal</button>
+  <nav class="management-actions" {...a({ 'aria-label': 'workspaceAssignmentsTasksLabel' })}>
+    <button id="ownership-create" type="button" {...i('workspaceAssignmentsNewProposal')}>{t('workspaceAssignmentsNewProposal')}</button>
   </nav>
-  {directories.map(({ kind, title, label, action }) => <details id={`ownership-directory-${kind}`} class="management-directory">
-    <summary>{title}</summary>
+  {directories.map(({ kind, title, label, action, help, results, pages }) => <details id={`ownership-directory-${kind}`} class="management-directory">
+    <summary {...i(title)}>{t(title)}</summary>
     <form id={`ownership-search-${kind}`}>
-      <label for={`ownership-query-${kind}`}>{label}</label>
+      <label for={`ownership-query-${kind}`} {...i(label)}>{t(label)}</label>
       <input id={`ownership-query-${kind}`} type="search" maxlength="80" autocomplete="off" />
-      {kind === 'requests' && <><label for="ownership-search-state">Filter by state</label>
-        <select id="ownership-search-state"><option value="">All states</option><option value="draft">Draft</option><option value="submitted">Submitted</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></>}
-      <p class="access-help">{kind === 'requests' ? 'Operators see their own proposals. Administrators can review all assignment proposals.' : 'Select a result to fill the assignment form in an open draft. Review it before adding or saving.'}</p>
-      <button type="submit">{action}</button>
+      {kind === 'requests' && <><label for="ownership-search-state" {...i('workspaceAssignmentsFilterState')}>{t('workspaceAssignmentsFilterState')}</label>
+        <select id="ownership-search-state"><option value="" {...i('workspaceAssignmentsAllStates')}>{t('workspaceAssignmentsAllStates')}</option><option value="draft" {...i('workspaceProposalStateDraft')}>{t('workspaceProposalStateDraft')}</option><option value="submitted" {...i('workspaceAssignmentsStateSubmittedOption')}>{t('workspaceAssignmentsStateSubmittedOption')}</option><option value="approved" {...i('workspaceProposalStateApproved')}>{t('workspaceProposalStateApproved')}</option><option value="rejected" {...i('workspaceProposalStateRejected')}>{t('workspaceProposalStateRejected')}</option></select></>}
+      <p class="access-help" {...i(help)}>{t(help)}</p>
+      <button type="submit" {...i(action)}>{t(action)}</button>
     </form>
     <p id={`ownership-feedback-${kind}`} role="status" aria-live="polite"></p>
-    <ul id={`ownership-results-${kind}`} class="directory-results" aria-label={`${title} results`}></ul>
-    <nav class="management-actions" aria-label={`${title} pages`}>
-      <button id={`ownership-first-${kind}`} type="button" hidden>First page</button>
-      <button id={`ownership-next-${kind}`} type="button" hidden>Next page</button>
+    <ul id={`ownership-results-${kind}`} class="directory-results" {...a({ 'aria-label': results })}></ul>
+    <nav class="management-actions" {...a({ 'aria-label': pages })}>
+      <button id={`ownership-first-${kind}`} type="button" hidden {...i('workspaceCommonFirstPage')}>{t('workspaceCommonFirstPage')}</button>
+      <button id={`ownership-next-${kind}`} type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
     </nav>
   </details>)}
   <form id="ownership-lookup">
-    <label for="ownership-request-id">Proposal ID</label>
+    <label for="ownership-request-id" {...i('workspaceAssignmentsProposalId')}>{t('workspaceAssignmentsProposalId')}</label>
     <input id="ownership-request-id" type="text" maxlength="36" required />
-    <button type="submit">Open proposal</button>
+    <button type="submit" {...i('workspaceAssignmentsOpenProposal')}>{t('workspaceAssignmentsOpenProposal')}</button>
   </form>
   <section id="ownership-record" hidden aria-labelledby="ownership-record-title">
-    <h4 id="ownership-record-title" tabindex="-1">Assignment proposal</h4>
+    <h4 id="ownership-record-title" tabindex="-1" {...i('workspaceAssignmentsRecordTitle')}>{t('workspaceAssignmentsRecordTitle')}</h4>
     <dl id="ownership-metadata"></dl>
-    <button id="ownership-reload" type="button">Reload saved proposal</button>
-    <p id="ownership-dirty" role="status" hidden>Unsaved assignments. Save before submitting. Unsaved changes are cleared when you leave this workspace.</p>
-    <ul id="ownership-members" aria-label="Proposed assignments"></ul>
+    <button id="ownership-reload" type="button" {...i('workspaceAssignmentsReload')}>{t('workspaceAssignmentsReload')}</button>
+    <p id="ownership-dirty" role="status" hidden {...i('workspaceAssignmentsDirty')}>{t('workspaceAssignmentsDirty')}</p>
+    <ul id="ownership-members" {...a({ 'aria-label': 'workspaceAssignmentsMembersLabel' })}></ul>
     <form id="ownership-member">
-      <label for="ownership-business-id">Business ID</label>
+      <label for="ownership-business-id" {...i('workspaceAssignmentsBusinessId')}>{t('workspaceAssignmentsBusinessId')}</label>
       <input id="ownership-business-id" type="text" maxlength="36" required />
-      <label for="ownership-business-version">Business version being reviewed</label>
+      <label for="ownership-business-version" {...i('workspaceAssignmentsBusinessVersion')}>{t('workspaceAssignmentsBusinessVersion')}</label>
       <input id="ownership-business-version" type="text" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="19" required />
-      <label for="ownership-owner-id">Owner account ID</label>
+      <label for="ownership-owner-id" {...i('workspaceAssignmentsOwnerId')}>{t('workspaceAssignmentsOwnerId')}</label>
       <input id="ownership-owner-id" type="text" maxlength="36" aria-describedby="ownership-unassign-help" />
-      <p id="ownership-unassign-help" class="access-help">Leave the owner empty to propose removing the current assignment. An owner must have an active business-owner account.</p>
-      <button type="submit">Add or update assignment</button>
+      <p id="ownership-unassign-help" class="access-help" {...i('workspaceAssignmentsUnassignHelp')}>{t('workspaceAssignmentsUnassignHelp')}</p>
+      <button type="submit" {...i('workspaceAssignmentsMemberSubmit')}>{t('workspaceAssignmentsMemberSubmit')}</button>
     </form>
-    <button id="ownership-save" type="button">Save assignments</button>
-    <button id="ownership-submit" type="button">Submit for administrator review</button>
+    <button id="ownership-save" type="button" {...i('workspaceAssignmentsSave')}>{t('workspaceAssignmentsSave')}</button>
+    <button id="ownership-submit" type="button" {...i('workspaceAssignmentsSubmit')}>{t('workspaceAssignmentsSubmit')}</button>
     <form id="ownership-decision" hidden>
-      <label for="ownership-outcome">Review decision</label>
-      <select id="ownership-outcome"><option value="approved">Approve</option><option value="rejected">Reject</option></select>
-      <label for="ownership-reason">Reason if rejecting</label>
-      <select id="ownership-reason"><option value="content_invalid">Invalid information</option><option value="source_missing">Missing source</option><option value="conflict">Conflicting information</option><option value="other">Other</option></select>
-      <label class="management-confirm"><input id="ownership-confirm" type="checkbox" required /> I reviewed every assignment and confirm this decision.</label>
-      <button type="submit">Confirm review decision</button>
+      <label for="ownership-outcome" {...i('workspaceAssignmentsDecision')}>{t('workspaceAssignmentsDecision')}</label>
+      <select id="ownership-outcome"><option value="approved" {...i('workspaceAssignmentsApprove')}>{t('workspaceAssignmentsApprove')}</option><option value="rejected" {...i('workspaceAssignmentsReject')}>{t('workspaceAssignmentsReject')}</option></select>
+      <label for="ownership-reason" {...i('workspaceAssignmentsReason')}>{t('workspaceAssignmentsReason')}</label>
+      <select id="ownership-reason"><option value="content_invalid" {...i('workspaceAssignmentsReasonInvalid')}>{t('workspaceAssignmentsReasonInvalid')}</option><option value="source_missing" {...i('workspaceRejectionSourceMissing')}>{t('workspaceRejectionSourceMissing')}</option><option value="conflict" {...i('workspaceRejectionConflict')}>{t('workspaceRejectionConflict')}</option><option value="other" {...i('workspaceRejectionOther')}>{t('workspaceRejectionOther')}</option></select>
+      <label class="management-confirm"><input id="ownership-confirm" type="checkbox" required /> <span {...i('workspaceAssignmentsConfirm')}>{t('workspaceAssignmentsConfirm')}</span></label>
+      <button type="submit" {...i('workspaceAssignmentsConfirmDecision')}>{t('workspaceAssignmentsConfirmDecision')}</button>
     </form>
     <form id="ownership-reauth" hidden>
-      <label for="ownership-password">Confirm your password before deciding</label>
+      <label for="ownership-password" {...i('workspaceAssignmentsPasswordLabel')}>{t('workspaceAssignmentsPasswordLabel')}</label>
       <input id="ownership-password" type="password" autocomplete="current-password" maxlength="256" required />
-      <button type="submit">Confirm password</button>
+      <button type="submit" {...i('workspaceAssignmentsPasswordSubmit')}>{t('workspaceAssignmentsPasswordSubmit')}</button>
     </form>
   </section>
-  <button id="ownership-back" type="button">Back to overview</button>
+  <button id="ownership-back" type="button" {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
 </section>

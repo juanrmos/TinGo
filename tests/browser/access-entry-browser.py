@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', default='http://127.0.0.1:4358')
@@ -17,6 +18,7 @@ replacement = 'A new synthetic password 2026'
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='en-US')
+    use_english_workspace(context)
     context.add_init_script('''window.__locationRequests=0;
       Object.defineProperty(navigator, 'geolocation', {value: {
         getCurrentPosition(){window.__locationRequests++;},
@@ -76,7 +78,7 @@ with sync_playwright() as p:
     session = cookies['__Host-tingo_session']
     assert session['secure'] and session['httpOnly'] and session['sameSite'] == 'Lax'
     assert '__Host-tingo_session' not in page.evaluate('document.cookie')
-    assert page.evaluate('localStorage.length + sessionStorage.length') == 0
+    assert page.evaluate('Object.keys(localStorage).filter((key) => key !== "tingo.workspace.locale").length + sessionStorage.length') == 0
     old_session = session['value']
     page.goto(origin + '/login/')
     workspace()

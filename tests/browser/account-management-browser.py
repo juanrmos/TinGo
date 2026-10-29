@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', default='http://127.0.0.1:4358')
@@ -16,6 +17,7 @@ password = 'Temporary access password'
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 900})
+    use_english_workspace(context)
     page = context.new_page()
     errors, external = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -96,7 +98,7 @@ with sync_playwright() as p:
     expect(page.locator('#management-credential')).to_be_visible()
     temporary = page.locator('#management-secret').input_value()
     assert temporary
-    assert page.evaluate('localStorage.length') == 0
+    assert page.evaluate('Object.keys(localStorage).filter((key) => key !== "tingo.workspace.locale").length') == 0
     assert page.evaluate('sessionStorage.length') == 0
     page.set_viewport_size({'width': 360, 'height': 800})
     page.locator('#management-record-title').scroll_into_view_if_needed()
@@ -108,6 +110,7 @@ with sync_playwright() as p:
 
     # A separately signed-in newly provisioned owner cannot enter management.
     owner_context = browser.new_context()
+    use_english_workspace(owner_context)
     owner = owner_context.new_page()
     owner.route('**/*', isolate)
     owner.goto(origin + '/login/')

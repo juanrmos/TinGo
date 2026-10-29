@@ -1,13 +1,22 @@
 import type { CategorySnapshot, PlaceSnapshot } from '../../application/catalog/content-service';
 import type { CatalogWorkspace } from '../../application/catalog/workspace-service';
+import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
+import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
 
 type Row = Record<string, string | number | boolean | null | undefined>;
-type Choice = { id: string; label: string };
-export class ContentEditorError extends Error {}
+// An option is either stored data shown verbatim or a message that follows the interface language.
+type Choice = { id: string; label: string } | { id: string; key: WorkspaceMessageKey; parameters?: WorkspaceMessageParameters };
+type CollectionPrefix = 'workspaceEditorImage' | 'workspaceEditorSource' | 'workspaceEditorContact' | 'workspaceEditorMenuSection' | 'workspaceEditorItem' | 'workspaceEditorPrice' | 'workspaceEditorFeature';
+export class ContentEditorError extends Error {
+  readonly key: WorkspaceMessageKey;
+  constructor(key: WorkspaceMessageKey) { super(key); this.key = key; }
+}
+const message = (id: string, key: WorkspaceMessageKey): Choice => ({ id, key });
 
 // Edit a cloned, complete snapshot. Fields without a control remain intact;
 // related translations/quotes are removed only by an explicit Remove action.
-export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
+export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLanguage, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
   catalog: CatalogWorkspace, readonly: boolean, changed: () => void) {
   const state = structuredClone(snapshot) as unknown as Record<string, unknown>;
   const rows = (key: string): Row[] => (state[key] ??= []) as Row[];
@@ -21,9 +30,9 @@ export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'p
   let expanded = new Set<string>();
   const rowKeys = new WeakMap<Row, string>();
   const rowKey = (row: Row) => { if (!rowKeys.has(row)) rowKeys.set(row, crypto.randomUUID()); return rowKeys.get(row)!; };
-  function field(parent: HTMLElement, row: Row, key: string, label: string, type = 'text', options?: () => Choice[], required = false) {
+  function field(parent: HTMLElement, row: Row, key: string, label: WorkspaceMessageKey, type = 'text', options?: () => Choice[], required = false) {
     const wrapper = document.createElement('div'), caption = document.createElement('label');
-    wrapper.className = 'content-field'; caption.textContent = label;
+    wrapper.className = 'content-field'; language.set(caption, label);
     const control = document.createElement(options ? 'select' : type === 'textarea' ? 'textarea' : 'input');
     control.id = 'content-field-' + crypto.randomUUID(); caption.htmlFor = control.id;
     control.dataset.field = key;
@@ -36,8 +45,13 @@ export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'p
     if (options) {
       const refresh = () => {
         const selected = String(row[key] ?? ''), choices = options();
-        if (selected && !choices.some((c) => c.id === selected)) choices.push({ id: selected, label: 'Current selection (retained)' });
-        control.replaceChildren(new Option(required ? 'Choose an option' : 'None', ''), ...choices.map((c) => new Option(c.label, c.id)));
+        if (selected && !choices.some((c) => c.id === selected)) choices.push(message(selected, 'workspaceEditorRetained'));
+        const placeholder = new Option('', ''); language.set(placeholder, required ? 'workspaceEditorChoose' : 'workspaceEditorNone');
+        control.replaceChildren(placeholder, ...choices.map((choice) => {
+          const option = new Option('', choice.id);
+          if ('key' in choice) language.set(option, choice.key, choice.parameters); else option.text = choice.label;
+          return option;
+        }));
         control.value = selected;
       };
       references.push(refresh); refresh();
@@ -57,126 +71,140 @@ export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'p
     wrapper.append(caption, control);
     if (type === 'datetime-local') {
       const help = document.createElement('span'); help.className = 'content-field-help'; help.id = control.id + '-help';
-      help.textContent = `Local time (${Intl.DateTimeFormat().resolvedOptions().timeZone}).`;
+      language.set(help, 'workspaceEditorLocalTime', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone });
       control.setAttribute('aria-describedby', help.id); wrapper.append(help);
     }
     parent.append(wrapper); return control;
   }
-  function section(title: string, open = false) {
+  // The section id is stable across languages so open sections survive both redraws and language changes.
+  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters, open = false) {
     const detail = document.createElement('details'), heading = document.createElement('summary');
-    const key = title.replace(/\s*\([0-9]+\)$/, '');
-    heading.textContent = title; detail.dataset.section = key; detail.open = open || expanded.has(key); detail.append(heading); form.append(detail); return detail;
+    language.set(heading, title, parameters);
+    detail.dataset.section = id; detail.open = open || expanded.has(id); detail.append(heading); form.append(detail); return detail;
   }
-  function textFields(parent: HTMLElement, table: string, fields: [string, string, string?][], foreign?: string, id?: string) {
+  function textFields(parent: HTMLElement, table: string, fields: [string, WorkspaceMessageKey, string?][], foreign?: string, id?: string) {
     for (const locale of ['es', 'en']) {
       const group = document.createElement('fieldset'), legend = document.createElement('legend');
-      legend.textContent = locale === 'es' ? 'Spanish' : 'English'; group.append(legend);
+      language.set(legend, locale === 'es' ? 'workspaceEditorLocaleSpanish' : 'workspaceEditorLocaleEnglish'); group.append(legend);
       const row = translations(table, locale, foreign, id);
       for (const [key, label, type] of fields) field(group, row, key, label, type ?? 'text', undefined, key === 'name' && locale === 'es');
       parent.append(group);
     }
   }
   function erase(table: string, foreign: string, id: unknown) { state[table] = rows(table).filter((r) => r[foreign] !== id); }
-  function collection(parent: HTMLElement, table: string, label: string, create: () => Row, draw: (box: HTMLElement, row: Row, index: number) => void,
+  function collection(parent: HTMLElement, table: string, prefix: CollectionPrefix, create: () => Row, draw: (box: HTMLElement, row: Row, index: number) => void,
     remove?: (row: Row) => void, include: (row: Row) => boolean = () => true) {
     rows(table).filter(include).forEach((row, index) => {
       const box = document.createElement('fieldset'), legend = document.createElement('legend');
       box.dataset.editorRow = rowKey(row);
-      legend.textContent = `${label} ${index + 1}`; box.append(legend); draw(box, row, index);
+      language.set(legend, `${prefix}Legend`, { number: index + 1 }); box.append(legend); draw(box, row, index);
       if (!readonly) {
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = `Remove ${label.toLowerCase()}`;
+        const button = document.createElement('button'); button.type = 'button'; language.set(button, `${prefix}Remove`);
         button.addEventListener('click', () => {
-          if (!window.confirm(`Remove this ${label.toLowerCase()} from the draft?`)) return;
+          if (!window.confirm(language.text(`${prefix}RemoveConfirm`))) return;
           remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
         }); box.append(button);
       }
       parent.append(box);
     });
     if (!readonly) {
-      const add = document.createElement('button'); add.type = 'button'; add.textContent = `Add ${label.toLowerCase()}`;
+      const add = document.createElement('button'); add.type = 'button'; language.set(add, `${prefix}Add`);
       add.addEventListener('click', () => {
         const row = create(); rows(table).push(row); changed(); render();
         form.querySelector<HTMLElement>(`[data-editor-row="${rowKey(row)}"] input, [data-editor-row="${rowKey(row)}"] select`)?.focus();
       }); parent.append(add);
     }
   }
-  const options = (key: 'categories' | 'businesses' | 'media' | 'sources'): Choice[] => catalog[key].map((r) => ({
-    id: 'entityId' in r ? r.entityId : r.id, label: 'name' in r ? r.name : 'credit' in r ? r.credit : r.title
-  }));
+  const options = (key: 'categories' | 'businesses' | 'media' | 'sources'): Choice[] => catalog[key].map((r): Choice => {
+    const id = 'entityId' in r ? r.entityId : r.id;
+    if ('name' in r) return r.name ? { id, label: r.name } : message(id, 'workspacePlacesNewCategory');
+    if ('credit' in r) return r.awaitingRights ? { id, key: 'workspaceEditorMediaAwaiting', parameters: { credit: r.credit } } : { id, label: r.credit };
+    return { id, label: r.title };
+  });
   const sourceOptions = () => options('sources');
+  const choices = (pairs: [string, WorkspaceMessageKey][]) => () => pairs.map(([id, key]) => message(id, key));
+  const priceKinds = choices(['exact', 'from', 'range', 'on_request', 'unknown'].map((id) => [id, priceKindMessage[id]]));
+  const chargingUnits = choices(['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => [id, chargingUnitMessage[id]]));
   function render() {
     expanded = new Set([...form.querySelectorAll<HTMLDetailsElement>('details[open][data-section]')].map((node) => node.dataset.section!));
     form.replaceChildren(); references = [];
     if (kind === 'category') {
       const iconRow = state as Row;
-      field(form, iconRow, 'icon_key', 'Category symbol', 'text', () => [
-        { id: 'nature', label: 'Nature' }, { id: 'bed', label: 'Lodging' }, { id: 'pin', label: 'Place' }
-      ], true);
-      textFields(form, 'translations', [['name', 'Category name']]); return;
+      field(form, iconRow, 'icon_key', 'workspaceEditorCategorySymbol', 'text', choices([
+        ['nature', 'workspaceEditorIconNature'], ['bed', 'workspaceEditorIconLodging'], ['pin', 'workspaceEditorIconPlace']
+      ]), true);
+      textFields(form, 'translations', [['name', 'workspaceEditorCategoryName']]); return;
     }
     const root = state.root as Row;
-    const basic = section('Place and location', true);
-    const type = field(basic, root, 'kind', 'Place type', 'text', () => Object.entries({ attraction: 'Attraction', lodging: 'Hotel or lodging', restaurant: 'Restaurant', other: 'Other' }).map(([id, label]) => ({ id, label })), true);
+    const basic = section('basic', 'workspaceEditorBasicSection', undefined, true);
+    const type = field(basic, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
+      ['attraction', 'workspaceEditorKindAttraction'], ['lodging', 'workspaceEditorKindLodging'], ['restaurant', 'workspaceEditorKindRestaurant'], ['other', 'workspaceEditorKindOther']
+    ]), true);
     type.addEventListener('change', () => { if (root.kind !== 'attraction') root.admission_mode = null; render(); });
-    field(basic, root, 'category_id', 'Category', 'text', () => options('categories'), true);
-    field(basic, root, 'business_id', 'Business (optional)', 'text', () => options('businesses'));
-    field(basic, root, 'address', 'Street address');
-    field(basic, root, 'latitude', 'Map latitude', 'number', undefined, true);
-    field(basic, root, 'longitude', 'Map longitude', 'number', undefined, true);
-    field(basic, root, 'arrival_latitude', 'Visitor entrance latitude', 'number');
-    field(basic, root, 'arrival_longitude', 'Visitor entrance longitude', 'number');
-    field(basic, root, 'arrival_verified_at', 'Entrance verified on', 'datetime-local');
-    field(basic, root, 'verified_at', 'Place information verified on', 'datetime-local');
-    field(basic, root, 'source_checked_on', 'Sources checked on', 'date');
-    if (root.kind === 'attraction' || root.admission_mode) field(basic, root, 'admission_mode', 'Admission', 'text', () => [
-      { id: 'free', label: 'Free' }, { id: 'paid', label: 'Paid' }, { id: 'unknown', label: 'Not confirmed' }
+    field(basic, root, 'category_id', 'workspaceEditorCategory', 'text', () => options('categories'), true);
+    field(basic, root, 'business_id', 'workspaceEditorBusiness', 'text', () => options('businesses'));
+    field(basic, root, 'address', 'workspaceEditorAddress');
+    field(basic, root, 'latitude', 'workspaceEditorLatitude', 'number', undefined, true);
+    field(basic, root, 'longitude', 'workspaceEditorLongitude', 'number', undefined, true);
+    field(basic, root, 'arrival_latitude', 'workspaceEditorArrivalLatitude', 'number');
+    field(basic, root, 'arrival_longitude', 'workspaceEditorArrivalLongitude', 'number');
+    field(basic, root, 'arrival_verified_at', 'workspaceEditorArrivalVerified', 'datetime-local');
+    field(basic, root, 'verified_at', 'workspaceEditorVerified', 'datetime-local');
+    field(basic, root, 'source_checked_on', 'workspaceEditorSourcesChecked', 'date');
+    if (root.kind === 'attraction' || root.admission_mode) field(basic, root, 'admission_mode', 'workspaceEditorAdmission', 'text', choices([
+      ['free', 'workspaceEditorAdmissionFree'], ['paid', 'workspaceEditorAdmissionPaid'], ['unknown', 'workspaceEditorAdmissionUnknown']
+    ]));
+    textFields(section('visitor', 'workspaceEditorVisitorSection', undefined, true), 'place_translations', [
+      ['name', 'workspaceEditorPlaceName'], ['description', 'workspaceEditorDescription', 'textarea'], ['visit_notes', 'workspaceEditorVisitNotes', 'textarea'],
+      ['access_text', 'workspaceEditorAccessText', 'textarea'], ['hours_text', 'workspaceEditorHours'], ['admission_text', 'workspaceEditorAdmissionText', 'textarea']
     ]);
-    textFields(section('Name and visitor information', true), 'place_translations', [
-      ['name', 'Place name'], ['description', 'Description', 'textarea'], ['visit_notes', 'Visit notes', 'textarea'],
-      ['access_text', 'How to reach the entrance', 'textarea'], ['hours_text', 'Opening hours'], ['admission_text', 'Admission notes', 'textarea']
-    ]);
-    const gallery = section(`Images (${rows('place_media').length})`);
-    const help = document.createElement('p'); help.textContent = 'Choose an approved image. Select one primary image and describe it in Spanish; English is optional.'; gallery.append(help);
-    collection(gallery, 'place_media', 'Image', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (box, row) => {
+    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length });
+    const help = document.createElement('p'); language.set(help, 'workspaceEditorImagesHelp'); gallery.append(help);
+    collection(gallery, 'place_media', 'workspaceEditorImage', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (box, row) => {
       const previous = row.media_id;
-      const select = field(box, row, 'media_id', 'Image', 'text', () => options('media'), true);
+      const select = field(box, row, 'media_id', 'workspaceEditorImageField', 'text', () => options('media'), true);
       select.addEventListener('change', () => {
         rows('place_media_translations').filter((t) => t.media_id === previous).forEach((t) => { t.media_id = row.media_id; });
         render();
       });
-      field(box, row, 'is_primary', 'Primary image', 'checkbox');
-      textFields(box, 'place_media_translations', [['alt_text', 'Image description']], 'media_id', String(row.media_id));
+      field(box, row, 'is_primary', 'workspaceEditorPrimaryImage', 'checkbox');
+      textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
-    collection(section(`Reference sources (${rows('place_sources').length})`), 'place_sources', 'Source', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
-      field(box, row, 'source_id', 'Reference source', 'text', sourceOptions, true); field(box, row, 'checked_on', 'Checked on', 'date');
+    collection(section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length }), 'place_sources', 'workspaceEditorSource', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
+      field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true); field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
     });
-    collection(section(`Contacts (${rows('place_contacts').length})`), 'place_contacts', 'Contact', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (box, row) => {
-      field(box, row, 'channel', 'Contact channel', 'text', () => [{ id: 'phone', label: 'Phone' }, { id: 'whatsapp', label: 'WhatsApp' }], true);
-      field(box, row, 'number', 'International number (for example +51999999999)', 'tel', undefined, true);
+    collection(section('contacts', 'workspaceEditorContactsSection', { count: rows('place_contacts').length }), 'place_contacts', 'workspaceEditorContact', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (box, row) => {
+      field(box, row, 'channel', 'workspaceEditorContactChannel', 'text', choices([['phone', 'workspaceEditorChannelPhone'], ['whatsapp', 'workspaceEditorChannelWhatsapp']]), true);
+      field(box, row, 'number', 'workspaceEditorContactNumber', 'tel', undefined, true);
     });
-    collection(section(`Menu sections (${rows('menu_sections').length})`), 'menu_sections', 'Menu section', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (box, row) => {
-      textFields(box, 'menu_section_translations', [['name', 'Section name']], 'section_id', String(row.id));
+    collection(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (box, row) => {
+      textFields(box, 'menu_section_translations', [['name', 'workspaceEditorSectionName']], 'section_id', String(row.id));
     }, (row) => erase('menu_section_translations', 'section_id', row.id));
-    collection(section(`Rooms, dishes and admission (${rows('price_items').length})`), 'price_items', 'Item', () => ({
+    collection(section('items', 'workspaceEditorItemsSection', { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', () => ({
       id: crypto.randomUUID(), kind: root.kind === 'lodging' ? 'room' : root.kind === 'restaurant' ? 'dish' : 'admission', display_order: rows('price_items').length
     }), (box, row) => {
-      field(box, row, 'kind', 'Item type', 'text', () => Object.entries({ room: 'Room', dish: 'Dish', admission: 'Admission', other: 'Other' }).map(([id, label]) => ({ id, label })), true);
-      textFields(box, 'price_item_translations', [['name', 'Item name'], ['features_text', 'Features or dish description', 'textarea']], 'item_id', String(row.id));
-      field(box, row, 'guests', 'Guests (rooms only)', 'number');
-      field(box, row, 'menu_section_id', 'Menu section (dishes only)', 'text', () => rows('menu_sections').map((section, index) => ({ id: String(section.id), label: name('menu_section_translations', 'section_id', section.id) || `Section ${index + 1}` })));
-      field(box, row, 'is_featured', 'Highlighted dish', 'checkbox');
+      field(box, row, 'kind', 'workspaceEditorItemType', 'text', choices([
+        ['room', 'workspaceEditorItemRoom'], ['dish', 'workspaceEditorItemDish'], ['admission', 'workspaceEditorItemAdmission'], ['other', 'workspaceEditorItemOther']
+      ]), true);
+      textFields(box, 'price_item_translations', [['name', 'workspaceEditorItemName'], ['features_text', 'workspaceEditorItemFeatures', 'textarea']], 'item_id', String(row.id));
+      field(box, row, 'guests', 'workspaceEditorGuests', 'number');
+      field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((section, index): Choice => {
+        const label = name('menu_section_translations', 'section_id', section.id);
+        return label ? { id: String(section.id), label } : { id: String(section.id), key: 'workspaceEditorSectionFallback', parameters: { number: index + 1 } };
+      }));
+      field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
       const priceBox = document.createElement('div'); box.append(priceBox);
-      collection(priceBox, 'price_quotes', 'Price', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN',
+      collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN',
         charging_unit: row.kind === 'room' ? 'room_night' : row.kind === 'dish' ? 'dish' : 'person' }), (quoteBox, quote) => {
-        field(quoteBox, quote, 'price_kind', 'Price format', 'text', () => Object.entries({ exact: 'Exact', from: 'From', range: 'Range', on_request: 'Ask the provider', unknown: 'Not confirmed' }).map(([id, label]) => ({ id, label })), true);
-        field(quoteBox, quote, 'amount_min', 'Amount / from amount', 'text');
-        field(quoteBox, quote, 'amount_max', 'Maximum amount (ranges only)', 'text');
-        field(quoteBox, quote, 'currency_code', 'Currency', 'text', () => [{ id: 'PEN', label: 'PEN' }, { id: 'USD', label: 'USD' }]);
-        field(quoteBox, quote, 'charging_unit', 'Price applies per', 'text', () => ['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => ({ id, label: id.replaceAll('_', ' ') })), true);
-        field(quoteBox, quote, 'source_id', 'Price source', 'text', sourceOptions);
-        field(quoteBox, quote, 'checked_on', 'Price checked on', 'date');
-        field(quoteBox, quote, 'valid_from', 'Valid from (optional)', 'date'); field(quoteBox, quote, 'valid_until', 'Valid until (optional)', 'date');
-        textFields(quoteBox, 'price_quote_translations', [['audience_label', 'Who this price applies to'], ['note', 'Price note', 'textarea']], 'quote_id', String(quote.id));
+        field(quoteBox, quote, 'price_kind', 'workspaceEditorPriceKind', 'text', priceKinds, true);
+        field(quoteBox, quote, 'amount_min', 'workspaceEditorAmountMin', 'text');
+        field(quoteBox, quote, 'amount_max', 'workspaceEditorAmountMax', 'text');
+        field(quoteBox, quote, 'currency_code', 'workspaceEditorCurrency', 'text', () => [{ id: 'PEN', label: 'PEN' }, { id: 'USD', label: 'USD' }]);
+        field(quoteBox, quote, 'charging_unit', 'workspaceEditorChargingUnit', 'text', chargingUnits, true);
+        field(quoteBox, quote, 'source_id', 'workspaceEditorPriceSource', 'text', sourceOptions);
+        field(quoteBox, quote, 'checked_on', 'workspaceEditorPriceChecked', 'date');
+        field(quoteBox, quote, 'valid_from', 'workspaceEditorValidFrom', 'date'); field(quoteBox, quote, 'valid_until', 'workspaceEditorValidUntil', 'date');
+        textFields(quoteBox, 'price_quote_translations', [['audience_label', 'workspaceEditorAudience'], ['note', 'workspaceEditorPriceNote', 'textarea']], 'quote_id', String(quote.id));
       }, (quote) => erase('price_quote_translations', 'quote_id', quote.id), (quote) => quote.item_id === row.id);
     }, (row) => {
       const quotes = rows('price_quotes').filter((q) => q.item_id === row.id);
@@ -184,13 +212,13 @@ export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'p
       erase('price_quotes', 'item_id', row.id); erase('price_item_translations', 'item_id', row.id);
     });
     if (root.kind === 'lodging' || rows('lodging_details').length) {
-      const lodging = section('Booking and stay information');
+      const lodging = section('lodging', 'workspaceEditorLodgingSection');
       const detail = rows('lodging_details')[0] ?? {}; if (!rows('lodging_details').length) rows('lodging_details').push(detail);
-      field(lodging, detail, 'booking_url', 'Booking URL (optional)', 'url');
-      textFields(lodging, 'lodging_translations', [['stay_note', 'Stay notes', 'textarea']]);
+      field(lodging, detail, 'booking_url', 'workspaceEditorBookingUrl', 'url');
+      textFields(lodging, 'lodging_translations', [['stay_note', 'workspaceEditorStayNote', 'textarea']]);
     }
-    collection(section(`Services and features (${rows('place_features').length})`), 'place_features', 'Feature', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (box, row) => {
-      textFields(box, 'place_feature_translations', [['description', 'Service or feature']], 'feature_id', String(row.id));
+    collection(section('features', 'workspaceEditorFeaturesSection', { count: rows('place_features').length }), 'place_features', 'workspaceEditorFeature', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (box, row) => {
+      textFields(box, 'place_feature_translations', [['description', 'workspaceEditorFeatureDescription']], 'feature_id', String(row.id));
     }, (row) => erase('place_feature_translations', 'feature_id', row.id));
   }
   const invalidListener = (event: Event) => {
@@ -201,12 +229,12 @@ export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'p
   render();
   return {
     read(validate = true): CategorySnapshot | PlaceSnapshot {
-      if (validate && !form.reportValidity()) throw new ContentEditorError('Complete the highlighted fields before saving the draft.');
+      if (validate && !form.reportValidity()) throw new ContentEditorError('workspaceEditorErrorIncomplete');
       // Empty optional translations are absent, not invalid empty database rows.
       for (const key of Object.keys(state).filter((key) => key === 'translations' || key.endsWith('_translations'))) {
         state[key] = rows(key).filter((r) => Object.entries(r).some(([k, v]) => !['locale', 'media_id', 'item_id', 'quote_id', 'section_id', 'feature_id'].includes(k) && v !== null && v !== undefined && v !== ''));
         for (const row of rows(key)) {
-          if (validate && ['translations', 'place_translations', 'price_item_translations', 'menu_section_translations'].includes(key) && !row.name) throw new ContentEditorError('Add a name for every language containing information, or clear the optional translation.');
+          if (validate && ['translations', 'place_translations', 'price_item_translations', 'menu_section_translations'].includes(key) && !row.name) throw new ContentEditorError('workspaceEditorErrorNameRequired');
         }
       }
       return structuredClone(state) as unknown as CategorySnapshot | PlaceSnapshot;
