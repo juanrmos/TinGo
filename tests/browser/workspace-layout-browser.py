@@ -135,6 +135,11 @@ with sync_playwright() as p:
     assert panel['y'] >= navbar['y'] + navbar['height'] - 1, 'Menu panel must sit below the navbar'
     assert panel['y'] + panel['height'] <= 800, 'Menu panel must stay inside the viewport'
     fits()
+    # Hierarchy: groups are named for assistive technology and items keep one type scale.
+    for group in ['Catalog', 'Administration', 'Monitoring']:
+        expect(page.get_by_role('group', name=group)).to_have_count(1)
+    sizes = page.locator('#workspace-navigation a, #workspace-navigation button').evaluate_all('els => els.filter(e => e.offsetParent).map(e => getComputedStyle(e).fontSize)')
+    assert set(sizes) == {'15px'}, f'Navigation items must share one type size on mobile: {sizes}'
     page.screenshot(path=str(evidence/'admin-menu-open-375.png'))
     page.mouse.click(187, 795)
     expect(page.locator('#workspace-navigation')).to_be_hidden()

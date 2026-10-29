@@ -79,7 +79,6 @@
   #access-entry[data-access-page="workspace"] .access-discover { display: block; padding: 16px 24px; border-right: 0; border-bottom: 1px solid var(--workspace-border); }
   #access-entry[data-access-page="workspace"] .access-discover > :is(h2, p) { display: none; }
   #access-entry .workspace-navigation { grid-template-columns: 1fr; gap: 8px; margin: 0; }
-  #access-entry .workspace-navigation :is(a, button) { padding: 10px 12px; font-size: .875rem; }
   #access-entry[data-access-page="workspace"] .access-account { padding: 24px; }
 }
 @media (max-width: 380px) {
@@ -106,7 +105,7 @@
 #access-entry .workspace-navbar [hidden], #access-entry #workspace-account-actions[hidden] { display: none; }
 .workspace-icon { flex: 0 0 20px; }
 #access-entry .workspace-nav-group { display: grid; gap: 4px; margin-top: 16px; }
-#access-entry .workspace-nav-group > p { margin: 0 16px 8px; font-size: .8125rem; font-weight: 650; color: var(--workspace-muted); }
+#access-entry .workspace-nav-group > p { margin: 0 16px 8px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--workspace-muted); }
 #access-entry[data-access-page="workspace"] .access-discover > h2 { margin-bottom: 8px; }
 #access-entry[data-access-page="workspace"] .access-public-note { border-top: 1px solid var(--workspace-border); padding-top: 20px; margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses) { scroll-margin-top: 180px; }
