@@ -291,6 +291,7 @@ with sync_playwright() as p:
     click('#content-clear-search')
     expect(page.locator('#content-places')).to_contain_text('Cueva de las Lechuzas')
     page.set_viewport_size({'width': 1440, 'height': 1000})
+    page.locator('#content-tab-proposals').click()
     page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction · Awaiting administrator review', exact=True).click()
     wait()
     expect(page.locator('#content-review')).to_be_visible()
@@ -342,6 +343,7 @@ with sync_playwright() as p:
     def missing_base(route):
         route.fulfill(status=503, content_type='application/json', body=json.dumps({'error': {'code': 'temporarily_unavailable'}}))
     page.route(base_url, missing_base)
+    page.locator('#content-tab-proposals').click()
     page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · Awaiting administrator review', exact=True).click()
     wait()
     expect(page.locator('#content-comparison-status')).to_contain_text('could not be verified')
@@ -392,6 +394,7 @@ with sync_playwright() as p:
     expect(page.locator('#content-comparison')).to_be_empty()
     page.locator('#content-open').click()
     wait()
+    page.locator('#content-tab-proposals').click()
     page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · Awaiting administrator review', exact=True).click()
     wait()
     expect(page.locator('#content-comparison-status')).to_contain_text('match the proposal’s base version')

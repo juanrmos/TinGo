@@ -4,6 +4,7 @@ import type { ContentRequest, ContentSet, CategorySnapshot, PlaceSnapshot } from
 import type { CatalogWorkspace, EditableContent } from '../../application/catalog/workspace-service';
 import { renderContentEditor, ContentEditorError } from './content-editor';
 import { bindMediaManagement } from './media-management';
+import { bindContentTabs } from './content-tabs';
 import { renderContentComparison } from './content-comparison';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
@@ -180,17 +181,26 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
     selection = null; dirty = false; busy = false; needsReload = false; unlocked = false; form.replaceChildren(); form.hidden = true;
     find<HTMLInputElement>('content-password').value = ''; find<HTMLFormElement>('content-source').reset();
-    for (const id of ['content-places', 'content-categories', 'content-proposals', 'content-members', 'content-error', 'content-status', 'content-results', 'content-comparison', 'content-comparison-status']) language.clear(find(id));
+    for (const id of ['content-places', 'content-categories', 'content-proposals', 'content-members', 'content-error', 'content-status', 'content-results', 'content-comparison', 'content-comparison-status', 'content-kpi-places', 'content-kpi-categories', 'content-kpi-proposals', 'content-kpi-pending', 'content-count-places', 'content-count-categories', 'content-count-proposals']) language.clear(find(id));
     pane.hidden = true; surface.classList.remove('is-editing-content'); surface.setAttribute('aria-labelledby', 'account-title');
   }
+  // Counters mirror exactly what the lists below show for the current search.
+  function counters() {
+    const pending = catalog.requests.filter((request) => request.state === 'draft' || request.state === 'submitted').length;
+    const values = { places: catalog.places.length, categories: catalog.categories.length, proposals: catalog.requests.length };
+    for (const [id, value] of Object.entries(values)) for (const prefix of ['content-kpi-', 'content-count-']) language.set(find(prefix + id), 'workspaceFormatValue', { value });
+    language.set(find('content-kpi-pending'), 'workspaceFormatValue', { value: pending });
+  }
   function browser() {
-    find('content-truncated').hidden = !catalog.truncated;
+    find('content-truncated').hidden = !catalog.truncated; counters();
     for (const kind of ['category', 'place'] as const) {
       const list = find(kind === 'category' ? 'content-categories' : 'content-places'); list.replaceChildren();
       for (const entry of catalog[kind === 'category' ? 'categories' : 'places']) {
         const row = document.createElement('li'), edit = document.createElement('button'); edit.type = 'button'; edit.textContent = entry.name;
         row.className = 'content-row'; edit.className = 'content-record-button';
         edit.addEventListener('click', () => addLive(kind, entry.entityId, false)); row.append(edit);
+        const status = entry.status === 'published' ? 'workspacePlacesStatusPublished' : entry.status === 'draft' ? 'workspaceProposalStateDraft' : null;
+        if (status) { const badge = document.createElement('span'); badge.className = 'content-state'; badge.dataset.state = entry.status; language.set(badge, status); row.append(badge); }
         if (entry.status === 'published') { const withdraw = document.createElement('button'); withdraw.type = 'button'; language.set(withdraw, 'workspacePlacesProposeWithdrawal');
           language.attribute(withdraw, 'aria-label', 'workspacePlacesProposeWithdrawalLabel', { name: entry.name });
           withdraw.addEventListener('click', () => addLive(kind, entry.entityId, true));
@@ -205,8 +215,9 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     for (const request of catalog.requests) {
       const row = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
       row.className = 'content-row'; button.className = 'content-record-button'; const title = document.createElement('span'); title.textContent = request.name;
-      const badge = document.createElement('span'); badge.className = 'content-state'; if (request.state in proposalStateMessage) language.set(badge, proposalStateMessage[request.state as keyof typeof proposalStateMessage]); else badge.textContent = request.state;
-      button.append(title, document.createTextNode(' · '), badge);
+      const badge = document.createElement('span'); badge.className = 'content-state'; badge.dataset.state = request.state; if (request.state in proposalStateMessage) language.set(badge, proposalStateMessage[request.state as keyof typeof proposalStateMessage]); else badge.textContent = request.state;
+      const separator = document.createElement('span'); separator.className = 'content-visually-hidden'; separator.textContent = ' · ';
+      title.className = 'content-record-name'; button.append(title, separator, badge);
       button.addEventListener('click', () => { if (discard()) void perform(() => client.read(request.id), display, false, 'content-record-title'); }); row.append(button); proposals.append(row);
     }
     language.set(find('content-results'), catalog.truncated ? 'workspacePlacesResultsTruncated' : 'workspacePlacesResults', { places: catalog.places.length, categories: catalog.categories.length, proposals: catalog.requests.length });
@@ -233,9 +244,10 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       list.push(member as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
     }, true, 'content-record-title');
   }
+  const tabs = bindContentTabs(pane.querySelector<HTMLElement>('.content-browser')!, events.signal);
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
   opener.addEventListener('click', () => {
-    if (!allowed()) return; close(); pane.hidden = false; surface.classList.add('is-editing-content'); surface.setAttribute('aria-labelledby', 'content-title'); find('content-title').focus();
+    if (!allowed()) return; close(); tabs.select('content-tab-places'); pane.hidden = false; surface.classList.add('is-editing-content'); surface.setAttribute('aria-labelledby', 'content-title'); find('content-title').focus();
     void perform(() => client.catalog(), (value) => { catalog = value; browser(); });
   }, { signal: events.signal });
   listen('content-back', 'click', () => { if (discard()) { close(); opener.focus(); } });

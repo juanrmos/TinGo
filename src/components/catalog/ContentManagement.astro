@@ -1,33 +1,69 @@
 ---
 import '../../styles/content-management.css';
 import MediaManagement from './MediaManagement.astro';
+import WorkspaceIcon from '../identity/WorkspaceIcon.astro';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 const { t, i, a } = workspaceMarkup();
+const kpis = [
+  { id: 'places', icon: 'place', tone: 'places', label: 'workspacePlacesPlacesHeading' },
+  { id: 'categories', icon: 'tag', tone: 'categories', label: 'workspacePlacesCategoriesHeading' },
+  { id: 'proposals', icon: 'requests', tone: 'proposals', label: 'workspacePlacesProposalsHeading' },
+  { id: 'pending', icon: 'clock', tone: 'pending', label: 'workspacePlacesKpiPending' }
+] as const;
+const tabs = [
+  { id: 'places', heading: 'workspacePlacesPlacesHeading' },
+  { id: 'categories', heading: 'workspacePlacesCategoriesHeading' },
+  { id: 'proposals', heading: 'workspacePlacesProposalsHeading' }
+] as const;
 ---
 <section id="content-management" hidden aria-labelledby="content-title">
-  <h2 id="content-title" tabindex="-1" {...i('workspacePlacesTitle')}>{t('workspacePlacesTitle')}</h2>
-  <p {...i('workspacePlacesIntro')}>{t('workspacePlacesIntro')}</p>
+  <header class="content-header">
+    <div>
+      <h2 id="content-title" tabindex="-1" {...i('workspacePlacesTitle')}>{t('workspacePlacesTitle')}</h2>
+      <p class="content-subtitle" {...i('workspacePlacesSubtitle')}>{t('workspacePlacesSubtitle')}</p>
+    </div>
+    <button id="content-back" type="button" class="content-back"><WorkspaceIcon name="back" /><span {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</span></button>
+  </header>
   <p id="content-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="content-error" role="alert" aria-atomic="true"></p>
-  <button id="content-back" type="button" {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
-  <MediaManagement />
-  <form id="content-search" role="search">
-    <label for="content-query" {...i('workspacePlacesSearchLabel')}>{t('workspacePlacesSearchLabel')}</label>
-    <input id="content-query" type="search" maxlength="80" />
-    <button type="submit" {...i('workspacePlacesSearch')}>{t('workspacePlacesSearch')}</button>
-    <button id="content-clear-search" type="button" {...i('workspacePlacesClearSearch')}>{t('workspacePlacesClearSearch')}</button>
-  </form>
+  <ul class="content-kpis" {...a({ 'aria-label': 'workspacePlacesKpiLabel' })}>
+    {kpis.map((kpi) => <li class="content-kpi">
+      <span class="content-kpi-icon" data-tone={kpi.tone}><WorkspaceIcon name={kpi.icon} /></span>
+      <div>
+        <p class="content-kpi-label" {...i(kpi.label)}>{t(kpi.label)}</p>
+        <p class="content-kpi-value" id={'content-kpi-' + kpi.id}></p>
+      </div>
+    </li>)}
+  </ul>
+  <div class="content-toolbar">
+    <form id="content-search" role="search">
+      <label for="content-query" class="content-visually-hidden" {...i('workspacePlacesSearchLabel')}>{t('workspacePlacesSearchLabel')}</label>
+      <div class="content-search-field"><WorkspaceIcon name="search" /><input id="content-query" type="search" maxlength="80" {...a({ placeholder: 'workspacePlacesSearchPlaceholder' })} /></div>
+      <button type="submit" {...i('workspacePlacesSearch')}>{t('workspacePlacesSearch')}</button>
+      <button id="content-clear-search" type="button" {...i('workspacePlacesClearSearch')}>{t('workspacePlacesClearSearch')}</button>
+    </form>
+    <div class="content-actions" role="group" {...a({ 'aria-label': 'workspacePlacesTasksLabel' })}>
+      <button id="content-create" class="content-primary" type="button"><WorkspaceIcon name="plus" /><span {...i('workspacePlacesNewProposal')}>{t('workspacePlacesNewProposal')}</span></button>
+      <button id="content-new-place" type="button" {...i('workspacePlacesAddPlace')}>{t('workspacePlacesAddPlace')}</button>
+      <button id="content-new-category" type="button" {...i('workspacePlacesAddCategory')}>{t('workspacePlacesAddCategory')}</button>
+    </div>
+  </div>
   <p id="content-results" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="content-truncated" hidden {...i('workspacePlacesTruncated')}>{t('workspacePlacesTruncated')}</p>
-  <nav class="management-actions" {...a({ 'aria-label': 'workspacePlacesTasksLabel' })}>
-    <button id="content-create" class="content-primary" type="button" {...i('workspacePlacesNewProposal')}>{t('workspacePlacesNewProposal')}</button>
-    <button id="content-new-category" type="button" {...i('workspacePlacesAddCategory')}>{t('workspacePlacesAddCategory')}</button>
-    <button id="content-new-place" type="button" {...i('workspacePlacesAddPlace')}>{t('workspacePlacesAddPlace')}</button>
-  </nav>
+  <MediaManagement />
   <div class="content-browser">
-    <section aria-labelledby="content-places-heading"><h3 id="content-places-heading" {...i('workspacePlacesPlacesHeading')}>{t('workspacePlacesPlacesHeading')}</h3><ul id="content-places"></ul></section>
-    <section aria-labelledby="content-categories-heading"><h3 id="content-categories-heading" {...i('workspacePlacesCategoriesHeading')}>{t('workspacePlacesCategoriesHeading')}</h3><ul id="content-categories"></ul></section>
-    <section aria-labelledby="content-proposals-heading"><h3 id="content-proposals-heading" {...i('workspacePlacesProposalsHeading')}>{t('workspacePlacesProposalsHeading')}</h3><ul id="content-proposals"></ul></section>
+    <div class="content-tabs" role="tablist" {...a({ 'aria-label': 'workspacePlacesTabsLabel' })}>
+      {tabs.map((tab, index) => <button type="button" role="tab" id={'content-tab-' + tab.id} class="content-tab" aria-controls={'content-panel-' + tab.id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'}>
+        <span {...i(tab.heading)}>{t(tab.heading)}</span><span class="content-tab-count" id={'content-count-' + tab.id}></span>
+      </button>)}
+    </div>
+    <section id="content-panel-places" role="tabpanel" aria-labelledby="content-tab-places"><h3 id="content-places-heading" class="content-visually-hidden" {...i('workspacePlacesPlacesHeading')}>{t('workspacePlacesPlacesHeading')}</h3><ul id="content-places"></ul></section>
+    <section id="content-panel-categories" role="tabpanel" aria-labelledby="content-tab-categories" hidden><h3 id="content-categories-heading" class="content-visually-hidden" {...i('workspacePlacesCategoriesHeading')}>{t('workspacePlacesCategoriesHeading')}</h3><ul id="content-categories"></ul></section>
+    <section id="content-panel-proposals" role="tabpanel" aria-labelledby="content-tab-proposals" hidden>
+      <h3 id="content-proposals-heading" class="content-visually-hidden" {...i('workspacePlacesProposalsHeading')}>{t('workspacePlacesProposalsHeading')}</h3>
+      <p class="content-panel-help" {...i('workspacePlacesIntro')}>{t('workspacePlacesIntro')}</p>
+      <ul id="content-proposals"></ul>
+    </section>
   </div>
   <section id="content-record" hidden aria-labelledby="content-record-title">
     <h3 id="content-record-title" tabindex="-1" {...i('workspacePlacesRecordTitle')}>{t('workspacePlacesRecordTitle')}</h3>
