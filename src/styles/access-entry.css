@@ -1,7 +1,8 @@
 .access-page { margin: 0; color: #18392d; background: #fff; font: 16px/1.5 system-ui, sans-serif; }
 .access-page *, .access-page *::before, .access-page *::after { box-sizing: border-box; }
 .access-page a { color: #175e42; text-underline-offset: .2em; }
-.access-page :focus-visible { outline: 3px solid #a7470c; outline-offset: 3px; }
+.access-page :focus-visible { outline: 2px solid #175e42; outline-offset: 2px; }
+.access-page :is(input, select, textarea):focus-visible { outline-offset: 0; }
 .access-page ::selection { background: #cce5d5; color: #18392d; }
 #admin-dashboard { margin-block: 32px; padding-block: 24px; border-block: 1px solid #d1ded5; font-variant-numeric: tabular-nums; }
 #admin-dashboard dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; max-width: 60ch; }
@@ -40,7 +41,6 @@
 #access-entry button[type=submit] { background: #175e42; color: #fff; border-color: #175e42; font-weight: 650; }
 #access-entry button:hover { background: #e2eee5; color: #18392d; }
 #access-entry button[type=submit]:hover { background: #124b35; color: #fff; }
-#access-entry :focus-visible { outline: 3px solid #a7470c; outline-offset: 3px; }
 #access-entry ::selection { background: #cce5d5; color: #18392d; }
 #access-entry .access-help, #access-description { font-size: .875rem; color: #47634f; }
 #access-entry #access-error { color: #922c15; }
