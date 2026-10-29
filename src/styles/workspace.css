@@ -33,7 +33,7 @@
 #access-entry .workspace-navigation { display: flex; flex: 1; flex-direction: column; gap: 4px; }
 #access-entry .workspace-nav-group { display: grid; gap: 4px; margin-bottom: 16px; }
 #access-entry .workspace-nav-group > p { margin: 0 12px 4px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--workspace-muted); }
-#access-entry .workspace-nav-footer { display: grid; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--workspace-border); }
+#access-entry .workspace-nav-footer { display: flex; gap: 4px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--workspace-border); }
 #access-entry .workspace-navigation :is(a, button) {
   position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; width: 100%; margin: 0;
   padding: 10px 12px; border: 1px solid transparent; border-radius: var(--workspace-radius);
@@ -41,11 +41,18 @@
   text-align: left; text-decoration: none; overflow-wrap: anywhere;
 }
 #access-entry .workspace-navigation :is(a, button):hover { background: var(--workspace-hover); }
+/* Footer actions are icon-only; the label stays available to assistive technology. */
+#access-entry .workspace-nav-footer button { flex: 1 1 0; width: auto; min-width: 44px; justify-content: center; padding: 10px; }
+.workspace-nav-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+#access-entry #access-logout { color: #b42318; }
+#access-entry #access-logout:hover { background: #fbe4e0; }
 #access-entry .workspace-navigation [aria-current="page"],
 #access-entry .workspace-navigation [aria-current="page"]:hover {
   background: var(--workspace-action); color: var(--workspace-chrome); font-weight: 650;
 }
 .workspace-icon { flex: 0 0 20px; }
+/* While a password change is required only sign-out stays available. */
+#access-entry.is-changing-password :is(.workspace-nav-group, #workspace-settings-open) { display: none; }
 #access-entry[data-access-page="workspace"] .workspace-navigation [hidden],
 #access-entry[data-access-page="workspace"] #workspace-navigation[hidden],
 #access-entry[data-access-page="workspace"] #access-signed-in[hidden],
@@ -57,21 +64,13 @@
   height: var(--workspace-navbar-block); padding: 8px 24px; border-bottom: 1px solid var(--workspace-border); background: var(--workspace-chrome);
 }
 .workspace-navbar-brand, #workspace-account-actions { display: flex; align-items: center; gap: 12px; }
-.workspace-navbar-title { padding-left: 16px; border-left: 1px solid var(--workspace-border); color: var(--workspace-muted); }
+#workspace-account-actions { min-width: 0; }
+#workspace-account-actions .workspace-role { min-width: 0; font-size: .875rem; font-weight: 650; line-height: 1.2; text-align: right; overflow-wrap: break-word; }
+#access-entry .workspace-navbar #workspace-avatar { flex: 0 0 44px; }
 #access-entry .workspace-navbar button { margin: 0; padding: 8px 12px; font-size: .875rem; }
-#access-entry .workspace-navbar :is(#workspace-menu-toggle, #workspace-avatar) { align-items: center; justify-content: center; gap: 8px; min-width: 44px; }
+#access-entry .workspace-navbar #workspace-menu-toggle { align-items: center; justify-content: center; gap: 8px; min-width: 44px; }
 #access-entry .workspace-navbar #workspace-menu-toggle { display: none; }
-#access-entry .workspace-navbar #workspace-avatar { display: inline-flex; width: 44px; padding: 0; border-radius: 50%; color: var(--workspace-chrome); background: var(--workspace-action); border-color: var(--workspace-action); }
-#access-entry .workspace-navbar #workspace-avatar:hover { background: #124b35; }
-#workspace-account-actions { position: relative; }
-#workspace-profile-menu {
-  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: grid; gap: 4px; min-width: 220px; padding: 12px;
-  border: 1px solid var(--workspace-border); border-radius: var(--workspace-radius); background: var(--workspace-chrome); box-shadow: 0 12px 24px var(--workspace-shadow);
-}
-#workspace-profile-menu p { margin: 0; }
-#workspace-profile-menu .workspace-profile-label { font-size: .75rem; color: var(--workspace-muted); }
-#workspace-profile-menu .workspace-role { margin-bottom: 8px; font-weight: 650; }
-#access-entry #workspace-profile-menu button { width: 100%; text-align: left; }
+#access-entry .workspace-navbar #workspace-avatar { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--workspace-chrome); background: var(--workspace-action); }
 #access-entry .workspace-navbar [hidden] { display: none; }
 
 /* Settings view. */
@@ -130,12 +129,19 @@
 #access-entry #dashboard-status { min-block-size: 3.2em; }
 /* Preserve navbar geometry while the passive session check hides account actions. */
 #access-entry .workspace-navbar #workspace-account-actions[hidden] { display: flex; visibility: hidden; }
-#access-entry .workspace-navbar #workspace-account-actions[hidden] button[hidden] { display: inline-block; }
 
 @media (max-width: 1200px) {
   #access-entry .workspace-overview { grid-template-columns: 1fr; gap: 32px; }
   #access-entry .workspace-page-views { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--workspace-border); }
-  .workspace-navbar-title { display: none; }
+}
+@media (max-width: 480px) {
+  #workspace-account-actions .workspace-role { font-size: .75rem; }
+  .workspace-navbar .access-logo { height: 26px; }
+  #access-entry .workspace-navbar { padding-inline: 12px; }
+  #access-entry .workspace-navbar #workspace-avatar { width: 36px; height: 36px; flex-basis: 36px; }
+  #access-entry .workspace-navbar :is(.workspace-navbar-brand, #workspace-account-actions) { gap: 6px; }
+  /* The menu button keeps its accessible name while the navbar makes room for the role. */
+  #access-entry .workspace-navbar #workspace-menu-toggle > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 800px) {
   #access-entry[data-access-page="workspace"] .access-layout { grid-template-columns: 1fr; }

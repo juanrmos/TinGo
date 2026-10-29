@@ -20,6 +20,7 @@ const { t, i, a } = workspaceMarkup();
     <a href="#price-reports"><WorkspaceIcon name="reports" /><span {...i('workspaceNavigationReports')}>{t('workspaceNavigationReports')}</span></a>
   </div>
   <div class="workspace-nav-footer">
-    <button id="workspace-settings-open" type="button" data-workspace-settings><WorkspaceIcon name="settings" /><span {...i('workspaceNavigationSettings')}>{t('workspaceNavigationSettings')}</span></button>
+    <button id="workspace-settings-open" type="button" data-workspace-settings {...a({ title: 'workspaceNavigationSettings' })}><WorkspaceIcon name="settings" /><span class="workspace-nav-label" {...i('workspaceNavigationSettings')}>{t('workspaceNavigationSettings')}</span></button>
+    <button id="access-logout" type="button" hidden {...a({ title: 'workspaceNavbarSignOut' })}><WorkspaceIcon name="logout" /><span class="workspace-nav-label" {...i('workspaceNavbarSignOut')}>{t('workspaceNavbarSignOut')}</span></button>
   </div>
 </nav>

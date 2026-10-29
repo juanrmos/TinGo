@@ -103,7 +103,7 @@ with sync_playwright() as p:
     new_session = next(item for item in context.cookies() if item['name'] == '__Host-tingo_session')
     assert old_session != new_session['value']
     expect(page.locator('#access-new')).to_have_value('')
-    if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
+    if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
     page.locator('#access-logout').click()
     expect(page).to_have_url(origin + '/login/')
     expect(page.locator('#access-login')).to_be_visible()

@@ -49,7 +49,7 @@ with sync_playwright() as p:
         page.locator('#media-management > summary').click()
         wait()
     def logout():
-        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
         page.locator('#access-logout').click()
         expect(page).to_have_url(origin + '/login/')
     def private_status(path):

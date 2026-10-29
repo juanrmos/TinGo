@@ -49,7 +49,7 @@ with sync_playwright() as p:
         expect(page.locator('#management-open')).to_be_hidden()
         session = next((cookie for cookie in context.cookies() if cookie['name'] == '__Host-tingo_session'), None)
         assert session and session['secure'] and session['httpOnly']
-        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
         page.locator('#access-logout').click()
         expect(page.locator('#access-login')).to_be_visible()
     assert page.locator('#access-contact').get_attribute('href').startswith('mailto:')

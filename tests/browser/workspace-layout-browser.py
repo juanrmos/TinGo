@@ -110,22 +110,16 @@ with sync_playwright() as p:
     assert abs(navbar['height'] - 64) <= 1, f'Navbar must be about 64px: {navbar}'
     expect(page.locator('.workspace-navbar a[href="/"]')).to_have_count(1)
     expect(page.locator('.workspace-navbar #access-explore, .workspace-navbar #access-change-open')).to_have_count(0)
-    expect(page.locator('#workspace-profile-menu')).to_be_hidden()
-    page.locator('#workspace-avatar').click()
-    expect(page.locator('#workspace-avatar')).to_have_attribute('aria-expanded', 'true')
-    expect(page.locator('#workspace-profile-menu .workspace-role')).to_have_text('Administrator')
-    expect(page.locator('#access-logout')).to_be_visible()
-    page.keyboard.press('Escape')
-    expect(page.locator('#workspace-profile-menu')).to_be_hidden()
-    expect(page.locator('#workspace-avatar')).to_be_focused()
-    page.locator('#workspace-avatar').click()
-    page.mouse.click(700, 500)
-    expect(page.locator('#workspace-profile-menu')).to_be_hidden()
+    expect(page.locator('.workspace-navbar .workspace-role')).to_have_text('Administrator')
+    expect(page.locator('#workspace-avatar')).to_be_visible()
+    expect(page.locator('.workspace-navbar #access-logout')).to_have_count(0)
+    expect(nav_control('#access-logout')).to_be_visible()
+    expect(page.locator('#workspace-settings-open svg')).to_have_count(1)
     # Sidebar: a fixed 230px column on desktop with no collapse control.
     assert abs(page.locator('#workspace-sidebar').bounding_box()['width'] - 230) <= 1
-    settings_box = page.locator('#workspace-settings-open').bounding_box()
+    settings_box = page.locator('#access-logout').bounding_box()
     sidebar_box = page.locator('#workspace-sidebar').bounding_box()
-    assert sidebar_box['y'] + sidebar_box['height'] - (settings_box['y'] + settings_box['height']) <= 32, 'Settings must stay anchored at the bottom'
+    assert sidebar_box['y'] + sidebar_box['height'] - (settings_box['y'] + settings_box['height']) <= 32, 'Settings and sign out must stay anchored at the bottom'
     expect(page.locator('#workspace-collapse-toggle')).to_have_count(0)
     # Settings: General, Account and Security reach the public view and the password form.
     nav_control('#workspace-settings-open').click()
@@ -169,8 +163,7 @@ with sync_playwright() as p:
     nav_control('#workspace-settings-open').click()
     expect(page.locator('#ownership-management')).to_be_visible()
     expect(page.locator('#workspace-settings')).to_be_hidden()
-    page.locator('#workspace-avatar').click()
-    page.locator('#access-logout').click()
+    nav_control('#access-logout').click()
     expect(page.locator('#ownership-management')).to_be_visible()
     assert page.url.split('#')[0] == origin+'/workspace/', 'Guarded sign out must stay on the workspace'
     page.keyboard.press('Escape')
@@ -184,7 +177,8 @@ with sync_playwright() as p:
     expect(page.locator('#workspace-settings')).to_be_visible()
     expect(nav_control('#workspace-settings-open')).to_have_attribute('aria-current', 'page')
     page.locator('#access-change-open').click()
-    expect(page.locator('#workspace-navigation')).to_be_hidden()
+    expect(page.locator('#workspace-settings-open')).to_be_hidden()
+    expect(page.locator('#access-logout')).to_be_visible()
     page.locator('#access-change-cancel').click()
     nav_control('[data-workspace-home]')
     expect(page.locator('#workspace-navigation')).to_be_visible()

@@ -37,7 +37,7 @@ with sync_playwright() as p:
         expect(page.locator('#owner-businesses')).to_have_attribute('aria-busy', 'false')
         expect(page.locator('#owner-business-refresh')).to_be_enabled()
     def logout():
-        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
         page.locator('#access-logout').click()
         expect(page).to_have_url(origin + '/login/')
 
