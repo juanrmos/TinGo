@@ -8,6 +8,14 @@
   --workspace-space: 8px;
   --workspace-section: 32px;
   --workspace-radius: 8px;
+  --workspace-chrome: #fff;
+  --workspace-hover: #dfece3;
+  --workspace-scrollbar: #879d8c;
+  --workspace-scrim: #112e2459;
+  --workspace-shadow: #12352120;
+  --workspace-navbar-block: 89px;
+  /* Replaced inline by the measured navbar height once the script runs. */
+  --workspace-navbar-height: var(--workspace-navbar-block);
 }
 #access-entry[data-access-page="workspace"] .access-layout {
   grid-template-columns: 248px minmax(0, 1fr);
@@ -28,9 +36,9 @@
   color: var(--workspace-ink); background: transparent; font: inherit; font-size: .9375rem;
   text-align: left; text-decoration: none; overflow-wrap: anywhere;
 }
-#access-entry .workspace-navigation :is(a, button):hover { background: #dfece3; }
+#access-entry .workspace-navigation :is(a, button):hover { background: var(--workspace-hover); }
 #access-entry .workspace-navigation [aria-current="page"] {
-  background: var(--workspace-action); color: #fff; font-weight: 650;
+  background: var(--workspace-action); color: var(--workspace-chrome); font-weight: 650;
 }
 #access-entry[data-access-page="workspace"] #access-signed-in {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
@@ -61,14 +69,13 @@
 #access-entry #dashboard-metrics h3 { margin-top: 24px; }
 #access-entry #dashboard-metrics summary { cursor: pointer; }
 #access-entry[data-access-page="workspace"] #price-reports { margin-top: 40px; padding-top: var(--workspace-section); }
-#access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses) { scroll-margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 960px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > :is(h2, h3):first-child { margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > p { max-width: 75ch; }
 #access-entry[data-access-page="workspace"] #access-logout { margin-top: 40px; }
 #access-entry[data-access-page="workspace"].is-changing-password #access-change { max-width: 60ch; }
 @media (min-width: 1025px) {
-  #access-entry[data-access-page="workspace"] .access-discover { align-self: start; position: sticky; top: 89px; min-height: calc(100dvh - 85px); }
+  #access-entry[data-access-page="workspace"] .access-discover { align-self: start; min-height: calc(100dvh - var(--workspace-navbar-height)); }
 }
 @media (max-width: 1200px) {
   #access-entry .workspace-overview { grid-template-columns: 1fr; gap: 32px; }
@@ -92,7 +99,7 @@
 #access-entry[data-access-page="workspace"] #access-signed-in[hidden],
 #access-entry[data-access-page="workspace"]:is(.is-managing, .is-assigning, .is-editing-content) #access-signed-in { display: none; }
 
-.workspace-navbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; min-height: 89px; padding: 16px 28px; border-bottom: 1px solid var(--workspace-border); background: #fff; }
+.workspace-navbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; min-height: var(--workspace-navbar-block); padding: 16px 28px; border-bottom: 1px solid var(--workspace-border); background: var(--workspace-chrome); }
 .workspace-navbar-brand, .workspace-navbar-actions, #workspace-account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; }
 .workspace-navbar-title { color: var(--workspace-muted); padding-left: 20px; border-left: 1px solid var(--workspace-border); }
 .workspace-navbar-actions { font-size: .875rem; }
@@ -110,7 +117,7 @@
 #access-entry[data-access-page="workspace"] .access-public-note { border-top: 1px solid var(--workspace-border); padding-top: 20px; margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses) { scroll-margin-top: 180px; }
 @media (min-width: 801px) {
-  #access-entry[data-access-page="workspace"] .access-discover { position: sticky; top: 89px; max-height: calc(100dvh - 89px); overflow-y: auto; scrollbar-color: #879d8c #edf4ef; }
+  #access-entry[data-access-page="workspace"] .access-discover { position: sticky; top: var(--workspace-navbar-height); max-height: calc(100dvh - var(--workspace-navbar-height)); overflow-y: auto; scrollbar-color: var(--workspace-scrollbar) var(--workspace-surface); }
 }
 @media (max-width: 1000px) {
   .workspace-navbar-title { display: none; }
@@ -123,12 +130,12 @@
   #access-entry[data-access-page="workspace"] .access-discover { display: none; }
   /* The open menu overlays content below the navbar instead of pushing it down. */
   #access-entry[data-access-page="workspace"][data-navigation-open="true"] .access-discover {
-    display: block; position: fixed; inset: var(--workspace-navbar-height, 89px) 0 auto 0; z-index: 25;
-    max-height: calc(100dvh - var(--workspace-navbar-height, 89px)); overflow-y: auto; overscroll-behavior: contain;
-    background: var(--workspace-surface); box-shadow: 0 12px 24px #12352120;
+    display: block; position: fixed; inset: var(--workspace-navbar-height) 0 auto 0; z-index: 25;
+    max-height: calc(100dvh - var(--workspace-navbar-height)); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--workspace-surface); box-shadow: 0 12px 24px var(--workspace-shadow);
   }
   #access-entry[data-access-page="workspace"][data-navigation-open="true"]::after {
-    content: ""; position: fixed; inset: var(--workspace-navbar-height, 89px) 0 0 0; z-index: 24; background: #112e2459;
+    content: ""; position: fixed; inset: var(--workspace-navbar-height) 0 0 0; z-index: 24; background: var(--workspace-scrim);
   }
   #access-entry .workspace-nav-group { margin-top: 8px; }
 }
@@ -139,7 +146,7 @@
   #access-entry .workspace-navbar button { padding-inline: 10px; }
 }
 
-#access-entry .workspace-navigation [aria-current="page"]:hover { background: var(--workspace-action); color: #fff; }
+#access-entry .workspace-navigation [aria-current="page"]:hover { background: var(--workspace-action); color: var(--workspace-chrome); }
 
 /* Preserve navbar geometry while the passive session check hides account actions. */
 #access-entry .workspace-navbar #workspace-account-actions[hidden] { display: flex; visibility: hidden; }

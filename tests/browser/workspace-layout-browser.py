@@ -66,6 +66,15 @@ with sync_playwright() as p:
         expect(page.locator('#ownership-management')).to_be_hidden()
         expect(page.locator('#admin-dashboard')).to_be_visible()
         expect(page.locator('#account-title')).to_be_focused()
+    # Coherence: the sticky sidebar sits exactly below the navbar and ends inside the viewport.
+    page.set_viewport_size({'width':1440,'height':800})
+    page.evaluate('window.scrollTo(0, 300)')
+    sidebar = page.locator('#workspace-sidebar').bounding_box()
+    navbar = page.locator('.workspace-navbar').bounding_box()
+    assert abs(sidebar['y'] - (navbar['y'] + navbar['height'])) <= 1, f'Sidebar must start below the navbar: {sidebar} {navbar}'
+    assert sidebar['y'] + sidebar['height'] <= 800.5, f'Sidebar must end inside the viewport: {sidebar}'
+    page.evaluate('window.scrollTo(0, 0)')
+    page.set_viewport_size({'width':1440,'height':1000})
     nav_control('#management-open').focus()
     page.keyboard.press('Enter')
     expect(page.locator('#management-password')).to_be_focused()
