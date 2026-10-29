@@ -135,6 +135,11 @@ with sync_playwright() as p:
     assert panel['y'] >= navbar['y'] + navbar['height'] - 1, 'Menu panel must sit below the navbar'
     assert panel['y'] + panel['height'] <= 800, 'Menu panel must stay inside the viewport'
     fits()
+    # Accessibility: focus enters the panel, background content is inert, and every close returns focus.
+    expect(page.locator('#workspace-navigation [aria-current="page"]')).to_be_focused()
+    expect(page.locator('.access-account')).to_have_attribute('inert', '')
+    page.keyboard.press('Tab')
+    assert page.evaluate("document.activeElement.closest('#workspace-navigation') !== null"), 'Focus must continue inside the open panel'
     # Hierarchy: groups are named for assistive technology and items keep one type scale.
     for group in ['Catalog', 'Administration', 'Monitoring']:
         expect(page.get_by_role('group', name=group)).to_have_count(1)
@@ -144,6 +149,8 @@ with sync_playwright() as p:
     page.mouse.click(187, 795)
     expect(page.locator('#workspace-navigation')).to_be_hidden()
     expect(page.locator('#workspace-menu-toggle')).to_have_attribute('aria-expanded', 'false')
+    expect(page.locator('#workspace-menu-toggle')).to_be_focused()
+    expect(page.locator('.access-account')).not_to_have_attribute('inert', '')
     for role in ['operator','owner']:
         login(role)
         expect(nav_control('#management-open')).to_have_count(0)

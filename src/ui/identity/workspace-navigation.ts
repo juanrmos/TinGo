@@ -14,20 +14,29 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
   function measureNavbar() {
     if (navbar) surface.style.setProperty('--workspace-navbar-height', navbar.getBoundingClientRect().height + 'px');
   }
-  function setMenu(open: boolean) {
+  const content = surface.querySelector<HTMLElement>('.access-account');
+  function setMenu(open: boolean, restoreFocus = false) {
     if (open) measureNavbar();
     surface.dataset.navigationOpen = String(open);
     menu?.setAttribute('aria-expanded', String(open));
+    // The overlay panel owns interaction: page content is inert and focus enters it.
+    content?.toggleAttribute('inert', open);
+    if (open) navigation!.querySelector<HTMLElement>('[aria-current="page"], a, button')?.focus();
+    else if (restoreFocus) menu?.focus();
   }
-  window.addEventListener('resize', measureNavbar, { signal: events.signal });
+  window.addEventListener('resize', () => {
+    measureNavbar();
+    // The toggle is hidden once the sidebar is a static column again.
+    if (surface.dataset.navigationOpen === 'true' && menu && !menu.offsetParent) setMenu(false);
+  }, { signal: events.signal });
   surface.addEventListener('click', (event) => {
     // A tap on the scrim (the surface itself) closes the overlay menu.
-    if (event.target === surface && surface.dataset.navigationOpen === 'true') setMenu(false);
+    if (event.target === surface && surface.dataset.navigationOpen === 'true') setMenu(false, true);
   }, { signal: events.signal });
-  menu?.addEventListener('click', () => setMenu(surface.dataset.navigationOpen !== 'true'), { signal: events.signal });
+  menu?.addEventListener('click', () => setMenu(surface.dataset.navigationOpen !== 'true', true), { signal: events.signal });
   surface.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && surface.dataset.navigationOpen === 'true') {
-      setMenu(false); menu?.focus();
+      setMenu(false, true);
     }
   }, { signal: events.signal });
   surface.addEventListener('click', (event) => {
@@ -63,6 +72,8 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
         event.preventDefault(); event.stopImmediatePropagation(); return;
       }
     }
+    // Release the inert page content first so task controllers can move focus into it.
+    setMenu(false);
     detailId = control.dataset.workspaceDetail ?? '';
     if (control.dataset.workspaceTrigger) {
       const requestedDetail = detailId;
@@ -74,7 +85,6 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
         detail.querySelector<HTMLElement>('summary')?.focus();
       }
     }
-    setMenu(false);
     update();
     if (control instanceof HTMLAnchorElement) {
       const target = surface.querySelector<HTMLElement>(control.hash);
