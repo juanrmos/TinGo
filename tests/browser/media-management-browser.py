@@ -17,6 +17,8 @@ if urlparse(origin).hostname != '127.0.0.1':
 password = 'Synthetic catalog password 2026!'
 evidence = Path(__file__).resolve().parents[2] / '.cache/content-workspace-integration'
 
+# Editor sections are identified by stable ids, not by their translated titles.
+SECTIONS = {'Place and location': 'basic', 'Name and visitor information': 'visitor', 'Images': 'images', 'Reference sources': 'sources'}
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
@@ -53,7 +55,7 @@ with sync_playwright() as p:
     def private_status(path):
         return page.evaluate('async path => (await fetch(path)).status', path)
     def details(title):
-        node = page.locator('#content-editor details[data-section="' + title + '"]')
+        node = page.locator('#content-editor details[data-section="' + SECTIONS[title] + '"]')
         if not node.evaluate('(node)=>node.open'):
             node.locator('summary').click()
         return node
