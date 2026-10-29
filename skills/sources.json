@@ -1,6 +1,6 @@
 {
   "snapshotDate": "2026-10-26",
-  "purpose": "Project-local copies of all eight additional skills observed in the historical TinGO usage report.",
+  "purpose": "Project-local skill snapshots with source attribution, header adaptations and original/final file checksums.",
   "authorMeaning": "paultb identifies the project adapter; upstream attribution and license terms are preserved, not reassigned.",
   "skills": [
     {
@@ -747,6 +747,176 @@
           "sourcePath": "../../docs/guidance.md",
           "sourceSha256": "b171b26bc19f49226bb594bf3ed3f36666e5dd063a996c297986b2b461ac8efd",
           "projectSha256": "b171b26bc19f49226bb594bf3ed3f36666e5dd063a996c297986b2b461ac8efd"
+        }
+      ]
+    },
+    {
+      "name": "02-design-system-engineering",
+      "upstreamName": "02-design-system-engineering",
+      "source": "~/Downloads/frontend-codex-skillpack/skills/02-design-system-engineering",
+      "snapshotDate": "2026-10-27",
+      "upstreamFrontmatter": {
+        "name": "02-design-system-engineering",
+        "description": "Build or consolidate a project design system from an existing frontend. Trigger: UI inconsistency, duplicated style values, inconsistent component variants, or adoption of design tokens after business logic is complete. Do not redesign product flows or rewrite functional code.\n",
+        "metadata": {
+          "author": "paultb",
+          "version": "1.0.0"
+        }
+      },
+      "adaptations": [
+        "Normalize header metadata.version and retain upstream-version; instruction body unchanged."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "7853ee710c7e48b81674b16df277f831c09e1332136b10627b10a1413c9cef21",
+          "projectSha256": "666564d1a30f79030bfe9f73525ce609b694bb7d050511b42164a37ef0036e86"
+        }
+      ]
+    },
+    {
+      "name": "04-frontend-refinement",
+      "upstreamName": "04-frontend-refinement",
+      "source": "~/Downloads/frontend-codex-skillpack/skills/04-frontend-refinement",
+      "snapshotDate": "2026-10-27",
+      "upstreamFrontmatter": {
+        "name": "04-frontend-refinement",
+        "description": "Coordinate post-implementation frontend refinement when business logic and tests are mostly complete. Trigger: polish existing pages, make UI more professional, reorganize components, or improve responsive appearance without a functional redesign. Route selectively to existing UX, design, implementation, and verification skills.\n",
+        "metadata": {
+          "author": "paultb",
+          "version": "1.0.0"
+        }
+      },
+      "adaptations": [
+        "Normalize header metadata.version and retain upstream-version; instruction body unchanged."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "1de62ea1aaa09a70f95b63351390c14b972ca586cfd36bcde4c74cb74a641724",
+          "projectSha256": "6c9c83c29867ee73a747b5dce9c47e9ec487c1e7a293f4ea01942e0ec5732489"
+        }
+      ]
+    },
+    {
+      "name": "05-component-composition",
+      "upstreamName": "05-component-composition",
+      "source": "~/Downloads/frontend-codex-skillpack/skills/05-component-composition",
+      "snapshotDate": "2026-10-27",
+      "upstreamFrontmatter": {
+        "name": "05-component-composition",
+        "description": "Refactor existing frontend component composition and layouts while preserving behavior. Trigger: oversized templates, repeated markup, inconsistent inputs/outputs, misplaced state, or difficult-to-maintain visual components. Do not change backend contracts, domain logic, or state semantics.\n",
+        "metadata": {
+          "author": "paultb",
+          "version": "1.0.0"
+        }
+      },
+      "adaptations": [
+        "Normalize header metadata.version and retain upstream-version; instruction body unchanged."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "d4b61f673244731554557c37bcab7c765d9cd588f89c5405c3b940502b488c21",
+          "projectSha256": "229465af4f3dd61a624a62b6659ab1b1836500ca3ef4d502ef599c7ff5c7076a"
+        }
+      ]
+    },
+    {
+      "name": "06-responsive-visual-qa",
+      "upstreamName": "06-responsive-visual-qa",
+      "source": "~/Downloads/frontend-codex-skillpack/skills/06-responsive-visual-qa",
+      "snapshotDate": "2026-10-27",
+      "upstreamFrontmatter": {
+        "name": "06-responsive-visual-qa",
+        "description": "Audit and verify existing frontend appearance across viewports using browser evidence. Trigger: UI polish, responsive bugs, visual regressions, overflow, spacing, alignment, typography, focus, empty/loading/error states. Do not claim screenshot validation without screenshots.\n",
+        "metadata": {
+          "author": "paultb",
+          "version": "1.0.0"
+        }
+      },
+      "adaptations": [
+        "Normalize header metadata.version and retain upstream-version; instruction body unchanged."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "5b61e17908eed4a115adad02dda5f1b20fb9fc0082f75ef89fd8fd282d650bd2",
+          "projectSha256": "fbb1e611f82be81c823a94820b582fb50348a29f38aa2e77591dbb8f90c6cb38"
+        }
+      ]
+    },
+    {
+      "name": "iso25010-frontend",
+      "upstreamName": "iso25010-frontend",
+      "source": "~/Downloads/iso25010-frontend-skills/skills/iso25010-frontend",
+      "adaptations": [],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "2df8354fa53c7e20811ae1efe3a75b305211b4c84ac2a2d8ba9ee5ce7c34fadc",
+          "projectSha256": "2df8354fa53c7e20811ae1efe3a75b305211b4c84ac2a2d8ba9ee5ce7c34fadc"
+        },
+        {
+          "path": "references/checklist.md",
+          "sourcePath": "references/checklist.md",
+          "sourceSha256": "b0f54331800435d03884016d7abe30c533a66e39538f7f98c1374bc1060a3f04",
+          "projectSha256": "b0f54331800435d03884016d7abe30c533a66e39538f7f98c1374bc1060a3f04"
+        },
+        {
+          "path": "references/components.md",
+          "sourcePath": "references/components.md",
+          "sourceSha256": "4fbda32f7e2f6354e62a1e5f52fbba1a754adbc9db2d3fa05b5c77eba7b2baa1",
+          "projectSha256": "4fbda32f7e2f6354e62a1e5f52fbba1a754adbc9db2d3fa05b5c77eba7b2baa1"
+        },
+        {
+          "path": "references/layout-and-pages.md",
+          "sourcePath": "references/layout-and-pages.md",
+          "sourceSha256": "f44b1eda6f0c671b8f5225bd3c22ed63ff3e9396de4483bb119fff7be4c42bc0",
+          "projectSha256": "f44b1eda6f0c671b8f5225bd3c22ed63ff3e9396de4483bb119fff7be4c42bc0"
+        },
+        {
+          "path": "references/quality-characteristics.md",
+          "sourcePath": "references/quality-characteristics.md",
+          "sourceSha256": "4c0712f427931fdb5a23814c8edc6d1c3ce8d6b21f78f3c559ae12f2c1082528",
+          "projectSha256": "4c0712f427931fdb5a23814c8edc6d1c3ce8d6b21f78f3c559ae12f2c1082528"
+        },
+        {
+          "path": "references/states-and-feedback.md",
+          "sourcePath": "references/states-and-feedback.md",
+          "sourceSha256": "b2b7d1c0544f91f5cfe7686601bb83b7828ddc1525bf5d3eb6d79b30cfb156b7",
+          "projectSha256": "b2b7d1c0544f91f5cfe7686601bb83b7828ddc1525bf5d3eb6d79b30cfb156b7"
+        },
+        {
+          "path": "references/tokens-and-sizes.md",
+          "sourcePath": "references/tokens-and-sizes.md",
+          "sourceSha256": "3e1ccf85b11d62c8a1bdb90c9b3807fb21ff2a7c7c2881bdbb06b25543b4c284",
+          "projectSha256": "3e1ccf85b11d62c8a1bdb90c9b3807fb21ff2a7c7c2881bdbb06b25543b4c284"
+        }
+      ]
+    },
+    {
+      "name": "iso25010-frontend-audit",
+      "upstreamName": "iso25010-frontend-audit",
+      "source": "~/Downloads/iso25010-frontend-skills/skills/iso25010-frontend-audit",
+      "adaptations": [],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "aa070ff2df12a9c2f4cd51846bb07540215df7b95d6e35d86cbd15c87166b2a0",
+          "projectSha256": "aa070ff2df12a9c2f4cd51846bb07540215df7b95d6e35d86cbd15c87166b2a0"
+        },
+        {
+          "path": "references/checklist.md",
+          "sourcePath": "references/checklist.md",
+          "sourceSha256": "b0f54331800435d03884016d7abe30c533a66e39538f7f98c1374bc1060a3f04",
+          "projectSha256": "b0f54331800435d03884016d7abe30c533a66e39538f7f98c1374bc1060a3f04"
         }
       ]
     }

@@ -1,0 +1,14 @@
+---
+interface Props { name: 'overview' | 'catalog' | 'media' | 'assignments' | 'accounts' | 'reports' | 'business' | 'menu' }
+const paths = {
+  overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  catalog: 'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',
+  media: 'M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5 M15 8h.01',
+  assignments: 'M8 7H5a3 3 0 0 0 0 6h3 M16 7h3a3 3 0 0 1 0 6h-3 M7 10h10 M12 14v6 M8 20h8',
+  accounts: 'M8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M2 21v-3a6 6 0 0 1 12 0v3 M17 4a4 4 0 0 1 0 8 M18 15a5 5 0 0 1 4 5v1',
+  reports: 'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4',
+  business: 'M3 10h18L19 3H5z M5 10v11h14V10 M9 21v-7h6v7',
+  menu: 'M4 6h16 M4 12h16 M4 18h16'
+};
+---
+<svg class="workspace-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={paths[Astro.props.name]} /></svg>

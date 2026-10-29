@@ -1,5 +1,11 @@
 # Separate public discovery and account pages — 2026-10-23
 
+Current delivery: frontend refinement is committed on
+`feature/workspace-frontend-refinement`, based on synchronized `develop` at
+`9978c7a`. See the [source delivery checkpoint](../../project/session-handoff.md#source-delivery-on-git-flow-feature-branch---2026-10-27).
+Earlier local/uncommitted statements retain their historical checkpoint scope.
+No push, merge or deployment is included.
+
 Status: owner-requested adjustment, implemented locally. The owner confirmed `/`
 as the public link. This supersedes ACCESS-FR-001 and the common blurred-map
 landing composition in PLATFORM-FR-017. Role permissions, shared public-place
@@ -75,3 +81,67 @@ proxy/cross-browser certification, database migration or real account mutation
 is included. Owner-authorized source commits are `c1e3743` (local startup/catalog)
 and `4f96667` (access pages); documentation follows in the containing commit.
 No push, merge or deployment is included.
+
+
+## Workspace presentation refinement - 2026-10-27
+
+The workspace now uses role-filtered task navigation in the existing sidebar,
+with grouped options and an inline, collapsible mobile menu at widths up to 800px.
+Catalog summary and public page views sit side by side on wide screens and
+stack below 1200px. The account strip separates role and task help; password access and sign-out
+are in the workspace navbar. Login presentation and server-side authorization remain unchanged.
+
+`WorkspaceNavigation.astro` renders the task controls; the browser coordinator
+in `src/ui/identity/workspace-navigation.ts` invokes each existing task's Back
+button before switching. Its original discard confirmation can cancel navigation;
+closing also preserves the controller's credential cleanup and late-response
+guards. Task selection exposes `aria-current` and keyboard activation retains
+existing focus destinations. No application service, API or migration changed.
+
+Workspace-specific semantic CSS properties retain the established palette:
+ink `#18392d`, secondary text `#47634f`, action `#175e42`, surface `#edf4ef` and
+border `#d1ded5`, with 8px group spacing and 32px section spacing. Styles are
+scoped to the workspace and retain the existing focus ring and hidden states.
+
+Verification: TypeScript and connected build pass; the default suite reports
+235 passes and one platform skip. The disposable PostgreSQL/browser workspace
+integration passes for dashboard, directories, content approval, private media,
+owners, price reports and bilingual public subtypes. Access and account-management
+browser regressions pass. `tests/browser/workspace-layout-browser.py` verifies
+role navigation, task switching, password state, cancellation of unsaved changes,
+focus and 320/375/768/1280/1440px reflow; final synthetic screenshots are ignored
+under `.cache/workspace-layout/`. The Impeccable mechanical scan reported no
+findings. The access fixture explicitly uses English Chromium locale to match
+its existing English assertions, preserving its empty-storage security check.
+
+These are local Chromium and automated checks, not physical-device, screen-reader,
+full WCAG or production acceptance. No earlier screenshot baseline was captured
+for this refinement. No real account, password or managed-local data was changed.
+
+
+### Navbar and grouped sidebar follow-up
+
+The administrator navigation lists Overview, Catalog content, Images and rights,
+Business assignments, Manage accounts and Owner price reports. Catalog,
+Administration and Monitoring labels group related tools; geometric SVG icons
+share one stroke style. Operator and owner variants retain their server-filtered
+tools. Images and rights opens the existing content controller and media details;
+it introduces no separate permissions, upload flow or backend endpoint.
+
+`WorkspaceNavbar.astro` owns public navigation, role, password and logout controls.
+`WorkspaceNavigation.astro` owns task navigation and `WorkspaceIcon.astro` owns the
+shared geometric icons. Existing control IDs and account/session handlers remain
+intact. The workspace coordinator uses existing Back guards before navbar actions
+or task switches; dismissing confirmation retains the pending task and edits.
+
+On mobile, Menu exposes `aria-controls`/`aria-expanded`, expands navigation in the
+normal document flow, closes after a selection and closes on Escape with focus
+returned to the toggle. It is not a modal or a focus trap. Desktop navigation
+remains visible and scrolls independently if viewport height is limited. The
+sticky navbar preserves access to account actions while editing.
+
+The layout browser regression includes the direct media shortcut, navbar discard
+cancellation, mobile menu/Escape, keyboard selection and all role variants. Account
+regressions now open the mobile menu before selecting Manage accounts. Screenshots
+remain synthetic and local; no physical-device or assistive-technology acceptance
+is inferred from the browser checks.

@@ -13,10 +13,12 @@ import MediaManagement from './MediaManagement.astro';
     <label for="content-query">Search catalog and proposals</label>
     <input id="content-query" type="search" maxlength="80" />
     <button type="submit">Search</button>
+    <button id="content-clear-search" type="button">Clear search</button>
   </form>
+  <p id="content-results" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="content-truncated" hidden>Some results are not shown. Narrow your search to find a specific place, category, source or image.</p>
   <nav class="management-actions" aria-label="Catalog tasks">
-    <button id="content-create" type="button">New proposal</button>
+    <button id="content-create" class="content-primary" type="button">New proposal</button>
     <button id="content-new-category" type="button">Add category</button>
     <button id="content-new-place" type="button">Add place</button>
   </nav>

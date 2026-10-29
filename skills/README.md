@@ -1,6 +1,6 @@
 # Team engineering skills
 
-This folder contains the 26 priority skills listed in [AGENTS.md](../AGENTS.md),
+This folder contains the 30 priority skills listed in [AGENTS.md](../AGENTS.md),
 including their supporting templates and references. They are shared workflow
 guides for teammates and coding assistants. No separate installation is required
 to read and follow them; this folder does not automatically register skills in an
@@ -11,7 +11,7 @@ assistant's skill catalog.
 1. Read the repository instructions and the current requirements and progress.
 2. Select only the skills relevant to the task. Read the corresponding `SKILL.md`
    before starting, and use its templates when helpful.
-3. Follow existing project conventions and authorized scope. Do not run all 26
+3. Follow existing project conventions and authorized scope. Do not run all 30
    workflows for every change or create documents without a concrete need.
 4. Record decisions, verification results and remaining work in the relevant
    project documentation. Report only checks that were actually performed.
@@ -22,6 +22,7 @@ assistant's skill catalog.
 | --- | --- | --- |
 | Discovery | [01-product-discovery](01-product-discovery/SKILL.md) | Defining a product, users, value and MVP boundaries |
 | Requirements | [01-requirements-engineering](01-requirements-engineering/SKILL.md) | Turning a feature request into verifiable requirements |
+| UX | [02-design-system-engineering](02-design-system-engineering/SKILL.md) | Consolidating shared design tokens and component variants |
 | UX | [02-frontend-design](02-frontend-design/SKILL.md) | Giving new or reshaped UI a deliberate visual identity |
 | UX | [02-impeccable](02-impeccable/SKILL.md) | Designing, auditing, refining and verifying frontend interfaces |
 | UX | [02-ux-flow-design](02-ux-flow-design/SKILL.md) | Defining journeys, navigation, interactions and states |
@@ -32,12 +33,15 @@ assistant's skill catalog.
 | Design | [03-data-flow-design](03-data-flow-design/SKILL.md) | Tracing information, stores and trust boundaries |
 | Design | [03-data-model-design](03-data-model-design/SKILL.md) | Designing persistence, integrity and migrations |
 | Design | [03-domain-modeling](03-domain-modeling/SKILL.md) | Defining business concepts, invariants and lifecycle |
+| Planning | [04-frontend-refinement](04-frontend-refinement/SKILL.md) | Coordinating presentation refinement of functioning interfaces |
 | Planning | [04-implementation-planning](04-implementation-planning/SKILL.md) | Planning nontrivial implementation and dependencies |
 | Planning | [04-task-decomposition](04-task-decomposition/SKILL.md) | Breaking an approved plan into testable tasks |
 | Implementation | [05-clean-code](05-clean-code/SKILL.md) | Improving readability while preserving behavior |
 | Implementation | [05-clean-implementation](05-clean-implementation/SKILL.md) | Implementing approved features and fixes |
+| Implementation | [05-component-composition](05-component-composition/SKILL.md) | Refactoring component composition while preserving behavior |
 | Implementation | [05-modular-development](05-modular-development/SKILL.md) | Improving module cohesion and dependency boundaries |
 | Verification | [06-quality-audit](06-quality-audit/SKILL.md) | Assessing quality and prioritizing technical debt with evidence |
+| Verification | [06-responsive-visual-qa](06-responsive-visual-qa/SKILL.md) | Verifying responsive appearance with browser evidence |
 | Verification | [06-test-design](06-test-design/SKILL.md) | Deriving risk-based tests from requirements and behavior |
 | Verification | [06-webapp-testing](06-webapp-testing/SKILL.md) | Testing local web applications through Playwright |
 | Delivery | [07-documentation-writer](07-documentation-writer/SKILL.md) | Creating Diataxis tutorials, how-to guides, reference and explanations |
@@ -113,3 +117,25 @@ frontmatter, portable source locations, adaptations and original/final SHA-256
 hashes for all 103 imported files.
 The root `.gitattributes` disables line-ending normalization for those eight
 imported directories so the recorded file bytes remain stable across Git checkouts.
+
+## Frontend refinement additions - 2026-10-27
+
+Four project-authored integration skills were imported from
+`~/Downloads/frontend-codex-skillpack/skills/`. Only header version metadata was
+adapted; instruction bodies remain byte-for-byte identical to the source.
+The package provides no third-party license grant. Original headers and file
+checksums are recorded in [sources.json](sources.json).
+[AGENTS.md](../AGENTS.md) routes frontend refinement to these skills as needed.
+Importing them does not invoke their workflows or install runtimes.
+
+## ISO 25010 frontend additions - 2026-10-27
+
+Imported unchanged from `~/Downloads/iso25010-frontend-skills/skills/` into this
+project and the global Codex skill directory at the owner's request. Original
+names are intentionally preserved without numeric prefixes. All files were
+verified byte-for-byte; [sources.json](sources.json) records SHA-256 checksums.
+
+- [iso25010-frontend](iso25010-frontend/SKILL.md): frontend implementation guidance.
+- [iso25010-frontend-audit](iso25010-frontend-audit/SKILL.md): evidence-based frontend quality audits.
+
+Copying these skills does not invoke their workflows or install dependencies.

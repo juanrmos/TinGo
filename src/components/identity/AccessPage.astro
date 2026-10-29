@@ -15,10 +15,10 @@ const { page, account } = Astro.props;
   </head>
   <body class="access-page">
     <a class="access-skip" href="#account-title">Skip to account</a>
-    <header class="access-header">
+    {page === 'login' && <header class="access-header">
       <a class="access-brand" href="/">TinGO<span aria-hidden="true">.</span></a>
       <a id="access-explore" href="/">View public places</a>
-    </header>
+    </header>}
     <main>
       <AccessEntry page={page} account={account} />
     </main>

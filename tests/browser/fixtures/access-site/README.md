@@ -27,3 +27,8 @@ does not establish real HTTPS/proxy deployment, PostgreSQL session semantics or
 other browsers' acceptance. The separate HTTP/database suites cover those server
 rules at their documented layers. Error paths use Playwright response overrides;
 successful credential flows use real browser requests and cookie handling.
+
+Run `python tests/browser/workspace-layout-browser.py` against this fixture for
+role-filtered sidebar navigation, task switching, unsaved-assignment cancellation,
+password-state visibility and 320/375/768/1280/1440px reflow. Its overview metrics
+are explicitly synthetic; actual database workflows use the PostgreSQL harness.

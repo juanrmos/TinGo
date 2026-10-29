@@ -54,7 +54,13 @@ export function renderContentEditor(form: HTMLFormElement, kind: 'category' | 'p
       changed();
     });
     control.addEventListener('blur', () => references.forEach((refresh) => refresh()));
-    wrapper.append(caption, control); parent.append(wrapper); return control;
+    wrapper.append(caption, control);
+    if (type === 'datetime-local') {
+      const help = document.createElement('span'); help.className = 'content-field-help'; help.id = control.id + '-help';
+      help.textContent = `Local time (${Intl.DateTimeFormat().resolvedOptions().timeZone}).`;
+      control.setAttribute('aria-describedby', help.id); wrapper.append(help);
+    }
+    parent.append(wrapper); return control;
   }
   function section(title: string, open = false) {
     const detail = document.createElement('details'), heading = document.createElement('summary');

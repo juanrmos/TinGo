@@ -5,6 +5,32 @@ integration verification before further AWS/deployment work. This is the current
 closure map; historical progress notes and raw test totals are not proof that
 every requirement is complete. No percentage of completion is asserted.
 
+## Catalog frontend verification checkpoint - 2026-10-27
+
+The [frontend task traceability](../data-platform/catalog/content-http-ui.md#task-traceability)
+records the current T00-T08 implementation and CAT-ACCEPT-01 through
+CAT-ACCEPT-05 backlog. This scoped checkpoint does not close the existing
+device/accessibility/performance or deployment requirements below.
+
+TypeScript/build and the disposable PostgreSQL/Chromium workspace harness pass;
+the unit/HTTP run has 235 passes, one skip and no failures. Administrator layout
+was inspected at 360/768/1024/1440 CSS pixels, with targeted keyboard, 320px reflow,
+24-row synthetic list, withdrawal/removal and UTC/Bogota preservation regressions.
+No complete ISO A-H, native zoom, screen-reader, cross-engine, measured Web Vitals
+or full application-runner pass is asserted for this increment.
+
+
+## Catalog performance lab continuation - 2026-10-27
+
+The [authenticated catalog lab](../data-platform/catalog/content-http-ui.md#catalog-performance-continuation---2026-10-27)
+now records five mobile-profile LCP/CLS and Event Timing samples. Measured startup
+layout shifts were corrected: CLS 0.24318 to 0.06248 in all five samples. Final
+workspace LCP is 1460-1476ms; maximum observed Event Timing is 40-48ms.
+TypeScript/build, 235 unit/HTTP tests (one skip) and the complete disposable
+PostgreSQL/Chromium harness pass. Field INP, target-host/device, full manual
+accessibility and native zoom acceptance remain open. This does not close the
+performance/device release gate or claim a full application-runner result.
+
 ## Requirement precedence and status vocabulary
 
 Use [public requirements](../product/requirements.md),

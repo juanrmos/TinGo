@@ -1,5 +1,240 @@
 # Catalog content HTTP and workspace — 2026-10-23
 
+Current delivery: frontend refinement is committed on
+`feature/workspace-frontend-refinement`, based on synchronized `develop` at
+`9978c7a`. See the [source delivery checkpoint](../../project/session-handoff.md#source-delivery-on-git-flow-feature-branch---2026-10-27).
+Earlier local/uncommitted statements retain their historical checkpoint scope.
+No push, merge or deployment is included.
+
+## Keyboard focus continuation - 2026-10-28
+
+UX-ISSUE-003: catalog operations disabled the active search/editor/review control
+and sometimes replaced its form without restoring focus. The new authenticated
+Chromium regression failed on Enter-to-search before the correction: the search
+field was no longer focused after completion.
+
+The catalog controller now restores focus after re-enabling controls. Search and
+recoverable failures retain the initiating control; opening, creating, saving,
+submitting or deciding a proposal moves focus to Current proposal. Unlocking
+administrator review moves focus to Decision. Removing a draft member focuses
+the next member, the previous member at the end, or the proposal heading when
+empty. Completion preserves deliberate focus movement elsewhere during a request,
+and the existing generation guard prevents stale operations from moving focus
+after the workspace closes or changes session. No API, domain, publication,
+credential or persistence contract changed.
+
+Validation: `npm.cmd run check`, `npm.cmd test` (235 passes, one skip),
+`npm.cmd run build:server` and
+`node --test tests/postgres/content-workspace.test.mjs` passed. The real disposable
+PostgreSQL/Chromium scenario covers Enter-to-search, Space-to-clear, HTTP 503
+recovery, deliberate navigation during a held response, new-place/save/submit
+focus, member removal, incorrect-password recovery, review unlock and decision
+focus. Existing approval/privacy/conflict, media, owner and price-report flows
+also pass with no external browser requests or page errors. The refreshed
+`catalog-admin-360.png` and `draft-mobile.png` screenshots under
+`.cache/content-workspace-integration/` were inspected.
+
+This increment improves CAT-ACCEPT-02 / keyboard operability (ISO B1 and F2) with
+scoped automated evidence; it does not close the full checklist. Actual
+screen-reader announcements, exhaustive states/contrast, native 200% browser
+zoom, other engines, physical devices and target-host/field performance remain
+open. Port 4321 was not running and was not authenticated. Docker Desktop was
+started for the owned disposable harness; existing managed accounts/data were
+not changed. Changes remain uncommitted/unpushed, with no deployment or full
+application acceptance rerun. Earlier performance samples belong to the previous
+build and were not remeasured for this focus-only increment.
+
+## Presentation refinement - 2026-10-27
+
+Catalog content now gives repeated actions record-specific accessible names and
+groups them in trailing row actions. Search has a Clear search action and a
+separate live result count that survives completion feedback. Counts describe
+the returned entries, not total catalog size; truncation remains explicit.
+Empty results suggest recovery or the existing creation action.
+
+Button emphasis follows the existing draft state instead of HTML submit type.
+Lists use page scrolling, collapse to one column at narrower widths, and reuse
+workspace palette/radius tokens through scoped catalog variables. Proposal state
+badges use the same editorial vocabulary as the selected proposal summary.
+Verification date fields describe the browser time zone without changing
+conversion, validation, snapshot, API or publication behavior.
+
+### Task traceability
+
+This table maps the owner-approved frontend plan to the working implementation.
+Implemented means source changes exist with the evidence below; it does not
+close every accessibility or release gate. These changes are uncommitted and
+unpublished. Earlier implementation checkpoints below retain their own scope.
+
+| Task | Status | Delivered scope and evidence | Remaining boundary |
+| --- | --- | --- | --- |
+| T00 - Establish baseline | Partial | Existing TypeScript and unit/HTTP checks passed before editing; disposable authenticated catalog harness identified and used. | No pre-change authenticated screenshots; no authenticated acceptance on port 4321. A before-change visual baseline cannot be reconstructed from current captures. |
+| T01 - Accessible row actions | Implemented / automated local | Record-specific withdrawal/removal names and trailing action groups in content-management.ts; browser checks identify every returned place action and exercise category withdrawal/removal. | Screen-reader behavior and exhaustive keyboard traversal remain open. |
+| T02 - Action hierarchy | Implemented / locally reviewed | Explicit primary class follows existing draft state; source and administrator screenshots show secondary search and primary creation. Disabled/busy business conditions remain unchanged. | Full visual inventory of every review/loading/error state remains open. |
+| T03 - Page-scrolling lists | Implemented / automated local | No inner list height limit; four-width overflow checks, 320px administrator reflow and synthetic 24-row long-name checks pass. | Physical-device and other-engine acceptance remain open. |
+| T04 - Search feedback | Implemented / automated local | Separate live result count, Clear search and explanatory empty results; keyboard search/clear and explicit truncated-response feedback pass. | Actual assistive-technology announcement behavior remains open. |
+| T05 - Editorial state presentation | Implemented / locally reviewed | List badges use Draft, Awaiting administrator review, Approved and Rejected; labels agree with the existing detail summary. Submitted proposals still open through their updated accessible names in the real workflow. | Exhaustive visual review of every possible state remains open. |
+| T06 - Time-zone assistance | Implemented / automated local | Visible, described browser-zone help; original verification instants preserved after unedited saves in UTC and America/Bogota. | No change to conversion or date validation policy was requested or made. |
+| T07 - Scoped style consolidation | Implemented / automated local | Catalog palette, radii, spacing, type and control dimensions use scoped variables; workspace spacing/section tokens are reused. Computed-style equivalence and authenticated responsive regressions pass. | This is scoped to catalog styles; no project-wide design-system migration is claimed. |
+| T08 - Regression and acceptance | Partial | TypeScript, unit/HTTP, connected build, disposable PostgreSQL/Chromium, source detector and four administrator screenshots passed/reviewed as detailed below. | Remaining acceptance gates are listed below; no full ISO/WCAG certification, full application acceptance run, commit or deployment. |
+
+Primary changed files:
+- [Catalog markup](../../../src/components/catalog/ContentManagement.astro)
+- [Browser controller](../../../src/ui/catalog/content-management.ts)
+- [Editor assistance](../../../src/ui/catalog/content-editor.ts)
+- [Catalog styles](../../../src/styles/content-management.css)
+- [Executable browser regressions](../../../tests/browser/content-management-browser.py)
+
+### Executed validation
+
+- TypeScript check and connected server build passed.
+- Unit/HTTP suite: 235 passed, one skipped, no failures.
+- Disposable PostgreSQL/Chromium workspace harness passed, including the existing
+  approval/conflict/privacy/media/owner regressions.
+- Added operator and administrator checks at 360, 768, 1024 and 1440 CSS pixels,
+  administrator 320px reflow, keyboard search/clear and visible focus on those
+  search actions.
+- A synthetic GET response exercises 24 long-name rows, truncation feedback,
+  page overflow, list scroll behavior and representative 44px action targets.
+  It creates no corresponding catalog records.
+- Draft category withdrawal/removal leaves the public catalog unchanged;
+  cancelled navigation retains the edited hotel name. Unedited verification
+  instants survive saves in UTC and America/Bogota contexts.
+- Impeccable source detector returned no findings for ContentManagement.astro.
+  This is a scoped source check, not an accessibility certification.
+
+Administrator screenshots are ignored local evidence under
+`.cache/content-workspace-integration/catalog-admin-{360,768,1024,1440}.png`.
+The live managed server on port 4321 was not authenticated for acceptance;
+browser checks used the harness-owned disposable server and synthetic accounts.
+Screen-reader announcements, exhaustive contrast, native 200% browser zoom,
+physical touch, other engines, color preferences and Web Vitals remain
+unverified. There is no pre-change authenticated screenshot baseline.
+
+
+### Token consolidation continuation - 2026-10-27
+
+CAT-ACCEPT-04 is implemented locally in `src/styles/content-management.css`.
+Spacing uses the existing 4px scale (4/8/12/16/20/24/32), retaining the 10px
+control inset; small/heading type and normal/strong weights have shared roles.
+Control, search, checkbox and textarea minimum dimensions retain 44/46/22/120px.
+The catalog reuses workspace 8px spacing and 32px section tokens. Breakpoints,
+content-width bounds, routes, markup and editorial logic are unchanged by this
+increment. No dependencies were added.
+
+Validation after this increment: `npm.cmd run check`, `npm.cmd test` (235 passes,
+one skip), `npm.cmd run build:server` and
+`node --test tests/postgres/content-workspace.test.mjs` passed. The last command
+owns a disposable database/server and covers actual authenticated editing,
+approval, privacy, media, responsive layouts and unchanged UTC/Bogota dates.
+The refreshed 360px administrator screenshot was visually inspected.
+
+An additional synthetic source-markup probe compared all standard computed CSS
+properties on 73 elements before/after token substitution in Chromium
+156.0.8078.4 at 320/360/640/768/1024/1100/1101/1440px: no differences.
+Ignored local baseline/report: `.cache/catalog-token-refinement/before.css` and
+`computed-styles.json` in that directory. This probe supplements the authenticated
+regression; it does not establish production, screen-reader or physical-device
+acceptance. CAT-ACCEPT-01/02/03/05 remain open. Changes remain uncommitted;
+no managed data, account reset, deployment or full application acceptance run.
+
+### Accessibility corrections - 2026-10-27
+
+Two observed defects were corrected in this continuation:
+
+| Finding | Impact and correction | Verification |
+| --- | --- | --- |
+| UX-ISSUE-001 | Enabled control borders used `#879d8c`, only 2.904:1 against white. Shared access controls now use `--access-control-border: #708675`; catalog controls inherit it. The border ratio is 3.921:1 on white (3.508:1 on the workspace surface). | Authenticated browser assertions measure computed border/background and text/background colors for catalog search, Clear search, editor input/select and review password. Each sampled border passes 3:1 and text passes 4.5:1. This is not an exhaustive contrast audit. |
+| UX-ISSUE-002 | The keyboard bypass link had z-index 1 below the sticky navbar at 20. It is now fixed at z-index 30, retaining its visible focus style and existing target. | The new browser regression failed before correction because hit testing found the link obscured. After correction, center-point hit testing and Enter-to-heading focus pass. |
+
+The shared border token also applies to existing login, account, ownership and
+price-report controls. No business rules, API, markup or credentials changed.
+Targeted keyboard focus remains visible on catalog search under Chromium
+forced-colors and reduced-motion emulation, and after restoring normal settings.
+This checks focus only; native OS preference and screen-reader acceptance remain
+open. The refreshed 360px administrator screenshot was inspected.
+
+After correction, `npm.cmd run check`, `npm.cmd test` (235 passed, one skipped),
+`npm.cmd run build:server` and
+`node --test tests/postgres/content-workspace.test.mjs` pass. The disposable
+harness includes actual account/directory, editing/review, owner, price-report,
+media, privacy and responsive workflows. Rendered contrast measurements are
+ignored local evidence at `.cache/content-workspace-integration/catalog-contrast.json`.
+CAT-ACCEPT-02/03 remain partial; no screen-reader, native zoom, other-engine,
+physical-device or exhaustive state coverage is claimed. CAT-ACCEPT-01/05 also
+remain open. No managed database mutation, commit, push or deployment occurred.
+
+### Catalog performance continuation - 2026-10-27
+
+Added an opt-in authenticated lab in
+[tests/performance/catalog-workspace.py](../../../tests/performance/catalog-workspace.py),
+executed through the existing disposable PostgreSQL workspace harness with
+`TINGO_CATALOG_PERFORMANCE=1`. The
+[performance README](../../../tests/performance/README.md#authenticated-catalog-lab)
+records reproducible commands, observer definitions and evidence limits.
+The normal application acceptance runner strips this optional flag.
+
+Five fresh Chromium contexts use 360x800 touch/mobile emulation, 1.6Mbps download,
+750kbps upload, 150ms network latency and 4x CPU slowdown. Actual synthetic
+administrator authentication precedes measurements; each navigation restores its
+session against the owned five-place database. HTTP cache is disabled and
+external requests/service workers are blocked. Server/OS/browser-process caches
+remain warm; no concurrent benchmark or real-device result is claimed.
+
+The baseline recorded CLS 0.24318 in all five samples. Numeric shift attribution
+identified navbar growth after passive session lookup and overview status text
+reflow after the dashboard response. Workspace CSS now reserves the hidden navbar
+action geometry using visibility (controls remain invisible and outside keyboard
+navigation), and reserves a two-/three-line overview status slot at desktop/mobile
+widths. Existing session checks, hidden states, APIs and editorial rules remain.
+
+Final samples (milliseconds except unitless CLS):
+
+| Run | Workspace LCP | CLS | Maximum observed Event Timing | Catalog open to ready | Search to ready |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1460 | 0.06248 | 40 | 384.0 | 311.6 |
+| 2 | 1464 | 0.06248 | 40 | 408.8 | 295.4 |
+| 3 | 1472 | 0.06248 | 48 | 382.0 | 297.3 |
+| 4 | 1460 | 0.06248 | 48 | 406.9 | 312.5 |
+| 5 | 1476 | 0.06248 | 48 | 428.1 | 315.3 |
+
+The final CLS is 0.06248 in all five samples. LCP belongs to initial workspace
+navigation, before the menu/catalog interaction; it is not catalog-open latency.
+Maximum Event Timing is a sampled lab interaction observation, not field INP or
+a field percentile. Open/search readiness includes automation transport, API wait
+and two animation frames, not only synchronous handler work. Results do not
+establish a capacity, deployment SLA or full Web Vitals acceptance.
+
+After correction, TypeScript, the connected build, 235 unit/HTTP tests (one skip)
+and the complete disposable PostgreSQL/Chromium harness pass, including its
+optional five-run lab and all normal privacy/editorial/media/owner regressions.
+The final 360px catalog screenshot was visually inspected. All report source/build
+hashes were rechecked against the final measured inputs. Ignored workstation
+evidence: `.cache/catalog-performance/report.json`, `initial-baseline.json`,
+`attributed-baseline.json` and `catalog-mobile-{1..5}.png`. These are local reports,
+not published CI artifacts. No dependencies, managed account/data changes, commit,
+push, deployment or full application acceptance rerun are included.
+
+CAT-ACCEPT-05 is partial: reproducible lab LCP/CLS and interaction evidence now
+exists; representative target-host/device and field INP evidence remain open.
+CAT-ACCEPT-01/02/03 retain their manual/authenticated acceptance boundaries.
+
+### Remaining acceptance and next actions
+
+| ID | Priority | Open work | Closure evidence |
+| --- | --- | --- | --- |
+| CAT-ACCEPT-01 | P1 | Accept the changes on the managed port-4321 server with an authorized test session. Preserve existing accounts and data; never reuse fixture reset/mutation scenarios there. | Authenticated administrator inspection with recorded origin, role and supported viewports. |
+| CAT-ACCEPT-02 | P1 | Complete assistive-technology and exhaustive contrast/focus coverage across editing/review/error states; sampled control contrast and bypass-link corrections now pass locally. | Measured contrast, keyboard/focus results and actual screen-reader announcements; update the affected ISO checklist items with evidence. |
+| CAT-ACCEPT-03 | P1 | Check native 200% browser zoom, preferences and representative physical devices/other engines. | Explicit browser/device/version, scenario and observed outcomes. Existing 320px reflow does not replace these checks. |
+| CAT-ACCEPT-04 | Closed locally | Consolidated catalog spacing/type and repeated control dimensions into scoped tokens while preserving existing values. | Chromium computed-style equivalence at eight widths and disposable authenticated PostgreSQL/browser regression passed; see continuation evidence below. |
+| CAT-ACCEPT-05 | Partial / lab measured | Five-run authenticated mobile lab now records LCP, CLS and Event Timing; corrected measured startup shifts. | Representative target-host/device and field INP evidence remain open; see lab conditions and all samples above. |
+
+Do not mark the complete ISO A-H checklist as passed from this scoped increment.
+The initial chat audit contains the item-level matrix; this document records
+which tasks were implemented and which acceptance evidence still needs work.
+The full application acceptance runner and unrelated deployment/operational
+gates were not rerun or closed by the frontend checks above.
+
 ## Application closure continuation — 2026-10-25
 
 Administrator review now includes a safe-text before/after comparison for every

@@ -41,6 +41,9 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   const blocked = () => Boolean(current?.blockedByRemovalId || current?.members.length || current?.categories.some((r) => r.redacted) || current?.places.some((r) => r.redacted));
   const editable = () => current?.state === 'draft' && !blocked() && !needsReload;
   const entries = () => selection?.kind === 'category' ? set.categories : set.places;
+  const stateLabels: Record<string, string> = {
+    draft: 'Draft', submitted: 'Awaiting administrator review', approved: 'Approved', rejected: 'Rejected'
+  };
   function controls() {
     find('content-record').hidden = !current;
     find('content-dirty').hidden = !dirty;
@@ -61,6 +64,8 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     find('content-decision').hidden = !unlocked;
     find<HTMLButtonElement>('content-decide').disabled = busy || find<HTMLSelectElement>('content-outcome').value === 'approved' && comparisonState !== 'ready';
     find<HTMLButtonElement>('content-comparison-retry').disabled = busy || comparisonState === 'loading';
+    const primary = !current ? 'content-create' : editable() ? (dirty ? 'content-save' : 'content-submit') : null;
+    for (const id of ['content-create', 'content-save', 'content-submit']) find(id).classList.toggle('content-primary', id === primary);
     media?.setDisabled(busy);
   }
   function capture(validate = false) {
@@ -114,15 +119,22 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     const list = find('content-members'); list.replaceChildren();
     for (const kind of ['category', 'place'] as const) (kind === 'category' ? set.categories : set.places).forEach((member, index) => {
       const row = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
+      row.className = 'content-row'; button.className = 'content-record-button';
       button.textContent = `${member.action === 'withdraw' ? 'Withdraw: ' : ''}${label(member, kind)}`;
       button.addEventListener('click', () => { try { capture(); selection = { kind, index }; showEditor(); controls(); } catch (cause) { fail(cause); } }); row.append(button);
       if (editable()) {
         const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Remove from proposal';
+        remove.setAttribute('aria-label', `Remove from proposal: ${label(member, kind)}`);
         remove.addEventListener('click', () => {
           if (!window.confirm('Remove this change from the draft?')) return;
           capture();
+          const rowIndex = Array.from(list.children).indexOf(row);
           (kind === 'category' ? set.categories : set.places).splice(index, 1); selection = null; dirty = true; members(); showEditor(); controls();
-        }); row.append(remove);
+          const remaining = list.querySelectorAll<HTMLButtonElement>('.content-record-button');
+          (remaining[Math.min(rowIndex, remaining.length - 1)] ?? find('content-record-title')).focus();
+        });
+        const actions = document.createElement('span'); actions.className = 'content-row-actions';
+        actions.append(remove); row.append(actions);
       }
       list.append(row);
     });
@@ -142,12 +154,23 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     unlocked = false;
     find('content-error').textContent = messages[code] ?? messages.temporarily_unavailable;
   }
-  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false) {
+  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId?: string) {
     if (busy || pane.hidden || !allowed()) return;
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    let completed = false;
     const ticket = generation; busy = true; find('content-error').textContent = ''; find('content-status').textContent = 'Please wait…'; controls();
-    try { const result = await operation(); if (ticket === generation) { complete(result); find('content-status').textContent = mutation ? 'Saved.' : ''; } }
+    try { const result = await operation(); if (ticket === generation) { complete(result); completed = true; find('content-status').textContent = mutation ? 'Saved.' : ''; } }
     catch (cause) { if (ticket === generation) { find('content-status').textContent = ''; fail(cause, mutation); } }
-    finally { if (ticket === generation) { busy = false; controls(); } }
+    finally { if (ticket === generation) {
+      busy = false; controls();
+      // Disabling or replacing a control loses focus; preserve deliberate navigation elsewhere.
+      if (document.activeElement === document.body || document.activeElement === trigger) {
+        const target = completed && focusId ? find(focusId) : trigger;
+        if (target?.isConnected && target.getClientRects().length && !target.matches(':disabled')) {
+          target.focus({ preventScroll: !completed || !focusId });
+        }
+      }
+    } }
   }
   function discard() { return !dirty || window.confirm('Discard the unsaved changes and continue?'); }
   function close() {
@@ -156,7 +179,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
     selection = null; dirty = false; busy = false; needsReload = false; unlocked = false; form.replaceChildren(); form.hidden = true;
     find<HTMLInputElement>('content-password').value = ''; find<HTMLFormElement>('content-source').reset();
-    for (const id of ['content-places', 'content-categories', 'content-proposals', 'content-members', 'content-error', 'content-status', 'content-comparison', 'content-comparison-status']) find(id).replaceChildren();
+    for (const id of ['content-places', 'content-categories', 'content-proposals', 'content-members', 'content-error', 'content-status', 'content-results', 'content-comparison', 'content-comparison-status']) find(id).replaceChildren();
     pane.hidden = true; surface.classList.remove('is-editing-content'); surface.setAttribute('aria-labelledby', 'account-title');
   }
   function browser() {
@@ -165,19 +188,29 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
       const list = find(kind === 'category' ? 'content-categories' : 'content-places'); list.replaceChildren();
       for (const entry of catalog[kind === 'category' ? 'categories' : 'places']) {
         const row = document.createElement('li'), edit = document.createElement('button'); edit.type = 'button'; edit.textContent = entry.name;
+        row.className = 'content-row'; edit.className = 'content-record-button';
         edit.addEventListener('click', () => addLive(kind, entry.entityId, false)); row.append(edit);
         if (entry.status === 'published') { const withdraw = document.createElement('button'); withdraw.type = 'button'; withdraw.textContent = 'Propose withdrawal';
-          withdraw.addEventListener('click', () => addLive(kind, entry.entityId, true)); row.append(withdraw); }
+          withdraw.setAttribute('aria-label', `Propose withdrawal of ${entry.name}`);
+          withdraw.addEventListener('click', () => addLive(kind, entry.entityId, true));
+          const actions = document.createElement('span'); actions.className = 'content-row-actions';
+          actions.append(withdraw); row.append(actions); }
         list.append(row);
       }
-      if (!list.children.length) { const row = document.createElement('li'); row.textContent = 'No matching entries.'; list.append(row); }
+      if (!list.children.length) { const row = document.createElement('li'); row.className = 'content-empty';
+        row.textContent = find<HTMLInputElement>('content-query').value.trim() ? 'No matches. Clear the search or try another name.' :
+          `No ${kind === 'category' ? 'categories' : 'places'} returned. Use ${kind === 'category' ? 'Add category' : 'Add place'} to prepare a proposal.`; list.append(row); }
     }
     const proposals = find('content-proposals'); proposals.replaceChildren();
     for (const request of catalog.requests) {
-      const row = document.createElement('li'), button = document.createElement('button'); button.type = 'button'; button.textContent = `${request.name} · ${request.state}`;
-      button.addEventListener('click', () => { if (discard()) void perform(() => client.read(request.id), display); }); row.append(button); proposals.append(row);
+      const row = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
+      row.className = 'content-row'; button.className = 'content-record-button'; const title = document.createElement('span'); title.textContent = request.name;
+      const badge = document.createElement('span'); badge.className = 'content-state'; badge.textContent = stateLabels[request.state] ?? request.state;
+      button.append(title, document.createTextNode(' · '), badge);
+      button.addEventListener('click', () => { if (discard()) void perform(() => client.read(request.id), display, false, 'content-record-title'); }); row.append(button); proposals.append(row);
     }
-    if (!proposals.children.length) { const row = document.createElement('li'); row.textContent = 'No matching proposals.'; proposals.append(row); }
+    find('content-results').textContent = `Showing ${catalog.places.length} places, ${catalog.categories.length} categories and ${catalog.requests.length} proposals.${catalog.truncated ? ' Some results are not shown; narrow your search.' : ''}`;
+    if (!proposals.children.length) { const row = document.createElement('li'); row.className = 'content-empty'; row.textContent = 'No proposals returned. Clear the search or use New proposal to start a draft.'; proposals.append(row); }
   }
   async function ensureDraft() { if (!current) display(await client.create()); if (!editable()) throw new ContentEditorError('Open a draft or start a new proposal before adding changes.'); }
   function addLive(kind: Selection['kind'], id: string, withdraw: boolean) {
@@ -188,7 +221,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
       if (list.some((r) => r.entityId === member.entityId)) throw new ContentEditorError('This entry is already in the proposal. Open it under Proposed changes.');
       const value = { ...member, ...(withdraw ? { action: 'withdraw' as const, snapshot: null } : {}) };
       list.push(value as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
-    }, true);
+    }, true, 'content-record-title');
   }
   function addNew(kind: Selection['kind']) {
     try { capture(); } catch (cause) { fail(cause); return; }
@@ -198,7 +231,7 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
           { root: { category_id: '', kind: 'attraction', latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
       const list = kind === 'category' ? set.categories : set.places;
       list.push(member as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
-    }, true);
+    }, true, 'content-record-title');
   }
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
   opener.addEventListener('click', () => {
@@ -213,17 +246,21 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
       catalog = value; if (!current) needsReload = false; browser(); showEditor();
     });
   });
-  listen('content-create', 'click', () => { if (discard()) void perform(() => client.create(), display, true); });
+  listen('content-clear-search', 'click', () => {
+    find<HTMLInputElement>('content-query').value = '';
+    find<HTMLFormElement>('content-search').requestSubmit();
+  });
+  listen('content-create', 'click', () => { if (discard()) void perform(() => client.create(), display, true, 'content-record-title'); });
   listen('content-new-category', 'click', () => addNew('category')); listen('content-new-place', 'click', () => addNew('place'));
-  listen('content-reload', 'click', () => { if (current && discard()) void perform(() => client.read(current!.id), display); });
+  listen('content-reload', 'click', () => { if (current && discard()) void perform(() => client.read(current!.id), display, false, 'content-record-title'); });
   listen('content-comparison-retry', 'click', () => { if (current && !busy) void loadComparison(current); });
   listen('content-outcome', 'change', controls);
   listen('content-save', 'click', () => {
     if (!current || !editable()) return;
-    try { capture(true); const saved = current, copy = structuredClone(set); void perform(() => client.save(saved, copy), (value) => { display(value); browser(); }, true); }
+    try { capture(true); const saved = current, copy = structuredClone(set); void perform(() => client.save(saved, copy), (value) => { display(value); browser(); }, true, 'content-record-title'); }
     catch (cause) { fail(cause); }
   });
-  listen('content-submit', 'click', () => { if (current && editable() && !dirty) { const saved = current; void perform(() => client.submit(saved), display, true); } });
+  listen('content-submit', 'click', () => { if (current && editable() && !dirty) { const saved = current; void perform(() => client.submit(saved), display, true, 'content-record-title'); } });
   listen('content-source', 'submit', (event) => {
     event.preventDefault(); const url = find<HTMLInputElement>('content-source-url').value, title = find<HTMLInputElement>('content-source-title').value;
     try { capture(); } catch (cause) { fail(cause); return; }
@@ -231,13 +268,13 @@ export function bindContentManagement(surface: HTMLElement, sessionLost: () => v
   });
   listen('content-reauth', 'submit', (event) => {
     event.preventDefault(); const password = find<HTMLInputElement>('content-password').value; find<HTMLInputElement>('content-password').value = '';
-    void perform(() => auth.reauthenticate(password), () => { unlocked = true; find<HTMLInputElement>('content-confirm').checked = false; });
+    void perform(() => auth.reauthenticate(password), () => { unlocked = true; find<HTMLInputElement>('content-confirm').checked = false; }, false, 'content-outcome');
   });
   listen('content-decision', 'submit', (event) => {
     event.preventDefault(); if (!current || current.state !== 'submitted' || principal?.role !== 'administrator' || !unlocked || blocked()) return;
     const saved = current, outcome = find<HTMLSelectElement>('content-outcome').value as 'approved' | 'rejected';
     if (outcome === 'approved' && comparisonState !== 'ready') return;
-    void perform(() => client.decide(saved, outcome, outcome === 'approved' ? null : find<HTMLSelectElement>('content-reason').value), display, true);
+    void perform(() => client.decide(saved, outcome, outcome === 'approved' ? null : find<HTMLSelectElement>('content-reason').value), display, true, 'content-record-title');
   });
   form.addEventListener('submit', (event) => event.preventDefault(), { signal: events.signal });
   window.addEventListener('pagehide', close, { signal: events.signal });

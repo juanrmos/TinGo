@@ -16,7 +16,7 @@ replacement = 'A new synthetic password 2026'
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    context = browser.new_context(viewport={'width': 1440, 'height': 900})
+    context = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='en-US')
     context.add_init_script('''window.__locationRequests=0;
       Object.defineProperty(navigator, 'geolocation', {value: {
         getCurrentPosition(){window.__locationRequests++;},

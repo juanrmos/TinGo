@@ -33,7 +33,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/pages/` | Astro routes and delivery composition; stable public paths remain here. |
 | `src/components/discovery/` | Rendered discovery shell and map controls. |
 | `src/components/places/` | Rendered place articles, approved connected details, hotel facts, contacts and text. |
-| `src/components/identity/` | Full-page account shell, login/own-password forms and role-filtered administrator account-management markup. |
+| `src/components/identity/` | Full-page account shell, workspace navbar/sidebar/icons, login/own-password forms and role-filtered administrator account-management markup. |
 | `src/components/catalog/` | Ownership, assigned businesses, price reports/staff inbox, catalog content and private image upload/rights workspace markup. |
 | `src/domain/catalog/` | Place/contact/category models, pure catalog validation and image format/size policy. |
 | `src/domain/discovery/` | Geographic calculations, provincial membership and selection state. |
@@ -44,7 +44,7 @@ adapters. The browser must not reach private server or database modules.
 | `src/ui/discovery/` | Browser entry `discovery.ts`, category/radius/location coordination and category icons. |
 | `src/ui/places/` | Browser selection, cards, modal details, photos, contact actions and sharing. |
 | `src/ui/settings/` | Language controls and map options. |
-| `src/ui/identity/` | Session/login/password and administrator account workflows; no database or Node imports. |
+| `src/ui/identity/` | Session/login/password and administrator account workflows and workspace navigation through existing task close guards; no database or Node imports. |
 | `src/ui/catalog/` | Administrator overview, business assignment and content draft/review interactions, snapshot-preserving editor and private view lifecycle. |
 | `src/application/catalog/` | Public projections, administrator summaries/aggregate metrics, ownership, assigned-business lookup, owner price reports/staff triage, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |
@@ -83,7 +83,7 @@ adapters. The browser must not reach private server or database modules.
 
 ## Tests and engineering tools
 
-`skills/` owns the 26 numbered, versioned project workflow skills and their
+`skills/` owns the 30 numbered, versioned project workflow skills and their
 supporting resources. Follow the [skill catalog](../../skills/README.md) and
 the routing in [AGENTS.md](../../AGENTS.md); read project-local instructions
 instead of relying on personal installation paths. The original 18 engineering
@@ -106,7 +106,7 @@ not application runtime dependencies or inputs to the default test runner.
 | `Dockerfile.connected`, `Dockerfile.connected.dockerignore`, `scripts/server-health.mjs` | Separate checked Node runtime image/context and TCP liveness probe. `tests/container/connected-server.test.mjs` owns its disposable database/TLS/browser/native-decoder fixture. See [packaging](../deployment/connected-container.md). |
 | `scripts/runtime-files.mjs` | Bounded, private runtime file loading before server startup. Structural trust validation stays in `src/config/server.ts`. See [runtime secrets/TLS](../deployment/runtime-secrets.md); file/CA regressions live in `tests/integration/http/runtime-files.test.mjs`. |
 | `tests/postgres/` | Disposable database runner, SQL and concurrent-storage checks. |
-| `tests/performance/` | Separate synthetic fixtures and performance measurements. |
+| `tests/performance/` | Separate synthetic discovery fixtures and performance measurements; opt-in authenticated catalog lab runs only through the disposable workspace harness (`TINGO_CATALOG_PERFORMANCE=1`). See its README for commands and evidence limits. |
 | `tools/database/` | Stable database CLI entry points (`verify`, `migrate`, `roles`, administrator bootstrap) and isolated tool package/lockfile. |
 | `tools/database/removal-manifest.mjs` | Offline independent-ledger initialization/export/verification with an explicit restricted migration connection; see the [runbook](../data-platform/catalog/removal-manifest-runbook.md). |
 | `tools/database/removal-workflow.mjs` | Offline reviewed-place and grouped replacement resource preparation/execution, leased physical cleanup and restore replay/reconciliation; see the [operational runbook](../data-platform/catalog/removal-execution-runbook.md). |

@@ -76,14 +76,112 @@ with sync_playwright() as p:
         page.locator('#access-logout').click()
         expect(page).to_have_url(origin + '/login/')
 
+    def contrast(first, second):
+        def luminance(rgb):
+            channels = [float(value) / 255 for value in rgb]
+            linear = [value / 12.92 if value <= .04045 else ((value + .055) / 1.055) ** 2.4 for value in channels]
+            return sum(value * weight for value, weight in zip(linear, [.2126, .7152, .0722]))
+        values = sorted([luminance(first), luminance(second)])
+        return (values[1] + .05) / (values[0] + .05)
+
+    contrast_evidence = []
+    def check_control_contrast(selector):
+        control = page.locator(selector).first
+        colors = control.evaluate(r"""el => {
+            const s = getComputedStyle(el);
+            const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+            return {border: rgb(s.borderTopColor), background: rgb(s.backgroundColor), text: rgb(s.color)};
+        }""")
+        border = contrast(colors['border'], colors['background'])
+        text = contrast(colors['text'], colors['background'])
+        assert border >= 3, (selector, 'control border contrast', border)
+        assert text >= 4.5, (selector, 'text contrast', text)
+        contrast_evidence.append({'selector': selector, 'borderRatio': border, 'textRatio': text})
+
     login('operator')
     expect(page.locator('#content-places')).to_contain_text('Cueva de las Lechuzas')
+    # The keyboard bypass link must paint above the sticky workspace navbar.
+    page.locator('.access-skip').focus()
+    assert page.locator('.access-skip').evaluate("""el => {
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return top === el || el.contains(top);
+    }"""), 'Skip link is obscured by the workspace navbar'
+    page.keyboard.press('Enter')
+    expect(page.locator('#account-title')).to_be_focused()
+    check_control_contrast('#content-query')
+    check_control_contrast('#content-clear-search')
+    for preferences in [dict(forced_colors='active', reduced_motion='reduce'), dict(forced_colors='none', reduced_motion='no-preference')]:
+        page.emulate_media(**preferences)
+        page.locator('#content-query').focus()
+        page.keyboard.press('Tab')
+        expect(page.locator('#content-search button[type=submit]')).to_be_focused()
+        assert page.locator(':focus').evaluate('(el)=>getComputedStyle(el).outlineStyle') != 'none'
+    page.emulate_media(forced_colors='none', reduced_motion='no-preference')
+    # Presentation checks use this disposable catalog, never the managed database.
+    for width in [360, 768, 1024, 1440]:
+        page.set_viewport_size({'width': width, 'height': 900})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
+        expect(page.locator('#content-results')).to_contain_text('Showing 5 places')
+        for row in page.locator('#content-places > li').all():
+            name = row.locator('.content-record-button').inner_text()
+            expect(row.get_by_role('button', name='Propose withdrawal of ' + name, exact=True)).to_be_visible()
+        assert page.locator('#content-places').evaluate('(e)=>getComputedStyle(e).overflowY') != 'auto'
+        page.screenshot(path=str(evidence / ('catalog-content-' + str(width) + '.png')), full_page=True)
+    page.locator('#content-query').focus()
+    page.keyboard.type('no-such-catalog-entry-visual-check')
+    page.keyboard.press('Enter')
+    wait()
+    expect(page.locator('#content-query')).to_be_focused()
+    expect(page.locator('#content-results')).to_contain_text('Showing 0 places')
+    expect(page.locator('#content-places')).to_contain_text('Clear the search')
+    page.locator('#content-clear-search').focus()
+    page.keyboard.press('Space')
+    wait()
+    expect(page.locator('#content-clear-search')).to_be_focused()
+    expect(page.locator('#content-results')).to_contain_text('Showing 5 places')
+    # A delayed response must not take focus back after deliberate keyboard navigation.
+    pending_search = []
+    catalog_url = '**/api/v1/manage/catalog/'
+    def delay_search(route):
+        pending_search.append(route)
+    page.route(catalog_url, delay_search)
+    page.locator('#content-query').focus()
+    with page.expect_request(lambda request: request.url.endswith('/api/v1/manage/catalog/')):
+        page.keyboard.press('Enter')
+    expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'true')
+    page.locator('#content-back').focus()
+    assert pending_search
+    for route in pending_search:
+        route.continue_()
+    page.unroute(catalog_url, delay_search)
+    wait()
+    expect(page.locator('#content-back')).to_be_focused()
+
+    def unavailable_search(route):
+        route.fulfill(status=503, json={'error': {'code': 'temporarily_unavailable'}})
+    page.route(catalog_url, unavailable_search)
+    page.locator('#content-query').focus()
+    page.keyboard.press('Enter')
+    wait()
+    expect(page.locator('#content-error')).to_contain_text('service is unavailable')
+    expect(page.locator('#content-query')).to_be_focused()
+    page.unroute(catalog_url, unavailable_search)
+    page.keyboard.press('Enter')
+    wait()
+    expect(page.locator('#content-error')).to_be_empty()
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+
     click('#content-new-place')
+    expect(page.locator('#content-record-title')).to_be_focused()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
+    check_control_contrast('#content-editor input:not([type=checkbox])')
+    check_control_contrast('#content-editor select')
     for label, value in [('Map latitude', '-9.295000'), ('Map longitude', '-75.995000'),
                          ('Visitor entrance latitude', '-9.295000'), ('Visitor entrance longitude', '-75.995000')]:
         basic.get_by_label(label, exact=True).fill(value)
+    expect(basic.locator('.content-field-help').first).to_have_text('Local time (UTC).')
     basic.get_by_label('Entrance verified on', exact=True).fill(args.verified_at)
     basic.get_by_label('Place information verified on', exact=True).fill(args.verified_at)
     basic.get_by_label('Sources checked on', exact=True).fill(args.checked_on)
@@ -109,14 +207,33 @@ with sync_playwright() as p:
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()
+    expect(page.locator('#content-record-title')).to_be_focused()
     saved = response.value.json()['request']
     request_id = saved['id']
     place_id = saved['places'][0]['publicId']
     assert all(place['id'] != place_id for place in public_places())
     expect(page.locator('#content-dirty')).to_be_hidden()
+    # A withdrawal remains a draft change and removing it does not publish anything.
+    published_before = public_places()
+    withdrawal = page.get_by_role('button', name='Propose withdrawal of Atractivos', exact=True)
+    withdrawal.focus()
+    page.keyboard.press('Enter')
+    wait()
+    with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
+        click('#content-save')
+    assert any(member['action'] == 'withdraw' for member in response.value.json()['request']['categories'])
+    assert public_places() == published_before
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.get_by_role('button', name='Remove from proposal: Atractivos', exact=True).click()
+    wait()
+    expect(page.locator('#content-members .content-record-button').first).to_be_focused()
+    click('#content-save')
+    assert public_places() == published_before
+
     page.locator('#content-record-title').scroll_into_view_if_needed()
     page.screenshot(path=str(evidence / 'draft-desktop.png'))
     click('#content-submit')
+    expect(page.locator('#content-record-title')).to_be_focused()
     expect(page.locator('#content-summary')).to_contain_text('Awaiting administrator review')
     expect(page.locator('#content-editor input').first).to_be_disabled()
     expect(page.locator('#content-review')).to_be_hidden()
@@ -131,20 +248,63 @@ with sync_playwright() as p:
     logout()
 
     login('admin')
-    page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction · submitted', exact=True).click()
+    # Verify the administrator surface separately from the operator screenshots.
+    for width in [360, 768, 1024, 1440]:
+        page.set_viewport_size({'width': width, 'height': 900})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
+        page.locator('#content-query').focus()
+        page.keyboard.press('Tab')
+        expect(page.locator('#content-search button[type=submit]')).to_be_focused()
+        assert page.locator(':focus').evaluate('(e)=>getComputedStyle(e).outlineStyle') == 'solid'
+        page.keyboard.press('Tab')
+        expect(page.locator('#content-clear-search')).to_be_focused()
+        page.screenshot(path=str(evidence / ('catalog-admin-' + str(width) + '.png')), full_page=True)
+    page.set_viewport_size({'width': 320, 'height': 900})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Synthetic GET response exercises volume/long names without creating records.
+    stress_catalog = catalog()
+    seed_place = stress_catalog['places'][0]
+    stress_catalog['places'] = [{**seed_place, 'name': 'Long catalog place ' + str(i) + ' ' + ('x' * 80)} for i in range(24)]
+    stress_catalog['truncated'] = True
+    def stress_response(route):
+        if urlparse(route.request.url).path == '/api/v1/manage/catalog/':
+            route.fulfill(json={'catalog': stress_catalog})
+        else:
+            route.continue_()
+    page.route('**/api/v1/manage/catalog/**', stress_response)
+    click('#content-clear-search')
+    expect(page.locator('#content-results')).to_contain_text('Showing 24 places')
+    expect(page.locator('#content-results')).to_contain_text('Some results are not shown')
+    for width in [360, 768, 1024, 1440]:
+        page.set_viewport_size({'width': width, 'height': 900})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
+        assert page.locator('#content-places').evaluate('(e)=>e.scrollHeight <= e.clientHeight')
+        for selector in ['#content-create', '#content-clear-search', '#content-places .content-record-button', '#content-places .content-row-actions button']:
+            box = page.locator(selector).first.bounding_box()
+            assert box['width'] >= 44 and box['height'] >= 44, (selector, box)
+    page.unroute('**/api/v1/manage/catalog/**', stress_response)
+    click('#content-clear-search')
+    expect(page.locator('#content-places')).to_contain_text('Cueva de las Lechuzas')
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+    page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction · Awaiting administrator review', exact=True).click()
     wait()
     expect(page.locator('#content-review')).to_be_visible()
+    check_control_contrast('#content-password')
+    (evidence / 'catalog-contrast.json').write_text(json.dumps(contrast_evidence, indent=2), encoding='utf-8')
     page.locator('#content-password').fill('Incorrect synthetic password')
     page.locator('#content-reauth button').click()
     wait()
     expect(page.locator('#content-error')).to_contain_text('password is incorrect')
+    expect(page.locator('#content-reauth button')).to_be_focused()
     page.locator('#content-password').fill(password)
     page.locator('#content-reauth button').click()
     wait()
+    expect(page.locator('#content-outcome')).to_be_focused()
     expect(page.locator('#content-confirm')).to_be_visible()
     page.locator('#content-confirm').check()
     page.locator('#content-decision button').click()
     wait()
+    expect(page.locator('#content-record-title')).to_be_focused()
     expect(page.locator('#content-summary')).to_contain_text('Approved')
     assert next(place for place in public_places() if place['id'] == place_id)['name'] == 'Synthetic reviewed attraction'
     for locale in ('es', 'en'):
@@ -177,11 +337,12 @@ with sync_playwright() as p:
     def missing_base(route):
         route.fulfill(status=503, content_type='application/json', body=json.dumps({'error': {'code': 'temporarily_unavailable'}}))
     page.route(base_url, missing_base)
-    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · submitted', exact=True).click()
+    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · Awaiting administrator review', exact=True).click()
     wait()
     expect(page.locator('#content-comparison-status')).to_contain_text('could not be verified')
     page.locator('#content-password').fill(password)
     click('#content-reauth button')
+    expect(page.locator('#content-outcome')).to_be_focused()
     expect(page.locator('#content-decide')).to_be_disabled()
     page.locator('#content-outcome').select_option('rejected')
     expect(page.locator('#content-decide')).to_be_enabled()
@@ -226,11 +387,12 @@ with sync_playwright() as p:
     expect(page.locator('#content-comparison')).to_be_empty()
     page.locator('#content-open').click()
     wait()
-    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · submitted', exact=True).click()
+    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · Awaiting administrator review', exact=True).click()
     wait()
     expect(page.locator('#content-comparison-status')).to_contain_text('match the proposal’s base version')
     page.locator('#content-password').fill(password)
     click('#content-reauth button')
+    expect(page.locator('#content-outcome')).to_be_focused()
     page.locator('#content-confirm').check()
     click('#content-decide')
     expect(page.locator('#content-summary')).to_contain_text('Approved')
@@ -245,6 +407,11 @@ with sync_playwright() as p:
     wait()
     texts = details('Name and visitor information')
     texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True).fill('Synthetic hotel edit')
+    page.once('dialog', lambda dialog: dialog.dismiss())
+    page.locator('#content-back').click()
+    expect(page.locator('#content-management')).to_be_visible()
+    expect(texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True)).to_have_value('Synthetic hotel edit')
+
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()
@@ -261,6 +428,23 @@ with sync_playwright() as p:
         assert page.locator('body').evaluate('(node)=>node.scrollWidth<=window.innerWidth')
     page.locator('#content-record-title').scroll_into_view_if_needed()
     page.screenshot(path=str(evidence / 'draft-mobile.png'))
+    for zone in ['UTC', 'America/Bogota']:
+        zone_context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id=zone)
+        zone_context.add_cookies(context.cookies())
+        zone_page = zone_context.new_page()
+        zone_page.goto(origin + '/workspace/')
+        zone_page.wait_for_load_state('networkidle')
+        zone_page.locator('#content-open').click()
+        expect(zone_page.locator('#content-places')).to_contain_text('Shushupe Hotel')
+        zone_page.locator('#content-places').get_by_role('button', name='Shushupe Hotel', exact=True).click()
+        expect(zone_page.locator('#content-save')).to_be_enabled()
+        expect(zone_page.locator('.content-field-help').first).to_have_text('Local time (' + zone + ').')
+        with zone_page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as saved_zone:
+            zone_page.locator('#content-save').click()
+        preserved = saved_zone.value.json()['request']['places'][0]['snapshot']
+        assert preserved['root']['verified_at'] == before['root']['verified_at']
+        assert preserved['root']['arrival_verified_at'] == before['root']['arrival_verified_at']
+        zone_context.close()
     logout()
     page.goto(origin + '/login/')
     page.locator('#access-email').fill('business_owner@catalog.example.invalid')
@@ -273,4 +457,4 @@ with sync_playwright() as p:
     assert not external, external
     context.close()
     browser.close()
-    print('Real PostgreSQL/browser content workflow passed: draft privacy, explicit approval, exact before/after review, failed/stale-base approval denial, late-response privacy, safe text, operator/owner denials, bilingual public output, hotel snapshot preservation, honest publication validation and mobile reflow. No external requests/page errors.')
+    print('Real PostgreSQL/browser content workflow passed: draft privacy, explicit approval, exact before/after review, failed/stale-base approval denial, late-response privacy, safe text, operator/owner denials, bilingual public output, hotel snapshot preservation, honest publication validation, four-width administrator layout, keyboard search/error recovery, delayed-response focus preservation, proposal/review focus transitions, 24-row synthetic reflow, draft withdrawal/removal and UTC/Bogota date preservation. No external requests/page errors.')

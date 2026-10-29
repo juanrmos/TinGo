@@ -1,4 +1,116 @@
-# Implementation status and traceability — 2026-10-25
+# Implementation status and traceability — 2026-10-28
+
+## Keyboard focus continuation - 2026-10-28
+
+Corrected reproduced catalog focus loss after asynchronous controls were disabled
+or forms replaced (UX-ISSUE-003). Search/error recovery retains its initiating
+control; proposal transitions and review unlock have explicit focus destinations.
+Draft-member removal keeps keyboard position in the remaining changes, with a
+heading fallback. A held-response regression verifies that completion does not
+steal focus from deliberate navigation elsewhere.
+
+TypeScript, connected build, 235 unit/HTTP tests (one skip) and the complete
+disposable PostgreSQL/Chromium workspace harness pass. The new search-focus
+assertion failed before correction. Refreshed administrator 360px and draft mobile
+screenshots were inspected. See the [scope and evidence](../data-platform/catalog/content-http-ui.md#keyboard-focus-continuation---2026-10-28).
+CAT-ACCEPT-02 remains partial; managed authentication, actual screen readers,
+native zoom/devices/other engines and field performance remain open. The previous
+performance report describes its previous measured build; this increment did not
+remeasure it. No managed account/data changes or full application acceptance
+rerun. This continuation is uncommitted/unpushed on
+`feature/workspace-frontend-refinement`, after committed `9b6a8b2`.
+
+## Source delivery on Git Flow feature branch - 2026-10-27
+
+The owner requested a feature branch based on the verified remote develop tip
+and implementation-scoped commits. After `git fetch origin --prune`, local
+`develop` and `origin/develop` both resolved to
+`9978c7a7e3085bbeb3e5d978129594065342252c` (zero commits ahead/behind).
+Created `feature/workspace-frontend-refinement` directly from that tip, preserving
+the working implementation and leaving `develop` unchanged.
+
+| Commit | Scope |
+| --- | --- |
+| `a19c0cf` | Frontend refinement and ISO quality skills, provenance and agent routing |
+| `2a8cfbb` | Role navigation, responsive workspace/account navbar and browser fixtures |
+| `0c5b9e2` | Catalog presentation, scoped tokens and accessible control corrections |
+| `df727cb` | Startup layout stability and opt-in authenticated mobile performance lab |
+
+The containing documentation commit records this delivery and its remaining
+acceptance limits. Earlier uncommitted statements below describe historical
+checkpoints; the implementation is now committed on this feature branch.
+TypeScript and 235 unit/HTTP tests pass again (one skip). All source/build hashes
+in the successful final five-run performance report still match the committed
+implementation, preserving its documented build/PostgreSQL/Chromium evidence.
+No new runtime source change required repeating those integration runs.
+Manual/device/field-performance acceptance remains open. No push, merge,
+deployment or real account/database mutation is included in this delivery.
+
+## Authenticated catalog performance checkpoint - 2026-10-27
+
+Added an opt-in five-run mobile lab through the disposable workspace harness
+(`TINGO_CATALOG_PERFORMANCE=1`). Measured navbar/session and overview-message
+shifts, then reserved their layout space. CLS fell from 0.24318 to 0.06248 in all
+five samples; final workspace LCP is 1460-1476ms and maximum observed Event Timing
+is 40-48ms under 360x800, 1.6Mbps/750kbps, 150ms latency and 4x CPU slowdown.
+This is lab evidence, not field INP or target-host/device acceptance.
+
+TypeScript, connected build, 235 unit/HTTP tests (one skip), five final measurements
+and the complete PostgreSQL/Chromium workspace harness pass. Final measured
+source/build hashes match; the 360px catalog screenshot was inspected.
+See [commands, samples and limits](../data-platform/catalog/content-http-ui.md#catalog-performance-continuation---2026-10-27).
+CAT-ACCEPT-05 is now partial with reproducible lab evidence; CAT-ACCEPT-01/02/03
+remain open for managed authentication and manual/device acceptance. Preserve
+managed accounts/data. No dependencies, commit, push, deployment or full application
+acceptance rerun. Earlier checkpoints retain their original dated scope.
+
+## Accessibility correction checkpoint - 2026-10-27
+
+Corrected two measured defects: shared control borders now provide 3.921:1
+against white, and the keyboard bypass link paints above the sticky navbar.
+The bypass regression failed before correction and passes afterward; five
+rendered catalog controls pass border/text contrast assertions. Targeted search
+keyboard focus passes forced-colors/reduced-motion emulation. The refreshed
+360px administrator screenshot was inspected.
+
+TypeScript, 235 unit/HTTP tests (one skip), connected build and the complete
+disposable PostgreSQL/Chromium workspace harness pass after correction.
+See [findings and evidence](../data-platform/catalog/content-http-ui.md#accessibility-corrections---2026-10-27).
+CAT-ACCEPT-02/03 remain partial for exhaustive states, screen readers, native zoom
+and actual devices/engines; CAT-ACCEPT-01/05 remain open. Preserve managed accounts
+and data. Work remains uncommitted/unpushed, with no deployment or full application
+acceptance rerun. Earlier checkpoints retain their dated scope.
+
+## Catalog token checkpoint - 2026-10-27
+
+Completed CAT-ACCEPT-04 / T07 locally: catalog spacing, typography and repeated
+control dimensions now use scoped tokens with existing workspace spacing reuse.
+TypeScript, 235 unit/HTTP tests (one skip), connected build and the disposable
+PostgreSQL/Chromium workspace harness pass. A synthetic computed-style probe
+found no differences on 73 elements at eight widths from 320 to 1440px; the
+refreshed 360px administrator screenshot was inspected.
+See [catalog continuation evidence](../data-platform/catalog/content-http-ui.md#token-consolidation-continuation---2026-10-27).
+
+Next: CAT-ACCEPT-01/02/03 require managed authenticated, assistive-technology and
+native/device acceptance; CAT-ACCEPT-05 requires representative measured Web
+Vitals. Preserve existing accounts/data and do not run fixture resets on the
+managed server. This increment remains uncommitted/unpushed, with no deployment
+or full application acceptance rerun. Earlier checkpoints retain dated limits.
+
+## Current frontend checkpoint - 2026-10-27
+
+Catalog content presentation, accessible action names, search feedback, list
+scrolling, state badges and time-zone assistance are implemented in the working
+tree. API contracts, domain/publication rules, date conversion and migrations
+were not changed. This checkpoint is uncommitted/unpushed and is separate from
+the earlier erasure delivery recorded below.
+
+See the [T00-T08 task traceability and acceptance backlog](../data-platform/catalog/content-http-ui.md#task-traceability)
+for completed work, partial tasks, source/test links and evidence limits.
+T00, T07 and T08 remain partial. TypeScript/build passed; unit/HTTP results were
+235 passes and one skip; the disposable PostgreSQL/Chromium workspace harness
+passed. No full application acceptance rerun or deployment is claimed.
+
 
 ## Current local delivery: partial and literal erasure committed
 

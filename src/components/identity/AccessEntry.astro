@@ -1,5 +1,8 @@
 ---
 import '../../styles/access-entry.css';
+import '../../styles/workspace.css';
+import WorkspaceNavigation from './WorkspaceNavigation.astro';
+import WorkspaceNavbar from './WorkspaceNavbar.astro';
 import AccountManagement from './AccountManagement.astro';
 import OwnershipManagement from '../catalog/OwnershipManagement.astro';
 import ContentManagement from '../catalog/ContentManagement.astro';
@@ -14,10 +17,12 @@ const administrator = staff && account.role === 'administrator';
 const operator = staff && ['administrator', 'operator'].includes(account.role);
 ---
 <section id="access-entry" data-access-page={page} lang="en" aria-labelledby="account-title">
+  {staff && <WorkspaceNavbar role={account.role} />}
   <div class="access-layout">
-    <aside class="access-discover">
+    <aside id={staff ? 'workspace-sidebar' : undefined} class="access-discover">
       <h2 id="access-title">{page === 'login' ? 'Manage your place in TinGO.' : 'Your workspace'}</h2>
       <p>{page === 'login' ? 'Account access for administrators, operators and business owners.' : 'Work with the tools available to your account.'}</p>
+      {staff && <WorkspaceNavigation administrator={Boolean(administrator)} operator={Boolean(operator)} owner={account.role === 'business_owner'} />}
       <p class="access-public-note">Visitors can explore published places without an account.</p>
     </aside>
     <section class="access-account" aria-labelledby="account-title">
@@ -45,11 +50,8 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
       </form>
       <div id="access-signed-in" hidden>
         <p id="access-role"></p>
-        <p>{account?.role === 'business_owner' ? 'Find your assigned businesses below and view their public pages.' : 'Choose an account task. Changes to public information require administrator approval.'}</p>
-        {administrator && <button id="management-open" type="button" hidden>Manage accounts</button>}
-        {operator && <button id="ownership-open" type="button" hidden>Business assignments</button>}
-        {operator && <button id="content-open" type="button" hidden>Catalog content</button>}
-        <button id="access-change-open" type="button">Change password</button>
+        <p class="access-task-help">{account?.role === 'business_owner' ? 'Find your assigned businesses below and view their public pages.' : 'Choose an account task. Changes to public information require administrator approval.'}</p>
+        {page === 'login' && <button id="access-change-open" type="button">Change password</button>}
       </div>
       {administrator && <AdminDashboard />}
       {administrator && <AccountManagement />}
@@ -59,7 +61,7 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
       {staff && <PriceReports owner={account.role === 'business_owner'} />}
       <button id="access-retry" type="button" hidden>Check session again</button>
       <button id="access-change-cancel" type="button" hidden>Back to account</button>
-      <button id="access-logout" type="button" hidden>Sign out</button>
+      {page === 'login' && <button id="access-logout" type="button" hidden>Sign out</button>}
       <noscript><p>JavaScript is required to sign in. You can still explore the map and public place pages.</p></noscript>
     </section>
   </div>
