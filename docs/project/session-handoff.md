@@ -3,12 +3,15 @@
 ## Workspace navigation refinement - 2026-10-29
 
 Continue on `feature/workspace-navigation-refinement` (from `develop` at `5a27891`;
-local commits `c8db2ef`, `327e0b6`, `5d26f5b`, `136e202`; not pushed). Delivered the
-mobile overlay menu, named sidebar groups, focus/`inert` management and token
-coherence for the navbar/sidebar; see [scope and evidence](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
+local commits `c8db2ef`, `327e0b6`, `5d26f5b`, `136e202`, `0f8d218`, `129cb1b`; not
+pushed). Delivered the mobile overlay menu, named sidebar groups, focus/`inert`
+management, token coherence, the 64px navbar with avatar menu, the grouped sidebar
+with Settings and a thin green focus ring; see [scope and evidence](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
 Warm the fixture dev server before running browser scripts. Next screens for the
-step-by-step workspace review: catalog, accounts/assignments, overview. Not run:
-the PostgreSQL/Chromium harness; CAT-ACCEPT-01/02/03/05 stay open.
+step-by-step workspace review: catalog, accounts/assignments, overview. Open: the
+focus ring on programmatically focused page headings, and the contrast of the ring
+on the selected sidebar item. The PostgreSQL harness passed for the shell;
+CAT-ACCEPT-01/02/03/05 stay open.
 
 ## Keyboard focus continuation - 2026-10-28
 
