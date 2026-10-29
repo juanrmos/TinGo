@@ -125,7 +125,7 @@ with sync_playwright() as p:
     wait()
     page.locator('#price-report-state').select_option('closed')
     wait()
-    expect(page.locator('[data-report-id="' + second + '"]')).to_contain_text('closed')
+    expect(page.locator('[data-report-id="' + second + '"]')).to_contain_text('Closed')
     page.screenshot(path=str(evidence / 'price-report-staff-desktop.png'), full_page=True)
     page.set_viewport_size({'width': 360, 'height': 850})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

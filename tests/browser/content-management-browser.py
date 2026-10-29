@@ -36,6 +36,8 @@ class ScriptContent(HTMLParser):
         if self.in_script:
             self.scripts.append(value.strip())
 
+# Editor sections are identified by stable ids, not by their translated titles.
+SECTIONS = {'Place and location': 'basic', 'Name and visitor information': 'visitor', 'Images': 'images', 'Reference sources': 'sources'}
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
@@ -64,7 +66,7 @@ with sync_playwright() as p:
         page.locator(selector).click()
         wait()
     def details(title):
-        node = page.locator('#content-editor details[data-section="' + title + '"]')
+        node = page.locator('#content-editor details[data-section="' + SECTIONS[title] + '"]')
         if not node.evaluate('(node)=>node.open'):
             node.locator('summary').click()
         return node
