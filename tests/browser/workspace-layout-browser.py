@@ -120,6 +120,25 @@ with sync_playwright() as p:
     expect(page.locator('#workspace-navigation')).to_be_hidden()
     expect(page.locator('#workspace-menu-toggle')).to_be_focused()
     page.screenshot(path=str(evidence/'admin-reflow-320.png'),full_page=True)
+    # Mobile menu is an overlay panel under the navbar: it keeps the role visible,
+    # never pushes page content and closes from the scrim.
+    page.set_viewport_size({'width':375,'height':800})
+    expect(page.locator('#workspace-navigation')).to_be_hidden()
+    expect(page.locator('.workspace-navbar .workspace-role')).to_be_visible()
+    content_top = page.locator('#account-title').bounding_box()['y']
+    page.locator('#workspace-menu-toggle').click()
+    expect(page.locator('#workspace-navigation')).to_be_visible()
+    assert page.locator('#workspace-sidebar').evaluate('el => getComputedStyle(el).position') == 'fixed', 'Mobile menu must overlay content'
+    assert page.locator('#account-title').bounding_box()['y'] == content_top, 'Mobile menu must not move page content'
+    panel = page.locator('#workspace-sidebar').bounding_box()
+    navbar = page.locator('.workspace-navbar').bounding_box()
+    assert panel['y'] >= navbar['y'] + navbar['height'] - 1, 'Menu panel must sit below the navbar'
+    assert panel['y'] + panel['height'] <= 800, 'Menu panel must stay inside the viewport'
+    fits()
+    page.screenshot(path=str(evidence/'admin-menu-open-375.png'))
+    page.mouse.click(187, 795)
+    expect(page.locator('#workspace-navigation')).to_be_hidden()
+    expect(page.locator('#workspace-menu-toggle')).to_have_attribute('aria-expanded', 'false')
     for role in ['operator','owner']:
         login(role)
         expect(nav_control('#management-open')).to_have_count(0)

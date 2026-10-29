@@ -114,7 +114,7 @@
   #access-entry[data-access-page="workspace"] .access-discover { position: sticky; top: 89px; max-height: calc(100dvh - 89px); overflow-y: auto; scrollbar-color: #879d8c #edf4ef; }
 }
 @media (max-width: 1000px) {
-  .workspace-navbar-title, .workspace-navbar .workspace-role { display: none; }
+  .workspace-navbar-title { display: none; }
 }
 @media (max-width: 800px) {
   .workspace-navbar { padding: 12px 20px; gap: 8px; }
@@ -122,7 +122,15 @@
   .workspace-navbar-actions { flex-basis: 100%; justify-content: space-between; }
   #access-entry .workspace-navbar #workspace-menu-toggle:not([hidden]) { display: inline-flex; }
   #access-entry[data-access-page="workspace"] .access-discover { display: none; }
-  #access-entry[data-access-page="workspace"][data-navigation-open="true"] .access-discover { display: block; }
+  /* The open menu overlays content below the navbar instead of pushing it down. */
+  #access-entry[data-access-page="workspace"][data-navigation-open="true"] .access-discover {
+    display: block; position: fixed; inset: var(--workspace-navbar-height, 89px) 0 auto 0; z-index: 25;
+    max-height: calc(100dvh - var(--workspace-navbar-height, 89px)); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--workspace-surface); box-shadow: 0 12px 24px #12352120;
+  }
+  #access-entry[data-access-page="workspace"][data-navigation-open="true"]::after {
+    content: ""; position: fixed; inset: var(--workspace-navbar-height, 89px) 0 0 0; z-index: 24; background: #112e2459;
+  }
   #access-entry .workspace-nav-group { margin-top: 8px; }
 }
 @media (max-width: 380px) {

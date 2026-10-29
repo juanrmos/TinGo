@@ -10,10 +10,20 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
   ];
   const menu = surface.querySelector<HTMLButtonElement>('#workspace-menu-toggle');
   let detailId = '';
+  const navbar = surface.querySelector<HTMLElement>('.workspace-navbar');
+  function measureNavbar() {
+    if (navbar) surface.style.setProperty('--workspace-navbar-height', navbar.getBoundingClientRect().height + 'px');
+  }
   function setMenu(open: boolean) {
+    if (open) measureNavbar();
     surface.dataset.navigationOpen = String(open);
     menu?.setAttribute('aria-expanded', String(open));
   }
+  window.addEventListener('resize', measureNavbar, { signal: events.signal });
+  surface.addEventListener('click', (event) => {
+    // A tap on the scrim (the surface itself) closes the overlay menu.
+    if (event.target === surface && surface.dataset.navigationOpen === 'true') setMenu(false);
+  }, { signal: events.signal });
   menu?.addEventListener('click', () => setMenu(surface.dataset.navigationOpen !== 'true'), { signal: events.signal });
   surface.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && surface.dataset.navigationOpen === 'true') {
