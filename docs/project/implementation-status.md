@@ -1,5 +1,29 @@
 # Implementation status and traceability — 2026-10-28
 
+## Workspace translations — 2026-10-29
+
+| Requirement | Implementation | Evidence |
+| --- | --- | --- |
+| WORKSPACE-I18N-001 Spanish default and persistent es/en selector (`tingo.workspace.locale`) | `src/i18n/workspace-locale.ts`, `src/ui/settings/workspace-language.ts`, Settings component | [Unit](../../tests/unit/i18n/workspace-language.test.mjs), [browser](../../tests/browser/workspace-language-browser.py) |
+| WORKSPACE-I18N-002 Every workspace text, error code and state keyed; identical keys/parameters | `src/i18n/workspace-*.json`, components and controllers | Parity and key-usage unit tests |
+| WORKSPACE-I18N-003 Language change preserves values, drafts, focus and pending requests | Data-attribute re-render, no refetch | Browser scenario |
+
+Verified locally on 2026-10-29: `npm run check`; `npm test` (244 pass, no failures; one
+skipped); `npm run build:server`; against the isolated access fixture `access-entry`,
+`account-management`, `workspace-layout`, `ownership-management` and the new
+`workspace-language-browser.py` (Spanish default, persistence, three roles, preserved form values/
+focus/dirty state, an in-flight request completing once, localized errors/dates/numbers,
+320-1440px fit; no page errors or external requests).
+
+Not run: the browser scripts that need the disposable PostgreSQL harness (`admin-dashboard`,
+`owner-businesses`, `price-reports`, `content-management`, `media-management`,
+`management-directory`, `local-development`, `trusted-ingress`), which were only pinned to English
+and may need expectation updates; the content editor, before/after comparison and image views were
+checked by types and dictionary tests, not in a browser; `test:application` and container suites.
+Language is changed from Settings; leaving a task for Settings keeps its existing unsaved-change
+confirmation. Untranslated data and browser/server text are listed in the
+[workspace translations guide](../frontend/workspace/workspace-i18n.md).
+
 ## Keyboard focus continuation - 2026-10-28
 
 Corrected reproduced catalog focus loss after asynchronous controls were disabled

@@ -1,5 +1,34 @@
 # Session handoff — updated 2026-10-29
 
+## Workspace translations (es/en) - 2026-10-29
+
+Branch `feature/workspace-i18n` (commits `982f0b0`, `cf7c435`, `321f285`, `da3a55c`, pushed to
+`origin`, no PR/merge yet) translates the whole private workspace through key/value dictionaries:
+`src/i18n/workspace-es.json` / `workspace-en.json` (655 keys), typed translator, preference
+`tingo.workspace.locale` (Spanish default, independent of the public `tingo.locale`) and selector in
+Settings > General for all roles. How to add keys and what stays untranslated:
+[workspace translations](../frontend/workspace/workspace-i18n.md). Existing browser scripts pin
+English through `use_english_workspace` (`tests/browser/browser_controls.py`).
+
+Verified locally on 2026-10-29: `npm run check`; `npm test` (244 pass, no failures; one
+skipped); `npm run build:server`; against the isolated access fixture `access-entry`,
+`account-management`, `workspace-layout`, `ownership-management` and the new
+`workspace-language-browser.py` (Spanish default, persistence, three roles, preserved form values/
+focus/dirty state, an in-flight request completing once, localized errors/dates/numbers,
+320-1440px fit; no page errors or external requests).
+
+Not run: the browser scripts that need the disposable PostgreSQL harness (`admin-dashboard`,
+`owner-businesses`, `price-reports`, `content-management`, `media-management`,
+`management-directory`, `local-development`, `trusted-ingress`), which were only pinned to English
+and may need expectation updates; the content editor, before/after comparison and image views were
+checked by types and dictionary tests, not in a browser; `test:application` and container suites.
+Language is changed from Settings; leaving a task for Settings keeps its existing unsaved-change
+confirmation. Untranslated data and browser/server text are listed in the
+[workspace translations guide](../frontend/workspace/workspace-i18n.md).
+
+Next: run the PostgreSQL-backed browser scripts and fix any English expectation that changed, then
+review the PR.
+
 ## Continue here: workspace shell delivered - 2026-10-29
 
 State: `develop` includes PR #55 (workspace shell) and PR #56 (focus-ring contrast and

@@ -1,5 +1,12 @@
 # Project progress and continuation — updated 2026-10-25
 
+## Workspace translations — 2026-10-29
+
+Delivered on `feature/workspace-i18n` (pushed; not merged): Spanish/English dictionaries for every
+private workspace area, language selector in Settings, preserved work across language changes and a
+dedicated browser scenario. Evidence, limits and unrun suites are recorded in the
+[handoff](session-handoff.md#workspace-translations-esen---2026-10-29).
+
 ## Local partial/literal erasure delivery — 2026-10-25
 
 At the owner's explicit request, committed the implementation, tests and contracts
