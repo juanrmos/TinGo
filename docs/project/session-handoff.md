@@ -1,6 +1,6 @@
 # Session handoff — updated 2026-10-29
 
-## Workspace translations (es/en) - 2026-10-29
+## Continue here: workspace translations (es/en) - 2026-10-29
 
 Branch `feature/workspace-i18n` (commits `982f0b0`, `cf7c435`, `321f285`, `da3a55c`, pushed to
 `origin`, no PR/merge yet) translates the whole private workspace through key/value dictionaries:
@@ -22,17 +22,32 @@ file) passes with the real Chromium scripts `admin-dashboard`, `management-direc
 `content-management`, `media-management`, `owner-businesses` and `price-reports`, which exercise the
 content editor, comparison and image views in Spanish-pinned-to-English mode. Its
 `removal-execution` file failed with a Windows `EPERM` while renaming a backup directory
-(`tools/database/backup.mjs`), unrelated to this change, and the shared-resource cases then failed
-as a cascade; they passed in an earlier run of the same session.
+(`tools/database/backup.mjs`); this change touches no backup code, but the failure was not
+reproduced on the base branch, so it is unconfirmed whether it is purely environmental. The
+shared-resource cases then failed as a cascade; they passed in an earlier run of the same session.
 
 Not run: `local-development` and `trusted-ingress` browser scripts (only pinned to English),
 `test:application` and container suites. Language is changed from Settings; leaving a task for
 Settings keeps its existing unsaved-change confirmation. Untranslated data and browser/server text
 are listed in the [workspace translations guide](../frontend/workspace/workspace-i18n.md).
 
-Next: review the PR; rerun `removal-execution` where Windows file locking allows.
+Pending, in order:
+1. Open the PR from `feature/workspace-i18n` into `develop` (not opened yet; nothing merged).
+2. Rerun `npm run test:integration:database`; check `removal-execution` on `develop` to settle
+   whether the Windows `EPERM` rename failure predates this branch. Run `npm run build:server`
+   first (the harness uses `.cache/connected-dist`).
+3. Run `local-development`, `trusted-ingress` (`npm run test:ingress`, then `npm run build:server`),
+   `npm run test:application` and the container suites, none of which were run.
+4. Fixture browser scripts: start the access fixture
+   (`node scripts/astro.mjs dev --root tests/browser/fixtures/access-site --host 127.0.0.1 --port 4358`),
+   then `python tests/browser/workspace-language-browser.py` and the other scripts in the fixture README.
 
-## Continue here: workspace shell delivered - 2026-10-29
+Open ideas, not implemented: offer the selector also in the account menu or on the login page; sync
+the language across tabs with a `storage` event; the selector lives only in Settings > General, so
+changing language from inside a task means leaving it through its unsaved-change confirmation.
+Still open from before: screen-reader and native-zoom acceptance, other browser engines, devices.
+
+## Previous: workspace shell delivered - 2026-10-29
 
 State: `develop` includes PR #55 (workspace shell) and PR #56 (focus-ring contrast and
 screen titles), at `f0427c8`. Both feature branches are merged and deleted, locally and
