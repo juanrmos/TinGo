@@ -73,6 +73,7 @@ with sync_playwright() as p:
     def public_places():
         return page.request.get(origin + '/api/v1/public/catalog/').json()['places']
     def logout():
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
         page.locator('#access-logout').click()
         expect(page).to_have_url(origin + '/login/')
 

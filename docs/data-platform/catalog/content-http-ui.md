@@ -6,6 +6,65 @@ Current delivery: frontend refinement is committed on
 Earlier local/uncommitted statements retain their historical checkpoint scope.
 No push, merge or deployment is included.
 
+## Workspace navigation refinement - 2026-10-29
+
+Navbar/sidebar refinement on `feature/workspace-navigation-refinement`, from
+`develop` at `5a27891`: `c8db2ef`, `327e0b6`, `5d26f5b`, `136e202` (steps below),
+then `0f8d218` (shell and Settings) and `129cb1b` (focus ring). No domain logic,
+API or data change.
+
+### Shell and Settings (`0f8d218`)
+
+The navbar is 64px: logo, Workspace label and an avatar menu holding the role
+and Sign out (disclosure with `aria-expanded`; Escape, outside click and leaving
+focus close it). View public places and Change password moved to Settings.
+The 230px sidebar has Workspace (Overview, Places, Images & rights, or Assigned
+businesses for owners) and Management (Business assignments, Accounts, Reports)
+groups with Settings anchored at the bottom; items keep their server-filtered
+role visibility, ids and routes. Settings (General, Account, Security) is a view
+of the same page, closes active tasks through their existing unsaved-change
+guard, and starting a password change returns to the overview. The mobile
+drawer from the steps below now includes Settings. A desktop collapse control
+was tried and removed; there is no collapsed state. Server-side authorization is
+unchanged. Existing browser scripts open the avatar menu or Settings before
+Sign out or Change password.
+
+Evidence: `workspace-layout-browser.py` asserts navbar height, avatar menu,
+sidebar width and bottom Settings, Settings content and focus, and no collapse
+control; `access-entry`, `account-management` and `ownership-management` pass
+on the fixture, and the PostgreSQL harness (`content-workspace`) and
+`test:ingress` pass. After `test:ingress`, run `npm run build:server` to restore
+the default connected build before the harness.
+
+### Focus ring (`129cb1b`)
+
+Login and workspace used a duplicated 3px `#a7470c` outline on `:focus-visible`,
+which matched every click on text fields. It is now one 2px `#175e42` outline,
+offset 0 on fields and 2px elsewhere (kept for keyboard and forced-colors use).
+Computed styles and a focused-field screenshot were checked. Contrast against
+the green selected sidebar item was not measured. Headings with `tabindex="-1"`
+(focused by script, not controls) draw no ring; a login assertion failed before
+this rule and passes now.
+
+| Step | Change | Evidence |
+| --- | --- | --- |
+| Mobile layout | At 800px and below the open menu is a fixed panel below the measured navbar height, with a scrim; it no longer pushes content. The account role stays visible in the navbar. | New assertions failed before the change (role hidden); now check role visibility, fixed position, unchanged content offset, panel inside the viewport and scrim close. |
+| Hierarchy | Sidebar groups use `role="group"` named by their label; labels use a small uppercase style; items keep 15px on mobile. | Group-name and font-size assertions failed before the change. |
+| Accessibility | Opening the menu focuses the current item and makes page content `inert`; Escape, scrim and toggle return focus to the Menu button; selecting a task releases the page first; resizing to desktop closes the panel. | Focus, `inert` and focus-return assertions failed before the change. |
+| Coherence | Chrome color, hover, scrollbar, scrim, shadow and navbar height are `--workspace-*` tokens; the sidebar offset and height share one value (the previous 89px/85px mismatch overflowed a 800px viewport by 4px); duplicate `scroll-margin-top` removed. | Sidebar-geometry assertion failed (bottom 804 in 800) before the change. |
+
+TypeScript and 235 unit/HTTP tests (one skip) pass. Against the isolated
+loopback fixture, `workspace-layout`, `access-entry`, `account-management` and
+`ownership-management` browser suites pass; refreshed 375px (menu open) and 1440px
+screenshots were inspected. Start the fixture server and request `/login/` and
+`/workspace/` once before running a script: a cold dev server accepts the port
+before it serves and caused intermittent `ERR_CONNECTION_REFUSED` and an
+`ownership-management` `aria-busy` timeout (also seen on `develop`; not
+reproduced against a warm server). Not run: the disposable PostgreSQL/Chromium
+harness for the four steps; the later shell commit ran it (above). CAT-ACCEPT-02/03
+remain open (no screen reader, native zoom, device or other-engine claims).
+The three-row mobile navbar was superseded by the single-row shell.
+
 ## Keyboard focus continuation - 2026-10-28
 
 UX-ISSUE-003: catalog operations disabled the active search/editor/review control

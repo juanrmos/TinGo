@@ -1,5 +1,5 @@
 ---
-interface Props { name: 'overview' | 'catalog' | 'media' | 'assignments' | 'accounts' | 'reports' | 'business' | 'menu' }
+interface Props { name: 'overview' | 'catalog' | 'media' | 'assignments' | 'accounts' | 'reports' | 'business' | 'menu' | 'settings' | 'user' }
 const paths = {
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   catalog: 'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',
@@ -8,7 +8,9 @@ const paths = {
   accounts: 'M8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M2 21v-3a6 6 0 0 1 12 0v3 M17 4a4 4 0 0 1 0 8 M18 15a5 5 0 0 1 4 5v1',
   reports: 'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h4',
   business: 'M3 10h18L19 3H5z M5 10v11h14V10 M9 21v-7h6v7',
-  menu: 'M4 6h16 M4 12h16 M4 18h16'
+  menu: 'M4 6h16 M4 12h16 M4 18h16',
+  settings: 'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 4v6 M8 14v6',
+  user: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'
 };
 ---
 <svg class="workspace-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={paths[Astro.props.name]} /></svg>

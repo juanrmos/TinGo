@@ -121,10 +121,12 @@ for this refinement. No real account, password or managed-local data was changed
 
 ### Navbar and grouped sidebar follow-up
 
-The administrator navigation lists Overview, Catalog content, Images and rights,
-Business assignments, Manage accounts and Owner price reports. Catalog,
-Administration and Monitoring labels group related tools; geometric SVG icons
-share one stroke style. Operator and owner variants retain their server-filtered
+The administrator navigation lists Overview, Places, Images & rights, Business
+assignments, Accounts and Reports under Workspace and Management groups, with
+Settings anchored at the bottom; geometric SVG icons share one stroke style.
+The 64px navbar shows the logo, a Workspace label and an avatar menu (role and
+Sign out). Settings has General (View public places), Account (role) and
+Security (Change password) sections and adds no new configuration. Operator and owner variants retain their server-filtered
 tools. Images and rights opens the existing content controller and media details;
 it introduces no separate permissions, upload flow or backend endpoint.
 

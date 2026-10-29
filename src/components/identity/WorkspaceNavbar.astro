@@ -9,12 +9,12 @@ const roles = { administrator: 'Administrator', operator: 'Operator', business_o
     <a class="access-brand" href="/">TinGO<span aria-hidden="true">.</span></a>
     <span class="workspace-navbar-title">Workspace</span>
   </div>
-  <nav class="workspace-navbar-actions" aria-label="Account and public navigation">
-    <a id="access-explore" href="/">View public places</a>
-    <div id="workspace-account-actions" hidden>
-      <span class="workspace-role">{roles[Astro.props.role]}</span>
-      <button id="access-change-open" type="button">Change password</button>
+  <div id="workspace-account-actions" hidden>
+    <button id="workspace-avatar" type="button" aria-expanded="false" aria-controls="workspace-profile-menu" aria-label="Account menu"><WorkspaceIcon name="user" /></button>
+    <div id="workspace-profile-menu" hidden>
+      <p class="workspace-profile-label">Signed in as</p>
+      <p class="workspace-role">{roles[Astro.props.role]}</p>
       <button id="access-logout" type="button" hidden>Sign out</button>
     </div>
-  </nav>
+  </div>
 </header>
