@@ -122,6 +122,7 @@ not application runtime dependencies or inputs to the default test runner.
 | `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |
 | `scripts/media/` | Isolated Sharp upload decoder worker. The connected Node package needs this worker, its pure domain policy and installed native Sharp dependencies; cwd is the package root. |
 | `public/manifest.webmanifest`, `public/app-icons/` | Public installation metadata and existing-pin application icons; explicitly allowlisted in static/connected public output. Regenerate PNGs with `node scripts/generate-app-icons.mjs`. See [PWA foundation](../frontend/discovery/pwa-foundation.md). |
+| `src/assets/brand/`, `scripts/generate-brand-logos.mjs` | Optimized WebP brand images (horizontal logo for the workspace navbar, circular jaguar mark for the login card) imported by `src/components/identity/` and bundled by Astro, so they need no `public/` allowlist entry. Regenerate with `node scripts/generate-brand-logos.mjs` from the heavy originals in `public/app-icons/tingo-*.png`, which are not shipped. |
 | `tests/unit/development/` | Startup options, instance isolation and private state validation without Docker. |
 
 The root `npm.cmd test` discovers all `*.test.mjs` files under `tests/unit/` and
