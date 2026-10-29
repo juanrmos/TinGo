@@ -132,15 +132,48 @@ with sync_playwright() as p:
     page.keyboard.type('no-such-catalog-entry-visual-check')
     page.keyboard.press('Enter')
     wait()
+    expect(page.locator('#content-query')).to_be_focused()
     expect(page.locator('#content-results')).to_contain_text('Showing 0 places')
     expect(page.locator('#content-places')).to_contain_text('Clear the search')
     page.locator('#content-clear-search').focus()
     page.keyboard.press('Space')
     wait()
+    expect(page.locator('#content-clear-search')).to_be_focused()
     expect(page.locator('#content-results')).to_contain_text('Showing 5 places')
+    # A delayed response must not take focus back after deliberate keyboard navigation.
+    pending_search = []
+    catalog_url = '**/api/v1/manage/catalog/'
+    def delay_search(route):
+        pending_search.append(route)
+    page.route(catalog_url, delay_search)
+    page.locator('#content-query').focus()
+    with page.expect_request(lambda request: request.url.endswith('/api/v1/manage/catalog/')):
+        page.keyboard.press('Enter')
+    expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'true')
+    page.locator('#content-back').focus()
+    assert pending_search
+    for route in pending_search:
+        route.continue_()
+    page.unroute(catalog_url, delay_search)
+    wait()
+    expect(page.locator('#content-back')).to_be_focused()
+
+    def unavailable_search(route):
+        route.fulfill(status=503, json={'error': {'code': 'temporarily_unavailable'}})
+    page.route(catalog_url, unavailable_search)
+    page.locator('#content-query').focus()
+    page.keyboard.press('Enter')
+    wait()
+    expect(page.locator('#content-error')).to_contain_text('service is unavailable')
+    expect(page.locator('#content-query')).to_be_focused()
+    page.unroute(catalog_url, unavailable_search)
+    page.keyboard.press('Enter')
+    wait()
+    expect(page.locator('#content-error')).to_be_empty()
     page.set_viewport_size({'width': 1440, 'height': 1000})
 
     click('#content-new-place')
+    expect(page.locator('#content-record-title')).to_be_focused()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
     check_control_contrast('#content-editor input:not([type=checkbox])')
@@ -174,6 +207,7 @@ with sync_playwright() as p:
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()
+    expect(page.locator('#content-record-title')).to_be_focused()
     saved = response.value.json()['request']
     request_id = saved['id']
     place_id = saved['places'][0]['publicId']
@@ -192,12 +226,14 @@ with sync_playwright() as p:
     page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove from proposal: Atractivos', exact=True).click()
     wait()
+    expect(page.locator('#content-members .content-record-button').first).to_be_focused()
     click('#content-save')
     assert public_places() == published_before
 
     page.locator('#content-record-title').scroll_into_view_if_needed()
     page.screenshot(path=str(evidence / 'draft-desktop.png'))
     click('#content-submit')
+    expect(page.locator('#content-record-title')).to_be_focused()
     expect(page.locator('#content-summary')).to_contain_text('Awaiting administrator review')
     expect(page.locator('#content-editor input').first).to_be_disabled()
     expect(page.locator('#content-review')).to_be_hidden()
@@ -259,13 +295,16 @@ with sync_playwright() as p:
     page.locator('#content-reauth button').click()
     wait()
     expect(page.locator('#content-error')).to_contain_text('password is incorrect')
+    expect(page.locator('#content-reauth button')).to_be_focused()
     page.locator('#content-password').fill(password)
     page.locator('#content-reauth button').click()
     wait()
+    expect(page.locator('#content-outcome')).to_be_focused()
     expect(page.locator('#content-confirm')).to_be_visible()
     page.locator('#content-confirm').check()
     page.locator('#content-decision button').click()
     wait()
+    expect(page.locator('#content-record-title')).to_be_focused()
     expect(page.locator('#content-summary')).to_contain_text('Approved')
     assert next(place for place in public_places() if place['id'] == place_id)['name'] == 'Synthetic reviewed attraction'
     for locale in ('es', 'en'):
@@ -303,6 +342,7 @@ with sync_playwright() as p:
     expect(page.locator('#content-comparison-status')).to_contain_text('could not be verified')
     page.locator('#content-password').fill(password)
     click('#content-reauth button')
+    expect(page.locator('#content-outcome')).to_be_focused()
     expect(page.locator('#content-decide')).to_be_disabled()
     page.locator('#content-outcome').select_option('rejected')
     expect(page.locator('#content-decide')).to_be_enabled()
@@ -352,6 +392,7 @@ with sync_playwright() as p:
     expect(page.locator('#content-comparison-status')).to_contain_text('match the proposal’s base version')
     page.locator('#content-password').fill(password)
     click('#content-reauth button')
+    expect(page.locator('#content-outcome')).to_be_focused()
     page.locator('#content-confirm').check()
     click('#content-decide')
     expect(page.locator('#content-summary')).to_contain_text('Approved')
@@ -416,4 +457,4 @@ with sync_playwright() as p:
     assert not external, external
     context.close()
     browser.close()
-    print('Real PostgreSQL/browser content workflow passed: draft privacy, explicit approval, exact before/after review, failed/stale-base approval denial, late-response privacy, safe text, operator/owner denials, bilingual public output, hotel snapshot preservation, honest publication validation, four-width administrator layout, keyboard search, 24-row synthetic reflow, draft withdrawal/removal and UTC/Bogota date preservation. No external requests/page errors.')
+    print('Real PostgreSQL/browser content workflow passed: draft privacy, explicit approval, exact before/after review, failed/stale-base approval denial, late-response privacy, safe text, operator/owner denials, bilingual public output, hotel snapshot preservation, honest publication validation, four-width administrator layout, keyboard search/error recovery, delayed-response focus preservation, proposal/review focus transitions, 24-row synthetic reflow, draft withdrawal/removal and UTC/Bogota date preservation. No external requests/page errors.')
