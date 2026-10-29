@@ -10,49 +10,53 @@ import ContentManagement from '../catalog/ContentManagement.astro';
 import OwnerBusinesses from '../catalog/OwnerBusinesses.astro';
 import PriceReports from '../catalog/PriceReports.astro';
 import AdminDashboard from '../catalog/AdminDashboard.astro';
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import type { PageAccount } from '../../server/identity/access-pages';
 interface Props { page: 'login' | 'workspace'; account: PageAccount | null }
 const { page, account } = Astro.props;
+const { t, i } = workspaceMarkup();
 const staff = page === 'workspace' && account && !account.passwordChangeRequired;
 const administrator = staff && account.role === 'administrator';
 const operator = staff && ['administrator', 'operator'].includes(account.role);
+const title = page === 'login' ? 'workspaceAccessTitleSignIn' : 'workspaceAccessTitleAccount';
+const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOwner' : 'workspaceAccessTaskHelpStaff';
 ---
-<section id="access-entry" data-access-page={page} lang="en" aria-labelledby="account-title">
+<section id="access-entry" data-access-page={page} aria-labelledby="account-title">
   {staff && <WorkspaceNavbar role={account.role} />}
   <div class="access-layout">
     <aside id={staff ? 'workspace-sidebar' : undefined} class="access-discover">
-      {page === 'login' && <h2 id="access-title">Manage your place in TinGO.</h2>}
-      {page === 'login' && <p>Account access for administrators, operators and business owners.</p>}
+      {page === 'login' && <h2 id="access-title" {...i('workspaceAccessLoginHeading')}>{t('workspaceAccessLoginHeading')}</h2>}
+      {page === 'login' && <p {...i('workspaceAccessLoginIntro')}>{t('workspaceAccessLoginIntro')}</p>}
       {staff && <WorkspaceNavigation administrator={Boolean(administrator)} operator={Boolean(operator)} owner={account.role === 'business_owner'} />}
-      {page === 'login' && <p class="access-public-note">Visitors can explore published places without an account.</p>}
+      {page === 'login' && <p class="access-public-note" {...i('workspaceAccessLoginPublicNote')}>{t('workspaceAccessLoginPublicNote')}</p>}
     </aside>
     <section class="access-account" aria-labelledby="account-title">
-      <h1 id="account-title" tabindex="-1">{page === 'login' ? 'Sign in' : 'Your account'}</h1>
-      <p id="access-description">For administrators, operators and business owners.</p>
+      <h1 id="account-title" tabindex="-1" {...i(title)}>{t(title)}</h1>
+      <p id="access-description" {...i('workspaceAccessDescriptionDefault')}>{t('workspaceAccessDescriptionDefault')}</p>
       <p id="access-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <p id="access-error" role="alert" aria-atomic="true"></p>
       <form id="access-login" hidden>
-        <label for="access-email">Email</label>
+        <label for="access-email" {...i('workspaceAccessEmailLabel')}>{t('workspaceAccessEmailLabel')}</label>
         <input id="access-email" type="email" autocomplete="username" maxlength="254" required />
-        <label for="access-password">Password</label>
+        <label for="access-password" {...i('workspaceAccessPasswordLabel')}>{t('workspaceAccessPasswordLabel')}</label>
         <input id="access-password" type="password" autocomplete="current-password" maxlength="256" required />
-        <button type="submit">Sign in</button>
-        <p class="access-help">Need access or a password reset? Contact your TinGO administrator.</p>
+        <button type="submit" {...i('workspaceAccessSignIn')}>{t('workspaceAccessSignIn')}</button>
+        <p class="access-help" {...i('workspaceAccessLoginHelp')}>{t('workspaceAccessLoginHelp')}</p>
       </form>
       <form id="access-change" hidden>
-        <label for="access-current">Current password</label>
+        <label for="access-current" {...i('workspaceAccessCurrentPasswordLabel')}>{t('workspaceAccessCurrentPasswordLabel')}</label>
         <input id="access-current" type="password" autocomplete="current-password" maxlength="256" required />
-        <label for="access-new">New password</label>
+        <label for="access-new" {...i('workspaceAccessNewPasswordLabel')}>{t('workspaceAccessNewPasswordLabel')}</label>
         <input id="access-new" type="password" autocomplete="new-password" maxlength="256" required aria-describedby="access-password-help" />
-        <p id="access-password-help" class="access-help">Use 15–128 characters. Spaces and Unicode characters are allowed.</p>
-        <label for="access-confirm">Confirm new password</label>
+        <p id="access-password-help" class="access-help" {...i('workspaceAccessPasswordHelp')}>{t('workspaceAccessPasswordHelp')}</p>
+        <label for="access-confirm" {...i('workspaceAccessConfirmPasswordLabel')}>{t('workspaceAccessConfirmPasswordLabel')}</label>
         <input id="access-confirm" type="password" autocomplete="new-password" maxlength="256" required />
-        <button type="submit">Change password</button>
+        <button type="submit" {...i('workspaceAccessChangePassword')}>{t('workspaceAccessChangePassword')}</button>
       </form>
       <div id="access-signed-in" hidden>
         <p id="access-role"></p>
-        <p class="access-task-help">{account?.role === 'business_owner' ? 'Find your assigned businesses below and view their public pages.' : 'Choose an account task. Changes to public information require administrator approval.'}</p>
-        {page === 'login' && <button id="access-change-open" type="button">Change password</button>}
+        <p class="access-task-help" {...i(taskHelp)}>{t(taskHelp)}</p>
+        {page === 'login' && <button id="access-change-open" type="button" {...i('workspaceAccessChangePassword')}>{t('workspaceAccessChangePassword')}</button>}
       </div>
       {staff && <WorkspaceSettings role={account.role} />}
       {administrator && <AdminDashboard />}
@@ -61,10 +65,10 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
       {operator && <ContentManagement />}
       {staff && account.role === 'business_owner' && <OwnerBusinesses />}
       {staff && <PriceReports owner={account.role === 'business_owner'} />}
-      <button id="access-retry" type="button" hidden>Check session again</button>
-      <button id="access-change-cancel" type="button" hidden>Back to account</button>
-      {page === 'login' && <button id="access-logout" type="button" hidden>Sign out</button>}
-      <noscript><p>JavaScript is required to sign in. You can still explore the map and public place pages.</p></noscript>
+      <button id="access-retry" type="button" hidden {...i('workspaceAccessRetry')}>{t('workspaceAccessRetry')}</button>
+      <button id="access-change-cancel" type="button" hidden {...i('workspaceAccessBackToAccount')}>{t('workspaceAccessBackToAccount')}</button>
+      {page === 'login' && <button id="access-logout" type="button" hidden {...i('workspaceNavbarSignOut')}>{t('workspaceNavbarSignOut')}</button>}
+      <noscript><p>{t('workspaceAccessNoScript')}</p></noscript>
     </section>
   </div>
 </section>

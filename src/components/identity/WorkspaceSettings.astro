@@ -1,20 +1,30 @@
 ---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import { roleMessage } from '../../i18n/workspace-labels.ts';
 interface Props { role: 'administrator' | 'operator' | 'business_owner' }
-const roles = { administrator: 'Administrator', operator: 'Operator', business_owner: 'Business owner' };
+const { t, i } = workspaceMarkup();
+const role = roleMessage[Astro.props.role];
 ---
 <section id="workspace-settings" class="workspace-settings" aria-labelledby="settings-title" hidden>
-  <h2 id="settings-title" tabindex="-1">Settings</h2>
+  <h2 id="settings-title" tabindex="-1" {...i('workspaceSettingsTitle')}>{t('workspaceSettingsTitle')}</h2>
   <section aria-labelledby="settings-general">
-    <h3 id="settings-general">General</h3>
-    <p><a id="access-explore" href="/">View public places</a></p>
+    <h3 id="settings-general" {...i('workspaceSettingsGeneral')}>{t('workspaceSettingsGeneral')}</h3>
+    <label for="workspace-language-select" {...i('workspaceSettingsLanguageLabel')}>{t('workspaceSettingsLanguageLabel')}</label>
+    <select id="workspace-language-select" data-workspace-language aria-describedby="workspace-language-help">
+      <option value="es" {...i('workspaceSettingsLanguageSpanish')} selected>{t('workspaceSettingsLanguageSpanish')}</option>
+      <option value="en" {...i('workspaceSettingsLanguageEnglish')}>{t('workspaceSettingsLanguageEnglish')}</option>
+    </select>
+    <p id="workspace-language-help" class="access-help" {...i('workspaceSettingsLanguageHelp')}>{t('workspaceSettingsLanguageHelp')}</p>
+    <p id="workspace-language-status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p><a id="access-explore" href="/" {...i('workspacePagePublicPlaces')}>{t('workspacePagePublicPlaces')}</a></p>
   </section>
   <section aria-labelledby="settings-account">
-    <h3 id="settings-account">Account</h3>
-    <dl><dt>Role</dt><dd>{roles[Astro.props.role]}</dd></dl>
+    <h3 id="settings-account" {...i('workspaceSettingsAccount')}>{t('workspaceSettingsAccount')}</h3>
+    <dl><dt {...i('workspaceSettingsRole')}>{t('workspaceSettingsRole')}</dt><dd {...i(role)}>{t(role)}</dd></dl>
   </section>
   <section aria-labelledby="settings-security">
-    <h3 id="settings-security">Security</h3>
-    <p class="access-help">Changing your password signs out your other sessions.</p>
-    <button id="access-change-open" type="button">Change password</button>
+    <h3 id="settings-security" {...i('workspaceSettingsSecurity')}>{t('workspaceSettingsSecurity')}</h3>
+    <p class="access-help" {...i('workspaceSettingsPasswordHelp')}>{t('workspaceSettingsPasswordHelp')}</p>
+    <button id="access-change-open" type="button" {...i('workspaceAccessChangePassword')}>{t('workspaceAccessChangePassword')}</button>
   </section>
 </section>

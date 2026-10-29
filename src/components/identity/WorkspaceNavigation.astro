@@ -1,23 +1,25 @@
 ---
 import WorkspaceIcon from './WorkspaceIcon.astro';
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 interface Props { administrator: boolean; operator: boolean; owner: boolean }
 const { administrator, operator, owner } = Astro.props;
+const { t, i, a } = workspaceMarkup();
 ---
-<nav id="workspace-navigation" class="workspace-navigation" aria-label="Workspace tasks" hidden>
+<nav id="workspace-navigation" class="workspace-navigation" {...a({ 'aria-label': 'workspaceNavigationLabel' })} hidden>
   <div class="workspace-nav-group" role="group" aria-labelledby="workspace-group-workspace">
-    <p id="workspace-group-workspace">Workspace</p>
-    <a href="#account-title" data-workspace-home aria-current="page"><WorkspaceIcon name="overview" /><span>Overview</span></a>
-    {owner && <a href="#owner-businesses"><WorkspaceIcon name="business" /><span>Assigned businesses</span></a>}
-    {operator && <button id="content-open" type="button" hidden><WorkspaceIcon name="catalog" /><span>Places</span></button>}
-    {operator && <button id="workspace-media-open" type="button" data-workspace-trigger="content-open" data-workspace-detail="media-management"><WorkspaceIcon name="media" /><span>Images &amp; rights</span></button>}
+    <p id="workspace-group-workspace" {...i('workspaceNavigationGroupWorkspace')}>{t('workspaceNavigationGroupWorkspace')}</p>
+    <a href="#account-title" data-workspace-home aria-current="page"><WorkspaceIcon name="overview" /><span {...i('workspaceNavigationOverview')}>{t('workspaceNavigationOverview')}</span></a>
+    {owner && <a href="#owner-businesses"><WorkspaceIcon name="business" /><span {...i('workspaceNavigationAssignedBusinesses')}>{t('workspaceNavigationAssignedBusinesses')}</span></a>}
+    {operator && <button id="content-open" type="button" hidden><WorkspaceIcon name="catalog" /><span {...i('workspaceNavigationPlaces')}>{t('workspaceNavigationPlaces')}</span></button>}
+    {operator && <button id="workspace-media-open" type="button" data-workspace-trigger="content-open" data-workspace-detail="media-management"><WorkspaceIcon name="media" /><span {...i('workspaceNavigationMedia')}>{t('workspaceNavigationMedia')}</span></button>}
   </div>
   <div class="workspace-nav-group" role="group" aria-labelledby="workspace-group-management">
-    <p id="workspace-group-management">Management</p>
-    {operator && <button id="ownership-open" type="button" hidden><WorkspaceIcon name="assignments" /><span>Business assignments</span></button>}
-    {administrator && <button id="management-open" type="button" hidden><WorkspaceIcon name="accounts" /><span>Accounts</span></button>}
-    <a href="#price-reports"><WorkspaceIcon name="reports" /><span>Reports</span></a>
+    <p id="workspace-group-management" {...i('workspaceNavigationGroupManagement')}>{t('workspaceNavigationGroupManagement')}</p>
+    {operator && <button id="ownership-open" type="button" hidden><WorkspaceIcon name="assignments" /><span {...i('workspaceNavigationAssignments')}>{t('workspaceNavigationAssignments')}</span></button>}
+    {administrator && <button id="management-open" type="button" hidden><WorkspaceIcon name="accounts" /><span {...i('workspaceNavigationAccounts')}>{t('workspaceNavigationAccounts')}</span></button>}
+    <a href="#price-reports"><WorkspaceIcon name="reports" /><span {...i('workspaceNavigationReports')}>{t('workspaceNavigationReports')}</span></a>
   </div>
   <div class="workspace-nav-footer">
-    <button id="workspace-settings-open" type="button" data-workspace-settings><WorkspaceIcon name="settings" /><span>Settings</span></button>
+    <button id="workspace-settings-open" type="button" data-workspace-settings><WorkspaceIcon name="settings" /><span {...i('workspaceNavigationSettings')}>{t('workspaceNavigationSettings')}</span></button>
   </div>
 </nav>

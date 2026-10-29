@@ -2,26 +2,28 @@ import { createMediaClient } from '../../infrastructure/http/media-client';
 import { createAuthClient, AuthClientError, type PublicAccount } from '../../infrastructure/http/auth-client';
 import { MAX_UPLOAD_BYTES, imageFormat } from '../../domain/catalog/media-policy';
 import type { MediaUpload } from '../../application/catalog/media-service';
+import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 
-const messages: Record<string, string> = {
-  invalid_input: 'Check the photo credit, source links and permission evidence.',
-  unsupported_media_type: 'Choose a static JPEG, PNG or WebP with its matching file extension.',
-  invalid_image: 'The file could not be decoded as a valid static image. Choose another photo.',
-  image_too_small: 'The processed image must be at least 640 × 360 pixels. Choose a larger original.',
-  image_too_large: 'The image exceeds the processing limits. Use a smaller photo, up to 40 megapixels.',
-  body_too_large: 'Choose a photo no larger than 10 MiB.',
-  request_timeout: 'The upload or processing took too long. Refresh uploads to check the result before retrying.',
-  temporarily_unavailable: 'The result could not be confirmed. Refresh uploads before retrying; confirmed uploads will be reused.',
-  quota_exceeded: 'The account has reached its daily upload limit. Try again later.',
-  rate_limited: 'Image processing is busy. Wait briefly and try again.',
-  conflict: 'This upload or review changed. Refresh uploads and review the latest version.',
-  not_found: 'This upload is unavailable to your account. Refresh the list.',
-  csrf_failed: 'The form or session changed. Refresh uploads before trying again.',
-  reauthentication_required: 'Confirm your password, inspect the image and evidence, then decide again.',
-  invalid_credentials: 'The password is incorrect. Try again.'
+const messages: Record<string, WorkspaceMessageKey> = {
+  invalid_input: 'workspaceMediaErrorInvalidInput',
+  unsupported_media_type: 'workspaceMediaErrorUnsupportedType',
+  invalid_image: 'workspaceMediaErrorInvalidImage',
+  image_too_small: 'workspaceMediaErrorTooSmall',
+  image_too_large: 'workspaceMediaErrorTooLarge',
+  body_too_large: 'workspaceMediaErrorBodyTooLarge',
+  request_timeout: 'workspaceMediaErrorTimeout',
+  temporarily_unavailable: 'workspaceMediaErrorUnavailable',
+  quota_exceeded: 'workspaceMediaErrorQuota',
+  rate_limited: 'workspaceMediaErrorRateLimited',
+  conflict: 'workspaceMediaErrorConflict',
+  not_found: 'workspaceMediaErrorNotFound',
+  csrf_failed: 'workspaceMediaErrorCsrfFailed',
+  reauthentication_required: 'workspaceMediaErrorReauthentication',
+  invalid_credentials: 'workspaceMediaErrorInvalidCredentials'
 };
-const stateLabel = (row: MediaUpload) => row.state === 'pending' ? 'Waiting for image bytes' : row.rightsStatus === 'pending' ? 'Awaiting rights approval' : row.rightsStatus === 'approved' ? 'Rights approved' : 'Rights rejected or withdrawn';
-export function bindMediaManagement(root: HTMLElement, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void) {
+const stateLabel = (row: MediaUpload): WorkspaceMessageKey => row.state === 'pending' ? 'workspaceMediaStatePending' : row.rightsStatus === 'pending' ? 'workspaceMediaStateAwaiting' : row.rightsStatus === 'approved' ? 'workspaceMediaStateApproved' : 'workspaceMediaStateRejected';
+export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void) {
   const panel = root.querySelector<HTMLDetailsElement>('#media-management')!;
   const find = <T extends HTMLElement>(id: string) => panel.querySelector<T>('#' + id)!;
   const client = createMediaClient(), auth = createAuthClient(), events = new AbortController();
@@ -40,36 +42,36 @@ export function bindMediaManagement(root: HTMLElement, principal: () => PublicAc
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
     if (['session_required', 'forbidden', 'password_change_required'].includes(code)) { close(); sessionLost(); return; }
     unlocked = false; input('media-password').value = '';
-    find('media-error').textContent = code === 'cancelled' ? '' : messages[code] ?? messages.temporarily_unavailable;
-    find('media-status').textContent = code === 'cancelled' ? 'Upload cancelled. Refresh uploads to check whether it had already completed.' : '';
+    if (code === 'cancelled') { language.clear(find('media-error')); language.set(find('media-status'), 'workspaceMediaCancelled'); }
+    else { language.set(find('media-error'), messages[code] ?? messages.temporarily_unavailable); language.clear(find('media-status')); }
   }
   async function run<T>(operation: () => Promise<T>, complete: (value: T) => void) {
     if (busy || parentBusy) return;
-    const ticket = generation; busy = true; find('media-error').textContent = ''; find('media-status').textContent = 'Please wait…'; controls();
-    try { const value = await operation(); if (ticket === generation) { find('media-status').textContent = ''; complete(value); } }
+    const ticket = generation; busy = true; language.clear(find('media-error')); language.set(find('media-status'), 'workspaceCommonPleaseWait'); controls();
+    try { const value = await operation(); if (ticket === generation) { language.clear(find('media-status')); complete(value); } }
     catch (cause) { if (ticket === generation) fail(cause); }
     finally { if (ticket === generation) { busy = false; transfer = undefined; controls(); } }
   }
   function show(row: MediaUpload) {
     current = row; unlocked = false; input('media-password').value = ''; input('media-rights-confirmed').checked = false;
     find('media-record').hidden = false; find('media-record-title').textContent = row.credit;
-    find('media-record-state').textContent = stateLabel(row);
+    language.set(find('media-record-state'), stateLabel(row));
     find<HTMLSelectElement>('media-outcome').value = row.rightsStatus === 'approved' ? 'rejected' : 'approved';
     const preview = find<HTMLImageElement>('media-server-preview'); preview.hidden = row.state !== 'ready';
     if (row.state === 'ready') preview.src = client.preview(row.id); else preview.removeAttribute('src');
     const evidence = find('media-evidence-details'); evidence.replaceChildren();
-    for (const [label, value] of [['Permission evidence (private)', row.rightsEvidence], ['Source', row.sourceUrl], ['License', row.licenseUrl]]) {
-      if (!value) continue; const term = document.createElement('dt'), detail = document.createElement('dd'); term.textContent = label!; detail.textContent = value; evidence.append(term, detail);
+    for (const [label, value] of [['workspaceMediaEvidenceTerm', row.rightsEvidence], ['workspaceMediaSourceTerm', row.sourceUrl], ['workspaceMediaLicenseTerm', row.licenseUrl]] as const) {
+      if (!value) continue; const term = document.createElement('dt'), detail = document.createElement('dd'); language.set(term, label); detail.textContent = value; evidence.append(term, detail);
     }
     controls();
   }
   function list(rows: MediaUpload[], truncated = false) {
     records = rows; find('media-truncated').hidden = !truncated; find('media-list').replaceChildren();
     for (const row of rows) {
-      const item = document.createElement('li'), button = document.createElement('button'); button.type = 'button'; button.textContent = `${row.credit} · ${stateLabel(row)}`;
+      const item = document.createElement('li'), button = document.createElement('button'); button.type = 'button'; language.set(button, 'workspaceMediaListItem', { credit: row.credit, state: { message: stateLabel(row) } });
       button.addEventListener('click', () => { void run(() => client.read(row.id), show); }); item.append(button); find('media-list').append(item);
     }
-    if (!rows.length) { const item = document.createElement('li'); item.textContent = 'No matching uploads.'; find('media-list').append(item); }
+    if (!rows.length) { const item = document.createElement('li'); language.set(item, 'workspaceMediaNoUploads'); find('media-list').append(item); }
     available(rows);
   }
   const refresh = () => run(() => client.list(input('media-query').value), (result) => {
@@ -80,13 +82,13 @@ export function bindMediaManagement(root: HTMLElement, principal: () => PublicAc
   function close() {
     generation++; transfer?.abort(); transfer = undefined; busy = false; current = null; records = []; uploadId = ''; unlocked = false;
     clearPreview(); find<HTMLFormElement>('media-upload').reset(); find<HTMLFormElement>('media-search').reset();
-    input('media-password').value = ''; find('media-error').textContent = ''; find('media-status').textContent = ''; find('media-list').replaceChildren();
+    input('media-password').value = ''; language.clear(find('media-error')); language.clear(find('media-status')); find('media-list').replaceChildren();
     find('media-record').hidden = true; find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
     find('media-progress').hidden = true; find('media-progress-label').hidden = true; panel.open = false; controls();
   }
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
   listen('media-file', 'change', () => {
-    clearPreview(); uploadId = ''; find('media-error').textContent = ''; find('media-status').textContent = ''; input('media-attestation').checked = false;
+    clearPreview(); uploadId = ''; language.clear(find('media-error')); language.clear(find('media-status')); input('media-attestation').checked = false;
     const file = input('media-file').files?.[0]; if (!file) return;
     try { imageFormat(file.type, file.name.split('.').at(-1) ?? ''); if (file.size > MAX_UPLOAD_BYTES) throw new AuthClientError('body_too_large'); }
     catch (cause) { fail(cause instanceof AuthClientError ? cause : new AuthClientError('unsupported_media_type')); input('media-file').value = ''; return; }
@@ -106,7 +108,7 @@ export function bindMediaManagement(root: HTMLElement, principal: () => PublicAc
     }, (row) => {
       find<HTMLProgressElement>('media-progress').value = 100; list([row, ...records.filter((r) => r.id !== row.id)]); show(row);
       clearPreview(); find<HTMLFormElement>('media-upload').reset(); uploadId = '';
-      find('media-status').textContent = 'Uploaded privately. Awaiting administrator rights approval. You can select this image in your draft; submission requires approved rights.';
+      language.set(find('media-status'), 'workspaceMediaUploaded');
     });
   });
   listen('media-cancel', 'click', () => transfer?.abort());
@@ -120,7 +122,7 @@ export function bindMediaManagement(root: HTMLElement, principal: () => PublicAc
     event.preventDefault(); if (!current || !unlocked || principal()?.role !== 'administrator') return;
     const row = current, outcome = find<HTMLSelectElement>('media-outcome').value as 'approved' | 'rejected';
     void run(() => client.decide(row, outcome, input('media-rights-confirmed').checked, outcome === 'rejected' ? find<HTMLSelectElement>('media-reason').value : null), (value) => {
-      list(records.map((r) => r.id === value.id ? value : r)); show(value); find('media-status').textContent = value.rightsStatus === 'approved' ? 'Rights approved. Publishing the place still requires content approval.' : 'Rights rejected or withdrawn. The public image endpoint will no longer serve it.';
+      list(records.map((r) => r.id === value.id ? value : r)); show(value); language.set(find('media-status'), value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
     });
   });
   panel.addEventListener('toggle', () => { if (panel.open && !records.length) void refresh(); }, { signal: events.signal });

@@ -1,20 +1,23 @@
 import { createAccountClient, type ManagedAccount } from '../../infrastructure/http/account-client';
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
+import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
+import { accountStatusMessage, roleMessage } from '../../i18n/workspace-labels';
 
-const messages: Record<string, string> = {
-  invalid_credentials: 'The password is incorrect. Try again.',
-  reauthentication_required: 'Confirm your password again, then repeat your intended action.',
-  conflict: 'This account changed. Open it again and review the latest version before making changes.',
-  email_in_use: 'This email is already assigned to an account. Use a different address or open the existing account.',
-  not_found: 'No accessible account was found for that ID. Check it and try again.',
-  invalid_input: 'Check the email, account ID, role and status, then try again.',
-  last_administrator: 'This change would remove the last active administrator. Keep an active administrator.',
-  assignment_conflict: 'Resolve this account’s active business assignments before changing its access.',
-  csrf_failed: 'The form or session changed. Check the current account before trying again.',
-  rate_limited: 'Too many attempts. Wait before trying again.'
+const messages: Record<string, WorkspaceMessageKey> = {
+  invalid_credentials: 'workspaceAccountsErrorInvalidCredentials',
+  reauthentication_required: 'workspaceAccountsErrorReauthentication',
+  conflict: 'workspaceAccountsErrorConflict',
+  email_in_use: 'workspaceAccountsErrorEmailInUse',
+  not_found: 'workspaceAccountsErrorNotFound',
+  invalid_input: 'workspaceAccountsErrorInvalidInput',
+  last_administrator: 'workspaceAccountsErrorLastAdministrator',
+  assignment_conflict: 'workspaceAccountsErrorAssignmentConflict',
+  csrf_failed: 'workspaceAccountsErrorCsrfFailed',
+  rate_limited: 'workspaceAccountsErrorRateLimited'
 };
 
-export function bindAccountManagement(surface: HTMLElement, onSessionLost: () => void) {
+export function bindAccountManagement(surface: HTMLElement, language: WorkspaceLanguage, onSessionLost: () => void) {
   const element = surface.querySelector<HTMLElement>('#account-management');
   if (!element) return { close() {}, setAccount(_value: PublicAccount | null) {}, destroy() {} };
   const pane: HTMLElement = element;
@@ -35,7 +38,7 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
   function clearSearch() {
     nextAfter = null;
     find('management-search-results').replaceChildren();
-    find('management-search-feedback').textContent = '';
+    language.clear(find('management-search-feedback'));
     find('management-search-next').hidden = true;
     find('management-search-first').hidden = true;
   }
@@ -45,13 +48,13 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     input('management-secret').value = '';
     input('management-secret').type = 'password';
     find('management-credential').hidden = true;
-    find('management-expiry').textContent = '';
+    language.clear(find('management-expiry'));
     find('management-reveal').setAttribute('aria-pressed', 'false');
-    find('management-reveal').textContent = 'Show password';
+    language.set(find('management-reveal'), 'workspaceAccountsShowPassword');
   }
   function clearRecord() {
     current = null;
-    ['management-record-title', 'management-record-id', 'management-version', 'management-restricted'].forEach((id) => { find(id).textContent = ''; });
+    ['management-record-title', 'management-record-id', 'management-version', 'management-restricted'].forEach((id) => { language.clear(find(id)); });
     find<HTMLFormElement>('management-access').reset();
     find<HTMLFormElement>('management-reset').reset();
   }
@@ -77,8 +80,8 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     searchQuery = { q: '', role: '', status: '' };
     clearSecret(); clearRecord(); clearSearch();
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
-    find('management-error').textContent = '';
-    find('management-status').textContent = '';
+    language.clear(find('management-error'));
+    language.clear(find('management-status'));
     pane.hidden = true;
     surface.classList.remove('is-managing');
     surface.setAttribute('aria-labelledby', 'account-title');
@@ -90,7 +93,7 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     find('management-record-title').textContent = account.email;
     find('management-record-id').textContent = account.id;
     find('management-version').textContent = account.version;
-    find('management-restricted').textContent = account.passwordChangeRequired ? 'Yes' : 'No';
+    language.set(find('management-restricted'), account.passwordChangeRequired ? 'workspaceCommonYes' : 'workspaceCommonNo');
     find<HTMLSelectElement>('management-role').value = account.role;
     find<HTMLSelectElement>('management-account-status').value = account.status;
     input('management-access-confirm').checked = false;
@@ -99,7 +102,7 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
   function showCredential(result: { account: ManagedAccount; temporaryPassword: string }) {
     display(result.account);
     input('management-secret').value = result.temporaryPassword;
-    find('management-expiry').textContent = `Expires: ${result.account.temporaryPasswordExpiresAt} (UTC)`;
+    language.set(find('management-expiry'), 'workspaceAccountsExpires', { expiresAt: { utc: result.account.temporaryPasswordExpiresAt ?? '' } });
     find('management-credential').hidden = false;
   }
   async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId = 'management-title') {
@@ -107,8 +110,8 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     const ticket = generation;
     busy = true;
     clearSecret();
-    find('management-error').textContent = '';
-    find('management-status').textContent = 'Please wait…';
+    language.clear(find('management-error'));
+    language.set(find('management-status'), 'workspaceCommonPleaseWait');
     render();
     try {
       const value = await operation();
@@ -122,11 +125,9 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
       if (['session_required', 'forbidden', 'password_change_required'].includes(code)) { onSessionLost(); return; }
       if (code === 'reauthentication_required') { ready = false; clearRecord(); clearSearch(); }
       if (code === 'conflict') { clearRecord(); creating = false; }
-      find('management-error').textContent = messages[code] ?? (mutation
-        ? 'The result could not be confirmed. The change may have completed. Check the account before retrying; do not repeat a password reset blindly.'
-        : 'Account management is temporarily unavailable. Try again.');
+      language.set(find('management-error'), messages[code] ?? (mutation ? 'workspaceAccountsErrorUnconfirmed' : 'workspaceAccountsErrorUnavailable'));
     } finally {
-      if (ticket === generation) { busy = false; find('management-status').textContent = ''; render(); }
+      if (ticket === generation) { busy = false; language.clear(find('management-status')); render(); }
     }
   }
   const listen = (id: string, type: string, action: (event: Event) => void) =>
@@ -157,13 +158,12 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     clearSearch();
     void perform(() => client.list({ ...searchQuery, after }), (page) => {
       nextAfter = page.nextAfter;
-      find('management-search-feedback').textContent = page.items.length
-        ? `${page.items.length} accounts on this page. Select an account to open its latest record.`
-        : 'No accounts match these filters. Change the email, role or status and search again.';
+      if (page.items.length) language.set(find('management-search-feedback'), 'workspaceAccountsSearchResults', { count: page.items.length });
+      else language.set(find('management-search-feedback'), 'workspaceAccountsSearchEmpty');
       for (const account of page.items) {
         const item = document.createElement('li'), button = document.createElement('button');
-        const role = { administrator: 'Administrator', operator: 'Operator', business_owner: 'Business owner' }[account.role];
-        button.type = 'button'; button.textContent = `${account.email} · ${role} · ${account.status}`;
+        button.type = 'button';
+        language.set(button, 'workspaceAccountsResult', { email: account.email, role: { message: roleMessage[account.role] }, status: { message: accountStatusMessage[account.status] } });
         button.addEventListener('click', () => { clearRecord(); void perform(() => client.account(account.id), display, false, 'management-record-title'); });
         item.append(button); find('management-search-results').append(item);
       }
@@ -212,7 +212,7 @@ export function bindAccountManagement(surface: HTMLElement, onSessionLost: () =>
     const reveal = input('management-secret').type === 'password';
     input('management-secret').type = reveal ? 'text' : 'password';
     find('management-reveal').setAttribute('aria-pressed', String(reveal));
-    find('management-reveal').textContent = reveal ? 'Hide password' : 'Show password';
+    language.set(find('management-reveal'), reveal ? 'workspaceAccountsHidePassword' : 'workspaceAccountsShowPassword');
   });
   listen('management-dismiss', 'click', clearSecret);
   document.addEventListener('visibilitychange', () => { if (document.hidden) close(); }, { signal: events.signal });

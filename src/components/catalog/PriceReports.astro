@@ -1,37 +1,41 @@
 ---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 interface Props { owner: boolean }
 const { owner } = Astro.props;
+const { t, i } = workspaceMarkup();
+const title = owner ? 'workspaceReportsOwnerTitle' : 'workspaceReportsStaffTitle';
+const intro = owner ? 'workspaceReportsOwnerIntro' : 'workspaceReportsStaffIntro';
 ---
 <section id="price-reports" data-report-mode={owner ? 'owner' : 'staff'} hidden aria-labelledby="price-reports-title">
-  <h2 id="price-reports-title" tabindex="-1">{owner ? 'Your price reports' : 'Owner price reports'}</h2>
-  <p>{owner ? 'Use Report price status beside an assigned place to review its published prices and notify our staff.' : 'Review owner reports separately from catalog approval. Acknowledging a report does not verify or publish prices.'}</p>
+  <h2 id="price-reports-title" tabindex="-1" {...i(title)}>{t(title)}</h2>
+  <p {...i(intro)}>{t(intro)}</p>
   <p id="price-report-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="price-report-error" role="alert"></p>
   {owner && <section id="price-report-compose" hidden aria-labelledby="price-report-place">
     <h3 id="price-report-place" tabindex="-1"></h3>
     <p id="price-report-base"></p>
     <ul id="price-report-prices"></ul>
-    <p>These are published reference prices, not live quotes. Sending a report never changes public prices or verification dates.</p>
+    <p {...i('workspaceReportsComposeNote')}>{t('workspaceReportsComposeNote')}</p>
     <form id="price-report-send">
-      <label for="price-report-choice">Price status</label>
+      <label for="price-report-choice" {...i('workspaceReportsChoiceLabel')}>{t('workspaceReportsChoiceLabel')}</label>
       <select id="price-report-choice" required>
-        <option value="">Choose a status</option>
-        <option value="unchanged">My prices remain the same</option>
-        <option value="changed">My prices have changed</option>
+        <option value="" {...i('workspaceReportsChoicePlaceholder')}>{t('workspaceReportsChoicePlaceholder')}</option>
+        <option value="unchanged" {...i('workspaceReportsChoiceUnchanged')}>{t('workspaceReportsChoiceUnchanged')}</option>
+        <option value="changed" {...i('workspaceReportsChoiceChanged')}>{t('workspaceReportsChoiceChanged')}</option>
       </select>
-      <label class="report-confirm"><input id="price-report-confirm" type="checkbox" required />I reviewed the published prices shown above.</label>
+      <label class="report-confirm"><input id="price-report-confirm" type="checkbox" required /><span {...i('workspaceReportsConfirm')}>{t('workspaceReportsConfirm')}</span></label>
       <div class="management-actions">
-        <button id="price-report-submit" type="submit">Send report</button>
-        <button id="price-report-cancel" type="button">Cancel report</button>
+        <button id="price-report-submit" type="submit" {...i('workspaceReportsSend')}>{t('workspaceReportsSend')}</button>
+        <button id="price-report-cancel" type="button" {...i('workspaceReportsCancel')}>{t('workspaceReportsCancel')}</button>
       </div>
     </form>
   </section>}
-  {!owner && <label for="price-report-state">Report state
-    <select id="price-report-state"><option value="pending">Pending</option><option value="closed">Closed</option></select>
+  {!owner && <label for="price-report-state"><span {...i('workspaceReportsStateLabel')}>{t('workspaceReportsStateLabel')}</span>
+    <select id="price-report-state"><option value="pending" {...i('workspaceReportsStatePending')}>{t('workspaceReportsStatePending')}</option><option value="closed" {...i('workspaceReportsStateClosed')}>{t('workspaceReportsStateClosed')}</option></select>
   </label>}
   <div class="management-actions">
-    <button id="price-report-refresh" type="button">Refresh reports</button>
-    <button id="price-report-next" type="button" hidden>Next reports</button>
+    <button id="price-report-refresh" type="button" {...i('workspaceReportsRefresh')}>{t('workspaceReportsRefresh')}</button>
+    <button id="price-report-next" type="button" hidden {...i('workspaceReportsNext')}>{t('workspaceReportsNext')}</button>
   </div>
   <ul id="price-report-list"></ul>
 </section>

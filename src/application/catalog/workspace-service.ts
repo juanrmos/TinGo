@@ -5,7 +5,7 @@ export interface CatalogEntry { entityId: string; publicId: string; version: str
 export interface CatalogWorkspace {
   categories: CatalogEntry[]; places: CatalogEntry[];
   businesses: { id: string; name: string; version: string }[];
-  media: { id: string; credit: string; width: number; height: number }[];
+  media: { id: string; credit: string; width: number; height: number; awaitingRights?: boolean }[];
   sources: CatalogSource[];
   requests: { id: string; name: string; state: string; version: string; updatedAt: string }[];
   truncated: boolean;

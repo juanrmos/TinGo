@@ -3,8 +3,13 @@ import { AuthClientError } from '../../infrastructure/http/auth-client';
 import { createPriceReportClient } from '../../infrastructure/http/price-report-client';
 import type { PriceContext, PriceReport, PriceReportIntent, PriceReviewIntent } from '../../application/catalog/price-report-service';
 import { placePath } from '../../domain/navigation/place-links';
+import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
+import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
 
-export function bindPriceReports(surface: HTMLElement, accessChanged: () => void) {
+const staleReasons = { unavailable: 'workspaceReportsStaleUnavailable', association_changed: 'workspaceReportsStaleAssociation', new_revision: 'workspaceReportsStaleRevision' } as const;
+
+export function bindPriceReports(surface: HTMLElement, language: WorkspaceLanguage, accessChanged: () => void) {
   const root = surface.querySelector<HTMLElement>('#price-reports');
   if (!root) return {setAccount(_account: PublicAccount | null) {},close() {},destroy() {}};
   const owner = root.dataset.reportMode === 'owner', client = createPriceReportClient(), events = new AbortController();
@@ -22,58 +27,62 @@ export function bindPriceReports(surface: HTMLElement, accessChanged: () => void
       find<HTMLInputElement>('price-report-confirm').disabled = true;
       find<HTMLButtonElement>('price-report-cancel').disabled = true;
     }
-    if (owner) find('price-report-submit').textContent = intent ? 'Retry same report' : 'Send report';
+    if (owner) language.set(find('price-report-submit'), intent ? 'workspaceReportsRetrySame' : 'workspaceReportsSend');
   }
   function close() {
     generation++; accountId = null; cursor = null; context = null; intent = null; reviewIntent = null; busy = false;
-    root!.hidden = true; root!.setAttribute('aria-busy','false'); list.replaceChildren(); status.textContent = ''; error.textContent = '';
-    if (owner) { compose.hidden = true; find('price-report-prices').replaceChildren(); find('price-report-place').textContent = ''; find('price-report-base').textContent = ''; find<HTMLFormElement>('price-report-send').reset(); }
+    root!.hidden = true; root!.setAttribute('aria-busy','false'); list.replaceChildren(); language.clear(status); language.clear(error);
+    if (owner) { compose.hidden = true; find('price-report-prices').replaceChildren(); language.clear(find('price-report-place')); language.clear(find('price-report-base')); find<HTMLFormElement>('price-report-send').reset(); }
     next.hidden = true;
   }
   async function run(action: (valid: () => boolean) => Promise<void>) {
     if (busy || destroyed || !accountId) return;
     const current = ++generation, valid = () => !destroyed && generation === current;
-    busy = true; error.textContent = ''; status.textContent = 'Please wait…'; root!.setAttribute('aria-busy','true'); controls();
+    busy = true; language.clear(error); language.set(status, 'workspaceCommonPleaseWait'); root!.setAttribute('aria-busy','true'); controls();
     try { await action(valid); }
     catch (cause) {
       if (!valid()) return;
       const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
-      status.textContent = '';
+      language.clear(status);
       if (['session_required','password_change_required','forbidden'].includes(code)) { close(); accessChanged(); return; }
       if (['stale_public_base','conflict','not_found'].includes(code)) {
         intent = null; reviewIntent = null; context = null; if (owner) compose.hidden = true;
-        error.textContent = 'Access, publication or report state changed. Refresh and review the current information before trying again.';
+        language.set(error, 'workspaceReportsErrorChanged');
       } else if (code === 'invalid_input') {
-        intent = null; reviewIntent = null; error.textContent = 'Check the fields and refresh if the report list changed, then try again.';
-      } else if (code === 'quota_exceeded') error.textContent = 'You reached the limit of 20 reports per hour. Wait before retrying this same report.';
-      else error.textContent = 'The operation could not be confirmed. Retry the same report or review; do not create a replacement.';
+        intent = null; reviewIntent = null; language.set(error, 'workspaceReportsErrorInvalid');
+      } else if (code === 'quota_exceeded') language.set(error, 'workspaceReportsErrorQuota');
+      else language.set(error, 'workspaceReportsErrorUnconfirmed');
     } finally {
       if (valid()) { busy = false; root!.setAttribute('aria-busy','false'); controls(); }
     }
   }
-  function text(tag: string, value: string) { const node = document.createElement(tag); node.textContent = value; return node; }
+  function text(tag: string, key: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters) { const node = document.createElement(tag); language.set(node, key, parameters); return node; }
+  function plain(tag: string, value: string) { const node = document.createElement(tag); node.textContent = value; return node; }
   function drawReports(rows: PriceReport[]) {
     list.replaceChildren();
     for (const report of rows) {
       const row = document.createElement('li'); row.dataset.reportId = report.id;
-      row.append(text('h3',report.name ?? 'Public page unavailable'),text('p',`${report.status === 'changed' ? 'Prices changed' : 'Prices unchanged'} · ${report.state}`),
-        text('p',`Reported ${new Date(report.createdAt).toISOString()} · inspected revision ${report.baseHeadVersion} · current revision ${report.currentHeadVersion ?? 'unavailable'}`),text('p',`Receipt: ${report.id}`));
-      if (report.publicId) { const link = document.createElement('a'); link.href = placePath(report.publicId,'en'); link.textContent = 'View current public page'; row.append(link); }
-      if (report.staleReason) row.append(text('p','Outdated reference: '+({unavailable:'page unavailable',association_changed:'business association changed',new_revision:'newer publication'}[report.staleReason])+'. This report does not confirm the current prices.'));
-      if (report.followupRequestId) row.append(text('p','Linked draft: '+report.followupRequestId));
+      const title = report.name === null ? text('h3', 'workspaceReportsPageUnavailable') : plain('h3', report.name);
+      row.append(title,
+        text('p', 'workspaceReportsSummary', { status: { message: report.status === 'changed' ? 'workspaceReportsPricesChanged' : 'workspaceReportsPricesUnchanged' }, state: { message: report.state === 'pending' ? 'workspaceReportsStatePending' : 'workspaceReportsStateClosed' } }),
+        text('p', 'workspaceReportsDetails', { reportedAt: { utc: report.createdAt }, inspected: report.baseHeadVersion, current: report.currentHeadVersion ?? { message: 'workspaceReportsUnavailable' } }),
+        text('p', 'workspaceReportsReceipt', { id: report.id }));
+      if (report.publicId) { const link = text('a', 'workspaceReportsViewPage') as HTMLAnchorElement; link.href = placePath(report.publicId,'en'); row.append(link); }
+      if (report.staleReason) row.append(text('p', 'workspaceReportsOutdated', { reason: { message: staleReasons[report.staleReason] } }));
+      if (report.followupRequestId) row.append(text('p', 'workspaceReportsLinkedDraft', { id: report.followupRequestId }));
       if (!owner && report.state === 'pending') {
         const form = document.createElement('form'), select = document.createElement('select'), draft = document.createElement('input');
-        select.setAttribute('aria-label','Review outcome');
-        for (const [value,label] of [['acknowledged','Acknowledge as owner information'],['dismissed','Dismiss report'],['proposal_created','Link a draft proposal']]) {
-          const option = document.createElement('option'); option.value = value; option.textContent = label;
+        language.attribute(select, 'aria-label', 'workspaceReportsReviewOutcome');
+        for (const [value, label] of [['acknowledged', 'workspaceReportsOutcomeAcknowledge'], ['dismissed', 'workspaceReportsOutcomeDismiss'], ['proposal_created', 'workspaceReportsOutcomeLink']] as const) {
+          const option = document.createElement('option'); option.value = value; language.set(option, label);
           option.disabled = value === 'proposal_created' && report.staleReason !== null; select.append(option);
         }
-        draft.placeholder = 'Draft request ID'; draft.setAttribute('aria-label','Draft request ID'); draft.maxLength = 36;
+        language.attribute(draft, 'placeholder', 'workspaceReportsDraftId'); language.attribute(draft, 'aria-label', 'workspaceReportsDraftId'); draft.maxLength = 36;
         draft.pattern = '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'; draft.hidden = true;
         select.addEventListener('change',() => { draft.hidden = select.value !== 'proposal_created'; draft.required = !draft.hidden; });
-        const submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = 'Save review';
+        const submit = document.createElement('button'); submit.type = 'submit'; language.set(submit, 'workspaceReportsSaveReview');
         form.append(select,draft,submit);
-        row.append(text('p','To link a proposal, first prepare a draft for this place in Places. Enter its request ID here. Linking neither submits nor approves it.'),form);
+        row.append(text('p', 'workspaceReportsLinkHelp'),form);
         form.addEventListener('submit',event => {
           event.preventDefault();
           if (busy || intent || reviewIntent && reviewIntent.reportId !== report.id) return;
@@ -82,8 +91,9 @@ export function bindPriceReports(surface: HTMLElement, accessChanged: () => void
           void run(async valid => {
             const result = await client.review(report.id,reviewIntent!.value);
             if (!valid()) return;
-            reviewIntent = null; await history(valid); if (valid()) status.textContent = `Review saved. Report ${result.id} is ${result.state}. Public prices were not changed.`;
-          }).then(() => { if (row.isConnected && reviewIntent?.reportId === report.id) { select.disabled = true; draft.disabled = true; submit.textContent = 'Retry same review'; } });
+            reviewIntent = null; await history(valid);
+            if (valid()) language.set(status, 'workspaceReportsReviewSaved', { id: result.id, state: { message: result.state === 'pending' ? 'workspaceReportsStatePending' : 'workspaceReportsStateClosed' } });
+          }).then(() => { if (row.isConnected && reviewIntent?.reportId === report.id) { select.disabled = true; draft.disabled = true; language.set(submit, 'workspaceReportsRetryReview'); } });
         });
       }
       list.append(row);
@@ -94,39 +104,56 @@ export function bindPriceReports(surface: HTMLElement, accessChanged: () => void
     const page = await client.list(!owner,filter?.value as 'pending'|'closed' ?? 'pending',after);
     if (!valid()) return;
     drawReports(page.items); cursor = page.nextCursor; next.hidden = !cursor;
-    status.textContent = page.items.length ? `${page.items.length} reports shown.${cursor ? ' More reports are available.' : ''}` : 'No reports in this view.';
+    if (page.items.length) language.set(status, cursor ? 'workspaceReportsShownMore' : 'workspaceReportsShown', { count: page.items.length });
+    else language.set(status, 'workspaceReportsNone');
   }
   function refresh(after: string | null = null) {
-    if (intent || reviewIntent) { error.textContent = 'Retry the unconfirmed operation before refreshing.'; return; }
+    if (intent || reviewIntent) { language.set(error, 'workspaceReportsRetryFirst'); return; }
     void run(valid => history(valid,after));
+  }
+  // Item names are user-entered translations: choose the one matching the language in use, never translate it.
+  function drawContext(c: PriceContext) {
+    language.set(find('price-report-base'), 'workspaceReportsBase', { version: c.baseHeadVersion });
+    const prices = find('price-report-prices'); prices.replaceChildren();
+    const locale = language.locale();
+    for (const item of c.items) {
+      const row = document.createElement('li');
+      const name = item.texts.find(t => t.locale === locale)?.name ?? item.texts[0]?.name;
+      row.append(name === undefined ? text('strong', 'workspaceReportsItemFallback') : plain('strong', name));
+      if (!item.quotes.length) row.append(text('p', 'workspaceReportsNoQuote'));
+      for (const q of item.quotes) {
+        const audience = q.audience[locale] ?? q.audience.es ?? q.audience.en;
+        const amount: WorkspaceMessageParameters['amount'] = q.min === null ? { message: 'workspaceReportsAskRate' } : `${q.currency ?? ''} ${q.min}${q.max !== null ? '–'+q.max : ''}`;
+        const kind = priceKindMessage[q.kind], unit = chargingUnitMessage[q.unit];
+        row.append(text('p', audience ? 'workspaceReportsQuoteWithAudience' : 'workspaceReportsQuote', {
+          kind: kind ? { message: kind } : q.kind, amount, unit: unit ? { message: unit } : q.unit, ...(audience ? { audience } : {})
+        }), text('p', 'workspaceReportsQuoteDates', {
+          checked: q.checkedOn ? { utcDay: q.checkedOn } : { message: 'workspaceReportsNotRecorded' },
+          from: q.validFrom ? { utcDay: q.validFrom } : { message: 'workspaceReportsNotSpecified' },
+          until: q.validUntil ? { utcDay: q.validUntil } : { message: 'workspaceReportsNotSpecified' }
+        }));
+      }
+      prices.append(row);
+    }
+    if (!c.items.length) prices.append(text('li', 'workspaceReportsNoPrices'));
   }
   find('price-report-refresh').addEventListener('click',() => refresh(),{signal:events.signal});
   next.addEventListener('click',() => refresh(cursor),{signal:events.signal});
   filter?.addEventListener('change',() => refresh(),{signal:events.signal});
   if (owner) {
+    const unsubscribe = language.subscribe(() => { if (context && !compose.hidden) drawContext(context); });
+    events.signal.addEventListener('abort', unsubscribe);
     surface.addEventListener('price-report-open',event => {
       if (!accountId || busy || typeof (event as CustomEvent).detail !== 'string') return;
-      if (intent) { error.textContent = 'Retry your unconfirmed report before starting another.'; return; }
+      if (intent) { language.set(error, 'workspaceReportsRetryFirstReport'); return; }
       compose.hidden = true; context = null;
       void run(async valid => {
         const c = await client.context((event as CustomEvent<string>).detail);
         if (!valid()) return;
         context = c; compose.hidden = false; find<HTMLFormElement>('price-report-send').reset();
         find('price-report-place').textContent = c.name;
-        find('price-report-base').textContent = `Published revision ${c.baseHeadVersion}. Review these reference prices before reporting.`;
-        const prices = find('price-report-prices'); prices.replaceChildren();
-        for (const item of c.items) {
-          const row = document.createElement('li'); row.append(text('strong',item.texts.find(t=>t.locale==='en')?.name ?? item.texts[0]?.name ?? 'Price item'));
-          if (!item.quotes.length) row.append(text('p','No published price quote. Confirm the rate directly.'));
-          for (const q of item.quotes) {
-            const amount = q.min === null ? 'Ask for a rate' : `${q.currency ?? ''} ${q.min}${q.max !== null ? '–'+q.max : ''}`;
-            row.append(text('p',`${q.kind}: ${amount} · ${q.unit}${q.audience.en || q.audience.es ? ' · '+(q.audience.en ?? q.audience.es) : ''}`),
-              text('p',`Checked: ${q.checkedOn ?? 'not recorded'} · valid from: ${q.validFrom ?? 'not specified'} · valid until: ${q.validUntil ?? 'not specified'}`));
-          }
-          prices.append(row);
-        }
-        if (!c.items.length) prices.append(text('li','No itemized prices are currently published.'));
-        status.textContent = ''; find('price-report-place').focus();
+        drawContext(c);
+        language.clear(status); find('price-report-place').focus();
       });
     },{signal:events.signal});
     find('price-report-cancel').addEventListener('click',() => { if (!busy && !intent) { context = null; compose.hidden = true; } },{signal:events.signal});
@@ -138,7 +165,7 @@ export function bindPriceReports(surface: HTMLElement, accessChanged: () => void
         const result = await client.create(intent!);
         if (!valid()) return;
         intent = null; context = null; compose.hidden = true; await history(valid);
-        if (valid()) status.textContent = `Report received: ${result.id}. Staff will review it. Public prices were not changed.`;
+        if (valid()) language.set(status, 'workspaceReportsReceived', { id: result.id });
       });
     },{signal:events.signal});
   }

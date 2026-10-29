@@ -1,76 +1,82 @@
+---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import { roleMessage, accountStatusMessage } from '../../i18n/workspace-labels.ts';
+const { t, i, a } = workspaceMarkup();
+const { administrator, operator, business_owner: owner } = roleMessage;
+---
 <section id="account-management" aria-labelledby="management-title" hidden>
-  <h3 id="management-title" tabindex="-1">Accounts</h3>
-  <p>Create staff or business-owner accounts, or find an existing account by email.</p>
+  <h3 id="management-title" tabindex="-1" {...i('workspaceAccountsTitle')}>{t('workspaceAccountsTitle')}</h3>
+  <p {...i('workspaceAccountsIntro')}>{t('workspaceAccountsIntro')}</p>
   <p id="management-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="management-error" role="alert" aria-atomic="true"></p>
   <form id="management-reauth">
-    <label for="management-password">Confirm your password</label>
+    <label for="management-password" {...i('workspaceAccountsConfirmPassword')}>{t('workspaceAccountsConfirmPassword')}</label>
     <input id="management-password" type="password" autocomplete="current-password" maxlength="256" required />
-    <button type="submit">Unlock account management</button>
+    <button type="submit" {...i('workspaceAccountsUnlock')}>{t('workspaceAccountsUnlock')}</button>
   </form>
   <div id="management-tools" hidden>
-    <nav class="management-actions" aria-label="Account tasks">
-      <button id="management-create-open" type="button">Create account</button>
-      <button id="management-lookup-open" type="button">Open account</button>
+    <nav class="management-actions" {...a({ 'aria-label': 'workspaceAccountsTasksLabel' })}>
+      <button id="management-create-open" type="button" {...i('workspaceAccountsCreate')}>{t('workspaceAccountsCreate')}</button>
+      <button id="management-lookup-open" type="button" {...i('workspaceAccountsOpen')}>{t('workspaceAccountsOpen')}</button>
     </nav>
     <form id="management-create" hidden>
-      <label for="management-email">New account email</label>
+      <label for="management-email" {...i('workspaceAccountsNewEmail')}>{t('workspaceAccountsNewEmail')}</label>
       <input id="management-email" type="email" autocomplete="off" maxlength="254" required />
-      <label for="management-create-role">Role</label>
-      <select id="management-create-role"><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
-      <button type="submit">Create account and temporary password</button>
+      <label for="management-create-role" {...i('workspaceAccountsRole')}>{t('workspaceAccountsRole')}</label>
+      <select id="management-create-role"><option value="operator" {...i(operator)}>{t(operator)}</option><option value="business_owner" {...i(owner)}>{t(owner)}</option></select>
+      <button type="submit" {...i('workspaceAccountsCreateSubmit')}>{t('workspaceAccountsCreateSubmit')}</button>
     </form>
     <section id="management-directory" class="management-directory" aria-labelledby="management-directory-title">
-      <h4 id="management-directory-title">Find accounts</h4>
+      <h4 id="management-directory-title" {...i('workspaceAccountsFind')}>{t('workspaceAccountsFind')}</h4>
       <form id="management-search">
-        <label for="management-query">Email contains</label>
+        <label for="management-query" {...i('workspaceAccountsEmailContains')}>{t('workspaceAccountsEmailContains')}</label>
         <input id="management-query" type="search" maxlength="80" autocomplete="off" />
-        <label for="management-search-role">Filter by role</label>
-        <select id="management-search-role"><option value="">All roles</option><option value="administrator">Administrator</option><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
-        <label for="management-search-status">Filter by status</label>
-        <select id="management-search-status"><option value="">All statuses</option><option value="active">Active</option><option value="disabled">Disabled</option></select>
-        <button type="submit">Search accounts</button>
+        <label for="management-search-role" {...i('workspaceAccountsFilterRole')}>{t('workspaceAccountsFilterRole')}</label>
+        <select id="management-search-role"><option value="" {...i('workspaceAccountsAllRoles')}>{t('workspaceAccountsAllRoles')}</option><option value="administrator" {...i(administrator)}>{t(administrator)}</option><option value="operator" {...i(operator)}>{t(operator)}</option><option value="business_owner" {...i(owner)}>{t(owner)}</option></select>
+        <label for="management-search-status" {...i('workspaceAccountsFilterStatus')}>{t('workspaceAccountsFilterStatus')}</label>
+        <select id="management-search-status"><option value="" {...i('workspaceAccountsAllStatuses')}>{t('workspaceAccountsAllStatuses')}</option><option value="active" {...i(accountStatusMessage.active)}>{t(accountStatusMessage.active)}</option><option value="disabled" {...i(accountStatusMessage.disabled)}>{t(accountStatusMessage.disabled)}</option></select>
+        <button type="submit" {...i('workspaceAccountsSearch')}>{t('workspaceAccountsSearch')}</button>
       </form>
       <p id="management-search-feedback" role="status" aria-live="polite"></p>
-      <ul id="management-search-results" class="directory-results" aria-label="Account search results"></ul>
-      <nav class="management-actions" aria-label="Account result pages">
-        <button id="management-search-first" type="button" hidden>First page</button>
-        <button id="management-search-next" type="button" hidden>Next page</button>
+      <ul id="management-search-results" class="directory-results" {...a({ 'aria-label': 'workspaceAccountsResultsLabel' })}></ul>
+      <nav class="management-actions" {...a({ 'aria-label': 'workspaceAccountsPagesLabel' })}>
+        <button id="management-search-first" type="button" hidden {...i('workspaceCommonFirstPage')}>{t('workspaceCommonFirstPage')}</button>
+        <button id="management-search-next" type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
       </nav>
     </section>
     <form id="management-lookup">
-      <label for="management-id">Account ID</label>
+      <label for="management-id" {...i('workspaceAccountsId')}>{t('workspaceAccountsId')}</label>
       <input id="management-id" type="text" autocomplete="off" maxlength="36" required />
-      <button type="submit">Open account</button>
+      <button type="submit" {...i('workspaceAccountsOpen')}>{t('workspaceAccountsOpen')}</button>
     </form>
     <section id="management-record" aria-labelledby="management-record-title" hidden>
       <h4 id="management-record-title" tabindex="-1"></h4>
-      <dl><dt>Account ID</dt><dd id="management-record-id"></dd><dt>Version</dt><dd id="management-version"></dd><dt>Password change required</dt><dd id="management-restricted"></dd></dl>
+      <dl><dt {...i('workspaceAccountsId')}>{t('workspaceAccountsId')}</dt><dd id="management-record-id"></dd><dt {...i('workspaceAccountsVersion')}>{t('workspaceAccountsVersion')}</dt><dd id="management-version"></dd><dt {...i('workspaceAccountsPasswordChangeRequired')}>{t('workspaceAccountsPasswordChangeRequired')}</dt><dd id="management-restricted"></dd></dl>
       <form id="management-access">
-        <label for="management-role">Role</label>
-        <select id="management-role"><option value="administrator">Administrator</option><option value="operator">Operator</option><option value="business_owner">Business owner</option></select>
-        <label for="management-account-status">Status</label>
-        <select id="management-account-status"><option value="active">Active</option><option value="disabled">Disabled</option></select>
-        <p class="access-help">Changing access signs out this account's sessions. Business assignments and the last administrator are protected.</p>
-        <label class="management-confirm"><input id="management-access-confirm" type="checkbox" required /> I confirm this access change.</label>
-        <button type="submit">Save access changes</button>
+        <label for="management-role" {...i('workspaceAccountsRole')}>{t('workspaceAccountsRole')}</label>
+        <select id="management-role"><option value="administrator" {...i(administrator)}>{t(administrator)}</option><option value="operator" {...i(operator)}>{t(operator)}</option><option value="business_owner" {...i(owner)}>{t(owner)}</option></select>
+        <label for="management-account-status" {...i('workspaceAccountsStatus')}>{t('workspaceAccountsStatus')}</label>
+        <select id="management-account-status"><option value="active" {...i(accountStatusMessage.active)}>{t(accountStatusMessage.active)}</option><option value="disabled" {...i(accountStatusMessage.disabled)}>{t(accountStatusMessage.disabled)}</option></select>
+        <p class="access-help" {...i('workspaceAccountsAccessHelp')}>{t('workspaceAccountsAccessHelp')}</p>
+        <label class="management-confirm"><input id="management-access-confirm" type="checkbox" required /> <span {...i('workspaceAccountsAccessConfirm')}>{t('workspaceAccountsAccessConfirm')}</span></label>
+        <button type="submit" {...i('workspaceAccountsAccessSave')}>{t('workspaceAccountsAccessSave')}</button>
       </form>
       <form id="management-reset">
-        <p class="access-help">A reset signs out all of this account's sessions and replaces its password.</p>
-        <label class="management-confirm"><input id="management-reset-confirm" type="checkbox" required /> I confirm this password reset.</label>
-        <button type="submit">Generate a new temporary password</button>
+        <p class="access-help" {...i('workspaceAccountsResetHelp')}>{t('workspaceAccountsResetHelp')}</p>
+        <label class="management-confirm"><input id="management-reset-confirm" type="checkbox" required /> <span {...i('workspaceAccountsResetConfirm')}>{t('workspaceAccountsResetConfirm')}</span></label>
+        <button type="submit" {...i('workspaceAccountsResetSubmit')}>{t('workspaceAccountsResetSubmit')}</button>
       </form>
-      <p id="management-own-password" class="access-help" hidden>Use Change password in your account to change your own password.</p>
+      <p id="management-own-password" class="access-help" hidden {...i('workspaceAccountsOwnPassword')}>{t('workspaceAccountsOwnPassword')}</p>
     </section>
     <section id="management-credential" aria-labelledby="management-credential-title" hidden>
-      <h4 id="management-credential-title">Temporary password</h4>
-      <p>Share this privately with the account holder. It is cleared when you leave or hide this view.</p>
-      <label for="management-secret">Temporary password</label>
+      <h4 id="management-credential-title" {...i('workspaceAccountsTemporaryPassword')}>{t('workspaceAccountsTemporaryPassword')}</h4>
+      <p {...i('workspaceAccountsTemporaryHelp')}>{t('workspaceAccountsTemporaryHelp')}</p>
+      <label for="management-secret" {...i('workspaceAccountsTemporaryPassword')}>{t('workspaceAccountsTemporaryPassword')}</label>
       <input id="management-secret" type="password" readonly autocomplete="off" />
       <p id="management-expiry"></p>
-      <button id="management-reveal" type="button" aria-pressed="false">Show password</button>
-      <button id="management-dismiss" type="button">Dismiss password</button>
+      <button id="management-reveal" type="button" aria-pressed="false" {...i('workspaceAccountsShowPassword')}>{t('workspaceAccountsShowPassword')}</button>
+      <button id="management-dismiss" type="button" {...i('workspaceAccountsDismissPassword')}>{t('workspaceAccountsDismissPassword')}</button>
     </section>
   </div>
-  <button id="management-back" type="button">Back to overview</button>
+  <button id="management-back" type="button" {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
 </section>

@@ -7,20 +7,23 @@ import { bindOwnerBusinesses } from '../catalog/owner-businesses';
 import { bindPriceReports } from '../catalog/price-reports';
 import { bindAdminDashboard } from '../catalog/admin-dashboard';
 import { bindWorkspaceNavigation } from './workspace-navigation';
+import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
+import { roleMessage } from '../../i18n/workspace-labels';
 
-const feedback: Record<string, string> = {
-  invalid_credentials: 'The email or password is incorrect. Check your details and try again.',
-  session_required: 'Your session has expired. Sign in again to continue.',
-  session_not_saved: 'Your session could not be saved. Check that cookies are enabled and try signing in again.',
-  csrf_failed: 'This form has expired or your session changed. Try again.',
-  rate_limited: 'Too many attempts. Wait before trying again.',
-  invalid_input: 'Check the fields and password requirements, then try again.',
-  password_change_required: 'Change your temporary password before continuing.',
-  temporarily_unavailable: 'Account access is temporarily unavailable. Try again or explore without signing in.'
+const feedback: Record<string, WorkspaceMessageKey> = {
+  invalid_credentials: 'workspaceAccessErrorInvalidCredentials',
+  session_required: 'workspaceAccessErrorSessionRequired',
+  session_not_saved: 'workspaceAccessErrorSessionNotSaved',
+  csrf_failed: 'workspaceAccessErrorCsrfFailed',
+  rate_limited: 'workspaceAccessErrorRateLimited',
+  invalid_input: 'workspaceAccessErrorInvalidInput',
+  password_change_required: 'workspaceAccessErrorPasswordChangeRequired',
+  temporarily_unavailable: 'workspaceAccessErrorUnavailable'
 };
-const roles = { administrator: 'Administrator', operator: 'Operator', business_owner: 'Business owner' };
+const principalTitle = { administrator: 'workspaceAccessTitleAdministrator', operator: 'workspaceAccessTitleOperator', business_owner: 'workspaceAccessTitleOwner' } as const;
 
-export function bindAccessEntry(root: HTMLElement) {
+export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) {
   const surface = root.querySelector<HTMLElement>('#access-entry');
   if (!surface) return { destroy() {} };
   const events = new AbortController();
@@ -38,29 +41,29 @@ export function bindAccessEntry(root: HTMLElement) {
   let busy = false;
   let unavailable = false;
   let destroyed = false;
-  let notice = '';
-  const management = bindAccountManagement(surface, () => {
+  let notice: WorkspaceMessageKey | null = null;
+  const management = bindAccountManagement(surface, language, () => {
     principal = null; changing = false;
-    error.textContent = 'Your access changed or your session expired. Sign in again to continue.';
+    language.set(error, 'workspaceAccessErrorAccessChanged');
     routeAccount();
     render();
   });
-  const ownership = bindOwnershipManagement(surface, () => {
+  const ownership = bindOwnershipManagement(surface, language, () => {
     principal = null; changing = false;
-    error.textContent = 'Your access changed or your session expired. Sign in again to continue.';
+    language.set(error, 'workspaceAccessErrorAccessChanged');
     routeAccount();
     render();
   });
-  const content = bindContentManagement(surface, () => {
+  const content = bindContentManagement(surface, language, () => {
     principal = null; changing = false; routeAccount(); render();
   });
-  const businesses = bindOwnerBusinesses(surface, () => {
+  const businesses = bindOwnerBusinesses(surface, language, () => {
     principal = null; changing = false; routeAccount(); render();
   });
-  const reports = bindPriceReports(surface, () => {
+  const reports = bindPriceReports(surface, language, () => {
     principal = null; changing = false; routeAccount(); render();
   });
-  const dashboard = bindAdminDashboard(surface, () => { principal = null; changing = false; routeAccount(); render(); });
+  const dashboard = bindAdminDashboard(surface, language, () => { principal = null; changing = false; routeAccount(); render(); });
 
   const navigation = bindWorkspaceNavigation(surface);
 
@@ -73,11 +76,10 @@ export function bindAccessEntry(root: HTMLElement) {
   }
   function render() {
     const password = principal && (principal.passwordChangeRequired || changing);
-    title.textContent = password ? 'Change your password' : principal ?
-      ({ administrator: 'Administration', operator: 'Catalog workspace', business_owner: 'Business workspace' }[principal.role]) : workspace ? 'Your workspace' : 'Sign in';
-    find('access-description').textContent = password
-      ? principal?.passwordChangeRequired ? 'Replace your temporary password before using your account.' : 'Choose a new password. Your other sessions will be signed out.'
-      : 'For administrators, operators and business owners.';
+    language.set(title, password ? 'workspaceAccessTitleChangePassword' : principal ? principalTitle[principal.role] : workspace ? 'workspaceAccessTitleWorkspace' : 'workspaceAccessTitleSignIn');
+    language.set(find('access-description'), password
+      ? principal?.passwordChangeRequired ? 'workspaceAccessDescriptionTemporary' : 'workspaceAccessDescriptionChoose'
+      : 'workspaceAccessDescriptionDefault');
     const navigationElement = surface!.querySelector<HTMLElement>('#workspace-navigation');
     if (navigationElement) navigationElement.hidden = !principal || Boolean(password);
     const accountActions = surface!.querySelector<HTMLElement>('#workspace-account-actions');
@@ -92,8 +94,8 @@ export function bindAccessEntry(root: HTMLElement) {
     find('access-change-cancel').hidden = !principal || principal.passwordChangeRequired || !changing;
     find('access-logout').hidden = !principal;
     find('access-retry').hidden = !unavailable;
-    find('access-role').textContent = principal ? roles[principal.role] : '';
-    status.textContent = busy ? 'Please wait…' : notice;
+    if (principal) language.set(find('access-role'), roleMessage[principal.role]); else language.clear(find('access-role'));
+    if (busy) language.set(status, 'workspaceCommonPleaseWait'); else if (notice) language.set(status, notice); else language.clear(status);
     surface!.setAttribute('aria-busy', String(busy));
     surface!.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((control) => {
       control.disabled = busy;
@@ -108,14 +110,14 @@ export function bindAccessEntry(root: HTMLElement) {
   function fail(cause: unknown) {
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
     if (['session_required', 'session_not_saved'].includes(code)) { principal = null; changing = false; routeAccount(); }
-    notice = '';
-    error.textContent = feedback[code] ?? feedback.temporarily_unavailable;
+    notice = null;
+    language.set(error, feedback[code] ?? feedback.temporarily_unavailable);
   }
   async function run(operation: () => Promise<void>) {
     if (busy || destroyed) return;
     busy = true;
-    notice = '';
-    error.textContent = '';
+    notice = null;
+    language.clear(error);
     render();
     try { await operation(); }
     catch (cause) { if (!destroyed) fail(cause); }
@@ -161,12 +163,12 @@ export function bindAccessEntry(root: HTMLElement) {
     const current = input('access-current').value;
     const next = input('access-new').value;
     if (!isAcceptablePassword(next)) {
-      error.textContent = feedback.invalid_input;
+      language.set(error, feedback.invalid_input);
       input('access-new').focus();
       return;
     }
     if (next !== input('access-confirm').value) {
-      error.textContent = 'The new passwords do not match. Enter the same password in both fields.';
+      language.set(error, 'workspaceAccessErrorPasswordMismatch');
       input('access-confirm').focus();
       return;
     }
@@ -174,13 +176,13 @@ export function bindAccessEntry(root: HTMLElement) {
     void run(async () => {
       principal = await client.changePassword(current, next);
       changing = false;
-      notice = 'Your password was changed. Other sessions have been signed out.';
-      error.textContent = '';
+      notice = 'workspaceAccessPasswordChanged';
+      language.clear(error);
       routeAccount();
     });
   });
-  listen(find('access-change-open'), 'click', () => { changing = true; error.textContent = ''; render(); input('access-current').focus(); });
-  listen(find('access-change-cancel'), 'click', () => { changing = false; clearPasswords(); error.textContent = ''; render(); title.focus(); });
+  listen(find('access-change-open'), 'click', () => { changing = true; language.clear(error); render(); input('access-current').focus(); });
+  listen(find('access-change-cancel'), 'click', () => { changing = false; clearPasswords(); language.clear(error); render(); title.focus(); });
   listen(find('access-logout'), 'click', () => {
     clearPasswords();
     void run(async () => { await client.logout(); principal = null; changing = false; unavailable = false; login.reset(); routeAccount(); });

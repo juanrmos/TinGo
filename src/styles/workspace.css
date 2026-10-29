@@ -83,6 +83,8 @@
 #access-entry .workspace-settings dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
 #access-entry .workspace-settings dd { margin: 0; font-weight: 650; }
 #access-entry .workspace-settings button { margin-top: 4px; }
+#access-entry .workspace-settings label { display: block; margin-bottom: 6px; font-weight: 650; }
+#access-entry .workspace-settings select { width: 100%; max-width: 320px; min-height: 46px; padding: 10px; border: 1px solid var(--access-control-border); border-radius: 7px; font: inherit; color: inherit; background: #fff; }
 #access-entry[data-access-page="workspace"]:is(.is-viewing-settings, .is-changing-password) :is(#admin-dashboard, #price-reports, #owner-businesses, #access-signed-in, #access-description) { display: none; }
 #access-entry[data-access-page="workspace"].is-changing-password #workspace-settings { display: none; }
 
