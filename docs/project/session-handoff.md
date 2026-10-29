@@ -1,4 +1,24 @@
-# Session handoff — updated 2026-10-27
+# Session handoff — updated 2026-10-28
+
+## Keyboard focus continuation - 2026-10-28
+
+Corrected reproduced catalog focus loss after asynchronous controls were disabled
+or forms replaced (UX-ISSUE-003). Search/error recovery retains its initiating
+control; proposal transitions and review unlock have explicit focus destinations.
+Draft-member removal keeps keyboard position in the remaining changes, with a
+heading fallback. A held-response regression verifies that completion does not
+steal focus from deliberate navigation elsewhere.
+
+TypeScript, connected build, 235 unit/HTTP tests (one skip) and the complete
+disposable PostgreSQL/Chromium workspace harness pass. The new search-focus
+assertion failed before correction. Refreshed administrator 360px and draft mobile
+screenshots were inspected. See the [scope and evidence](../data-platform/catalog/content-http-ui.md#keyboard-focus-continuation---2026-10-28).
+CAT-ACCEPT-02 remains partial; managed authentication, actual screen readers,
+native zoom/devices/other engines and field performance remain open. The previous
+performance report describes its previous measured build; this increment did not
+remeasure it. No managed account/data changes or full application acceptance
+rerun. This continuation is uncommitted/unpushed on
+`feature/workspace-frontend-refinement`, after committed `9b6a8b2`.
 
 ## Source delivery on Git Flow feature branch - 2026-10-27
 

@@ -6,6 +6,44 @@ Current delivery: frontend refinement is committed on
 Earlier local/uncommitted statements retain their historical checkpoint scope.
 No push, merge or deployment is included.
 
+## Keyboard focus continuation - 2026-10-28
+
+UX-ISSUE-003: catalog operations disabled the active search/editor/review control
+and sometimes replaced its form without restoring focus. The new authenticated
+Chromium regression failed on Enter-to-search before the correction: the search
+field was no longer focused after completion.
+
+The catalog controller now restores focus after re-enabling controls. Search and
+recoverable failures retain the initiating control; opening, creating, saving,
+submitting or deciding a proposal moves focus to Current proposal. Unlocking
+administrator review moves focus to Decision. Removing a draft member focuses
+the next member, the previous member at the end, or the proposal heading when
+empty. Completion preserves deliberate focus movement elsewhere during a request,
+and the existing generation guard prevents stale operations from moving focus
+after the workspace closes or changes session. No API, domain, publication,
+credential or persistence contract changed.
+
+Validation: `npm.cmd run check`, `npm.cmd test` (235 passes, one skip),
+`npm.cmd run build:server` and
+`node --test tests/postgres/content-workspace.test.mjs` passed. The real disposable
+PostgreSQL/Chromium scenario covers Enter-to-search, Space-to-clear, HTTP 503
+recovery, deliberate navigation during a held response, new-place/save/submit
+focus, member removal, incorrect-password recovery, review unlock and decision
+focus. Existing approval/privacy/conflict, media, owner and price-report flows
+also pass with no external browser requests or page errors. The refreshed
+`catalog-admin-360.png` and `draft-mobile.png` screenshots under
+`.cache/content-workspace-integration/` were inspected.
+
+This increment improves CAT-ACCEPT-02 / keyboard operability (ISO B1 and F2) with
+scoped automated evidence; it does not close the full checklist. Actual
+screen-reader announcements, exhaustive states/contrast, native 200% browser
+zoom, other engines, physical devices and target-host/field performance remain
+open. Port 4321 was not running and was not authenticated. Docker Desktop was
+started for the owned disposable harness; existing managed accounts/data were
+not changed. Changes remain uncommitted/unpushed, with no deployment or full
+application acceptance rerun. Earlier performance samples belong to the previous
+build and were not remeasured for this focus-only increment.
+
 ## Presentation refinement - 2026-10-27
 
 Catalog content now gives repeated actions record-specific accessible names and
