@@ -1,5 +1,6 @@
 ---
 import WorkspaceIcon from './WorkspaceIcon.astro';
+import logo from '../../assets/brand/logo-horizontal.webp';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import { roleMessage } from '../../i18n/workspace-labels.ts';
 interface Props { role: 'administrator' | 'operator' | 'business_owner' }
@@ -9,7 +10,7 @@ const role = roleMessage[Astro.props.role];
 <header class="workspace-navbar">
   <div class="workspace-navbar-brand">
     <button id="workspace-menu-toggle" type="button" aria-expanded="false" aria-controls="workspace-sidebar" hidden><WorkspaceIcon name="menu" /><span {...i('workspaceNavbarMenu')}>{t('workspaceNavbarMenu')}</span></button>
-    <a class="access-brand" href="/">TinGO<span aria-hidden="true">.</span></a>
+    <a class="access-brand" href="/"><img class="access-logo" src={logo.src} width={logo.width} height={logo.height} alt="TinGO" /></a>
     <span class="workspace-navbar-title" {...i('workspaceNavbarTitle')}>{t('workspaceNavbarTitle')}</span>
   </div>
   <div id="workspace-account-actions" hidden>

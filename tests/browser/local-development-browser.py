@@ -52,7 +52,7 @@ with sync_playwright() as p:
         if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
         page.locator('#access-logout').click()
         expect(page.locator('#access-login')).to_be_visible()
-    assert page.locator('#access-explore').get_attribute('href') == '/'
+    assert page.locator('#access-contact').get_attribute('href').startswith('mailto:')
     page.goto(origin + '/?tiles=off&lang=en')
     expect(page.locator('#access-entry')).to_have_count(0)
     expect(page.locator('#discovery-map')).to_have_attribute('data-marker-count', '5')

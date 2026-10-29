@@ -79,7 +79,7 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
     language.set(title, password ? 'workspaceAccessTitleChangePassword' : principal ? principalTitle[principal.role] : workspace ? 'workspaceAccessTitleWorkspace' : 'workspaceAccessTitleSignIn');
     language.set(find('access-description'), password
       ? principal?.passwordChangeRequired ? 'workspaceAccessDescriptionTemporary' : 'workspaceAccessDescriptionChoose'
-      : 'workspaceAccessDescriptionDefault');
+      : workspace ? 'workspaceAccessDescriptionDefault' : 'workspaceAccessDescriptionLogin');
     const navigationElement = surface!.querySelector<HTMLElement>('#workspace-navigation');
     if (navigationElement) navigationElement.hidden = !principal || Boolean(password);
     const accountActions = surface!.querySelector<HTMLElement>('#workspace-account-actions');
