@@ -3,11 +3,11 @@ import '../../styles/content-management.css';
 import MediaManagement from './MediaManagement.astro';
 ---
 <section id="content-management" hidden aria-labelledby="content-title">
-  <h2 id="content-title" tabindex="-1">Catalog content</h2>
+  <h2 id="content-title" tabindex="-1">Places</h2>
   <p>Prepare a proposal, save your draft and submit it for administrator review. Published information stays unchanged until approval.</p>
   <p id="content-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <p id="content-error" role="alert" aria-atomic="true"></p>
-  <button id="content-back" type="button">Back to your account</button>
+  <button id="content-back" type="button">Back to overview</button>
   <MediaManagement />
   <form id="content-search" role="search">
     <label for="content-query">Search catalog and proposals</label>

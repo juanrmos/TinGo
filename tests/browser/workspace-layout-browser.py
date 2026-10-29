@@ -58,6 +58,10 @@ with sync_playwright() as p:
         expect(page.locator('#admin-dashboard')).to_be_hidden()
         expect(page.locator('#access-signed-in')).to_be_hidden()
         expect(nav_control('#management-open')).to_have_attribute('aria-current','page')
+        # One visible title per task screen, named like its sidebar entry.
+        expect(page.locator('#management-title')).to_have_text('Accounts')
+        expect(page.locator('#management-back')).to_have_text('Back to overview')
+        assert page.locator('#account-title').bounding_box()['height'] <= 1, 'Task screens must not stack a second visible title'
         fits()
         page.screenshot(path=str(evidence/f'admin-accounts-{width}.png'),full_page=True)
         nav_control('#ownership-open').click()
@@ -69,6 +73,13 @@ with sync_playwright() as p:
         expect(page.locator('#admin-dashboard')).to_be_visible()
         expect(page.locator('#account-title')).to_be_focused()
         assert page.locator('#account-title').evaluate('el => getComputedStyle(el).outlineStyle') == 'none', 'Script-focused headings must not draw a focus ring'
+    nav_control('#content-open').click()
+    expect(page.locator('#content-title')).to_have_text('Places')
+    expect(page.locator('#content-back')).to_have_text('Back to overview')
+    assert page.locator('#account-title').bounding_box()['height'] <= 1, 'Places must not stack a second visible title'
+    nav_control('[data-workspace-home]').click()
+    expect(page.locator('#account-title')).to_be_focused()
+    assert page.locator('#account-title').bounding_box()['height'] > 1, 'Overview keeps its visible title'
     # Coherence: the sticky sidebar sits exactly below the navbar and ends inside the viewport.
     page.set_viewport_size({'width':1440,'height':800})
     page.evaluate('window.scrollTo(0, 300)')
@@ -78,6 +89,20 @@ with sync_playwright() as p:
     assert sidebar['y'] + sidebar['height'] <= 800.5, f'Sidebar must end inside the viewport: {sidebar}'
     page.evaluate('window.scrollTo(0, 0)')
     page.set_viewport_size({'width':1440,'height':1000})
+    # Focus ring contrast: a green ring around the green selected item stays distinguishable
+    # because a 2px gap shows the sidebar surface; ring vs that surface must reach 3:1 (WCAG 1.4.11).
+    def luminance(color):
+        channels = [int(v) / 255 for v in color[color.index('(') + 1:color.index(')')].split(',')[:3]]
+        lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    nav_control('[data-workspace-home]').focus()
+    page.keyboard.press('Shift+Tab'); page.keyboard.press('Tab')
+    expect(nav_control('[data-workspace-home]')).to_be_focused()
+    ring = page.locator('[data-workspace-home]').evaluate('el => { const s = getComputedStyle(el); return { width: s.outlineWidth, offset: s.outlineOffset, color: s.outlineColor, fill: s.backgroundColor } }')
+    surface = page.locator('#workspace-sidebar').evaluate('el => getComputedStyle(el).backgroundColor')
+    assert ring['width'] == '2px' and ring['offset'] == '2px', f'Selected item needs a 2px ring with a 2px gap: {ring}'
+    hi, lo = sorted([luminance(ring['color']), luminance(surface)], reverse=True)
+    assert (hi + 0.05) / (lo + 0.05) >= 3, f'Focus ring must reach 3:1 against the sidebar surface: {ring} on {surface}'
     # Shell: a 64px navbar with identity and a profile menu; global actions live in the menu and Settings.
     navbar = page.locator('.workspace-navbar').bounding_box()
     assert abs(navbar['height'] - 64) <= 1, f'Navbar must be about 64px: {navbar}'

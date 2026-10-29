@@ -73,7 +73,7 @@ export function bindPriceReports(surface: HTMLElement, accessChanged: () => void
         select.addEventListener('change',() => { draft.hidden = select.value !== 'proposal_created'; draft.required = !draft.hidden; });
         const submit = document.createElement('button'); submit.type = 'submit'; submit.textContent = 'Save review';
         form.append(select,draft,submit);
-        row.append(text('p','To link a proposal, first prepare a draft for this place in Catalog content. Enter its request ID here. Linking neither submits nor approves it.'),form);
+        row.append(text('p','To link a proposal, first prepare a draft for this place in Places. Enter its request ID here. Linking neither submits nor approves it.'),form);
         form.addEventListener('submit',event => {
           event.preventDefault();
           if (busy || intent || reviewIntent && reviewIntent.reportId !== report.id) return;

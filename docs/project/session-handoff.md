@@ -8,8 +8,9 @@ pushed). Delivered the mobile overlay menu, named sidebar groups, focus/`inert`
 management, token coherence, the 64px navbar with avatar menu, the grouped sidebar
 with Settings and a thin green focus ring; see [scope and evidence](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
 Warm the fixture dev server before running browser scripts. Next screens for the
-step-by-step workspace review: catalog, accounts/assignments, overview. Open: the
-contrast of the focus ring on the selected sidebar item. The PostgreSQL harness passed for the shell;
+step-by-step workspace review: catalog, accounts/assignments, overview. The focus ring
+contrast was measured on `feature/workspace-focus-contrast` (no CSS change; see the
+[evidence](../data-platform/catalog/content-http-ui.md#focus-ring-contrast---2026-10-29)). The PostgreSQL harness passed for the shell;
 CAT-ACCEPT-01/02/03/05 stay open.
 
 ## Keyboard focus continuation - 2026-10-28
