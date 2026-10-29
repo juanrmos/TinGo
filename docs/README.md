@@ -16,6 +16,22 @@ they do not imply that a proposal has been approved or implemented.
    [session handoff](project/session-handoff.md) records continuation context;
    [project progress](project/project-progress.md) retains earlier checkpoints.
 
+## Core documents
+
+Each standard project document type maps to the files that currently play that
+role. When documents disagree, the first listed source wins unless a dated
+section states otherwise. This map only points to existing documents; it does not
+consolidate or supersede them.
+
+| Type | Canonical source | Supporting sources and notes |
+| --- | --- | --- |
+| Product requirements (PRD) | [Requirements baseline](product/requirements.md) and [product context](../PRODUCT.md) | Owner answers in [data-platform requirements](data-platform/requirements/owner-decisions.md) and [landing/dashboard/alerts](data-platform/requirements/landing-dashboard-alerts.md); [application readiness](quality/application-readiness.md) decides precedence and coverage. |
+| Technical requirements (TRD) | [Connected stack](adr/ADR-013-connected-platform-stack.md), [frontend stack](adr/ADR-012-stack.md) and [Node ingress](adr/ADR-014-node-ingress.md) | [Data-platform architecture](data-platform/design/architecture.md), [quality targets and risks](quality/quality-and-risks.md). The general [architecture](architecture/architecture.md) retains superseded historical wording. |
+| App flow | [UX flows](product/ux.md) | Staff flows: [approval workflow](data-platform/design/approval-workflow.md), [data flow](data-platform/design/data-flow.md) and [access pages](data-platform/identity/access-pages.md). |
+| Design brief | [Design brief](product/design-brief.md) | Descriptive snapshot of implemented visual decisions with its inconsistencies and open owner decisions; [product context](../PRODUCT.md) and the [UX wireframe brief](product/ux.md) remain the sources for principles and structure. |
+| Data schema | Versioned [migrations](../database/README.md) are the source of truth | [Relational model](data-platform/design/relational-model.md), [domain model](architecture/domain-model.md) and the generated [SQL review snapshot](data-platform/schema.proposed.sql). |
+| Implementation plan | [Implementation status](project/implementation-status.md) | [Migration plan](data-platform/delivery/migration-plan.md), per-capability `*-plan.md` files in their owning areas and the [session handoff](project/session-handoff.md). There is no single master plan. |
+
 ## Documentation areas
 
 Current application closure: [requirement coverage, prioritized gaps and automated acceptance](quality/application-readiness.md).
@@ -32,7 +48,7 @@ Operational checks and expiry: [backup retention](deployment/backup-retention.md
 | --- | --- |
 | `project/` | Current [status](project/implementation-status.md), [progress](project/project-progress.md) and [handoff](project/session-handoff.md). |
 | `contributing/` | [Local connected startup](contributing/local-development.md), [repository structure](contributing/repository-structure.md), placement rules and contributor verification commands. |
-| `product/` | [Requirements](product/requirements.md), [UX](product/ux.md), [content collection](product/content.md) and [access/entry requirements](product/access-entry-requirements.md). |
+| `product/` | [Requirements](product/requirements.md), [UX](product/ux.md), [design brief](product/design-brief.md), [content collection](product/content.md) and [access/entry requirements](product/access-entry-requirements.md). |
 | `architecture/` | Application [architecture and candidate index](architecture/architecture.md) and [domain model](architecture/domain-model.md). |
 | `adr/` | Stable decision IDs: [map/tile candidates](adr/ADR-001-002-map.md), [frontend stack](adr/ADR-012-stack.md), [connected stack](adr/ADR-013-connected-platform-stack.md) and [checked Node ingress](adr/ADR-014-node-ingress.md). |
 | `frontend/discovery/` | [Category discovery](frontend/discovery/category-discovery-plan.md), [category presentation](frontend/discovery/category-presentation-review.md), [map controls](frontend/discovery/map-panel-review.md) and [PWA foundation](frontend/discovery/pwa-foundation.md). |

@@ -88,6 +88,9 @@ and verification checkpoints are in `docs/project/` and the capability contracts
 - Preserve language, selection and browsing context when opening/closing details.
 - Keep sources and image credits available through progressive disclosure.
 
+The implemented visual decisions that follow from these principles are recorded
+in the [design brief](docs/product/design-brief.md).
+
 ## Accessibility & Inclusion
 
 Spanish and English, mobile and desktop, keyboard focus and escape/close behavior,
