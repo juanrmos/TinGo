@@ -37,6 +37,8 @@ with sync_playwright() as p:
         page.locator('#access-login button').click()
         expect(page).to_have_url(origin+'/workspace/')
         expect(page.locator('#access-entry')).to_have_attribute('aria-busy', 'false')
+        expect(page.locator('#account-title')).to_be_focused()
+        assert page.locator('#account-title').evaluate('el => getComputedStyle(el).outlineStyle') == 'none', 'Script-focused headings must not draw a focus ring'
         if page.locator('#workspace-menu-toggle').is_visible():
             page.locator('#workspace-menu-toggle').click()
         expect(page.locator('#workspace-navigation')).to_be_visible()
@@ -66,6 +68,7 @@ with sync_playwright() as p:
         expect(page.locator('#ownership-management')).to_be_hidden()
         expect(page.locator('#admin-dashboard')).to_be_visible()
         expect(page.locator('#account-title')).to_be_focused()
+        assert page.locator('#account-title').evaluate('el => getComputedStyle(el).outlineStyle') == 'none', 'Script-focused headings must not draw a focus ring'
     # Coherence: the sticky sidebar sits exactly below the navbar and ends inside the viewport.
     page.set_viewport_size({'width':1440,'height':800})
     page.evaluate('window.scrollTo(0, 300)')

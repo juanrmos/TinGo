@@ -42,8 +42,9 @@ Login and workspace used a duplicated 3px `#a7470c` outline on `:focus-visible`,
 which matched every click on text fields. It is now one 2px `#175e42` outline,
 offset 0 on fields and 2px elsewhere (kept for keyboard and forced-colors use).
 Computed styles and a focused-field screenshot were checked. Contrast against
-the green selected sidebar item was not measured, and programmatically focused
-page headings still show the ring.
+the green selected sidebar item was not measured. Headings with `tabindex="-1"`
+(focused by script, not controls) draw no ring; a login assertion failed before
+this rule and passes now.
 
 | Step | Change | Evidence |
 | --- | --- | --- |

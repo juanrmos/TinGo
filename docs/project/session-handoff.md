@@ -9,8 +9,7 @@ management, token coherence, the 64px navbar with avatar menu, the grouped sideb
 with Settings and a thin green focus ring; see [scope and evidence](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
 Warm the fixture dev server before running browser scripts. Next screens for the
 step-by-step workspace review: catalog, accounts/assignments, overview. Open: the
-focus ring on programmatically focused page headings, and the contrast of the ring
-on the selected sidebar item. The PostgreSQL harness passed for the shell;
+contrast of the focus ring on the selected sidebar item. The PostgreSQL harness passed for the shell;
 CAT-ACCEPT-01/02/03/05 stay open.
 
 ## Keyboard focus continuation - 2026-10-28

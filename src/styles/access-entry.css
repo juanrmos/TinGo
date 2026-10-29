@@ -3,6 +3,8 @@
 .access-page a { color: #175e42; text-underline-offset: .2em; }
 .access-page :focus-visible { outline: 2px solid #175e42; outline-offset: 2px; }
 .access-page :is(input, select, textarea):focus-visible { outline-offset: 0; }
+/* Headings are focused by script to orient assistive technology; they are not controls. */
+.access-page :is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible { outline: none; }
 .access-page ::selection { background: #cce5d5; color: #18392d; }
 #admin-dashboard { margin-block: 32px; padding-block: 24px; border-block: 1px solid #d1ded5; font-variant-numeric: tabular-nums; }
 #admin-dashboard dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; max-width: 60ch; }
