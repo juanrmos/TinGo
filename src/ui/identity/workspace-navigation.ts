@@ -33,26 +33,6 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
     // A tap on the scrim (the surface itself) closes the overlay menu.
     if (event.target === surface && surface.dataset.navigationOpen === 'true') setMenu(false, true);
   }, { signal: events.signal });
-  const avatar = surface.querySelector<HTMLButtonElement>('#workspace-avatar');
-  const profile = surface.querySelector<HTMLElement>('#workspace-profile-menu');
-  function setProfile(open: boolean, restoreFocus = false) {
-    if (!avatar || !profile) return;
-    profile.hidden = !open;
-    avatar.setAttribute('aria-expanded', String(open));
-    if (!open && restoreFocus) avatar.focus();
-  }
-  avatar?.addEventListener('click', () => {
-    const open = profile?.hidden !== false;
-    if (open) setMenu(false);
-    setProfile(open);
-  }, { signal: events.signal });
-  profile?.addEventListener('focusout', (event) => {
-    const next = event.relatedTarget as Node | null;
-    if (next && !profile.contains(next) && next !== avatar) setProfile(false);
-  }, { signal: events.signal });
-  surface.addEventListener('click', (event) => {
-    if (profile && !profile.hidden && !(event.target as HTMLElement).closest('#workspace-account-actions')) setProfile(false);
-  }, { signal: events.signal });
   const settings = surface.querySelector<HTMLElement>('#workspace-settings');
   function setSettings(open: boolean) {
     if (!settings || settings.hidden === !open) return;
@@ -65,10 +45,9 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
   surface.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('#access-change-open')) { setSettings(false); update(); }
   }, { signal: events.signal });
-  menu?.addEventListener('click', () => { setProfile(false); setMenu(surface.dataset.navigationOpen !== 'true', true); }, { signal: events.signal });
+  menu?.addEventListener('click', () => { setMenu(surface.dataset.navigationOpen !== 'true', true); }, { signal: events.signal });
   surface.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && profile && !profile.hidden) setProfile(false, true);
-    else if (event.key === 'Escape' && surface.dataset.navigationOpen === 'true') {
+    if (event.key === 'Escape' && surface.dataset.navigationOpen === 'true') {
       setMenu(false, true);
     }
   }, { signal: events.signal });
@@ -80,9 +59,11 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
     surface.querySelector<HTMLButtonElement>('#' + active.back)?.click();
     if (surface.classList.contains(active.state)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, { capture: true, signal: events.signal });
+  // The location changes only after the click handlers; until then the clicked anchor decides the selection.
+  let pendingHash = '';
   function update() {
+    const hash = pendingHash || window.location.hash;
     const active = tasks.find((task) => surface.classList.contains(task.state));
-    const hash = window.location.hash;
     navigation!.querySelectorAll<HTMLElement>('a, button').forEach((control) => {
       const selected = settings && !settings.hidden ? control.hasAttribute('data-workspace-settings') : active ? (detailId ? control.dataset.workspaceDetail === detailId : control.id === active.opener) :
         control.getAttribute('href') === (hash === '#price-reports' || hash === '#owner-businesses' ? hash : '#account-title');
@@ -125,16 +106,18 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
         detail.querySelector<HTMLElement>('summary')?.focus();
       }
     }
+    pendingHash = control instanceof HTMLAnchorElement ? control.hash : '';
     update();
     if (control instanceof HTMLAnchorElement) {
       const target = surface.querySelector<HTMLElement>(control.hash);
-      target?.querySelector<HTMLElement>('h2, h3')?.focus();
+      // The browser clears focus when it follows an anchor to a non-focusable section, so move focus afterwards.
+      setTimeout(() => target?.querySelector<HTMLElement>('h2, h3')?.focus(), 0);
       if (control.hasAttribute('data-workspace-home')) surface.querySelector<HTMLElement>('#account-title')?.focus();
     }
   }, { capture: true, signal: events.signal });
   const observer = new MutationObserver(update);
   observer.observe(surface, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('hashchange', update, { signal: events.signal });
+  window.addEventListener('hashchange', () => { pendingHash = ''; update(); }, { signal: events.signal });
   update();
   return { destroy() { observer.disconnect(); events.abort(); } };
 }

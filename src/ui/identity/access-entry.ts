@@ -81,11 +81,11 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
       ? principal?.passwordChangeRequired ? 'workspaceAccessDescriptionTemporary' : 'workspaceAccessDescriptionChoose'
       : workspace ? 'workspaceAccessDescriptionDefault' : 'workspaceAccessDescriptionLogin');
     const navigationElement = surface!.querySelector<HTMLElement>('#workspace-navigation');
-    if (navigationElement) navigationElement.hidden = !principal || Boolean(password);
+    if (navigationElement) navigationElement.hidden = !principal;
     const accountActions = surface!.querySelector<HTMLElement>('#workspace-account-actions');
     if (accountActions) accountActions.hidden = !principal;
     const menuToggle = surface!.querySelector<HTMLButtonElement>('#workspace-menu-toggle');
-    if (menuToggle) menuToggle.hidden = !principal || Boolean(password);
+    if (menuToggle) menuToggle.hidden = !principal;
     find('access-change-open').hidden = !principal || Boolean(password);
     surface!.classList.toggle('is-changing-password', Boolean(password));
     login.hidden = workspace || Boolean(principal) || unavailable;

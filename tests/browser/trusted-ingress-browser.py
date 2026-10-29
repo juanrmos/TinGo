@@ -78,7 +78,7 @@ with sync_playwright() as playwright:
         expect(page.locator('#management-open')).to_be_visible()
         session = context.request.get(origin + '/api/v1/auth/session/')
         assert session.status == 200 and session.json()['account']['role'] == 'administrator'
-        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
         page.locator('#access-logout').click()
         page.wait_for_url(origin + '/login/')
         assert not any(item['name'] == '__Host-tingo_session' for item in context.cookies())

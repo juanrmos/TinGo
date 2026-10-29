@@ -103,14 +103,14 @@ with sync_playwright() as p:
 
     # Every role: Spanish workspace, selector in Settings > General, persistent choice.
     expected = {
-        'admin': ('Administración', ['Resumen', 'Lugares', 'Imágenes y derechos', 'Asignaciones de negocios', 'Cuentas', 'Reportes', 'Configuración'], 'Administrador'),
-        'operator': ('Espacio del catálogo', ['Resumen', 'Lugares', 'Imágenes y derechos', 'Asignaciones de negocios', 'Reportes', 'Configuración'], 'Operador'),
-        'owner': ('Espacio del negocio', ['Resumen', 'Negocios asignados', 'Reportes', 'Configuración'], 'Propietario de negocio'),
+        'admin': ('Administración', ['Inicio', 'Lugares', 'Multimedia', 'Asignaciones', 'Cuentas', 'Reportes', 'Configuración', 'Cerrar sesión'], 'Administrador'),
+        'operator': ('Espacio del catálogo', ['Inicio', 'Lugares', 'Multimedia', 'Asignaciones', 'Reportes', 'Configuración', 'Cerrar sesión'], 'Operador'),
+        'owner': ('Espacio del negocio', ['Inicio', 'Negocios asignados', 'Reportes', 'Configuración', 'Cerrar sesión'], 'Propietario de negocio'),
     }
     english = {
-        'admin': ('Administration', ['Overview', 'Places', 'Images & rights', 'Business assignments', 'Accounts', 'Reports', 'Settings'], 'Administrator'),
-        'operator': ('Catalog workspace', ['Overview', 'Places', 'Images & rights', 'Business assignments', 'Reports', 'Settings'], 'Operator'),
-        'owner': ('Business workspace', ['Overview', 'Assigned businesses', 'Reports', 'Settings'], 'Business owner'),
+        'admin': ('Administration', ['Home', 'Places', 'Media', 'Assignments', 'Accounts', 'Reports', 'Settings', 'Sign out'], 'Administrator'),
+        'operator': ('Catalog workspace', ['Home', 'Places', 'Media', 'Assignments', 'Reports', 'Settings', 'Sign out'], 'Operator'),
+        'owner': ('Business workspace', ['Home', 'Assigned businesses', 'Reports', 'Settings', 'Sign out'], 'Business owner'),
     }
     for role in ['admin', 'operator', 'owner']:
         login(role)
@@ -119,7 +119,7 @@ with sync_playwright() as p:
         expect(page.locator('#account-title')).to_have_text(title)
         expect(page.locator('#workspace-navigation a:visible, #workspace-navigation button:visible')).to_have_text(items)
         assert page.title() == 'Espacio de trabajo · TinGO', page.title()
-        expect(page.locator('#workspace-avatar')).to_have_attribute('aria-label', 'Menú de la cuenta')
+        expect(page.locator('.workspace-navbar .workspace-role')).to_have_text(label)
         open_settings()
         expect(page.locator('#settings-title')).to_have_text('Configuración')
         select = page.locator('#workspace-language-select')
@@ -137,7 +137,7 @@ with sync_playwright() as p:
         expect(page.locator('#workspace-navigation a:visible, #workspace-navigation button:visible')).to_have_text(items)
         expect(page.locator('#settings-title')).to_have_text('Settings')
         expect(page.locator('#workspace-language-status')).to_have_text('Language changed to English.')
-        expect(page.locator('#workspace-avatar')).to_have_attribute('aria-label', 'Account menu')
+        expect(page.locator('.workspace-navbar .workspace-role')).to_have_text(label)
         expect(page.locator('#workspace-settings dl dd')).to_have_text(label)
         assert page.evaluate("localStorage.getItem('tingo.locale')") == 'en', 'The public map preference must stay untouched'
         # Keyboard-operable selector keeps focus through the change.
@@ -151,7 +151,7 @@ with sync_playwright() as p:
         expect(page.locator('#workspace-language-status')).to_have_text('Idioma cambiado a Español.')
         assert stored() == 'es'
         page.evaluate('(key) => localStorage.removeItem(key)', KEY)
-        page.locator('#workspace-avatar').click()
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
         page.locator('#access-logout').click()
         expect(page.locator('#access-login')).to_be_visible()
 

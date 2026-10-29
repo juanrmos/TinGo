@@ -4,21 +4,16 @@ import logo from '../../assets/brand/logo-horizontal.webp';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import { roleMessage } from '../../i18n/workspace-labels.ts';
 interface Props { role: 'administrator' | 'operator' | 'business_owner' }
-const { t, i, a } = workspaceMarkup();
+const { t, i } = workspaceMarkup();
 const role = roleMessage[Astro.props.role];
 ---
 <header class="workspace-navbar">
   <div class="workspace-navbar-brand">
     <button id="workspace-menu-toggle" type="button" aria-expanded="false" aria-controls="workspace-sidebar" hidden><WorkspaceIcon name="menu" /><span {...i('workspaceNavbarMenu')}>{t('workspaceNavbarMenu')}</span></button>
     <a class="access-brand" href="/"><img class="access-logo" src={logo.src} width={logo.width} height={logo.height} alt="TinGO" /></a>
-    <span class="workspace-navbar-title" {...i('workspaceNavbarTitle')}>{t('workspaceNavbarTitle')}</span>
   </div>
   <div id="workspace-account-actions" hidden>
-    <button id="workspace-avatar" type="button" aria-expanded="false" aria-controls="workspace-profile-menu" {...a({ 'aria-label': 'workspaceNavbarAccountMenu' })}><WorkspaceIcon name="user" /></button>
-    <div id="workspace-profile-menu" hidden>
-      <p class="workspace-profile-label" {...i('workspaceNavbarSignedInAs')}>{t('workspaceNavbarSignedInAs')}</p>
-      <p class="workspace-role" {...i(role)}>{t(role)}</p>
-      <button id="access-logout" type="button" hidden {...i('workspaceNavbarSignOut')}>{t('workspaceNavbarSignOut')}</button>
-    </div>
+    <span class="workspace-role" {...i(role)}>{t(role)}</span>
+    <span id="workspace-avatar" aria-hidden="true"><WorkspaceIcon name="user" /></span>
   </div>
 </header>

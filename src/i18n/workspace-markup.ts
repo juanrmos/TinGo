@@ -12,7 +12,7 @@ export function workspaceMarkup() {
     t: (binding: Binding) => t(key(binding), parameters(binding)),
     // Attributes that mark an element's text content as translatable.
     i: (binding: Binding) => ({ 'data-i18n': key(binding), ...(parameters(binding) ? { 'data-i18n-params': JSON.stringify(parameters(binding)) } : {}) }),
-    // Translated attribute values, e.g. a({ 'aria-label': 'workspaceNavbarAccountMenu' }).
+    // Translated attribute values, e.g. a({ 'aria-label': 'workspaceNavigationLabel' }).
     a: (bindings: Record<string, Binding>) => ({
       ...Object.fromEntries(Object.entries(bindings).map(([name, binding]) => [name, t(key(binding), parameters(binding))])),
       'data-i18n-attrs': JSON.stringify(Object.fromEntries(Object.entries(bindings).map(([name, binding]) => [name, parameters(binding) ? [key(binding), parameters(binding)] : [key(binding)]])))

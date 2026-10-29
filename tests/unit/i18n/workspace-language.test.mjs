@@ -80,13 +80,13 @@ test('dates use Intl in the active locale, stay in UTC and keep unparseable valu
 });
 
 test('translators are bound to one locale and markup helpers render Spanish with re-render bindings', () => {
-  assert.equal(createWorkspaceTranslator('en')('workspaceNavigationOverview'), 'Overview');
-  assert.equal(createWorkspaceTranslator('es')('workspaceNavigationOverview'), 'Resumen');
+  assert.equal(createWorkspaceTranslator('en')('workspaceNavigationOverview'), 'Home');
+  assert.equal(createWorkspaceTranslator('es')('workspaceNavigationOverview'), 'Inicio');
   const { t, i, a } = workspaceMarkup();
-  assert.equal(t('workspaceNavigationOverview'), 'Resumen');
+  assert.equal(t('workspaceNavigationOverview'), 'Inicio');
   assert.deepEqual(i('workspaceNavigationOverview'), { 'data-i18n': 'workspaceNavigationOverview' });
   assert.deepEqual(i(['workspaceReportsReceipt', { id: 'r1' }]), { 'data-i18n': 'workspaceReportsReceipt', 'data-i18n-params': '{"id":"r1"}' });
-  assert.deepEqual(a({ 'aria-label': 'workspaceNavbarAccountMenu' }), { 'aria-label': 'Menú de la cuenta', 'data-i18n-attrs': '{"aria-label":["workspaceNavbarAccountMenu"]}' });
+  assert.deepEqual(a({ 'aria-label': 'workspaceNavigationLabel' }), { 'aria-label': 'Tareas del espacio de trabajo', 'data-i18n-attrs': '{"aria-label":["workspaceNavigationLabel"]}' });
 });
 
 test('workspace presentation code never injects translations or received content as HTML', async () => {
