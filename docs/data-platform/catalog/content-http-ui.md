@@ -6,6 +6,31 @@ Current delivery: frontend refinement is committed on
 Earlier local/uncommitted statements retain their historical checkpoint scope.
 No push, merge or deployment is included.
 
+## Workspace navigation refinement - 2026-10-29
+
+Navbar/sidebar refinement on `feature/workspace-navigation-refinement`, four
+commits from `develop` at `5a27891` (`c8db2ef`, `327e0b6`, `5d26f5b`, `136e202`).
+No domain logic, API or data change.
+
+| Step | Change | Evidence |
+| --- | --- | --- |
+| Mobile layout | At 800px and below the open menu is a fixed panel below the measured navbar height, with a scrim; it no longer pushes content. The account role stays visible in the navbar. | New assertions failed before the change (role hidden); now check role visibility, fixed position, unchanged content offset, panel inside the viewport and scrim close. |
+| Hierarchy | Sidebar groups use `role="group"` named by their label; labels use a small uppercase style; items keep 15px on mobile. | Group-name and font-size assertions failed before the change. |
+| Accessibility | Opening the menu focuses the current item and makes page content `inert`; Escape, scrim and toggle return focus to the Menu button; selecting a task releases the page first; resizing to desktop closes the panel. | Focus, `inert` and focus-return assertions failed before the change. |
+| Coherence | Chrome color, hover, scrollbar, scrim, shadow and navbar height are `--workspace-*` tokens; the sidebar offset and height share one value (the previous 89px/85px mismatch overflowed a 800px viewport by 4px); duplicate `scroll-margin-top` removed. | Sidebar-geometry assertion failed (bottom 804 in 800) before the change. |
+
+TypeScript and 235 unit/HTTP tests (one skip) pass. Against the isolated
+loopback fixture, `workspace-layout`, `access-entry`, `account-management` and
+`ownership-management` browser suites pass; refreshed 375px (menu open) and 1440px
+screenshots were inspected. Start the fixture server and request `/login/` and
+`/workspace/` once before running a script: a cold dev server accepts the port
+before it serves and caused intermittent `ERR_CONNECTION_REFUSED` and an
+`ownership-management` `aria-busy` timeout (also seen on `develop`; not
+reproduced against a warm server). Not run: the disposable PostgreSQL/Chromium
+harness. CAT-ACCEPT-02/03 remain open (no screen reader, native zoom, device or
+other-engine claims). The mobile navbar still uses three rows; moving
+"View public places" is an open design decision.
+
 ## Keyboard focus continuation - 2026-10-28
 
 UX-ISSUE-003: catalog operations disabled the active search/editor/review control

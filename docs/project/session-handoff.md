@@ -1,4 +1,14 @@
-# Session handoff — updated 2026-10-28
+# Session handoff — updated 2026-10-29
+
+## Workspace navigation refinement - 2026-10-29
+
+Continue on `feature/workspace-navigation-refinement` (from `develop` at `5a27891`;
+local commits `c8db2ef`, `327e0b6`, `5d26f5b`, `136e202`; not pushed). Delivered the
+mobile overlay menu, named sidebar groups, focus/`inert` management and token
+coherence for the navbar/sidebar; see [scope and evidence](../data-platform/catalog/content-http-ui.md#workspace-navigation-refinement---2026-10-29).
+Warm the fixture dev server before running browser scripts. Next screens for the
+step-by-step workspace review: catalog, accounts/assignments, overview. Not run:
+the PostgreSQL/Chromium harness; CAT-ACCEPT-01/02/03/05 stay open.
 
 ## Keyboard focus continuation - 2026-10-28
 
