@@ -46,7 +46,7 @@ with sync_playwright() as p:
     dashboard = page.locator('#admin-dashboard')
     expect(dashboard).to_be_visible()
     expect(dashboard).to_have_attribute('aria-busy', 'false')
-    expect(page.locator('#dashboard-catalog')).to_contain_text('Published hotels')
+    expect(page.locator('.dashboard-kpis')).to_contain_text('Published hotels')
     expect(page.locator('#dashboard-total')).to_contain_text('Page views:')
     expect(page.locator('#dashboard-metrics-status')).to_contain_text('UTC')
     assert len(signals) == 2
@@ -54,15 +54,14 @@ with sync_playwright() as p:
     expect(dashboard).to_have_attribute('aria-busy', 'false')
     assert page.locator('#dashboard-days tr').count() == 30
     expect(page.locator('#dashboard-days')).to_contain_text('Unavailable history')
-    page.locator('#dashboard-metrics summary').click()
     for width in [320, 360, 1440]:
         page.set_viewport_size({'width': width, 'height': 1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.screenshot(path=str(evidence / f'dashboard-{width}.png'), full_page=True)
     page.route('**/api/v1/admin/dashboard/**', lambda route: route.fulfill(status=503, json={'error': {'code': 'temporarily_unavailable'}}))
-    page.locator('#dashboard-range button[type=submit]').click()
+    page.locator('#dashboard-refresh').click()
     expect(page.locator('#dashboard-error')).to_contain_text('Refresh overview')
-    assert page.locator('#dashboard-catalog').inner_text() == ''
+    expect(page.locator('#dashboard-kpi-hotel')).to_be_empty()
     page.unroute('**/api/v1/admin/dashboard/**')
     def metrics_outage(route):
         response = route.fetch()
@@ -70,20 +69,20 @@ with sync_playwright() as p:
         data['metrics'] = {'status': 'unavailable'}
         route.fulfill(response=response, json=data)
     page.route('**/api/v1/admin/dashboard/**', metrics_outage)
-    page.locator('#dashboard-range button[type=submit]').click()
+    page.locator('#dashboard-refresh').click()
     expect(page.locator('#dashboard-metrics-status')).to_contain_text('temporarily unavailable')
-    expect(page.locator('#dashboard-catalog')).to_contain_text('Published hotels')
+    expect(page.locator('.dashboard-kpis')).to_contain_text('Published hotels')
     expect(page.locator('#dashboard-metrics')).to_be_hidden()
     page.unroute('**/api/v1/admin/dashboard/**')
-    page.locator('#dashboard-range button[type=submit]').click()
-    expect(page.locator('#dashboard-catalog')).to_contain_text('Published hotels')
+    page.locator('#dashboard-refresh').click()
+    expect(page.locator('.dashboard-kpis')).to_contain_text('Published hotels')
     if not page.locator('#access-change-open').is_visible():
         toggle = page.locator('#workspace-menu-toggle')
         if toggle.is_visible() and toggle.get_attribute('aria-expanded') == 'false': toggle.click()
         page.locator('#workspace-settings-open').click()
     page.locator('#access-change-open').click()
     expect(dashboard).to_be_hidden()
-    assert page.locator('#dashboard-catalog').inner_text() == ''
+    expect(page.locator('#dashboard-kpi-hotel')).to_be_empty()
     page.locator('#access-change-cancel').click()
     expect(dashboard).to_be_visible()
     expect(dashboard).to_have_attribute('aria-busy', 'false')

@@ -57,15 +57,15 @@ test('interpolation, pluralization and nested messages follow each locale', () =
   assert.equal(workspaceMessage('es', 'workspaceAccountsSearchResults', { count: 3 }), '3 cuentas en esta página. Selecciona una cuenta para abrir su registro más reciente.');
   assert.equal(workspaceMessage('en', 'workspaceAccountsSearchResults', { count: 1 }), '1 account on this page. Select an account to open its latest record.');
   assert.equal(workspaceMessage('en', 'workspaceAccountsSearchResults', { count: 0 }), '0 accounts on this page. Select an account to open its latest record.');
-  assert.equal(workspaceMessage('en', 'workspaceOverviewTopPlace', { name: 'Cueva', views: 1200 }), 'Cueva · 1,200 page views');
-  assert.equal(workspaceMessage('es', 'workspaceOverviewTopPlace', { name: 'Cueva', views: 1 }), 'Cueva · 1 visita');
+  assert.equal(workspaceMessage('en', 'workspaceOverviewViewsCount', { views: 1200 }), '1,200 page views');
+  assert.equal(workspaceMessage('es', 'workspaceOverviewViewsCount', { views: 1 }), '1 visita');
   assert.equal(workspaceMessage('es', 'workspaceAccountsResult', { email: 'a@example.invalid', role: { message: 'workspaceRoleOperator' }, status: { message: 'workspaceAccountsStatusActive' } }),
     'a@example.invalid · Operador · Activa');
   assert.equal(workspaceMessage('en', 'workspaceAccountsResult', { email: 'a@example.invalid', role: { message: 'workspaceRoleOperator' }, status: { message: 'workspaceAccountsStatusActive' } }),
     'a@example.invalid · Operator · Active');
   assert.equal(workspaceMessage('es', 'workspacePlacesSummary', { state: { message: 'workspaceProposalStateDraft' }, categories: 0, places: 2 }), 'Borrador · 0 categorías · 2 lugares');
   assert.throws(() => workspaceMessage('es', 'workspaceReportsReceipt'), /Missing message parameter: id/);
-  assert.throws(() => workspaceMessage('es', 'workspaceOverviewTopPlace', { name: 'x', views: 'many' }), /Plural parameter must be a number/);
+  assert.throws(() => workspaceMessage('es', 'workspaceOverviewViewsCount', { views: 'many' }), /Plural parameter must be a number/);
 });
 
 test('dates use Intl in the active locale, stay in UTC and keep unparseable values', () => {

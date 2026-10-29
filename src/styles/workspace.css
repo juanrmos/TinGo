@@ -8,6 +8,10 @@
   --workspace-space: 8px;
   --workspace-section: 32px;
   --workspace-radius: 8px;
+  --workspace-card-radius: 12px;
+  --workspace-accent: #9a4a00;
+  --workspace-accent-surface: #fff1e0;
+  --workspace-gap: #e6ece8;
   --workspace-chrome: #fff;
   --workspace-hover: #dfece3;
   --workspace-scrollbar: #879d8c;
@@ -24,7 +28,7 @@
 #access-entry[data-access-page="workspace"] .access-discover {
   display: flex; flex-direction: column; padding: 16px 12px; border-right: 1px solid var(--workspace-border);
   position: sticky; top: var(--workspace-navbar-height); align-self: start;
-  height: calc(100dvh - var(--workspace-navbar-height)); overflow-y: auto;
+  height: calc(100dvh - var(--workspace-navbar-height)); overflow-x: hidden; overflow-y: auto;
   scrollbar-color: var(--workspace-scrollbar) var(--workspace-surface);
 }
 #access-entry[data-access-page="workspace"] .access-account {
@@ -43,7 +47,7 @@
 #access-entry .workspace-navigation :is(a, button):hover { background: var(--workspace-hover); }
 /* Footer actions are icon-only; the label stays available to assistive technology. */
 #access-entry .workspace-nav-footer button { flex: 1 1 0; width: auto; min-width: 44px; justify-content: center; padding: 10px; }
-.workspace-nav-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+.workspace-nav-label { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); white-space: nowrap; }
 #access-entry #access-logout { color: #b42318; }
 #access-entry #access-logout:hover { background: #fbe4e0; }
 #access-entry .workspace-navigation [aria-current="page"],
@@ -99,40 +103,111 @@
 #access-entry[data-access-page="workspace"] #access-signed-in p { margin: 0; }
 #access-entry[data-access-page="workspace"] #access-role { font-weight: 650; }
 #access-entry[data-access-page="workspace"] #access-signed-in > .access-task-help { flex-basis: 100%; max-width: none; order: 1; font-size: .875rem; color: var(--workspace-muted); }
-#access-entry[data-access-page="workspace"] #admin-dashboard { margin-block: var(--workspace-section); padding: 0; border: 0; }
-#access-entry[data-access-page="workspace"] #dashboard-status { max-width: 75ch; font-size: .875rem; color: var(--workspace-muted); }
-#access-entry .workspace-overview { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; margin-top: 24px; }
-#access-entry .workspace-overview > section { min-width: 0; }
-#access-entry .workspace-overview h3 { margin: 0 0 16px; font-size: 1.125rem; }
-#access-entry .workspace-page-views { padding-left: 32px; border-left: 1px solid var(--workspace-border); }
-#access-entry .workspace-page-views > p { margin-top: 0; font-size: .875rem; color: var(--workspace-muted); }
-#access-entry #dashboard-catalog { max-width: none; grid-template-columns: minmax(0, 1fr) auto; gap: 0 24px; }
-#access-entry #dashboard-catalog :is(dt, dd) { padding-block: 16px; border-bottom: 1px solid var(--workspace-border); }
-#access-entry #dashboard-catalog dt { overflow-wrap: anywhere; }
-#access-entry #dashboard-catalog dd { font-size: 1.25rem; line-height: 1.2; align-self: stretch; }
-#access-entry #dashboard-range { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: none; }
+/* Dashboard (Inicio). The root keeps its block display so the task-state rules in access-entry.css can still hide it. */
+#access-entry[data-access-page="workspace"] #admin-dashboard { margin-block: 0 var(--workspace-section); padding: 0; border: 0; }
+#access-entry #admin-dashboard :is(.dashboard-row, .dashboard-chart, .dashboard-legend)[hidden] { display: none; }
+/* The dashboard has its own heading and the role is in the navbar, so the generic intro is redundant here. */
+#access-entry[data-access-page="workspace"]:not(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-changing-password):has(#admin-dashboard:not([hidden])) #access-description { display: none; }
+#access-entry[data-access-page="workspace"]:not(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-changing-password):has(#admin-dashboard:not([hidden])) :is(#account-title, #access-signed-in) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+#access-entry #admin-dashboard :is(h2, h3, p, ul, ol) { margin: 0; }
+#access-entry #admin-dashboard .dashboard-muted { font-size: .875rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+#access-entry #admin-dashboard .dashboard-header h2 { font-size: 1.5rem; line-height: 1.25; }
+#access-entry #admin-dashboard .dashboard-subtitle { margin-top: 4px; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+#access-entry #dashboard-status { font-size: .8125rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard #dashboard-error { margin-bottom: 24px; }
+#access-entry #admin-dashboard :is(.dashboard-button, .dashboard-link) { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+#access-entry #admin-dashboard .dashboard-button { padding: 8px 14px; border-color: var(--workspace-action); color: var(--workspace-action); font-weight: 650; }
+#access-entry #admin-dashboard .dashboard-button[type="submit"] { color: var(--workspace-chrome); }
+#access-entry #admin-dashboard .dashboard-link { align-self: flex-start; padding: 8px 12px; border-color: transparent; background: transparent; color: var(--workspace-action); font-weight: 650; }
+#access-entry #admin-dashboard .dashboard-link:hover { background: var(--workspace-hover); }
+
+/* Cards: subtle border, one radius, no shadow. */
+#access-entry #admin-dashboard :is(.dashboard-kpi, .dashboard-card) { min-width: 0; border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome); }
+#access-entry #admin-dashboard .dashboard-card { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+#access-entry #admin-dashboard .dashboard-card h3 { font-size: 1.0625rem; line-height: 1.3; }
+#access-entry #admin-dashboard .dashboard-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; padding: 0; list-style: none; }
+#access-entry #admin-dashboard .dashboard-kpi { display: flex; align-items: center; gap: 16px; padding: 20px; }
+#access-entry #admin-dashboard .dashboard-icon { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; border-radius: var(--workspace-card-radius); background: var(--workspace-surface); color: var(--workspace-action); }
+#access-entry #admin-dashboard .dashboard-icon[data-tone="views"] { background: var(--workspace-accent-surface); color: var(--workspace-accent); }
+#access-entry #admin-dashboard .dashboard-kpi-text { min-width: 0; }
+#access-entry #admin-dashboard .dashboard-kpi-label { font-size: .875rem; color: var(--workspace-muted); overflow-wrap: break-word; }
+#access-entry #admin-dashboard .dashboard-kpi-value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+#access-entry #admin-dashboard :is(.dashboard-kpi-value, .dashboard-request-value):empty::before { content: "—"; color: var(--workspace-muted); font-weight: 400; }
+#access-entry #admin-dashboard .dashboard-kpi-context { font-size: .8125rem; color: var(--workspace-muted); overflow-wrap: anywhere; }
+#access-entry #admin-dashboard .dashboard-row { display: grid; gap: 16px; margin-bottom: 16px; }
+#access-entry #admin-dashboard .dashboard-row-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+#access-entry #admin-dashboard .dashboard-row-lower { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Visit activity. */
+#access-entry #admin-dashboard .dashboard-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
+#access-entry #admin-dashboard .dashboard-range { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; max-width: none; }
+#access-entry #admin-dashboard .dashboard-segmented { display: inline-flex; border: 1px solid var(--access-control-border); border-radius: 8px; overflow: hidden; }
+#access-entry #admin-dashboard .dashboard-segmented button { margin: 0; min-width: 72px; border: 0; border-radius: 0; }
+#access-entry #admin-dashboard .dashboard-segmented button + button { border-left: 1px solid var(--access-control-border); }
+#access-entry #admin-dashboard .dashboard-segmented button[aria-pressed="true"] { background: var(--workspace-action); color: var(--workspace-chrome); font-weight: 650; }
+#access-entry #admin-dashboard .dashboard-custom summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-size: .875rem; font-weight: 650; color: var(--workspace-action); }
+#access-entry #admin-dashboard .dashboard-custom[open] { flex-basis: 100%; }
+#access-entry #admin-dashboard .dashboard-custom-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; margin-top: 4px; }
+#access-entry #admin-dashboard .dashboard-custom-fields button { grid-column: 1 / -1; justify-self: start; }
 #access-entry .workspace-date { display: grid; gap: var(--workspace-space); min-width: 0; }
-#access-entry #dashboard-range label { margin: 0; font-size: .875rem; }
-#access-entry #dashboard-range :is(button, .management-actions) { margin: 0; }
-#access-entry #dashboard-range .management-actions { grid-column: 1 / -1; }
-#access-entry #dashboard-range > button { grid-column: 1 / -1; justify-self: start; }
-#access-entry #dashboard-metrics-status { margin-block: 20px; font-size: .875rem; color: var(--workspace-muted); }
-#access-entry #dashboard-metrics h3 { margin-top: 24px; }
-#access-entry #dashboard-metrics summary { cursor: pointer; }
+#access-entry #admin-dashboard label { margin: 0; font-size: .875rem; }
+#access-entry #admin-dashboard .dashboard-chart { display: grid; grid-template: "y plot" 220px "x x" auto / auto minmax(0, 1fr); gap: 8px 12px; }
+#access-entry #admin-dashboard .dashboard-chart-y { grid-area: y; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-chart-plot { grid-area: plot; width: 100%; height: 100%; overflow: visible; }
+#access-entry #admin-dashboard .dashboard-chart-x { grid-area: x; display: flex; justify-content: space-between; font-size: .75rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-chart-grid { stroke: var(--workspace-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#access-entry #admin-dashboard .dashboard-chart-gap { fill: var(--workspace-gap); }
+#access-entry #admin-dashboard .dashboard-chart-area { fill: var(--workspace-action); fill-opacity: .12; stroke: none; }
+#access-entry #admin-dashboard .dashboard-chart-line { fill: none; stroke: var(--workspace-action); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#access-entry #admin-dashboard .dashboard-legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+#access-entry #admin-dashboard .dashboard-legend > span:first-child { width: 16px; height: 12px; border: 1px solid var(--workspace-border); background: var(--workspace-gap); }
+#access-entry #admin-dashboard .dashboard-about summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-size: .875rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-about p { max-width: 75ch; font-size: .875rem; color: var(--workspace-muted); }
+
+/* Requests. */
+#access-entry #admin-dashboard .dashboard-request-list { display: grid; gap: 12px; padding: 0; list-style: none; }
+#access-entry #admin-dashboard .dashboard-request-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--workspace-border); border-radius: 8px; }
+#access-entry #admin-dashboard .dashboard-request-label { font-size: .875rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-request-value { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+#access-entry #admin-dashboard .dashboard-badge { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 650; background: var(--workspace-surface); color: var(--workspace-ink); }
+#access-entry #admin-dashboard .dashboard-badge:empty { display: none; }
+#access-entry #admin-dashboard .dashboard-badge[data-tone="ok"] { background: var(--workspace-surface); color: var(--workspace-action); }
+#access-entry #admin-dashboard .dashboard-badge[data-tone="attention"] { background: var(--workspace-accent-surface); color: var(--workspace-accent); }
+#access-entry #admin-dashboard .dashboard-badge[data-tone="neutral"] { background: var(--workspace-hover); color: var(--workspace-ink); }
+
+/* Ranking and daily history. */
+#access-entry #admin-dashboard .dashboard-ranking { display: grid; padding: 0; list-style: none; counter-reset: place; }
+#access-entry #admin-dashboard .dashboard-ranking li { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--workspace-border); counter-increment: place; }
+#access-entry #admin-dashboard .dashboard-ranking li::before { content: counter(place); display: grid; flex: 0 0 28px; place-items: center; height: 28px; border-radius: 50%; background: var(--workspace-surface); color: var(--workspace-action); font-size: .8125rem; font-weight: 700; }
+#access-entry #admin-dashboard .dashboard-ranking a { display: flex; flex: 1; align-items: center; min-width: 0; min-height: 44px; padding-block: 8px; overflow-wrap: anywhere; font-weight: 650; }
+#access-entry #admin-dashboard .dashboard-ranking-views { flex: 0 0 auto; font-size: .875rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard .dashboard-table-scroll { max-height: 320px; overflow: auto; border-radius: 8px; }
+#access-entry #admin-dashboard table { width: 100%; max-width: none; }
+#access-entry #admin-dashboard :is(th, td) { padding: 10px 8px; }
+#access-entry #admin-dashboard thead th { position: sticky; top: 0; border-bottom: 1px solid var(--workspace-border); background: var(--workspace-chrome); font-size: .8125rem; color: var(--workspace-muted); }
+#access-entry #admin-dashboard :is(td, thead th:last-child) { text-align: right; }
+#access-entry #admin-dashboard tbody th { font-weight: 400; }
 #access-entry[data-access-page="workspace"] #price-reports { margin-top: 40px; padding-top: var(--workspace-section); }
 #access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 960px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > :is(h2, h3):first-child { margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > p { max-width: 75ch; }
 #access-entry[data-access-page="workspace"].is-changing-password #access-change { max-width: 60ch; }
 #access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses, #settings-title) { scroll-margin-top: calc(var(--workspace-navbar-height) + 24px); }
-/* Loading and loaded overview messages share a stable text slot. */
-#access-entry #dashboard-status { min-block-size: 3.2em; }
 /* Preserve navbar geometry while the passive session check hides account actions. */
 #access-entry .workspace-navbar #workspace-account-actions[hidden] { display: flex; visibility: hidden; }
 
-@media (max-width: 1200px) {
-  #access-entry .workspace-overview { grid-template-columns: 1fr; gap: 32px; }
-  #access-entry .workspace-page-views { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--workspace-border); }
+@media (max-width: 1199px) {
+  #access-entry #admin-dashboard .dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #access-entry #admin-dashboard :is(.dashboard-row-main, .dashboard-row-lower) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  #access-entry #admin-dashboard .dashboard-kpi { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
+  #access-entry #admin-dashboard .dashboard-card { padding: 16px; }
+  #access-entry #admin-dashboard .dashboard-chart { grid-template-rows: 180px auto; }
 }
 @media (max-width: 480px) {
   #workspace-account-actions .workspace-role { font-size: .75rem; }
@@ -162,9 +237,8 @@
     content: ""; position: fixed; inset: var(--workspace-navbar-height) 0 0 0; z-index: 24; background: var(--workspace-scrim);
   }
   #access-entry .workspace-nav-group { margin-bottom: 8px; }
-  #access-entry #dashboard-status { min-block-size: 4.8em; }
 }
 @media (max-width: 380px) {
   #access-entry[data-access-page="workspace"] .access-account { padding: 24px 16px; }
-  #access-entry #dashboard-range { grid-template-columns: 1fr; }
+  #access-entry #admin-dashboard .dashboard-custom-fields { grid-template-columns: 1fr; }
 }
