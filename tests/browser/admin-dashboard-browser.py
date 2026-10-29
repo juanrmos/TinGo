@@ -75,12 +75,17 @@ with sync_playwright() as p:
     page.unroute('**/api/v1/admin/dashboard/**')
     page.locator('#dashboard-range button[type=submit]').click()
     expect(page.locator('#dashboard-catalog')).to_contain_text('Published hotels')
+    if not page.locator('#access-change-open').is_visible():
+        toggle = page.locator('#workspace-menu-toggle')
+        if toggle.is_visible() and toggle.get_attribute('aria-expanded') == 'false': toggle.click()
+        page.locator('#workspace-settings-open').click()
     page.locator('#access-change-open').click()
     expect(dashboard).to_be_hidden()
     assert page.locator('#dashboard-catalog').inner_text() == ''
     page.locator('#access-change-cancel').click()
     expect(dashboard).to_be_visible()
     expect(dashboard).to_have_attribute('aria-busy', 'false')
+    if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
     page.locator('#access-logout').click()
     expect(page).to_have_url(origin + '/login/')
     page.locator('#access-email').fill('operator@catalog.example.invalid')

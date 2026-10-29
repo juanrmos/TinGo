@@ -85,6 +85,10 @@ with sync_playwright() as p:
     assert page.locator('#access-entry').bounding_box()['width'] == 1440
     page.screenshot(path=str(evidence / 'workspace-admin-desktop.png'))
     page.locator('#management-back').click()
+    if not page.locator('#access-change-open').is_visible():
+        toggle = page.locator('#workspace-menu-toggle')
+        if toggle.is_visible() and toggle.get_attribute('aria-expanded') == 'false': toggle.click()
+        page.locator('#workspace-settings-open').click()
     page.locator('#access-change-open').click()
     page.locator('#access-current').fill(temporary)
     page.locator('#access-new').fill(replacement)
@@ -97,6 +101,7 @@ with sync_playwright() as p:
     new_session = next(item for item in context.cookies() if item['name'] == '__Host-tingo_session')
     assert old_session != new_session['value']
     expect(page.locator('#access-new')).to_have_value('')
+    if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
     page.locator('#access-logout').click()
     expect(page).to_have_url(origin + '/login/')
     expect(page.locator('#access-login')).to_be_visible()

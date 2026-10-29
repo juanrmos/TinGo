@@ -35,6 +35,7 @@ with sync_playwright() as p:
         expect(page.locator('#owner-businesses')).to_have_attribute('aria-busy', 'false')
         expect(page.locator('#owner-business-refresh')).to_be_enabled()
     def logout():
+        if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
         page.locator('#access-logout').click()
         expect(page).to_have_url(origin + '/login/')
 
@@ -95,6 +96,10 @@ with sync_playwright() as p:
     page.route('**/api/v1/owner/businesses/**', lambda route: pending.append(route))
     page.locator('#owner-business-refresh').click()
     expect(page.locator('#owner-businesses')).to_have_attribute('aria-busy', 'true')
+    if not page.locator('#access-change-open').is_visible():
+        toggle = page.locator('#workspace-menu-toggle')
+        if toggle.is_visible() and toggle.get_attribute('aria-expanded') == 'false': toggle.click()
+        page.locator('#workspace-settings-open').click()
     page.locator('#access-change-open').click()
     expect(page.locator('#owner-businesses')).to_be_hidden()
     expect(page.locator('#owner-business-list > li')).to_have_count(0)

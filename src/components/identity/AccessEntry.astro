@@ -3,6 +3,7 @@ import '../../styles/access-entry.css';
 import '../../styles/workspace.css';
 import WorkspaceNavigation from './WorkspaceNavigation.astro';
 import WorkspaceNavbar from './WorkspaceNavbar.astro';
+import WorkspaceSettings from './WorkspaceSettings.astro';
 import AccountManagement from './AccountManagement.astro';
 import OwnershipManagement from '../catalog/OwnershipManagement.astro';
 import ContentManagement from '../catalog/ContentManagement.astro';
@@ -20,10 +21,10 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
   {staff && <WorkspaceNavbar role={account.role} />}
   <div class="access-layout">
     <aside id={staff ? 'workspace-sidebar' : undefined} class="access-discover">
-      <h2 id="access-title">{page === 'login' ? 'Manage your place in TinGO.' : 'Your workspace'}</h2>
-      <p>{page === 'login' ? 'Account access for administrators, operators and business owners.' : 'Work with the tools available to your account.'}</p>
+      {page === 'login' && <h2 id="access-title">Manage your place in TinGO.</h2>}
+      {page === 'login' && <p>Account access for administrators, operators and business owners.</p>}
       {staff && <WorkspaceNavigation administrator={Boolean(administrator)} operator={Boolean(operator)} owner={account.role === 'business_owner'} />}
-      <p class="access-public-note">Visitors can explore published places without an account.</p>
+      {page === 'login' && <p class="access-public-note">Visitors can explore published places without an account.</p>}
     </aside>
     <section class="access-account" aria-labelledby="account-title">
       <h1 id="account-title" tabindex="-1">{page === 'login' ? 'Sign in' : 'Your account'}</h1>
@@ -53,6 +54,7 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
         <p class="access-task-help">{account?.role === 'business_owner' ? 'Find your assigned businesses below and view their public pages.' : 'Choose an account task. Changes to public information require administrator approval.'}</p>
         {page === 'login' && <button id="access-change-open" type="button">Change password</button>}
       </div>
+      {staff && <WorkspaceSettings role={account.role} />}
       {administrator && <AdminDashboard />}
       {administrator && <AccountManagement />}
       {operator && <OwnershipManagement />}

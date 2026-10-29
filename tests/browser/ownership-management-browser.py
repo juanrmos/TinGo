@@ -72,6 +72,7 @@ with sync_playwright() as p:
     expect(page.locator('#ownership-member')).to_be_hidden()
     expect(page.locator('#ownership-decision')).to_be_hidden()
     page.screenshot(path=str(evidence / 'submitted-operator.png'))
+    if not page.locator('#access-logout').is_visible(): page.locator('#workspace-avatar').click()
     page.locator('#access-logout').click()
     login('admin')
     page.locator('#ownership-open').click()

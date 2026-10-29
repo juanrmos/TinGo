@@ -75,6 +75,41 @@ with sync_playwright() as p:
     assert sidebar['y'] + sidebar['height'] <= 800.5, f'Sidebar must end inside the viewport: {sidebar}'
     page.evaluate('window.scrollTo(0, 0)')
     page.set_viewport_size({'width':1440,'height':1000})
+    # Shell: a 64px navbar with identity and a profile menu; global actions live in the menu and Settings.
+    navbar = page.locator('.workspace-navbar').bounding_box()
+    assert abs(navbar['height'] - 64) <= 1, f'Navbar must be about 64px: {navbar}'
+    expect(page.locator('.workspace-navbar a[href="/"]')).to_have_count(1)
+    expect(page.locator('.workspace-navbar #access-explore, .workspace-navbar #access-change-open')).to_have_count(0)
+    expect(page.locator('#workspace-profile-menu')).to_be_hidden()
+    page.locator('#workspace-avatar').click()
+    expect(page.locator('#workspace-avatar')).to_have_attribute('aria-expanded', 'true')
+    expect(page.locator('#workspace-profile-menu .workspace-role')).to_have_text('Administrator')
+    expect(page.locator('#access-logout')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#workspace-profile-menu')).to_be_hidden()
+    expect(page.locator('#workspace-avatar')).to_be_focused()
+    page.locator('#workspace-avatar').click()
+    page.mouse.click(700, 500)
+    expect(page.locator('#workspace-profile-menu')).to_be_hidden()
+    # Sidebar: a fixed 230px column on desktop with no collapse control.
+    assert abs(page.locator('#workspace-sidebar').bounding_box()['width'] - 230) <= 1
+    settings_box = page.locator('#workspace-settings-open').bounding_box()
+    sidebar_box = page.locator('#workspace-sidebar').bounding_box()
+    assert sidebar_box['y'] + sidebar_box['height'] - (settings_box['y'] + settings_box['height']) <= 32, 'Settings must stay anchored at the bottom'
+    expect(page.locator('#workspace-collapse-toggle')).to_have_count(0)
+    # Settings: General, Account and Security reach the public view and the password form.
+    nav_control('#workspace-settings-open').click()
+    expect(page.locator('#workspace-settings')).to_be_visible()
+    expect(page.locator('#settings-title')).to_be_focused()
+    expect(nav_control('#workspace-settings-open')).to_have_attribute('aria-current', 'page')
+    expect(page.locator('#admin-dashboard')).to_be_hidden()
+    for heading in ['General', 'Account', 'Security']:
+        expect(page.get_by_role('heading', name=heading)).to_be_visible()
+    assert page.locator('#workspace-settings #access-explore').get_attribute('href') == '/'
+    expect(page.locator('#workspace-settings dd')).to_have_text('Administrator')
+    nav_control('[data-workspace-home]').click()
+    expect(page.locator('#workspace-settings')).to_be_hidden()
+    expect(page.locator('#admin-dashboard')).to_be_visible()
     nav_control('#management-open').focus()
     page.keyboard.press('Enter')
     expect(page.locator('#management-password')).to_be_focused()
@@ -101,15 +136,23 @@ with sync_playwright() as p:
     expect(page.locator('#ownership-management')).to_be_visible()
     expect(page.locator('#account-management')).to_be_hidden()
     expect(page.locator('#ownership-dirty')).to_be_visible()
-    page.locator('#access-change-open').click()
+    nav_control('#workspace-settings-open').click()
     expect(page.locator('#ownership-management')).to_be_visible()
-    expect(page.locator('#access-change')).to_be_hidden()
+    expect(page.locator('#workspace-settings')).to_be_hidden()
+    page.locator('#workspace-avatar').click()
+    page.locator('#access-logout').click()
+    expect(page.locator('#ownership-management')).to_be_visible()
+    assert page.url.split('#')[0] == origin+'/workspace/', 'Guarded sign out must stay on the workspace'
+    page.keyboard.press('Escape')
     page.remove_listener('dialog',dismiss)
     page.once('dialog',lambda dialog:dialog.accept())
     nav_control('#management-open').click()
     expect(page.locator('#ownership-management')).to_be_hidden()
     expect(page.locator('#account-management')).to_be_visible()
     nav_control('[data-workspace-home]').click()
+    nav_control('#workspace-settings-open').click()
+    expect(page.locator('#workspace-settings')).to_be_visible()
+    expect(nav_control('#workspace-settings-open')).to_have_attribute('aria-current', 'page')
     page.locator('#access-change-open').click()
     expect(page.locator('#workspace-navigation')).to_be_hidden()
     page.locator('#access-change-cancel').click()
@@ -132,8 +175,9 @@ with sync_playwright() as p:
     # Mobile menu is an overlay panel under the navbar: it keeps the role visible,
     # never pushes page content and closes from the scrim.
     page.set_viewport_size({'width':375,'height':800})
+    nav_control('[data-workspace-home]').click()
+    expect(page.locator('#workspace-settings')).to_be_hidden()
     expect(page.locator('#workspace-navigation')).to_be_hidden()
-    expect(page.locator('.workspace-navbar .workspace-role')).to_be_visible()
     content_top = page.locator('#account-title').bounding_box()['y']
     page.locator('#workspace-menu-toggle').click()
     expect(page.locator('#workspace-navigation')).to_be_visible()
@@ -150,7 +194,7 @@ with sync_playwright() as p:
     page.keyboard.press('Tab')
     assert page.evaluate("document.activeElement.closest('#workspace-navigation') !== null"), 'Focus must continue inside the open panel'
     # Hierarchy: groups are named for assistive technology and items keep one type scale.
-    for group in ['Catalog', 'Administration', 'Monitoring']:
+    for group in ['Workspace', 'Management']:
         expect(page.get_by_role('group', name=group)).to_have_count(1)
     sizes = page.locator('#workspace-navigation a, #workspace-navigation button').evaluate_all('els => els.filter(e => e.offsetParent).map(e => getComputedStyle(e).fontSize)')
     assert set(sizes) == {'15px'}, f'Navigation items must share one type size on mobile: {sizes}'
