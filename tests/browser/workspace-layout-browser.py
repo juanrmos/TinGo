@@ -49,7 +49,8 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), 'Horizontal page overflow'
     context.request.post(origin+'/api/v1/test/reset/')
     login('admin')
-    expect(page.locator('#dashboard-catalog dd')).to_have_count(5)
+    expect(page.locator('[data-dashboard-count]')).to_have_count(5)
+    expect(page.locator('#dashboard-title')).to_have_text('Overview')
     for width in [375, 768, 1280, 1440]:
         page.set_viewport_size({'width':width, 'height':1000})
         fits()
@@ -81,7 +82,8 @@ with sync_playwright() as p:
     assert page.locator('#account-title').bounding_box()['height'] <= 1, 'Places must not stack a second visible title'
     nav_control('[data-workspace-home]').click()
     expect(page.locator('#account-title')).to_be_focused()
-    assert page.locator('#account-title').bounding_box()['height'] > 1, 'Overview keeps its visible title'
+    assert page.locator('#account-title').bounding_box()['height'] <= 1, 'The dashboard shows its own title instead of stacking the page title'
+    expect(page.locator('#dashboard-title')).to_be_visible()
     # Coherence: the sticky sidebar sits exactly below the navbar and ends inside the viewport.
     page.set_viewport_size({'width':1440,'height':800})
     page.evaluate('window.scrollTo(0, 300)')
