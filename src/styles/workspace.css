@@ -86,6 +86,11 @@
 #access-entry[data-access-page="workspace"]:is(.is-viewing-settings, .is-changing-password) :is(#admin-dashboard, #price-reports, #owner-businesses, #access-signed-in, #access-description) { display: none; }
 #access-entry[data-access-page="workspace"].is-changing-password #workspace-settings { display: none; }
 
+/* Task and Settings screens show their own title; the page title stays available to assistive technology. */
+#access-entry[data-access-page="workspace"]:is(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings) #account-title {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
 /* Page content. */
 #access-entry[data-access-page="workspace"] #access-signed-in {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;

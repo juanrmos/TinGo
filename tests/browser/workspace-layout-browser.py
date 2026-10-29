@@ -58,6 +58,10 @@ with sync_playwright() as p:
         expect(page.locator('#admin-dashboard')).to_be_hidden()
         expect(page.locator('#access-signed-in')).to_be_hidden()
         expect(nav_control('#management-open')).to_have_attribute('aria-current','page')
+        # One visible title per task screen, named like its sidebar entry.
+        expect(page.locator('#management-title')).to_have_text('Accounts')
+        expect(page.locator('#management-back')).to_have_text('Back to overview')
+        assert page.locator('#account-title').bounding_box()['height'] <= 1, 'Task screens must not stack a second visible title'
         fits()
         page.screenshot(path=str(evidence/f'admin-accounts-{width}.png'),full_page=True)
         nav_control('#ownership-open').click()
@@ -69,6 +73,13 @@ with sync_playwright() as p:
         expect(page.locator('#admin-dashboard')).to_be_visible()
         expect(page.locator('#account-title')).to_be_focused()
         assert page.locator('#account-title').evaluate('el => getComputedStyle(el).outlineStyle') == 'none', 'Script-focused headings must not draw a focus ring'
+    nav_control('#content-open').click()
+    expect(page.locator('#content-title')).to_have_text('Places')
+    expect(page.locator('#content-back')).to_have_text('Back to overview')
+    assert page.locator('#account-title').bounding_box()['height'] <= 1, 'Places must not stack a second visible title'
+    nav_control('[data-workspace-home]').click()
+    expect(page.locator('#account-title')).to_be_focused()
+    assert page.locator('#account-title').bounding_box()['height'] > 1, 'Overview keeps its visible title'
     # Coherence: the sticky sidebar sits exactly below the navbar and ends inside the viewport.
     page.set_viewport_size({'width':1440,'height':800})
     page.evaluate('window.scrollTo(0, 300)')

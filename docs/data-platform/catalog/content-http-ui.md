@@ -65,6 +65,21 @@ harness for the four steps; the later shell commit ran it (above). CAT-ACCEPT-02
 remain open (no screen reader, native zoom, device or other-engine claims).
 The three-row mobile navbar was superseded by the single-row shell.
 
+## Task screen titles - 2026-10-29
+
+Task screens now match the sidebar names: **Accounts** (was Manage accounts) and
+**Places** (was Catalog content); Business assignments is unchanged, and the
+price-report hint says "in Places". Back buttons read **Back to overview**, which
+is where they lead. Task and Settings screens showed two stacked titles
+(Administration plus the task title); the page `h1` is now visually hidden while
+a task or Settings is open and stays in the accessibility tree and focus
+target, and the overview keeps it visible. `workspace-layout-browser.py` asserts
+the new titles, button text, the hidden `h1` (about 1px) and the visible `h1` on
+the overview; it failed on the old titles first. TypeScript, 235 unit/HTTP tests
+(one skip), the fixture browser suites and the PostgreSQL workspace harness pass.
+Historical sections keep the old names. Business-owner and operator screens were
+not captured individually.
+
 ## Focus ring contrast - 2026-10-29
 
 Measured the `#175e42` 2px focus ring against its backgrounds: white 7.73:1,
