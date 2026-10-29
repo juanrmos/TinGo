@@ -18,10 +18,6 @@ const title = page === 'login' ? 'workspacePageTitleLogin' : 'workspacePageTitle
   </head>
   <body class="access-page">
     <a class="access-skip" href="#account-title" {...i('workspacePageSkipToAccount')}>{t('workspacePageSkipToAccount')}</a>
-    {page === 'login' && <header class="access-header">
-      <a class="access-brand" href="/">TinGO<span aria-hidden="true">.</span></a>
-      <a id="access-explore" href="/" {...i('workspacePagePublicPlaces')}>{t('workspacePagePublicPlaces')}</a>
-    </header>}
     <main>
       <AccessEntry page={page} account={account} />
     </main>

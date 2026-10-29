@@ -58,7 +58,6 @@
 }
 .workspace-navbar-brand, #workspace-account-actions { display: flex; align-items: center; gap: 12px; }
 .workspace-navbar-title { padding-left: 16px; border-left: 1px solid var(--workspace-border); color: var(--workspace-muted); }
-#access-entry .workspace-navbar .access-brand { font-size: 1.5rem; }
 #access-entry .workspace-navbar button { margin: 0; padding: 8px 12px; font-size: .875rem; }
 #access-entry .workspace-navbar :is(#workspace-menu-toggle, #workspace-avatar) { align-items: center; justify-content: center; gap: 8px; min-width: 44px; }
 #access-entry .workspace-navbar #workspace-menu-toggle { display: none; }
