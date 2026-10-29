@@ -84,7 +84,7 @@ test('actual middleware build and native entry preserve private/PWA behavior thr
     const workspace = await send('/workspace/');
     assert.equal(workspace.status, 303); assert.equal(workspace.headers.location, '/login/');
     assert.equal(workspace.headers['cache-control'], 'no-store');
-    const login = await send('/login/'); assert.equal(login.status, 200); assert.match(login.text, /Sign in/);
+    const login = await send('/login/'); assert.equal(login.status, 200); assert.match(login.text, /Iniciar sesión/);
     for (const changes of [{ Host: 'evil.example' }, { 'X-Forwarded-For': '192.0.2.1,192.0.2.2' },
       { 'X-Real-IP': '192.0.2.1' }, { 'X-Forwarded-Host': 'tingo.example' }, { 'X-Forwarded-Proto': 'http' }]) {
       assert.ok([400, 403, 421].includes((await send('/api/v1/auth/csrf/', changes)).status));
