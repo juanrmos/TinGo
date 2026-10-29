@@ -164,7 +164,7 @@ with sync_playwright() as p:
     expect(page.locator('#access-error')).to_contain_text('temporarily unavailable')
     page.unroute('**/api/v1/auth/csrf/')
     page.screenshot(path=str(evidence / 'entry-mobile.png'))
-    assert page.locator('#access-explore').get_attribute('href') == '/'
+    assert page.locator('#access-contact').get_attribute('href').startswith('mailto:')
     page.goto(origin + '/?tiles=off')
     expect(page.locator('#access-entry')).to_have_count(0)
     expect(page.locator('#account-management')).to_have_count(0)

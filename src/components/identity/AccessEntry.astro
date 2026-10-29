@@ -21,6 +21,7 @@ const administrator = staff && account.role === 'administrator';
 const operator = staff && ['administrator', 'operator'].includes(account.role);
 const title = page === 'login' ? 'workspaceAccessTitleSignIn' : 'workspaceAccessTitleAccount';
 const descriptionKey = page === 'login' ? 'workspaceAccessDescriptionLogin' : 'workspaceAccessDescriptionDefault';
+const contactHref = 'mailto:contacto@tingo.example';
 const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOwner' : 'workspaceAccessTaskHelpStaff';
 ---
 <section id="access-entry" data-access-page={page} aria-labelledby="account-title">
@@ -45,7 +46,7 @@ const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOw
         <label for="access-password" {...i('workspaceAccessPasswordLabel')}>{t('workspaceAccessPasswordLabel')}</label>
         <input id="access-password" type="password" autocomplete="current-password" maxlength="256" required />
         <button type="submit" {...i('workspaceAccessSignIn')}>{t('workspaceAccessSignIn')}</button>
-        <p class="access-help" {...i('workspaceAccessLoginHelp')}>{t('workspaceAccessLoginHelp')}</p>
+        <p class="access-help"><span {...i('workspaceAccessLoginHelp')}>{t('workspaceAccessLoginHelp')}</span> <a id="access-contact" href={contactHref} {...i('workspaceAccessLoginContact')}>{t('workspaceAccessLoginContact')}</a></p>
       </form>
       <form id="access-change" hidden>
         <label for="access-current" {...i('workspaceAccessCurrentPasswordLabel')}>{t('workspaceAccessCurrentPasswordLabel')}</label>
@@ -72,7 +73,6 @@ const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOw
       <button id="access-retry" type="button" hidden {...i('workspaceAccessRetry')}>{t('workspaceAccessRetry')}</button>
       <button id="access-change-cancel" type="button" hidden {...i('workspaceAccessBackToAccount')}>{t('workspaceAccessBackToAccount')}</button>
       {page === 'login' && <button id="access-logout" type="button" hidden {...i('workspaceNavbarSignOut')}>{t('workspaceNavbarSignOut')}</button>}
-      {page === 'login' && <p class="access-explore"><a id="access-explore" href="/" {...i('workspacePagePublicPlaces')}>{t('workspacePagePublicPlaces')}</a></p>}
       <noscript><p>{t('workspaceAccessNoScript')}</p></noscript>
     </section>
   </div>

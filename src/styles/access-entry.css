@@ -21,7 +21,6 @@
 .access-brand { display: block; }
 .access-logo { display: block; width: auto; height: 32px; }
 .access-logo-login { width: 88px; height: 88px; object-fit: contain; mix-blend-mode: multiply; }
-.access-explore a { min-height: 44px; display: inline-flex; align-items: center; }
 .access-skip { position: fixed; left: 16px; top: -100px; padding: 12px; background: #fff; z-index: 30; }
 .access-skip:focus { top: 12px; }
 #access-entry { --access-control-border: #708675; width: 100%; padding: 0; color: #18392d; background: #fff; }
