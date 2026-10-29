@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', default='http://127.0.0.1:4358')
@@ -18,6 +19,7 @@ owner_id = '33333333-3333-4333-8333-333333333333'
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 900})
+    use_english_workspace(context)
     page = context.new_page()
     errors, external = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -68,7 +70,7 @@ with sync_playwright() as p:
     expect(page.locator('#ownership-members')).to_contain_text('current owner: Unassigned')
     page.locator('#ownership-submit').click()
     wait()
-    expect(page.locator('#ownership-metadata')).to_contain_text('submitted')
+    expect(page.locator('#ownership-metadata')).to_contain_text('Submitted')
     expect(page.locator('#ownership-member')).to_be_hidden()
     expect(page.locator('#ownership-decision')).to_be_hidden()
     page.screenshot(path=str(evidence / 'submitted-operator.png'))
@@ -90,11 +92,11 @@ with sync_playwright() as p:
     wait()
     expect(page.locator('#ownership-decision')).to_be_visible()
     expect(page.locator('#ownership-confirm')).not_to_be_checked()
-    expect(page.locator('#ownership-metadata')).to_contain_text('submitted')
+    expect(page.locator('#ownership-metadata')).to_contain_text('Submitted')
     page.locator('#ownership-confirm').check()
     page.locator('#ownership-decision button').click()
     wait()
-    expect(page.locator('#ownership-metadata')).to_contain_text('approved')
+    expect(page.locator('#ownership-metadata')).to_contain_text('Approved')
     expect(page.locator('#ownership-members')).to_contain_text('current owner: ' + owner_id)
     expect(page.locator('#ownership-members')).to_contain_text('Current version 2')
     page.locator('#ownership-title').scroll_into_view_if_needed()
@@ -110,7 +112,7 @@ with sync_playwright() as p:
     page.locator('#ownership-confirm').check()
     page.locator('#ownership-decision button').click()
     wait()
-    expect(page.locator('#ownership-metadata')).to_contain_text('rejected')
+    expect(page.locator('#ownership-metadata')).to_contain_text('Rejected')
     expect(page.locator('#ownership-members')).to_contain_text('current owner: ' + owner_id)
     expect(page.locator('#ownership-members')).to_contain_text('Current version 2')
 

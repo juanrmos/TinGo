@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', required=True)
@@ -20,6 +21,7 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(headless=True)
     # Trust is scoped to this context's one-day synthetic certificate. No OS trust change.
     context = browser.new_context(ignore_https_errors=True)
+    use_english_workspace(context)
     page = context.new_page()
     external, errors = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))

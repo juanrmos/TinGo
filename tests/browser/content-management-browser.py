@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
+from browser_controls import use_english_workspace
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--origin', required=True)
@@ -38,6 +39,7 @@ class ScriptContent(HTMLParser):
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
+    use_english_workspace(context)
     page = context.new_page()
     errors, external = [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -431,6 +433,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(evidence / 'draft-mobile.png'))
     for zone in ['UTC', 'America/Bogota']:
         zone_context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id=zone)
+        use_english_workspace(zone_context)
         zone_context.add_cookies(context.cookies())
         zone_page = zone_context.new_page()
         zone_page.goto(origin + '/workspace/')
