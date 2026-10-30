@@ -13,7 +13,7 @@ Confirmed contexts (F-13): on-site mobile tourism with weak rural connectivity a
 | J-03 Whole-province discovery | Floating discovery action -> all-places map or category grid -> list -> card | Below-minimum categories hidden; if none qualify, offer All places; return to previous map | FR-009 |
 | J-04 Directions/contact | Card -> named external action -> provider/navigation app | Preserve TinGO context; explain external dependency when offline | FR-006–008, FR-014 |
 | J-05 Change language | Language control -> Spanish/English -> same browsing context | In-memory selection if storage fails | FR-010 |
-| J-06 Publish content | Admin login -> draft -> validate -> preview -> publish | Field errors, preserved form, reauthentication, retry | FR-011–013 |
+| J-06 Publish content | Superseded 2026-10-30 by J-08–J-18: publication runs through a proposal that an administrator approves, not a direct publish | See J-10–J-12 | FR-011–013, ACCESS-FR-008 |
 | J-07 Plan before traveling | Open without location -> explore Tingo Maria -> Discover/categories -> compare places -> copy contact or share link | Neutral outside-region state, empty-category reset, keyboard/list alternative, selectable contact/link when clipboard or external handler fails; unavailable shared place returns to discovery | FR-009, FR-016, FR-017; FR-002, FR-008, FR-010, FR-014 |
 
 J-07 describes desktop/no-location planning; remote mobile entry follows D-10 and never requires permission to continue. J-07 comparison interaction is open for review: visiting cards in turn versus saved/side-by-side comparison. No comparison screen, favorites, or itinerary feature is approved. The prototype task must expose the need before expanding scope.
@@ -60,6 +60,68 @@ flowchart TD
   D -->|Retry| A
   F -->|Retry map| E
 ```
+
+## Workspace journeys
+
+Status: unlike the visitor journeys above, J-08 to J-18 describe **implemented**
+behavior, recorded from the workspace code and the capability documents linked in
+each row. They replace the single J-06 publication line, which predates the
+proposal and approval workflow. Catalog navigation reflects the 2026-10-30
+redesign. Requirement identifiers come from
+[access entry](access-entry-requirements.md) (`ACCESS-FR`) and
+[platform requirements](../data-platform/requirements/owner-decisions.md)
+(`PLATFORM-FR`); plain `FR` identifiers are the baseline in
+[requirements.md](requirements.md).
+
+`/workspace/` is one surface for all signed-in roles: the sidebar exposes only the
+tasks the role may perform, and the server decides authorization independently of
+which controls render. Nothing a visitor sees changes.
+
+| Journey | Entry -> outcome | Recovery | Requirements |
+| --- | --- | --- | --- |
+| J-08 Sign in and land by role | Entry overlay -> email/password -> session -> workspace showing only that role's tasks: administrator overview, operator catalog, owner assigned businesses | Invalid credentials keep a usable form; an expired session returns to sign-in without reporting a false save; a required password change blocks every task until completed; service failure is distinguished from rejection | ACCESS-FR-001–004, PLATFORM-FR-010, PLATFORM-FR-017 |
+| J-09 Browse the tourism catalog | Sidebar Places -> catalog summary -> Places and Proposals tabs with live counts, Categories as a secondary administrative view -> shared search, status and category filters -> row menu -> open a record | Search failure keeps the field focused and retryable; results above the 100-row limit are flagged as truncated; filtered emptiness reads as no matches, never as an unavailable catalog; lost authority closes the pane | ACCESS-FR-006, PLATFORM-FR-019 |
+| J-10 Propose new catalog content | Places or Proposals tab -> Add place, Add category or New proposal -> proposal held in the pane -> step editor (location, information, images and sources, contact and prices, review) -> Save draft creates the request on the server on first save -> Submit for review | Leaving an unsaved proposal discards it after confirmation and creates nothing; validation blocks submission with field errors and preserves entered values; a conflict or uncertain write requires explicit reload before saving again; a failed first save keeps the created draft so a retry cannot create a second | ACCESS-FR-006, ACCESS-FR-008–009, PLATFORM-FR-014–016, PLATFORM-FR-019 |
+| J-11 Change or withdraw published content | Places or Categories tab -> row menu -> Edit or Propose withdrawal -> the live record joins the current proposal -> Save draft -> Submit for review | A record already in the proposal is refused with an explanation; a stale base version blocks approval until reloaded; removing the only member keeps its list reachable; a withdrawal changes nothing public before approval | ACCESS-FR-006, ACCESS-FR-008–009, PLATFORM-FR-011 |
+| J-12 Review and decide a proposal | Administrator opens a submitted proposal -> current versus proposed comparison -> confirm password -> approve, or reject with a reason -> public catalog revision increments | Approval stays blocked while the comparison is stale or failed, with explicit retry; expired assurance returns to password confirmation without replaying the decision; blocked proposals state why; self-approval is permitted and attributed | ACCESS-FR-008, PLATFORM-FR-011, FR-013 |
+| J-13 Upload an image and obtain rights approval | Sidebar Media -> choose JPEG, PNG or WebP -> local preview -> attribution, permission evidence and depiction attestation -> upload with progress -> attach the pending image to a draft -> administrator opens the private image and evidence, confirms password and approves or rejects rights | Upload can be cancelled; Refresh uploads recovers a committed result after a lost response; repeating a reservation preserves the confirmed image and never replaces its bytes; withdrawing rights denies later public requests, including by earlier ETag; operators see only their own uploads | PLATFORM-FR-014, ACCESS-FR-006 |
+| J-14 Provision and manage accounts | Administrator opens Accounts -> confirm password -> create an operator or business owner, or open an account by ID -> read role, status and version -> change access, or reset a password under a separate confirmation -> deliver the generated temporary password privately | The generated secret starts masked and clears on leaving, sign-out, hidden tab or changed principal; it never reaches storage, a URL, logs or the clipboard automatically; a stale version requires reopening the record; lost authority closes the workspace | ACCESS-FR-003–004, PLATFORM-FR-010 |
+| J-15 Assign a business owner | Sidebar Assignments -> reserve a business or open a proposal -> add, update or remove rows carrying business ID, reviewed version and proposed owner (an empty owner proposes unassignment) -> save the complete set -> submit -> administrator compares current and proposed owner, confirms password and decides | Submission requires saving first; submitted and decided proposals are read-only here; a conflict needs explicit reload and is never silently overwritten or replayed; a second active owner for one business fails | PLATFORM-FR-012–013, ACCESS-FR-007 |
+| J-16 Monitor catalog and site usage | Administrator opens the workspace home -> published counts by type, draft and pending request counts, public page views over 7 days, 30 days or a custom UTC range, most-visited published places and a daily history -> Refresh | Days before collection started read as no history rather than zero; a partial first day is labelled; a failed read offers retry instead of rendering invented values; operators and owners can neither render nor read it | PLATFORM-FR-018, ACCESS-FR-004 |
+| J-17 Triage owner price reports | Sidebar Reports -> pending or closed filter -> inspect base and current revision, derived staleness, public page link and linked draft -> acknowledge a report as received | Stale entries disable the draft-link choice; acknowledgement is owner information, never editorial verification, and never changes published prices, dates or drafts; an uncertain write offers retry with the same preserved intent; leaving clears memory-only retry state | PLATFORM-FR-020 |
+| J-18 Report price status as an owner | Owner signs in -> assigned businesses -> open the public page, or Report price status -> inspect published reference prices and dates -> confirm review -> report changed or unchanged -> private receipt | No success appears before a validated receipt; a lost response offers Retry same report with the preserved intent and identifier; a conflict clears the attempt and requires a fresh inspection; validation errors allow correction; the list refreshes on session restoration and clears on sign-out | ACCESS-FR-007, PLATFORM-FR-013, PLATFORM-FR-020 |
+
+The proposal lifecycle is shared by J-10 and J-11 and ends in J-12:
+
+```mermaid
+flowchart TD
+  A[Operator or administrator opens Places] --> B[Add place or category, or open a published record]
+  B --> C[Proposal held in the pane - nothing on the server yet]
+  C --> D[Step editor - location, information, images and sources, contact and prices]
+  D -->|Leave| X[Discarded after confirmation - no draft is created]
+  D -->|Save draft| E[First save creates the request on the server]
+  E --> F{Complete and valid?}
+  F -->|No - field errors preserve entered values| D
+  F -->|Yes| G[Submit for review]
+  G --> H[Administrator opens the submitted proposal]
+  H --> I{Comparison ready?}
+  I -->|Stale or failed| J[Retry or reload before deciding]
+  I -->|Ready| K[Confirm password]
+  J --> I
+  K --> L{Decision}
+  L -->|Approve - self-approval is attributed| M[Public catalog revision increments]
+  L -->|Reject with a reason| N[Returns to the author - published data unchanged]
+```
+
+Drafts are retained without automatic deletion and there is no hard-delete route
+(ACCESS-FR-009). A proposal that is never saved exists only in the open pane, so
+leaving one creates nothing to retain.
+
+Open: the W-06 and W-07 wireframe rows below still describe the superseded
+single-administrator publish form and have not been rewritten against the
+implemented workspace. No usability validation has been run on J-08 to J-18;
+per-capability verification evidence stays in the linked documents and in
+[workspace redesign progress](../frontend/workspace/workspace-redesign-progress.md).
 
 ## Wireframe inventory and annotations
 
