@@ -167,7 +167,8 @@
 #access-entry #content-management .content-action { grid-area: action; display: inline-flex; align-items: center; justify-content: center; gap: var(--content-space-2); min-height: var(--content-search-height); padding-block: 0; padding-inline: var(--content-space-3); font-size: var(--content-text-small); white-space: nowrap; }
 
 /* Headers never split mid-word; the name column takes the free width and the others size to their content. */
-#content-management .content-table-wrap { overflow-x: auto; border: 1px solid var(--content-border); border-radius: var(--content-radius); }
+/* Positioned so the visually hidden column labels inside the table scroll with it instead of widening the page. */
+#content-management .content-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--content-border); border-radius: var(--content-radius); }
 #content-management .content-table { width: 100%; min-width: 30rem; border-collapse: collapse; }
 #content-management .content-table :is(th, td) { padding: var(--content-space-2) var(--content-space-3); border-bottom: 1px solid var(--content-border); text-align: left; vertical-align: middle; overflow-wrap: break-word; }
 #content-management .content-table thead th { background: var(--content-surface); color: var(--content-muted); font-size: var(--content-text-small); font-weight: var(--content-weight-strong); white-space: nowrap; overflow-wrap: normal; }
@@ -198,7 +199,8 @@
 @media (max-width: 640px) {
   #content-management :is(.content-catalog, .content-summary-card) > :is(h3, p) { padding-inline: var(--content-space-3); }
   #content-management [role="tabpanel"] { padding-inline: var(--content-space-3); }
-  #content-management .content-tabs { gap: var(--content-space-4); padding-inline: var(--content-space-3); }
+  /* Three tabs with counts do not fit a 360px card on one row, so the last tab wraps instead of widening the page. */
+  #content-management .content-tabs { flex-wrap: wrap; gap: var(--content-space-1) var(--content-space-4); padding-inline: var(--content-space-3); }
   #access-entry #content-management .content-tab { flex: 0 0 auto; font-size: var(--content-text-small); }
 }
 /* Narrow catalog card: the toolbar stacks, the filters pair up, and an odd last filter takes the full row. */
@@ -226,6 +228,7 @@
 }
 @container (max-width: 32rem) {
   #content-management .content-table { min-width: 0; }
+  #content-management .content-table tbody th { min-width: 0; }
   #content-management .content-table .content-col-category { display: none; }
 }
 
@@ -297,3 +300,8 @@
 #content-category-form label { margin: 0; font-weight: var(--content-weight-normal); }
 #content-category-form :is(input, select) { min-width: 0; width: 100%; padding: var(--content-control-inset) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; min-height: var(--content-control-height); }
 #content-management .content-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--content-space-3); margin-top: var(--content-space-5); }
+
+/* The compact toolbar action grows to a full touch target where touch is the main input. */
+@media (max-width: 768px), (pointer: coarse) {
+  #access-entry #content-management .content-action { min-height: var(--content-control-height); }
+}

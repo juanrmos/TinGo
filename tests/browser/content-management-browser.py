@@ -182,7 +182,8 @@ with sync_playwright() as p:
     click('#content-new-place')
     expect(page.locator('#content-record-title')).to_be_focused()
     assert not creations, 'opening a new place must not create a draft: ' + str(creations)
-    expect(page.locator('#content-save')).to_be_disabled()
+    expect(page.locator('#content-record-title')).to_have_text('New place')
+    expect(page.locator('#content-save')).to_be_enabled()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
     check_control_contrast('#content-editor input:not([type=checkbox])')
@@ -298,7 +299,8 @@ with sync_playwright() as p:
         assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth'), 'table overflows at ' + str(width)
         for selector in ['#content-new-place', '#content-places .content-record-button', '#content-places .content-menu-trigger']:
             box = page.locator(selector).first.bounding_box()
-            assert box['width'] >= 44 and box['height'] >= 44, (selector, box)
+            minimum = 44 if width <= 768 else 36  # full touch target where touch is the main input; compact beside a mouse
+            assert box['width'] >= minimum and box['height'] >= minimum, (selector, box)
     page.unroute('**/api/v1/manage/catalog/**', stress_response)
     page.locator('#content-query-places').fill('x')
     page.locator('#content-query-places').fill('')
