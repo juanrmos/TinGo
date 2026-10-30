@@ -26,7 +26,9 @@ function fixture(role = 'operator', restricted = false) {
     async decide(d, target, version, outcome) { calls.push(['decide', version]); saved = { ...saved, version: '4', state: outcome }; return saved; }
   }, security);
   const workspace = createCatalogWorkspaceService({
-    async catalog(d, query) { calls.push(['catalog', query]); return { categories: [], places: [], businesses: [], media: [{ id, credit: 'Approved', width: 800, height: 600, storage_key: 'PRIVATE_MEDIA' }], sources: [], requests: [], truncated: false }; },
+    async catalog(d, query) { calls.push(['catalog', query]); return { categories: [{ entityId: id, publicId: 'nature', version: '1', status: 'published', name: 'Nature', updatedAt: '2026-01-02T03:04:05Z', draftNote: 'PRIVATE_CATEGORY' }],
+      places: [{ entityId: id, publicId: 'falls', version: '1', status: 'published', name: 'Falls', kind: 'attraction', categoryName: 'Nature', updatedAt: '2026-01-02T03:04:05Z', draftNote: 'PRIVATE_PLACE' }],
+      businesses: [], media: [{ id, credit: 'Approved', width: 800, height: 600, storage_key: 'PRIVATE_MEDIA' }], sources: [], requests: [], truncated: false }; },
     async live() { return category; },
     async source(d, target, url, title) { calls.push('source'); return { id, url, title, privateSecret: 'PRIVATE_SOURCE' }; }
   }, security);
@@ -93,6 +95,12 @@ test('catalog queries are allowlisted, passive and private; source registration 
     assert.equal((await f.send('manage/content-sources', 'POST', { url, title: 'Source' })).status, 422);
   const source = await f.send('manage/content-sources', 'POST', { url: 'https://example.invalid/reference', title: 'Source' });
   assert.equal(source.status, 201); assert.equal(JSON.stringify(await source.json()).includes('PRIVATE_SOURCE'), false);
+});
+
+test('catalog rows expose the kind, category name and update time but no other stored fields', async () => {
+  const { catalog } = await (await fixture().send('manage/catalog')).json();
+  assert.deepEqual(catalog.places[0], { entityId: id, publicId: 'falls', version: '1', status: 'published', name: 'Falls', kind: 'attraction', categoryName: 'Nature', updatedAt: '2026-01-02T03:04:05Z' });
+  assert.deepEqual(catalog.categories[0], { entityId: id, publicId: 'nature', version: '1', status: 'published', name: 'Nature', updatedAt: '2026-01-02T03:04:05Z' });
 });
 
 test('private browser catalog queries keep the canonical slash and uncertain mutations are never replayed', async () => {

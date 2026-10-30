@@ -73,8 +73,8 @@ function project(request: ContentRequest) {
 }
 function catalogProjection(catalog: CatalogWorkspace) {
   return { truncated: catalog.truncated,
-    categories: catalog.categories.map((r) => pick(r, 'entityId publicId name version status', false)),
-    places: catalog.places.map((r) => pick(r, 'entityId publicId name version status', false)),
+    categories: catalog.categories.map((r) => pick(r, 'entityId publicId name version status updatedAt', false)),
+    places: catalog.places.map((r) => pick(r, 'entityId publicId name version status kind categoryName updatedAt', false)),
     businesses: catalog.businesses.map((r) => pick(r, 'id name version', false)),
     media: catalog.media.map((r) => pick(r, 'id credit width height', false)),
     sources: catalog.sources.map((r) => pick(r, 'id title url', false)),

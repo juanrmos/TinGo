@@ -77,6 +77,8 @@ test('real catalog workspace guards private reads and preserves approval through
     await workspace.catalog(tokens.operator, '');
     assert.deepEqual((await migration.query('SELECT last_seen_at FROM sessions WHERE token_digest=$1', [identitySecurity.sessionDigest(tokens.operator)])).rows[0], idleBefore);
     const shushupe = before.places.find((p) => p.publicId === 'hotel-shushupe');
+    assert.equal(shushupe.kind, 'lodging'); assert.ok(shushupe.categoryName); assert.ok(!Number.isNaN(Date.parse(shushupe.updatedAt)));
+    assert.ok(before.categories.every((c) => !Number.isNaN(Date.parse(c.updatedAt))));
     const live = await workspace.live(tokens.operator, 'place', shushupe.entityId);
     assert.equal(live.snapshot.price_items.length, 4); assert.equal(live.snapshot.price_quotes.length, 4);
     await assert.rejects(workspace.catalog(tokens.business_owner, ''), (e) => e.code === 'forbidden');

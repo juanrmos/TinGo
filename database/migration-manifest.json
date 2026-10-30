@@ -93,6 +93,10 @@
     {
       "file": "1792627200022_literal_snapshot_removal.sql",
       "sha256": "d58aef35b926a2669bac9d8f2f4dee79020ff0242f1d810eaff7c54b7ea22c67"
+    },
+    {
+      "file": "1792627200023_catalog_workspace_columns.sql",
+      "sha256": "9a1ccabedc3656448edb53c2baec1ba0e478ab914321464056c8752d213f0609"
     }
   ]
 }
