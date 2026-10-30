@@ -19,6 +19,7 @@ evidence = Path(__file__).resolve().parents[2] / '.cache/content-workspace-integ
 
 # Editor sections are identified by stable ids, not by their translated titles.
 SECTIONS = {'Place and location': 'basic', 'Name and visitor information': 'visitor', 'Images': 'images', 'Reference sources': 'sources'}
+STEP_INDEX = {'basic': 0, 'visitor': 1, 'images': 2, 'sources': 2}
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
@@ -44,9 +45,9 @@ with sync_playwright() as p:
         page.locator('#access-password').fill(password)
         page.locator('#access-login button').click()
         expect(page).to_have_url(origin + '/workspace/')
-        page.locator('#content-open').click()
+        page.locator('#workspace-media-open').click()
         content_wait()
-        page.locator('#media-management > summary').click()
+        expect(page.locator('#media-management')).to_have_attribute('open', '')
         wait()
     def logout():
         if not page.locator('#access-logout').is_visible(): page.locator('#workspace-menu-toggle').click()
@@ -55,6 +56,7 @@ with sync_playwright() as p:
     def private_status(path):
         return page.evaluate('async path => (await fetch(path)).status', path)
     def details(title):
+        page.locator('#content-editor .content-step').nth(STEP_INDEX[SECTIONS[title]]).click()
         node = page.locator('#content-editor details[data-section="' + SECTIONS[title] + '"]')
         if not node.evaluate('(node)=>node.open'):
             node.locator('summary').click()

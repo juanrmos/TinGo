@@ -42,8 +42,7 @@ map controls and language switching.
 
 Catalog content is now available to administrators/operators in `/workspace/`:
 search places/categories/proposals, edit complete drafts and submit for approval.
-Source registration and image selection are included. Open **Upload and review
-images** to upload JPEG/PNG/WebP with attribution and permission evidence.
+Source registration and image selection are included. Open **Media** in the sidebar to upload JPEG/PNG/WebP with attribution and permission evidence.
 Administrators review rights before a place proposal can be submitted/published.
 See [content checks](../data-platform/catalog/content-http-ui.md) and the
 [private image workflow](../data-platform/catalog/media-upload-http-ui.md).

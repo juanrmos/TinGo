@@ -82,3 +82,59 @@ Nothing is committed or pushed; the working tree holds all changes below.
   table/summary rules); audit before removing.
 - Decide on committing: the two redesigns are separate concerns and could be two
   commits on this branch.
+
+## Places refactor — 2026-10-29
+
+- **Header**: the visible "Volver al resumen" button was removed because the sidebar
+  already leads home. `#content-back` stays in the DOM as a `hidden` guard that the
+  sidebar and account actions click to run the unsaved-change confirmation.
+- **Cards**: totals now come from the last unfiltered catalog load, so searching no
+  longer changes them. Cards 1–2 count catalog entities, cards 3–4 count proposals
+  (total, and in `draft` or `submitted`); place/category statuses are never mixed
+  with proposal states.
+- **Tourism catalog** card: tabs Places / Categories / Proposals with counts. Each
+  tab has its own search field (shared query, live with 300 ms debounce, integrated
+  clear button and Escape), a status filter, its primary action (Add place, Add
+  category, New proposal) and a table. Columns use only data the API returns:
+  name, status and, for proposals, last update. No category/kind column exists in
+  the catalog response, so none was invented.
+- **Row actions**: one accessible menu button per row (`src/ui/catalog/row-menu.ts`,
+  arrows/Home/End/Escape/Tab) replaces repeated buttons. The name button still opens
+  the record.
+- **Media**: the sidebar's Media entry opens the same pane in a `data-view="media"`
+  mode (title Media, catalog hidden); the in-Places "Upload and review images"
+  panel is no longer shown in the catalog view. Upload/review code and its link to
+  the editor image options are unchanged.
+- Search no longer locks the page (`perform`); only the newest response is applied.
+
+Verified: `npm run check`, `npm run build`, `npm test` (248 pass, 1 skipped);
+`tests/browser/workspace-layout-browser.py` against the access fixture; a scratch
+Playwright run with mocked catalog responses (live search, clear, shared query,
+status filter, row menu keyboard, 1440/1024/768/375/320 no horizontal overflow,
+media view). Not run: `content-management-browser.py`, `media-management-browser.py`
+and `tests/performance/catalog-workspace.py` were edited for the new markup but
+need the disposable PostgreSQL harness; real-backend CRUD, axe audit and screen
+reader checks are pending.
+
+## Place creation in steps — 2026-10-29
+
+- Opening a proposal now takes over the pane (`data-view="record"`): KPIs and the catalog
+  are hidden, with **Back to catalog** (existing unsaved-change guard, then refreshes the
+  catalog) and **Add place / Add category** inside the record. Help text explains that
+  places are saved inside a proposal.
+- `src/ui/catalog/content-editor.ts`: a place is edited in five steps (Location,
+  Information, Images and sources, Contact and prices, Review). Field rendering and
+  `data-section` ids are unchanged; sections carry `data-step`. Validation on save shows
+  every step, then opens the first invalid one. The source-registration form is mounted in
+  the sources section and returned to its place on destroy.
+- `src/ui/catalog/place-readiness.ts` (unit test `tests/unit/catalog/place-readiness.test.mjs`)
+  mirrors the publication rules of `validate_content` (migration 1792627200006) as an
+  advisory checklist with per-step badges. Province-boundary checks are not repeated.
+- `#content-members` is hidden when the proposal has one member that has an editor.
+- Terminology was not unified beyond the new strings.
+
+Verified: `npm run check`, `npm test` (255 pass, 1 skipped), `workspace-layout-browser.py`
+and a scratch Playwright run with mocked responses (steps, Next/Previous, review, Fix,
+invalid-save jump, back guard, 768/375/320 without horizontal overflow). Not run:
+`content-management-browser.py` and `media-management-browser.py` (edited to click the
+step first; need the disposable PostgreSQL harness); real save/submit/approve not exercised.
