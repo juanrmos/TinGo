@@ -1,7 +1,8 @@
 # Workspace redesign — progress and next steps
 
-Status as of 2026-10-29. Branch: `feature/sidebar-inicio-updates` (from `develop`).
-Nothing is committed or pushed; the working tree holds all changes below.
+Status as of 2026-10-30. Work up to the header simplification is committed on `develop`; the
+"Places table columns" and "Catalog navigation and toolbar" sections below live on
+`feature/places-catalog-navigation`.
 
 ## Done
 
@@ -95,9 +96,8 @@ Nothing is committed or pushed; the working tree holds all changes below.
 - **Tourism catalog** card: tabs Places / Categories / Proposals with counts. Each
   tab has its own search field (shared query, live with 300 ms debounce, integrated
   clear button and Escape), a status filter, its primary action (Add place, Add
-  category, New proposal) and a table. Columns use only data the API returns:
-  name, status and, for proposals, last update. No category/kind column exists in
-  the catalog response, so none was invented.
+  category, New proposal) and a table. Columns use only data the API returns
+  (see "Places table columns" below for the later addition of type, category and update time).
 - **Row actions**: one accessible menu button per row (`src/ui/catalog/row-menu.ts`,
   arrows/Home/End/Escape/Tab) replaces repeated buttons. The name button still opens
   the record.
@@ -145,3 +145,25 @@ step first; need the disposable PostgreSQL harness); real save/submit/approve no
 - Home goes through the same discard guard as the hidden `#content-back` button; the Places crumb inside a proposal runs `leaveRecord()`.
 - At ≤640px only the parent level remains, as a "‹ Parent" back link. The overview has no trail (it is the root).
 - Verified with a scratch Playwright run against mocked responses (trail per view, mobile, guard). `content-management-browser.py` was not run.
+
+## Places table columns — 2026-10-30
+
+- Migration `1792627200023_catalog_workspace_columns.sql` replaces `tingo_review.workspace_catalog`: place rows now carry `kind`, `categoryName` (live Spanish name of the place's category) and `updatedAt`; category rows carry `updatedAt`. `updatedAt` is the `decided_at` of the change request behind the live revision.
+- `catalogProjection` (`src/server/catalog/content-http.ts`) allowlists the new fields; `content-client.ts` validates them; `CatalogEntry` has them as optional.
+- Places table: Name, Category, Status, Updated, Actions. Categories table: Name, Status, Updated. The Places toolbar gains a Category filter (options come from the loaded rows). The place type is still returned by the API and edited in the place editor, but it has no column or filter: with the current categories it duplicated the Category column. See "Catalog navigation and toolbar".
+- Verified: `npm run check`, `npm test` (256 tests, 255 pass, 1 skipped), `npm run build`. New HTTP test covers the projection.
+- Verified on the disposable PostgreSQL harness (`node --test tests/postgres/content-workspace.test.mjs`, after `npm run build:server` because the test serves `.cache/connected-dist`): the migration applies, the new `kind`/`categoryName`/`updatedAt` assertions pass, and `catalog-workspace.py` and `admin-dashboard-browser.py` pass. `npm run db:verify` passes with the new manifest entry and regenerated `docs/data-platform/schema.proposed.sql`.
+- Table overflow at 360px was found by `content-management-browser.py` and fixed by also hiding the Category column at ≤640px.
+- `node --test tests/postgres/content-workspace.test.mjs` now passes end to end, including `content-management-browser.py` and `media-management-browser.py`. Script repairs: `.first` for the ambiguous "Add source"; the withdrawal runs in its own proposal (`#content-record-back` closes the open proposal) and the place proposal is reopened from the Proposals tab; the hidden `#content-back` is driven with `dispatch_event`; the media script returns through the sidebar (`#content-open`, `#workspace-media-open`) and reopens the upload from the list.
+- Two app defects found by that run and fixed: (1) the proposed-changes list hid itself for a lone member, leaving no control to remove it — it now stays while the proposal is editable (`members()` in `content-management.ts`); (2) opening Multimedia while the pane was still loading dropped the list request silently — `media-management.ts` now remembers it (`listPending`) and lists once the pane is idle.
+- Remaining phases: pagination (load more), unit tests and accessibility audit. `workspace-layout-browser.py` was not run.
+
+## Catalog navigation and toolbar — 2026-10-30
+
+- **Tabs**: Places and Proposals are the primary tabs (left, 24px apart, active underline, live counts). Categories is a secondary outline button with a settings icon at the end of the bar; it stays a tab in the same tablist, so `bindContentTabs` (arrows, Home, End, roving tabindex) is unchanged and the tab order follows the visual order. Its selected state is a green outline with a tinted fill. Tab ids and panel ids are unchanged.
+- **Search placeholders** are per tab ("Search places...", "Search proposals...", "Search categories..."); the query is still shared and the filtering logic is untouched. The visually hidden search label still reads "Search catalog and proposals" on every tab.
+- **Toolbar**: search, filters and the primary action share one row when the catalog card is wide enough (Categories and Proposals above 36rem, Places above 48rem, which has two filters); below that the filters take a second row, and on narrow cards everything stacks. Layout follows the card width with container queries, not the viewport, because the sidebar narrows the card.
+- **Density**: toolbar controls are 38px tall with 14px text (44px under `pointer: coarse`), the breadcrumb link is 28px with a mouse, KPI cards are smaller, and the Proposals intro text was removed.
+- Fixed along the way: the page no longer shifts sideways when switching tabs (`scrollbar-gutter: stable`), tabs no longer show the global button hover fill, and headers no longer split words.
+- Verified: `npm run check`, `npm run test:unit` (174 of 175 pass, 1 skipped) and a manual run in Chromium at 390px to 1920px (tab clicks, keyboard, placeholders, counters, category filter).
+- **Open**: `content-management-browser.py` asserts a 44px minimum for `#content-new-place`; the compact toolbar is 38px there, so that assertion needs a decision (restore 44px on the button or relax the check). The browser and PostgreSQL suites were not run after these changes.
