@@ -204,7 +204,6 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       : mode === 'record' ? [home, { key: 'workspaceNavigationPlaces', go: leaveRecord }, { key: 'workspacePlacesRecordTitle' }]
       : [home, { key: 'workspaceNavigationPlaces' }]);
     language.set(find('content-title'), mode === 'media' ? 'workspaceNavigationMedia' : 'workspacePlacesTitle');
-    language.set(find('content-subtitle'), mode === 'media' ? 'workspaceMediaSubtitle' : 'workspacePlacesSubtitle');
   }
   // Summary cards show the whole catalog; only the tab counts and the results line follow the search and status filters.
   function counters(shown: { places: number; categories: number; proposals: number }) {
