@@ -53,7 +53,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   // A new proposal exists only in this pane until its first save: the server creates the draft then, so leaving never leaves an empty draft behind.
   const unsaved = () => current !== null && current.id === '';
   const unsavedProposal = (): ContentRequest => ({ id: '', authorId: principal?.id ?? '', state: 'draft', version: '0', submittedVersion: null, submittedBy: null,
-    decidedBy: null, rejectionReason: null, blockedByRemovalId: null, decisionCatalogRevision: null, createdAt: '', updatedAt: '', submittedAt: null, decidedAt: null,
+    decidedBy: null, rejectionReason: null, title: null, reviewNote: null, authorEmail: '', submittedByEmail: null, decidedByEmail: null, blockedByRemovalId: null, decisionCatalogRevision: null, createdAt: '', updatedAt: '', submittedAt: null, decidedAt: null,
     members: [], categories: [], places: [] });
   const entries = () => selection?.kind === 'category' ? set.categories : set.places;
   function controls() {
@@ -274,8 +274,8 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     for (const request of catalog.requests) {
       if (statusOf('proposals') && request.state !== statusOf('proposals')) continue;
       shown.proposals++;
-      // The catalog query names a proposal without a named place or category with this fixed English placeholder; show it in the interface language.
-      const untitled = request.name === 'Untitled proposal', name = untitled ? language.text('workspacePlacesUntitledProposal') : request.name;
+      // A proposal with no title, place or category name has a null name; the interface words the gap in its own language.
+      const untitled = request.name === null, name = request.name ?? language.text('workspacePlacesUntitledProposal');
       const row = document.createElement('tr'), button = document.createElement('button'); button.type = 'button'; button.className = 'content-record-button';
       if (untitled) language.set(button, 'workspacePlacesUntitledProposal'); else button.textContent = request.name;
       const open = () => { if (discard()) void perform(() => client.read(request.id), display, false, 'content-record-title'); };

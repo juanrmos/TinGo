@@ -295,5 +295,67 @@ export async function runContentCases({ bootstrap,migrator,runtime,secondRuntime
   const quotes=paidResult.places[0].snapshot.price_quotes;
   assert.deepEqual(quotes.map(q=>[q.currency_code,q.amount_min]).sort(),[['PEN','10.00'],['USD','3.00']]);
   passed.push('P18 paid admission requires numeric sourced quotes and preserves independently reviewed PEN/USD values');
+
+  const emailOf=async(id)=>(await migrator.query('SELECT email FROM accounts WHERE id=$1',[id])).rows[0].email;
+  const operatorEmail=await emailOf(operator.id),adminEmail=await emailOf(adminId);
+  const mine=await draft({ categories:[category()],places:[] });
+  await assert.rejects(service.discard(other.token,mine.id,mine.version),code('forbidden'));
+  await assert.rejects(service.discard(owner.token,mine.id,mine.version),code('forbidden'));
+  await assert.rejects(service.discard(operator.token,mine.id,'99'),code('conflict'));
+  const gone=await service.discard(operator.token,mine.id,mine.version);
+  assert.equal(gone.state,'discarded');assert.equal(gone.version,String(Number(mine.version)+1));
+  assert.equal((await service.discard(operator.token,mine.id,mine.version)).state,'discarded');
+  await assert.rejects(service.save(operator.token,mine.id,gone.version,{ categories:[],places:[] }),code('conflict'));
+  await assert.rejects(service.submit(operator.token,mine.id,gone.version),code('conflict'));
+  const sent=await proposal({ categories:[category()],places:[] });
+  await assert.rejects(service.discard(operator.token,sent.id,sent.version),code('conflict'));
+  const turnedDown=await service.decide(adminToken,sent.id,sent.version,'rejected','other');
+  await assert.rejects(service.discard(operator.token,sent.id,turnedDown.version),code('conflict'));
+  await assert.rejects(migrator.query("UPDATE change_requests SET state='discarded' WHERE id=$1",[sent.id]),code('23514'));
+  const theirs=await ownership.createRequest(other.token);
+  assert.equal((await service.discard(adminToken,theirs.id,theirs.version)).state,'discarded');
+  assert.equal((await migrator.query("SELECT count(*)::int AS n FROM audit_events WHERE change_request_id=$1 AND action='catalog.edit'",[mine.id])).rows[0].n,3);
+  const dashboard=(await runtime.query('SELECT tingo_review.dashboard_catalog($1) AS result',[identitySecurity.sessionDigest(adminToken)])).rows[0].result;
+  assert.equal(dashboard.draftRequests,String((await migrator.query("SELECT count(*)::int AS n FROM change_requests WHERE state='draft' AND blocked_by_removal_id IS NULL")).rows[0].n));
+  passed.push('P19 only the author or an administrator discards a current draft once; sent proposals and the state check refuse it and summaries ignore discarded drafts');
+
+  const titled=await ownership.createRequest(operator.token),member=category();
+  let saved=await service.save(operator.token,titled.id,titled.version,{ categories:[member],places:[] },'Waterfalls route');
+  assert.equal(saved.title,'Waterfalls route');assert.equal(saved.authorEmail,operatorEmail);assert.equal(saved.reviewNote,null);
+  saved=await service.save(operator.token,titled.id,saved.version,{ categories:[member],places:[] });
+  assert.equal(saved.title,'Waterfalls route');
+  for (const bad of ['',' padded ','x'.repeat(121),'line\nbreak']) await assert.rejects(service.save(operator.token,titled.id,saved.version,{ categories:[member],places:[] },bad),code('invalid_input'));
+  await assert.rejects(runtime.query('SELECT tingo_review.save_content_titled($1,$2,$3,$4::jsonb,$5,$6)',
+    [identitySecurity.sessionDigest(operator.token),titled.id,saved.version,'{"categories":[],"places":[]}','x'.repeat(121),randomUUID()]),(error)=>error.message==='invalid_input');
+  await assert.rejects(migrator.query("UPDATE request_review_notes SET title=' padded ' WHERE change_request_id=$1",[titled.id]),code('23514'));
+  saved=await service.save(operator.token,titled.id,saved.version,{ categories:[member],places:[] },null);
+  assert.equal(saved.title,null);
+  assert.equal((await migrator.query('SELECT count(*)::int AS n FROM request_review_notes WHERE change_request_id=$1',[titled.id])).rows[0].n,0);
+  saved=await service.save(operator.token,titled.id,saved.version,{ categories:[member],places:[] },'Listed route');
+  const sentTitled=await service.submit(operator.token,titled.id,saved.version);
+  for (const bad of ['',' padded ','x'.repeat(501),'bell\u0007']) await assert.rejects(service.decide(adminToken,titled.id,sentTitled.version,'rejected','other',bad),code('invalid_input'));
+  const decided=await service.decide(adminToken,titled.id,sentTitled.version,'rejected','other','Add a second source.\nThen resubmit.');
+  assert.equal(decided.state,'rejected');assert.equal(decided.reviewNote,'Add a second source.\nThen resubmit.');
+  assert.equal(decided.title,'Listed route');assert.equal(decided.decidedByEmail,adminEmail);assert.equal(decided.submittedByEmail,operatorEmail);
+  assert.equal((await service.request(operator.token,titled.id)).reviewNote,'Add a second source.\nThen resubmit.');
+  assert.equal((await service.decide(adminToken,titled.id,sentTitled.version,'rejected','other','A different note.')).reviewNote,'Add a second source.\nThen resubmit.');
+  await assert.rejects(service.request(other.token,titled.id),code('forbidden'));
+  passed.push('P20 a proposal title and the reviewer note are bounded, stored with the erasable review text and visible only to the author and administrators');
+
+  const adminDigest=identitySecurity.sessionDigest(adminToken),operatorDigest=identitySecurity.sessionDigest(operator.token);
+  const listing=async(digest,query='')=>(await runtime.query('SELECT tingo_review.workspace_catalog($1,$2) AS result',[digest,query])).rows[0].result.requests;
+  const blank=await ownership.createRequest(operator.token),named=await draft({ categories:[category()],places:[] });
+  const rows=await listing(adminDigest),row=(id)=>rows.find((item)=>item.id===id);
+  assert.equal(row(blank.id).name,null);assert.equal(row(blank.id).memberCount,0);assert.equal(row(blank.id).authorEmail,operatorEmail);
+  assert.equal(row(named.id).name,'Synthetic category');assert.equal(row(named.id).title,null);assert.equal(row(named.id).memberCount,1);
+  assert.equal(row(titled.id).name,'Listed route');assert.equal(row(titled.id).title,'Listed route');
+  assert.equal(row(titled.id).state,'rejected');assert.equal(row(titled.id).rejectionReason,'other');assert.ok(row(titled.id).submittedAt&&row(titled.id).decidedAt);
+  assert.equal(row(mine.id).state,'discarded');assert.equal(row(named.id).submittedAt,null);
+  const lastActive=rows.map((item)=>item.state==='discarded').lastIndexOf(false),firstDiscarded=rows.findIndex((item)=>item.state==='discarded');
+  assert.ok(firstDiscarded>lastActive,'discarded drafts sort after every other proposal');
+  assert.deepEqual((await listing(adminDigest,'Listed')).map((item)=>item.id),[titled.id]);
+  const own=await listing(operatorDigest);
+  assert.ok(own.length>0&&own.every((item)=>item.authorEmail===operatorEmail)&&!own.some((item)=>item.id===theirs.id));
+  passed.push('P21 the catalog list titles proposals, reports author and decision context, leaves unnamed ones null, sorts discarded last and keeps operator isolation');
   return { passed };
 }

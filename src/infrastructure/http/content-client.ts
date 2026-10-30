@@ -23,10 +23,13 @@ function member(value: unknown, category: boolean, stored = false) {
   } else if (!stored && row.action !== 'withdraw') return unavailable();
   return structuredClone(row);
 }
+const optionalText = (value: unknown, limit: number) => value === null || (typeof value === 'string' && value.length > 0 && value.length <= limit);
 function proposal(value: unknown): ContentRequest {
   const row = value as ContentRequest;
   if (!row || !uuid(row.id) || !uuid(row.authorId) || !version(row.version) ||
-    !['draft', 'submitted', 'approved', 'rejected'].includes(row.state) ||
+    !['draft', 'submitted', 'approved', 'rejected', 'discarded'].includes(row.state) ||
+    !optionalText(row.title, 120) || !optionalText(row.reviewNote, 500) || typeof row.authorEmail !== 'string' ||
+    !optionalText(row.submittedByEmail, 320) || !optionalText(row.decidedByEmail, 320) ||
     (row.submittedVersion !== null && !version(row.submittedVersion)) || !Array.isArray(row.members) ||
     !Array.isArray(row.categories) || !Array.isArray(row.places) || row.categories.length + row.places.length > 100) return unavailable();
   row.categories.forEach((r) => member(r, true, true)); row.places.forEach((r) => member(r, false, true));
@@ -52,6 +55,11 @@ export function createContentClient(send: typeof fetch = fetch) {
         for (const item of row[key]) {
           if (!uuid('entityId' in item ? item.entityId : item.id)) return unavailable();
         }
+      }
+      for (const request of row.requests) {
+        if (!uuid(request.id) || (request.name !== null && typeof request.name !== 'string') || !optionalText(request.title, 120) || typeof request.authorEmail !== 'string' ||
+          !['draft', 'submitted', 'approved', 'rejected', 'discarded'].includes(request.state) || !Number.isInteger(request.memberCount) ||
+          [request.submittedAt, request.decidedAt].some((moment) => moment !== null && (typeof moment !== 'string' || Number.isNaN(Date.parse(moment))))) return unavailable();
       }
       for (const entry of [...row.categories, ...row.places]) {
         if (entry.updatedAt != null && (typeof entry.updatedAt !== 'string' || Number.isNaN(Date.parse(entry.updatedAt)))) return unavailable();
@@ -88,12 +96,14 @@ export function createContentClient(send: typeof fetch = fetch) {
       }
       return result;
     },
-    async save(request: ContentRequest, set: ContentSet) {
-      return proposal((await http.mutate(path(request.id) + '/members', { version: request.version, ...set }, 'PUT'))?.request);
+    // A null title clears it.
+    async save(request: ContentRequest, set: ContentSet, title: string | null = request.title) {
+      return proposal((await http.mutate(path(request.id) + '/members', { version: request.version, ...set, title }, 'PUT'))?.request);
     },
+    async discard(request: ContentRequest) { return proposal((await http.mutate(path(request.id) + '/discard', { version: request.version }))?.request); },
     async submit(request: ContentRequest) { return proposal((await http.mutate(path(request.id) + '/submission', { version: request.version }))?.request); },
-    async decide(request: ContentRequest, outcome: 'approved' | 'rejected', reasonCode: string | null) {
-      return proposal((await http.mutate(path(request.id) + '/decision', { version: request.version, submittedVersion: request.submittedVersion, outcome, reasonCode }))?.request);
+    async decide(request: ContentRequest, outcome: 'approved' | 'rejected', reasonCode: string | null, note: string | null = null) {
+      return proposal((await http.mutate(path(request.id) + '/decision', { version: request.version, submittedVersion: request.submittedVersion, outcome, reasonCode, note }))?.request);
     },
     async source(url: string, title: string) {
       const row = (await http.mutate('manage/content-sources', { url, title }) as { source?: CatalogSource })?.source;

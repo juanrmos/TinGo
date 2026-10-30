@@ -14,11 +14,12 @@ export function contentOperation(path: string) {
   if (path === 'manage/content-requests') return { kind: 'create' as const, method: 'POST', fields: [], id: '' };
   const live = /^manage\/catalog\/(category|place)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.exec(path);
   if (live) return { kind: 'live' as const, entityKind: live[1] as 'category' | 'place', id: live[2], method: 'GET', fields: [] };
-  const match = /^manage\/content-requests\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/(members|submission|decision))?$/i.exec(path);
+  const match = /^manage\/content-requests\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\/(members|submission|decision|discard))?$/i.exec(path);
   if (!match) return undefined;
-  if (match[2] === 'members') return { kind: 'members' as const, id: match[1], method: 'PUT', fields: ['version', 'categories', 'places'] };
+  if (match[2] === 'members') return { kind: 'members' as const, id: match[1], method: 'PUT', fields: ['version', 'categories', 'places', 'title'] };
+  if (match[2] === 'discard') return { kind: 'discard' as const, id: match[1], method: 'POST', fields: ['version'] };
   if (match[2] === 'submission') return { kind: 'submission' as const, id: match[1], method: 'POST', fields: ['version'] };
-  if (match[2] === 'decision') return { kind: 'decision' as const, id: match[1], method: 'POST', fields: ['version', 'submittedVersion', 'outcome', 'reasonCode'] };
+  if (match[2] === 'decision') return { kind: 'decision' as const, id: match[1], method: 'POST', fields: ['version', 'submittedVersion', 'outcome', 'reasonCode', 'note'] };
   return { kind: 'read' as const, id: match[1], method: 'GET', fields: [] };
 }
 
@@ -66,7 +67,7 @@ function members(value: unknown, category: boolean) {
 }
 function project(request: ContentRequest) {
   // Explicit DTOs never include newly added driver properties or registry payloads.
-  return { ...pick(request, 'id authorId state version submittedVersion submittedBy decidedBy rejectionReason blockedByRemovalId decisionCatalogRevision createdAt updatedAt submittedAt decidedAt', false),
+  return { ...pick(request, 'id authorId state version submittedVersion submittedBy decidedBy rejectionReason blockedByRemovalId decisionCatalogRevision createdAt updatedAt submittedAt decidedAt title reviewNote authorEmail submittedByEmail decidedByEmail', false),
     members: request.members.map((m) => pick(m, 'revisionId businessId baseBusinessVersion ownerAccountId businessName currentBusinessVersion currentOwnerAccountId', false)),
     categories: request.categories.map((m) => ({ ...pick(m, 'entityId publicId baseHeadVersion action revisionId currentHeadVersion redacted', false), snapshot: contentSnapshot(m.snapshot, true, false) })),
     places: request.places.map((m) => ({ ...pick(m, 'entityId publicId baseHeadVersion action revisionId currentHeadVersion redacted', false), snapshot: contentSnapshot(m.snapshot, false, false) })) };
@@ -78,7 +79,7 @@ function catalogProjection(catalog: CatalogWorkspace) {
     businesses: catalog.businesses.map((r) => pick(r, 'id name version', false)),
     media: catalog.media.map((r) => pick(r, 'id credit width height', false)),
     sources: catalog.sources.map((r) => pick(r, 'id title url', false)),
-    requests: catalog.requests.map((r) => pick(r, 'id name state version updatedAt', false)) };
+    requests: catalog.requests.map((r) => pick(r, 'id name title state version updatedAt authorEmail submittedAt decidedAt rejectionReason memberCount', false)) };
 }
 export async function handleContentOperation(services: ContentServices, route: NonNullable<ReturnType<typeof contentOperation>>, token: string, body: Record<string, unknown>, query = '') {
   if (route.kind === 'catalog') return { status: 200, value: { catalog: catalogProjection(await services.workspace.catalog(token, query)) } };
@@ -95,14 +96,17 @@ export async function handleContentOperation(services: ContentServices, route: N
   if (route.kind === 'read') request = await services.content.request(token, route.id);
   else if (route.kind === 'members') {
     const set = { categories: members(body.categories, true), places: members(body.places, false) } as ContentSet;
-    request = await services.content.save(token, route.id, string(body.version), set);
+    // The client always sends the title: a string sets it and null clears it.
+    request = await services.content.save(token, route.id, string(body.version), set, body.title === null ? null : string(body.title));
   } else if (route.kind === 'submission') request = await services.content.submit(token, route.id, string(body.version));
+  else if (route.kind === 'discard') request = await services.content.discard(token, route.id, string(body.version));
   else {
     const current = await services.content.request(token, route.id), version = string(body.version), submitted = string(body.submittedVersion);
     if (current.version !== version || current.submittedVersion !== submitted) throw new ContentError('conflict');
     if (!['approved', 'rejected'].includes(body.outcome as string) ||
       (body.outcome === 'approved' ? body.reasonCode !== null : !['content_invalid', 'source_missing', 'conflict', 'other'].includes(body.reasonCode as string))) invalid();
-    request = await services.content.decide(token, route.id, submitted, body.outcome as 'approved' | 'rejected', body.reasonCode as RejectionReason | null);
+    request = await services.content.decide(token, route.id, submitted, body.outcome as 'approved' | 'rejected', body.reasonCode as RejectionReason | null,
+      body.note === null ? null : string(body.note));
   }
   return { status: 200, value: { request: project(request) } };
 }

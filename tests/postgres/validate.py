@@ -112,7 +112,7 @@ def main():
             raise RuntimeError('Test database was not empty')
         if args.migration_node_image:
             run_migration_cases(docker, container, args.migration_node_image, report, report_dir)
-            report['scope'] = 'Versioned migrations, 16 role cases, 12 identity cases, 12 account lifecycle cases, 17 ownership workflow cases, 18 content review cases, 7 public database/HTTP cases, 24 auth/account/ownership HTTP cases, 96 SQL cases and two storage races; disposable fixtures only, no real upgrade or deployment'
+            report['scope'] = 'Versioned migrations, 16 role cases, 12 identity cases, 12 account lifecycle cases, 17 ownership workflow cases, 21 content review cases, 7 public database/HTTP cases, 24 auth/account/ownership HTTP cases, 96 SQL cases and two storage races; disposable fixtures only, no real upgrade or deployment'
             applied_output = ''
         else:
             applied_output = psql(schema_sql).stdout

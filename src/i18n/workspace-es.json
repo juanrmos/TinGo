@@ -12,6 +12,7 @@
   "workspaceProposalStateSubmitted": "Pendiente de revisión del administrador",
   "workspaceProposalStateApproved": "Aprobada",
   "workspaceProposalStateRejected": "Rechazada",
+  "workspaceProposalStateDiscarded": "Descartada",
   "workspaceRejectionSourceMissing": "Falta una fuente",
   "workspaceRejectionConflict": "Información contradictoria",
   "workspaceRejectionOther": "Otro motivo",

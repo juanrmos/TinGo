@@ -416,7 +416,7 @@ processing and operational erasure/restore remain separate acceptance gates. See
 
 ## Typed content transaction cases
 
-The versioned path runs 18 additional cases in `tools/database/validation/content-cases.mjs`
+The versioned path runs 21 additional cases in `tools/database/validation/content-cases.mjs`
 through actual runtime service/adapter calls. P01 denies helpers/private registry,
 owners and missing sessions; P02 saves incomplete private drafts with retained
 ownership and denies cross-author access/submission; P03 round-trips normalized
@@ -434,6 +434,11 @@ P14 observes competing decisions/bases and checks historical retry revision.
 P15 rejects removed/blocked proposals while preserving rejection; P16 protects
 stable public IDs; P17 compares SQL/browser eligibility on interior/exterior and
 exact boundary vertices; P18 requires paid admission and preserves PEN/USD values.
+P19 discards a current draft only for its author or an administrator, once, refusing sent
+proposals and the state check, with summaries ignoring discarded drafts; P20 bounds the
+proposal title and reviewer note, stores them with the erasable review text and shows them
+only to the author and administrators; P21 checks the catalog list titles, author and
+decision context, null names, discarded-last order and operator isolation.
 
 M03 additionally upgrades a pre-service draft containing a room item and checks
 that its logical lineage is seeded. Clean/staged/snapshot equivalence covers the

@@ -97,6 +97,10 @@
     {
       "file": "1792627200023_catalog_workspace_columns.sql",
       "sha256": "9a1ccabedc3656448edb53c2baec1ba0e478ab914321464056c8752d213f0609"
+    },
+    {
+      "file": "1792627200024_proposal_management.sql",
+      "sha256": "d1493afc850e74bf6112e6bdaa98a857d0ac01734ee9ab54d573e5604a1d0ede"
     }
   ]
 }

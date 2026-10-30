@@ -102,7 +102,10 @@ export async function grantRuntimeAccess(client) {
     tingo_review.read_content(text,uuid),
     tingo_review.save_content(text,uuid,bigint,jsonb,uuid),
     tingo_review.submit_content(text,uuid,bigint,uuid),
-    tingo_review.decide_content(text,uuid,bigint,text,text,uuid)
+    tingo_review.decide_content(text,uuid,bigint,text,text,uuid),
+    tingo_review.save_content_titled(text,uuid,bigint,jsonb,text,uuid),
+    tingo_review.decide_content_noted(text,uuid,bigint,text,text,text,uuid),
+    tingo_review.discard_content(text,uuid,bigint,uuid)
     TO tingo_runtime`);
   await client.query(`GRANT EXECUTE ON FUNCTION tingo_review.workspace_catalog(text,text),
     tingo_review.live_content(text,text,uuid),tingo_review.register_source(text,uuid,text,text,uuid) TO tingo_runtime`);

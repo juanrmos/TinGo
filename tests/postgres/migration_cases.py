@@ -128,7 +128,7 @@ def run_migration_cases(docker, postgres_container, node_image, report, report_d
             raise RuntimeError('Unexpected account lifecycle result: ' + output)
         if len(roles.get('identityCases', {}).get('ownershipCases', {}).get('passed', [])) != 17:
             raise RuntimeError('Unexpected ownership workflow result: ' + output)
-        if len(roles.get('identityCases', {}).get('contentCases', {}).get('passed', [])) != 18:
+        if len(roles.get('identityCases', {}).get('contentCases', {}).get('passed', [])) != 21:
             raise RuntimeError('Unexpected content review result: ' + output)
         public_cases = roles.get('identityCases', {}).get('publicCases', {})
         if len(public_cases.get('passed', [])) != 7 or not public_cases.get('serverStopped'):

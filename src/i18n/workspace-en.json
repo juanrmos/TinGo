@@ -12,6 +12,7 @@
   "workspaceProposalStateSubmitted": "Awaiting administrator review",
   "workspaceProposalStateApproved": "Approved",
   "workspaceProposalStateRejected": "Rejected",
+  "workspaceProposalStateDiscarded": "Discarded",
   "workspaceRejectionSourceMissing": "Missing source",
   "workspaceRejectionConflict": "Conflicting information",
   "workspaceRejectionOther": "Other",

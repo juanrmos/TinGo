@@ -19,8 +19,13 @@ export function createPostgresContentStore(database: PostgresDatabase): ContentS
   };
   return {
     request:(d,id)=>call('SELECT tingo_review.read_content($1,$2) AS result',[d,id]),
-    save:(d,id,v,set,a)=>call('SELECT tingo_review.save_content($1,$2,$3,$4::jsonb,$5) AS result',[d,id,v,JSON.stringify(set),a]),
+    save:(d,id,v,set,title,a)=>title===undefined
+      ? call('SELECT tingo_review.save_content($1,$2,$3,$4::jsonb,$5) AS result',[d,id,v,JSON.stringify(set),a])
+      : call('SELECT tingo_review.save_content_titled($1,$2,$3,$4::jsonb,$5,$6) AS result',[d,id,v,JSON.stringify(set),title,a]),
     submit:(d,id,v,a)=>call('SELECT tingo_review.submit_content($1,$2,$3,$4) AS result',[d,id,v,a]),
-    decide:(d,id,v,outcome,reason,a)=>call('SELECT tingo_review.decide_content($1,$2,$3,$4,$5,$6) AS result',[d,id,v,outcome,reason,a]),
+    decide:(d,id,v,outcome,reason,note,a)=>note===null
+      ? call('SELECT tingo_review.decide_content($1,$2,$3,$4,$5,$6) AS result',[d,id,v,outcome,reason,a])
+      : call('SELECT tingo_review.decide_content_noted($1,$2,$3,$4,$5,$6,$7) AS result',[d,id,v,outcome,reason,note,a]),
+    discard:(d,id,v,a)=>call('SELECT tingo_review.discard_content($1,$2,$3,$4) AS result',[d,id,v,a]),
   };
 }
