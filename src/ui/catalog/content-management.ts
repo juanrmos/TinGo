@@ -43,6 +43,9 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   let busy = false, dirty = false, needsReload = false, unlocked = false, generation = 0;
   let comparison: ContentReviewComparison | null = null, comparisonState: 'idle' | 'loading' | 'ready' | 'stale' | 'failed' = 'idle', comparisonGeneration = 0;
   let media: ReturnType<typeof bindMediaManagement> | undefined;
+  // The record view is titled after what opened it: a new place is not presented as a generic proposal.
+  const defaultRecordTitle: WorkspaceMessageKey = 'workspacePlacesRecordTitle';
+  let recordTitle: WorkspaceMessageKey = defaultRecordTitle;
   let query = '', totals = { places: 0, categories: 0, proposals: 0, pending: 0 }, rowsEvents = new AbortController(), searchTicket = 0, searchTimer = 0;
   const allowed = () => principal && !principal.passwordChangeRequired && ['administrator', 'operator'].includes(principal.role);
   const blocked = () => Boolean(current?.blockedByRemovalId || current?.members.length || current?.categories.some((r) => r.redacted) || current?.places.some((r) => r.redacted));
@@ -56,6 +59,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   function controls() {
     find('content-record').hidden = !current;
     find('content-dirty').hidden = !dirty;
+    language.set(find('content-record-title'), recordTitle);
     if (current) language.set(find('content-summary'), blocked() ? 'workspacePlacesSummaryBlocked' : 'workspacePlacesSummary', { state: { message: proposalStateMessage[current.state] }, categories: set.categories.length, places: set.places.length });
     else language.clear(find('content-summary'));
     pane.setAttribute('aria-busy', String(busy));
@@ -65,7 +69,6 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>('input, select, textarea, button:not([data-step-control])').forEach((control) => { control.disabled = busy || !editable(); });
     for (const id of ['content-save', 'content-submit', 'content-new-category', 'content-new-place', 'content-record-new-category', 'content-record-new-place']) find<HTMLButtonElement>(id).disabled = busy || needsReload || Boolean(current && !editable());
     find<HTMLButtonElement>('content-save').disabled ||= !current || !dirty || unsaved() && set.categories.length + set.places.length === 0;
-    find<HTMLButtonElement>('content-create').disabled = busy || needsReload;
     find<HTMLButtonElement>('content-submit').disabled ||= !current || dirty || set.categories.length + set.places.length === 0;
     find('content-source-options').hidden = !editable();
     const review = current?.state === 'submitted' && principal?.role === 'administrator' && !blocked() && !needsReload;
@@ -74,8 +77,8 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     find('content-decision').hidden = !unlocked;
     find<HTMLButtonElement>('content-decide').disabled = busy || find<HTMLSelectElement>('content-outcome').value === 'approved' && comparisonState !== 'ready';
     find<HTMLButtonElement>('content-comparison-retry').disabled = busy || comparisonState === 'loading';
-    const primary = !current ? 'content-create' : editable() ? (dirty ? 'content-save' : 'content-submit') : null;
-    for (const id of ['content-create', 'content-save', 'content-submit']) find(id).classList.toggle('content-primary', id === primary);
+    const primary = current && editable() ? (dirty ? 'content-save' : 'content-submit') : null;
+    for (const id of ['content-save', 'content-submit']) find(id).classList.toggle('content-primary', id === primary);
     media?.setDisabled(busy);
     view();
   }
@@ -161,12 +164,13 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     void loadComparison(request);
   }
   function fail(cause: unknown, mutation = false) {
-    if (cause instanceof ContentEditorError) { language.set(find('content-error'), cause.key); return; }
+    const errorTarget = find(dialog.open ? 'content-category-dialog-error' : 'content-error');
+    if (cause instanceof ContentEditorError) { language.set(errorTarget, cause.key); return; }
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
     if (['session_required', 'password_change_required', 'forbidden'].includes(code)) { close(); sessionLost(); return; }
     if (['conflict', 'stale_public_base', 'blocked_request'].includes(code) || mutation && ['temporarily_unavailable', 'csrf_failed'].includes(code)) needsReload = true;
     unlocked = false;
-    language.set(find('content-error'), messages[code] ?? messages.temporarily_unavailable);
+    language.set(errorTarget, messages[code] ?? messages.temporarily_unavailable);
   }
   async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId?: string) {
     if (busy || pane.hidden || !allowed()) return;
@@ -188,7 +192,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   }
   function discard() { return !dirty || window.confirm(language.text('workspacePlacesDiscardConfirm')); }
   function close() {
-    media?.close(); shownView = ''; window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
+    media?.close(); shownView = ''; recordTitle = defaultRecordTitle; dialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
     pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => { select.value = ''; });
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
@@ -202,12 +206,13 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   let shownView = '';
   function view() {
     const mode = find<HTMLDetailsElement>('media-management').open ? 'media' : current ? 'record' : 'catalog';
-    if (mode === shownView) return;
-    shownView = mode; pane.dataset.view = mode;
+    const stamp = mode === 'record' ? mode + recordTitle : mode;
+    if (stamp === shownView) return;
+    shownView = stamp; pane.dataset.view = mode;
     // Home leaves through the same guard as the hidden back button; Places returns from a proposal to the catalog.
     const home: Crumb = { key: 'workspaceNavigationOverview', go: () => find('content-back').click() };
     renderBreadcrumbs(find('content-breadcrumbs'), language, mode === 'media' ? [home, { key: 'workspaceNavigationMedia' }]
-      : mode === 'record' ? [home, { key: 'workspaceNavigationPlaces', go: leaveRecord }, { key: 'workspacePlacesRecordTitle' }]
+      : mode === 'record' ? [home, { key: 'workspaceNavigationPlaces', go: leaveRecord }, { key: recordTitle }]
       : [home, { key: 'workspaceNavigationPlaces' }]);
     language.set(find('content-title'), mode === 'media' ? 'workspaceNavigationMedia' : 'workspacePlacesTitle');
   }
@@ -253,12 +258,12 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
         if (kind === 'place' && find<HTMLSelectElement>('content-filter-category').value && entry.categoryName !== find<HTMLSelectElement>('content-filter-category').value) continue;
         shown[tab]++;
         const row = document.createElement('tr'), edit = document.createElement('button'); edit.type = 'button'; edit.textContent = entry.name; edit.className = 'content-record-button';
-        edit.addEventListener('click', () => addLive(kind, entry.entityId, false)); cell('th', row).append(edit);
+        edit.addEventListener('click', () => editEntry(kind, entry.entityId)); cell('th', row).append(edit);
         if (kind === 'place') cell('td', row, 'content-col-category').textContent = entry.categoryName || '';
         badge(cell('td', row), entry.status, entry.status === 'published' ? 'workspacePlacesStatusPublished' : entry.status === 'draft' ? 'workspaceProposalStateDraft' : null);
         const updated = cell('td', row, 'content-col-updated');
         if (entry.updatedAt) language.set(updated, 'workspacePlacesUpdated', { updatedAt: { utc: entry.updatedAt } });
-        const items: RowMenuItem[] = [{ label: 'workspacePlacesMenuEdit', run: () => addLive(kind, entry.entityId, false) }];
+        const items: RowMenuItem[] = [{ label: 'workspacePlacesMenuEdit', run: () => editEntry(kind, entry.entityId) }];
         if (entry.status === 'published') items.push({ label: 'workspacePlacesProposeWithdrawal', run: () => addLive(kind, entry.entityId, true) });
         cell('td', row, 'content-col-actions').append(createRowMenu(language, signal, entry.name, items)); body.append(row);
       }
@@ -269,13 +274,16 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     for (const request of catalog.requests) {
       if (statusOf('proposals') && request.state !== statusOf('proposals')) continue;
       shown.proposals++;
-      const row = document.createElement('tr'), button = document.createElement('button'); button.type = 'button'; button.className = 'content-record-button'; button.textContent = request.name;
+      // The catalog query names a proposal without a named place or category with this fixed English placeholder; show it in the interface language.
+      const untitled = request.name === 'Untitled proposal', name = untitled ? language.text('workspacePlacesUntitledProposal') : request.name;
+      const row = document.createElement('tr'), button = document.createElement('button'); button.type = 'button'; button.className = 'content-record-button';
+      if (untitled) language.set(button, 'workspacePlacesUntitledProposal'); else button.textContent = request.name;
       const open = () => { if (discard()) void perform(() => client.read(request.id), display, false, 'content-record-title'); };
       button.addEventListener('click', open); cell('th', row).append(button);
       const state = cell('td', row), key = proposalStateMessage[request.state as keyof typeof proposalStateMessage];
       if (key) badge(state, request.state, key); else { const raw = document.createElement('span'); raw.className = 'content-state'; raw.dataset.state = request.state; raw.textContent = request.state; state.append(raw); }
       language.set(cell('td', row, 'content-col-updated'), 'workspacePlacesUpdated', { updatedAt: { utc: request.updatedAt } });
-      cell('td', row, 'content-col-actions').append(createRowMenu(language, signal, request.name, [{ label: 'workspacePlacesMenuOpen', run: open }])); proposals.append(row);
+      cell('td', row, 'content-col-actions').append(createRowMenu(language, signal, name, [{ label: 'workspacePlacesMenuOpen', run: open }])); proposals.append(row);
     }
     if (!proposals.children.length) emptyRow(proposals, query || statusOf('proposals') ? 'workspacePlacesNoMatches' : 'workspacePlacesNoProposals');
     counters(shown);
@@ -308,16 +316,56 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       list.push(value as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');
   }
-  function addNew(kind: Selection['kind']) {
+  function addNewPlace() {
     try { capture(); } catch (cause) { fail(cause); return; }
+    const fresh = !current;
     void perform(ensureDraft, () => {
-      const id = crypto.randomUUID(), member = { entityId: id, publicId: `${kind}-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
-        snapshot: kind === 'category' ? { icon_key: 'pin', translations: [{ locale: 'es', name: '' }] } :
-          { root: { category_id: '', kind: 'attraction', latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
-      const list = kind === 'category' ? set.categories : set.places;
-      list.push(member as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
+      const id = crypto.randomUUID(), member = { entityId: id, publicId: `place-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
+        snapshot: { root: { category_id: '', kind: 'attraction', latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
+      if (fresh) recordTitle = 'workspacePlacesNewPlace';
+      set.places.push(member as never); selection = { kind: 'place', index: set.places.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');
   }
+  const editEntry = (kind: Selection['kind'], id: string) => {
+    if (kind === 'place') { addLive(kind, id, false); return; }
+    if (!busy) void perform(() => client.live('category', id), (member) => openCategoryDialog(member));
+  };
+  // A category is two fields, so it is edited in a dialog. From the catalog the dialog saves it in a new draft proposal;
+  // inside an open proposal it only adds the category to that draft, which is saved with the proposal.
+  const dialog = find<HTMLDialogElement>('content-category-dialog'), dialogForm = find<HTMLFormElement>('content-category-form');
+  let dialogEditor: ReturnType<typeof renderContentEditor> | undefined, dialogBase: EditableContent | null = null, dialogDraft: ContentRequest | null = null;
+  function openCategoryDialog(live: EditableContent | null = null) {
+    if (current && !editable()) { language.set(find('content-error'), 'workspacePlacesErrorOpenDraft'); return; }
+    language.clear(find('content-error')); language.clear(find('content-category-dialog-error'));
+    const id = crypto.randomUUID();
+    dialogBase = live ?? { entityId: id, publicId: `category-${id}`, baseHeadVersion: '0', action: 'upsert', snapshot: null } as unknown as EditableContent;
+    dialogDraft = null;
+    const snapshot: CategorySnapshot = live?.snapshot ? structuredClone(live.snapshot) as CategorySnapshot : { icon_key: 'pin', translations: [{ locale: 'es', name: '' }] };
+    dialogEditor?.destroy(); dialogForm.replaceChildren();
+    dialogEditor = renderContentEditor(dialogForm, language, 'category', snapshot, catalog, false, () => {});
+    language.set(find('content-category-dialog-title'), live ? 'workspacePlacesCategoryDialogEdit' : 'workspacePlacesAddCategory');
+    language.set(find('content-category-confirm'), current ? 'workspacePlacesCategoryDialogAddToProposal' : 'workspacePlacesCategoryDialogSave');
+    dialog.showModal();
+  }
+  function confirmCategory() {
+    const errorTarget = find('content-category-dialog-error'); language.clear(errorTarget);
+    let snapshot: CategorySnapshot;
+    try { snapshot = dialogEditor!.read(true) as CategorySnapshot; }
+    catch (cause) { language.set(errorTarget, cause instanceof ContentEditorError ? cause.key : messages.invalid_input); return; }
+    const member = { ...dialogBase!, action: 'upsert' as const, snapshot };
+    if (current) {
+      try { capture(); } catch (cause) { fail(cause); return; }
+      if (set.categories.some((r) => r.entityId === member.entityId)) { language.set(errorTarget, 'workspacePlacesErrorAlreadyInProposal'); return; }
+      set.categories.push(member as never); selection = { kind: 'category', index: set.categories.length - 1 }; dirty = true;
+      dialog.close(); members(); showEditor(); controls(); find('content-record-title').focus();
+      return;
+    }
+    let saved = false;
+    void perform(async () => { dialogDraft ??= await client.create(); return client.save(dialogDraft, { categories: [member as never], places: [] }); },
+      () => { saved = true; dialog.close(); search(); }, true).then(() => { if (saved) language.set(find('content-status'), 'workspacePlacesCategoryDraftSaved'); });
+  }
+  dialog.addEventListener('close', () => { dialogEditor?.destroy(); dialogEditor = undefined; dialogForm.replaceChildren(); dialogBase = null; dialogDraft = null; }, { signal: events.signal });
+  dialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); }, { signal: events.signal });
   const tabs = bindContentTabs(pane.querySelector<HTMLElement>('.content-browser')!, events.signal);
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
   opener.addEventListener('click', () => {
@@ -330,12 +378,13 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   function leaveRecord() {
     if (!discard()) return;
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
-    current = null; set = { categories: [], places: [] }; selection = null; dirty = false; needsReload = false; unlocked = false;
+    current = null; recordTitle = defaultRecordTitle; set = { categories: [], places: [] }; selection = null; dirty = false; needsReload = false; unlocked = false;
     find<HTMLInputElement>('content-password').value = ''; find<HTMLFormElement>('content-source').reset(); language.clear(find('content-error'));
     members(); showEditor(); controls(); search(); find('content-title').focus();
   }
   listen('content-record-back', 'click', leaveRecord);
-  listen('content-record-new-place', 'click', () => addNew('place')); listen('content-record-new-category', 'click', () => addNew('category'));
+  listen('content-record-new-place', 'click', addNewPlace); listen('content-record-new-category', 'click', () => openCategoryDialog());
+  listen('content-category-cancel', 'click', () => { if (!busy) dialog.close(); }); listen('content-category-confirm', 'click', confirmCategory);
   listen('content-back', 'click', () => { if (discard()) { close(); opener.focus(); } });
   pane.querySelectorAll<HTMLFormElement>('.content-search').forEach((searchForm) => {
     const input = searchForm.querySelector<HTMLInputElement>('.content-query')!, clear = searchForm.querySelector<HTMLButtonElement>('.content-search-clear')!;
@@ -345,8 +394,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     clear.addEventListener('click', () => { setQuery(''); input.focus(); search(); }, { signal: events.signal });
   });
   pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => select.addEventListener('change', browser, { signal: events.signal }));
-  listen('content-create', 'click', () => { if (!busy && !pane.hidden && allowed() && discard()) { language.clear(find('content-error')); display(unsavedProposal()); find('content-record-title').focus(); } });
-  listen('content-new-category', 'click', () => addNew('category')); listen('content-new-place', 'click', () => addNew('place'));
+  listen('content-new-category', 'click', () => openCategoryDialog()); listen('content-new-place', 'click', addNewPlace);
   listen('content-reload', 'click', () => {
     if (!current) return;
     // Nothing exists on the server yet, so there is nothing to reload: keep the edits and allow saving again.

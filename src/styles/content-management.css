@@ -207,11 +207,13 @@
   #content-management .content-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #content-management .content-filters .content-filter:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
   #access-entry #content-management .content-action { width: 100%; }
+  #content-management .content-toolbar[data-no-action] { grid-template-areas: "search" "filters"; }
 }
 /* A tab with a single filter keeps search, filter and primary action on one row while the card is wide enough. */
 @container (width > 36rem) {
   #content-management .content-toolbar[data-single-filter] { grid-template-columns: minmax(0, 1fr) minmax(0, 13rem) auto; grid-template-areas: "search filters action"; }
   #content-management .content-toolbar[data-single-filter] .content-filters { grid-template-columns: minmax(0, 1fr); }
+  #content-management .content-toolbar[data-single-filter][data-no-action] { grid-template-columns: minmax(0, 1fr) minmax(0, 13rem); grid-template-areas: "search filters"; }
 }
 /* Places has two filters, so it needs a wider card before search, filters and action fit on one row. */
 @container (width > 48rem) {
@@ -282,3 +284,16 @@
   #content-management .content-breadcrumbs li:nth-last-child(2)::before { content: "‹"; }
   #content-management .content-breadcrumbs li:nth-last-child(2)::after { content: none; }
 }
+
+/* Category dialog: a category is two fields, so it is edited in place instead of taking over the pane. */
+#content-management .content-dialog { width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: var(--content-space-6); border: 1px solid var(--content-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); overflow-y: auto; overscroll-behavior: contain; }
+#content-management .content-dialog::backdrop { background: #112e2461; }
+#content-management .content-dialog > h3 { margin: 0 0 var(--content-space-3); }
+#content-category-dialog-error { color: var(--content-danger); }
+#content-category-dialog-error:empty { display: none; }
+#content-category-form .content-field { display: grid; gap: var(--content-space-2); margin-block: var(--content-space-4); }
+#content-category-form fieldset { min-width: 0; border: 1px solid var(--content-border); border-radius: var(--content-radius); padding: var(--content-space-4); margin-block: var(--content-space-4); }
+#content-category-form legend { padding-inline: var(--content-space-2); font-weight: var(--content-weight-strong); }
+#content-category-form label { margin: 0; font-weight: var(--content-weight-normal); }
+#content-category-form :is(input, select) { min-width: 0; width: 100%; padding: var(--content-control-inset) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; min-height: var(--content-control-height); }
+#content-management .content-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--content-space-3); margin-top: var(--content-space-5); }
