@@ -5,6 +5,7 @@ import type { CatalogWorkspace, EditableContent } from '../../application/catalo
 import { renderContentEditor, ContentEditorError } from './content-editor';
 import { bindMediaManagement } from './media-management';
 import { bindContentTabs } from './content-tabs';
+import { renderBreadcrumbs, type Crumb } from './breadcrumbs';
 import { createRowMenu, type RowMenuItem } from './row-menu';
 import { renderContentComparison } from './content-comparison';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
@@ -197,6 +198,11 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     const mode = find<HTMLDetailsElement>('media-management').open ? 'media' : current ? 'record' : 'catalog';
     if (mode === shownView) return;
     shownView = mode; pane.dataset.view = mode;
+    // Home leaves through the same guard as the hidden back button; Places returns from a proposal to the catalog.
+    const home: Crumb = { key: 'workspaceNavigationOverview', go: () => find('content-back').click() };
+    renderBreadcrumbs(find('content-breadcrumbs'), language, mode === 'media' ? [home, { key: 'workspaceNavigationMedia' }]
+      : mode === 'record' ? [home, { key: 'workspaceNavigationPlaces', go: leaveRecord }, { key: 'workspacePlacesRecordTitle' }]
+      : [home, { key: 'workspaceNavigationPlaces' }]);
     language.set(find('content-title'), mode === 'media' ? 'workspaceNavigationMedia' : 'workspacePlacesTitle');
     language.set(find('content-subtitle'), mode === 'media' ? 'workspaceMediaSubtitle' : 'workspacePlacesSubtitle');
   }

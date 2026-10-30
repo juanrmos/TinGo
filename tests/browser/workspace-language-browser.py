@@ -223,7 +223,7 @@ with sync_playwright() as p:
     held[0].fulfill(json=DASHBOARD)
     expect(page.locator('#admin-dashboard')).to_have_attribute('aria-busy', 'false')
     assert len(dashboard_requests) - before == 1, dashboard_requests[before:]
-    expect(page.locator('#dashboard-status')).to_contain_text('Updated Oct 27, 2026, 12:00 PM UTC')
+    expect(page.locator('#dashboard-status')).to_contain_text('Updated Oct 27, 2026, 7:00 AM (Lima time)')
     expect(page.locator('.dashboard-kpis')).to_contain_text('1,234')
     expect(page.locator('#dashboard-days')).to_contain_text('Oct 22, 2026')
     expect(page.locator('#dashboard-days')).to_contain_text('Unavailable history')

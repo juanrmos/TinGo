@@ -25,6 +25,7 @@ const tabs = [
 <section id="content-management" hidden aria-labelledby="content-title">
   <header class="content-header">
     <div>
+      <nav id="content-breadcrumbs" class="content-breadcrumbs" {...a({ 'aria-label': 'workspaceBreadcrumbsLabel' })}><ol></ol></nav>
       <h2 id="content-title" tabindex="-1" {...i('workspacePlacesTitle')}>{t('workspacePlacesTitle')}</h2>
       <p id="content-subtitle" class="content-subtitle" {...i('workspacePlacesSubtitle')}>{t('workspacePlacesSubtitle')}</p>
     </div>

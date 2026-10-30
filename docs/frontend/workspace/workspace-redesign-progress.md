@@ -138,3 +138,10 @@ and a scratch Playwright run with mocked responses (steps, Next/Previous, review
 invalid-save jump, back guard, 768/375/320 without horizontal overflow). Not run:
 `content-management-browser.py` and `media-management-browser.py` (edited to click the
 step first; need the disposable PostgreSQL harness); real save/submit/approve not exercised.
+
+## Breadcrumbs — 2026-10-29
+
+- `src/ui/catalog/breadcrumbs.ts` renders one trail (`#content-breadcrumbs`) above the pane title; `content-management.ts` `view()` sets it per mode: Home › Places, Home › Places › Current proposal, Home › Media.
+- Home goes through the same discard guard as the hidden `#content-back` button; the Places crumb inside a proposal runs `leaveRecord()`.
+- At ≤640px only the parent level remains, as a "‹ Parent" back link. The overview has no trail (it is the root).
+- Verified with a scratch Playwright run against mocked responses (trail per view, mobile, guard). `content-management-browser.py` was not run.
