@@ -133,7 +133,7 @@ with sync_playwright() as p:
         for row in page.locator('#content-places > tr').all():
             name = row.locator('.content-record-button').inner_text()
             expect(row.get_by_role('button', name='Actions for ' + name, exact=True)).to_be_visible()
-        assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth')
+        assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth'), 'table overflows at ' + str(width)
         page.screenshot(path=str(evidence / ('catalog-content-' + str(width) + '.png')), full_page=True)
     # Search is live: typing needs no submit button, and the clear control is part of the field.
     page.locator('#content-query-places').focus()
@@ -207,7 +207,7 @@ with sync_playwright() as p:
     gallery.get_by_label('Image', exact=True).select_option(label='TinGO · Reference image placeholder')
     gallery.get_by_role('group', name='Spanish', exact=True).get_by_label('Image description', exact=True).fill('Imagen de referencia para la prueba.')
     sources = details('Reference sources')
-    sources.get_by_role('button', name='Add source', exact=True).click()
+    sources.get_by_role('button', name='Add source', exact=True).first.click()
     sources.get_by_label('Reference source', exact=True).select_option(label='Browser synthetic reference')
     sources.get_by_label('Checked on', exact=True).fill(args.checked_on)
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
@@ -221,6 +221,7 @@ with sync_playwright() as p:
     expect(page.locator('#content-dirty')).to_be_hidden()
     # A withdrawal remains a draft change and removing it does not publish anything.
     published_before = public_places()
+    page.locator('#content-record-back').click()
     page.locator('#content-tab-categories').click()
     page.get_by_role('button', name='Actions for Atractivos', exact=True).click()
     page.get_by_role('menuitem', name='Propose withdrawal').click()
@@ -232,9 +233,15 @@ with sync_playwright() as p:
     page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove from proposal: Atractivos', exact=True).click()
     wait()
-    expect(page.locator('#content-members .content-record-button').first).to_be_focused()
-    click('#content-save')
+    # Nothing remains to open, so focus returns to the record title; leaving discards the emptied draft.
+    expect(page.locator('#content-record-title')).to_be_focused()
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.locator('#content-record-back').click()
     assert public_places() == published_before
+    # The place proposal is still a draft: reopen it from the Proposals tab to submit it.
+    page.locator('#content-tab-proposals').click()
+    page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction', exact=True).click()
+    wait()
 
     page.locator('#content-record-title').scroll_into_view_if_needed()
     page.screenshot(path=str(evidence / 'draft-desktop.png'))
@@ -283,7 +290,7 @@ with sync_playwright() as p:
     for width in [360, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
-        assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth')
+        assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth'), 'table overflows at ' + str(width)
         for selector in ['#content-new-place', '#content-places .content-record-button', '#content-places .content-menu-trigger']:
             box = page.locator(selector).first.bounding_box()
             assert box['width'] >= 44 and box['height'] >= 44, (selector, box)
@@ -386,7 +393,7 @@ with sync_playwright() as p:
     page.route(base_url, delay_base)
     with page.expect_request(lambda request: request.url.endswith('/manage/catalog/place/' + changed_entity + '/')):
         page.locator('#content-comparison-retry').click()
-    page.locator('#content-back').click()
+    page.locator('#content-back').dispatch_event('click')  # hidden on purpose: breadcrumbs and the sidebar drive it
     expect(page.locator('#content-management')).to_be_hidden()
     assert pending_comparison
     for route in pending_comparison:
@@ -417,7 +424,7 @@ with sync_playwright() as p:
     texts = details('Name and visitor information')
     texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True).fill('Synthetic hotel edit')
     page.once('dialog', lambda dialog: dialog.dismiss())
-    page.locator('#content-back').click()
+    page.locator('#content-back').dispatch_event('click')  # hidden on purpose: breadcrumbs and the sidebar drive it
     expect(page.locator('#content-management')).to_be_visible()
     expect(texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True)).to_have_value('Synthetic hotel edit')
 

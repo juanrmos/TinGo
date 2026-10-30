@@ -17,9 +17,9 @@ const filters = {
 } as const;
 // Each tab owns its search, status filter, primary action and table; the query itself is shared by all three.
 const tabs = [
-  { id: 'places', heading: 'workspacePlacesPlacesHeading', action: { id: 'content-new-place', label: 'workspacePlacesAddPlace', primary: false }, updated: false },
-  { id: 'categories', heading: 'workspacePlacesCategoriesHeading', action: { id: 'content-new-category', label: 'workspacePlacesAddCategory', primary: false }, updated: false },
-  { id: 'proposals', heading: 'workspacePlacesProposalsHeading', action: { id: 'content-create', label: 'workspacePlacesNewProposal', primary: true }, updated: true }
+  { id: 'places', heading: 'workspacePlacesPlacesHeading', action: { id: 'content-new-place', label: 'workspacePlacesAddPlace', primary: true }, updated: true, search: 'workspacePlacesSearchPlaceholderPlaces', secondary: false },
+  { id: 'proposals', heading: 'workspacePlacesProposalsHeading', action: { id: 'content-create', label: 'workspacePlacesNewProposal', primary: true }, updated: true, search: 'workspacePlacesSearchPlaceholderProposals', secondary: false },
+  { id: 'categories', heading: 'workspacePlacesCategoriesHeading', action: { id: 'content-new-category', label: 'workspacePlacesAddCategory', primary: true }, updated: true, search: 'workspacePlacesSearchPlaceholderCategories', secondary: true }
 ] as const;
 ---
 <section id="content-management" hidden aria-labelledby="content-title">
@@ -53,33 +53,41 @@ const tabs = [
     <p id="content-truncated" hidden {...i('workspacePlacesTruncated')}>{t('workspacePlacesTruncated')}</p>
     <div class="content-browser">
       <div class="content-tabs" role="tablist" {...a({ 'aria-label': 'workspacePlacesTabsLabel' })}>
-        {tabs.map((tab, index) => <button type="button" role="tab" id={'content-tab-' + tab.id} class="content-tab" aria-controls={'content-panel-' + tab.id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'}>
-          <span {...i(tab.heading)}>{t(tab.heading)}</span><span class="content-tab-count" id={'content-count-' + tab.id}></span>
+        {tabs.map((tab, index) => <button type="button" role="tab" id={'content-tab-' + tab.id} class:list={['content-tab', { 'content-tab-secondary': tab.secondary }]} aria-controls={'content-panel-' + tab.id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'}>
+          {tab.secondary && <WorkspaceIcon name="settings" />}<span {...i(tab.heading)}>{t(tab.heading)}</span><span class="content-tab-count" id={'content-count-' + tab.id}></span>
         </button>)}
       </div>
       {tabs.map((tab, index) => <section id={'content-panel-' + tab.id} role="tabpanel" aria-labelledby={'content-tab-' + tab.id} hidden={index !== 0}>
         <h3 id={'content-' + tab.id + '-heading'} class="content-visually-hidden" {...i(tab.heading)}>{t(tab.heading)}</h3>
-        {tab.id === 'proposals' && <p class="content-panel-help" {...i('workspacePlacesIntro')}>{t('workspacePlacesIntro')}</p>}
-        <div class="content-toolbar">
+        <div class="content-toolbar" data-single-filter={tab.id === 'places' ? undefined : ''}>
           <form class="content-search" role="search" data-tab={tab.id}>
             <label for={'content-query-' + tab.id} class="content-visually-hidden" {...i('workspacePlacesSearchLabel')}>{t('workspacePlacesSearchLabel')}</label>
             <div class="content-search-field">
               <WorkspaceIcon name="search" />
-              <input id={'content-query-' + tab.id} class="content-query" type="search" maxlength="80" autocomplete="off" {...a({ placeholder: 'workspacePlacesSearchPlaceholder' })} />
+              <input id={'content-query-' + tab.id} class="content-query" type="search" maxlength="80" autocomplete="off" {...a({ placeholder: tab.search })} />
               <button type="button" class="content-search-clear" id={'content-clear-' + tab.id} hidden {...a({ 'aria-label': 'workspacePlacesClearSearch' })}><WorkspaceIcon name="close" /></button>
             </div>
+          </form>
+          <div class="content-filters">
             <label for={'content-filter-' + tab.id} class="content-visually-hidden" {...i('workspacePlacesFilterLabel')}>{t('workspacePlacesFilterLabel')}</label>
             <select id={'content-filter-' + tab.id} class="content-filter">
               <option value="" {...i('workspacePlacesFilterAll')}>{t('workspacePlacesFilterAll')}</option>
               {filters[tab.id].map(([value, label]) => <option value={value} {...i(label)}>{t(label)}</option>)}
             </select>
-          </form>
+            {tab.id === 'places' && <>
+              <label for="content-filter-category" class="content-visually-hidden" {...i('workspacePlacesFilterCategoryLabel')}>{t('workspacePlacesFilterCategoryLabel')}</label>
+              <select id="content-filter-category" class="content-filter">
+                <option value="" {...i('workspacePlacesFilterCategoryAll')}>{t('workspacePlacesFilterCategoryAll')}</option>
+              </select>
+            </>}
+          </div>
           <button id={tab.action.id} type="button" class:list={['content-action', { 'content-primary': tab.action.primary }]}><WorkspaceIcon name="plus" /><span {...i(tab.action.label)}>{t(tab.action.label)}</span></button>
         </div>
         <div class="content-table-wrap">
           <table class="content-table" data-tab={tab.id} aria-labelledby={'content-' + tab.id + '-heading'}>
             <thead><tr>
               <th scope="col" {...i('workspacePlacesColumnName')}>{t('workspacePlacesColumnName')}</th>
+              {tab.id === 'places' && <th scope="col" class="content-col-category" {...i('workspacePlacesColumnCategory')}>{t('workspacePlacesColumnCategory')}</th>}
               <th scope="col" {...i('workspacePlacesColumnStatus')}>{t('workspacePlacesColumnStatus')}</th>
               {tab.updated && <th scope="col" class="content-col-updated" {...i('workspacePlacesColumnUpdated')}>{t('workspacePlacesColumnUpdated')}</th>}
               <th scope="col" class="content-col-actions"><span class="content-visually-hidden" {...i('workspacePlacesColumnActions')}>{t('workspacePlacesColumnActions')}</span></th>

@@ -1,7 +1,7 @@
 import { createContentClient, contentSet, type ContentReviewComparison } from '../../infrastructure/http/content-client';
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
 import type { ContentRequest, ContentSet, CategorySnapshot, PlaceSnapshot } from '../../application/catalog/content-service';
-import type { CatalogWorkspace, EditableContent } from '../../application/catalog/workspace-service';
+import type { CatalogEntry, CatalogWorkspace, EditableContent } from '../../application/catalog/workspace-service';
 import { renderContentEditor, ContentEditorError } from './content-editor';
 import { bindMediaManagement } from './media-management';
 import { bindContentTabs } from './content-tabs';
@@ -145,7 +145,8 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       list.append(row);
     });
     const only = set.categories.length + set.places.length <= 1;
-    list.hidden = only && Boolean(selection && entries()[selection.index]?.snapshot);
+    // A lone member is already shown by the editor, but the list stays while it is editable: it carries the only control to remove it.
+    list.hidden = only && !editable() && Boolean(selection && entries()[selection.index]?.snapshot);
   }
   function display(request: ContentRequest) {
     current = request; dirty = false; needsReload = false; unlocked = false;
@@ -225,8 +226,17 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     const row = document.createElement('tr'), data = cell('td', row, 'content-empty') as HTMLTableCellElement;
     data.colSpan = body.closest('table')!.querySelectorAll('thead th').length; language.set(data, key); body.append(row);
   }
+  // Category choices come from the loaded rows; a selection that the current search no longer returns is cleared.
+  function categoryChoices() {
+    const select = find<HTMLSelectElement>('content-filter-category'), chosen = select.value;
+    const names = [...new Set(catalog.places.map((entry) => entry.categoryName).filter((name): name is string => Boolean(name)))].sort((a, b) => a.localeCompare(b));
+    select.querySelectorAll('option:not([value=""])').forEach((option) => option.remove());
+    for (const name of names) { const option = document.createElement('option'); option.value = name; option.textContent = name; select.append(option); }
+    select.value = names.includes(chosen) ? chosen : '';
+  }
   function browser() {
     rowsEvents.abort(); rowsEvents = new AbortController(); const signal = rowsEvents.signal;
+    categoryChoices();
     find('content-truncated').hidden = !catalog.truncated;
     if (!query) totals = { places: catalog.places.length, categories: catalog.categories.length, proposals: catalog.requests.length,
       pending: catalog.requests.filter((request) => request.state === 'draft' || request.state === 'submitted').length };
@@ -235,15 +245,20 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       const tab = kind === 'category' ? 'categories' : 'places', body = find(kind === 'category' ? 'content-categories' : 'content-places'); body.replaceChildren();
       for (const entry of catalog[tab]) {
         if (statusOf(tab) && entry.status !== statusOf(tab)) continue;
+        if (kind === 'place' && find<HTMLSelectElement>('content-filter-category').value && entry.categoryName !== find<HTMLSelectElement>('content-filter-category').value) continue;
         shown[tab]++;
         const row = document.createElement('tr'), edit = document.createElement('button'); edit.type = 'button'; edit.textContent = entry.name; edit.className = 'content-record-button';
         edit.addEventListener('click', () => addLive(kind, entry.entityId, false)); cell('th', row).append(edit);
+        if (kind === 'place') cell('td', row, 'content-col-category').textContent = entry.categoryName || '';
         badge(cell('td', row), entry.status, entry.status === 'published' ? 'workspacePlacesStatusPublished' : entry.status === 'draft' ? 'workspaceProposalStateDraft' : null);
+        const updated = cell('td', row, 'content-col-updated');
+        if (entry.updatedAt) language.set(updated, 'workspacePlacesUpdated', { updatedAt: { utc: entry.updatedAt } });
         const items: RowMenuItem[] = [{ label: 'workspacePlacesMenuEdit', run: () => addLive(kind, entry.entityId, false) }];
         if (entry.status === 'published') items.push({ label: 'workspacePlacesProposeWithdrawal', run: () => addLive(kind, entry.entityId, true) });
         cell('td', row, 'content-col-actions').append(createRowMenu(language, signal, entry.name, items)); body.append(row);
       }
-      if (!body.children.length) emptyRow(body, query || statusOf(tab) ? 'workspacePlacesNoMatches' : kind === 'category' ? 'workspacePlacesNoCategories' : 'workspacePlacesNoPlaces');
+      const narrowed = query || statusOf(tab) || kind === 'place' && find<HTMLSelectElement>('content-filter-category').value;
+      if (!body.children.length) emptyRow(body, narrowed ? 'workspacePlacesNoMatches' : kind === 'category' ? 'workspacePlacesNoCategories' : 'workspacePlacesNoPlaces');
     }
     const proposals = find('content-proposals'); proposals.replaceChildren();
     for (const request of catalog.requests) {

@@ -21,7 +21,7 @@
   --content-space-8: var(--workspace-section, 32px);
   --content-control-inset: 10px;
   --content-control-height: 44px;
-  --content-search-height: 46px;
+  --content-search-height: 38px;
   --content-checkbox-size: 22px;
   --content-textarea-height: 120px;
   --content-text-small: .875rem;
@@ -88,17 +88,17 @@
 /* Places overview: compact header, summary cards, toolbar, media panel and tabbed lists. */
 #content-management { --content-card-radius: var(--workspace-card-radius, 12px); --content-accent: var(--workspace-accent, #9a4a00); --content-accent-surface: var(--workspace-accent-surface, #fff1e0); }
 .content-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#content-management .content-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--content-space-4); margin-bottom: var(--content-space-5); }
+#content-management .content-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--content-space-4); margin-bottom: var(--content-space-3); }
 #content-management .content-header h2 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
-#content-management .content-summary-card { margin: 0 0 var(--content-space-5); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-background); }
-#content-management .content-summary-card > h3 { margin: 0; padding: var(--content-space-4) var(--content-space-5) 0; }
-#content-management :is(.content-kpis) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--content-space-3); margin: 0; padding: var(--content-space-4) var(--content-space-5) var(--content-space-5); list-style: none; }
-#content-management .content-kpis > li { display: flex; align-items: center; gap: var(--content-space-4); padding: var(--content-space-3) var(--content-space-4); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-surface); }
-#content-management .content-kpi-icon { display: grid; flex: 0 0 40px; place-items: center; width: 40px; height: 40px; border-radius: var(--content-card-radius); background: var(--content-background); color: var(--content-action); }
+#content-management .content-summary-card { margin: 0 0 var(--content-space-4); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-background); }
+#content-management .content-summary-card > h3 { margin: 0; padding: var(--content-space-3) var(--content-space-4) 0; font-size: 1rem; }
+#content-management :is(.content-kpis) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--content-space-2); margin: 0; padding: var(--content-space-3) var(--content-space-4) var(--content-space-4); list-style: none; }
+#content-management .content-kpis > li { display: flex; align-items: center; gap: var(--content-space-3); padding: var(--content-space-2) var(--content-space-3); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-surface); }
+#content-management .content-kpi-icon { display: grid; flex: 0 0 32px; place-items: center; width: 32px; height: 32px; border-radius: var(--content-card-radius); background: var(--content-background); color: var(--content-action); }
 #content-management .content-kpi-icon[data-tone="pending"] { background: var(--content-accent-surface); color: var(--content-accent); }
 #content-management .content-kpis p { margin: 0; }
 #content-management .content-kpi-label { font-size: var(--content-text-small); color: var(--content-muted); overflow-wrap: break-word; }
-#content-management .content-kpi-value { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+#content-management .content-kpi-value { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
 #content-management .content-kpi-value:empty::before { content: "—"; color: var(--content-muted); font-weight: 400; }
 
 #content-results { margin: var(--content-space-3) 0 0; }
@@ -110,20 +110,28 @@
 #media-management[open] { padding-bottom: var(--content-space-4); }
 
 #content-management .content-browser { display: block; margin-top: var(--content-space-5); }
-#content-management .content-tabs { display: flex; gap: var(--content-space-1); border-bottom: 1px solid var(--content-border); overflow-x: auto; }
-#access-entry #content-management .content-tab { display: inline-flex; align-items: center; gap: var(--content-space-2); margin-bottom: -1px; padding: var(--content-space-2) var(--content-space-4); border: 0; border-bottom: 3px solid transparent; border-radius: var(--content-radius) var(--content-radius) 0 0; background: transparent; font-weight: var(--content-weight-strong); white-space: nowrap; }
+#content-management .content-tabs { display: flex; align-items: center; gap: var(--content-space-6); border-bottom: 1px solid var(--content-border); overflow-x: auto; }
+#access-entry #content-management .content-tab { display: inline-flex; align-items: center; gap: var(--content-space-2); margin-bottom: -1px; padding: var(--content-space-2) 0; border: 0; border-bottom: 3px solid transparent; border-radius: var(--content-radius) var(--content-radius) 0 0; background: transparent; font-weight: var(--content-weight-strong); white-space: nowrap; }
 #access-entry #content-management .content-tab[aria-selected="true"] { border-bottom-color: var(--content-action); color: var(--content-action); }
+/* Tabs hint at hover with their underline only; the global button fill reads as a stray box. */
+#access-entry #content-management .content-tab:hover:not(:disabled) { background: transparent; border-bottom-color: var(--content-border); }
+#access-entry #content-management .content-tab[aria-selected="true"]:hover:not(:disabled) { border-bottom-color: var(--content-action); }
+/* Categories is an administrative view, not a peer list: an outline button at the end of the bar, still part of the tab set. */
+#access-entry #content-management .content-tab-secondary { margin: 0 0 0 auto; padding: var(--content-space-1) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); }
+#access-entry #content-management .content-tab-secondary:hover:not(:disabled) { background: var(--content-surface); border-color: var(--content-control-border); }
+#access-entry #content-management .content-tab-secondary[aria-selected="true"], #access-entry #content-management .content-tab-secondary[aria-selected="true"]:hover:not(:disabled) { border-color: var(--content-action); background: var(--content-surface); color: var(--content-action); }
+@media (pointer: fine) { #access-entry #content-management .content-tab-secondary { min-height: 36px; } }
 .content-tab-count { min-width: 24px; padding: 0 var(--content-space-2); border-radius: 999px; background: var(--content-surface); font-size: .8125rem; text-align: center; }
 .content-tab-count:empty { display: none; }
 #content-management [role="tabpanel"] { padding-top: var(--content-space-3); }
-#content-management .content-panel-help { margin: 0 0 var(--content-space-3); font-size: var(--content-text-small); color: var(--content-muted); }
 
 @media (max-width: 1199px) { #content-management .content-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   #content-management .content-kpis { padding-inline: var(--content-space-3); }
-  #content-management .content-kpis > li { flex-direction: column; align-items: flex-start; gap: var(--content-space-2); padding: var(--content-space-3); }
-  #access-entry #content-management .content-tab { padding-inline: var(--content-space-2); }
-  #content-management .content-tabs { gap: 0; }
+  #content-management .content-kpis { padding-block: var(--content-space-2) var(--content-space-3); }
+  #content-management .content-kpis > li { gap: var(--content-space-2); padding: var(--content-space-2); }
+  #content-management .content-kpi-icon { flex-basis: 28px; width: 28px; height: 28px; }
+  #content-management .content-kpi-value { font-size: 1.125rem; }
   #media-management { padding-inline: var(--content-space-3); }
 }
 
@@ -138,26 +146,34 @@
 #content-management .content-catalog > h3 { margin: 0; padding: var(--content-space-4) var(--content-space-5) 0; }
 #content-management .content-catalog > p { margin: var(--content-space-1) 0 0; padding-inline: var(--content-space-5); }
 #content-management .content-browser { margin-top: var(--content-space-3); }
-#content-management .content-tabs { overflow: visible; padding-inline: var(--content-space-4); }
+#content-management .content-tabs { overflow: visible; padding-inline: var(--content-space-5); }
 #content-management [role="tabpanel"] { padding: var(--content-space-4) var(--content-space-5) var(--content-space-5); }
-#content-management .content-panel-help { margin-top: 0; }
 
-#content-management .content-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--content-space-3) var(--content-space-4); margin-bottom: var(--content-space-4); }
-#content-management .content-search { display: flex; flex: 1 1 320px; flex-wrap: wrap; align-items: center; gap: var(--content-space-2); max-width: 600px; margin: 0; }
-#content-management .content-search-field { position: relative; flex: 1 1 220px; min-width: 0; }
+/* The search field and the primary action share the first row; the filters take a second row of equal-width controls. */
+#content-management .content-catalog { container-type: inline-size; }
+#content-management .content-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "search action" "filters filters"; align-items: start; gap: var(--content-space-2); margin-bottom: var(--content-space-3); }
+#content-management .content-search { grid-area: search; min-width: 0; margin: 0; }
+#content-management .content-filters { grid-area: filters; display: grid; grid-template-columns: repeat(3, minmax(0, 15rem)); gap: var(--content-space-2); }
+#content-management .content-search-field { position: relative; min-width: 0; }
 #content-management .content-search-field .workspace-icon { position: absolute; top: 50%; left: var(--content-space-3); translate: 0 -50%; color: var(--content-muted); pointer-events: none; }
-#access-entry #content-management .content-query { width: 100%; min-height: var(--content-search-height); padding: var(--content-control-inset) 44px; border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; }
+#access-entry #content-management .content-query { width: 100%; min-height: var(--content-search-height); padding: 6px 36px; border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; font-size: var(--content-text-small); }
 #access-entry #content-management .content-query::-webkit-search-cancel-button { display: none; }
-#access-entry #content-management .content-search-clear { position: absolute; top: 50%; right: 1px; translate: 0 -50%; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border-color: transparent; border-radius: var(--content-radius); background: transparent; color: var(--content-muted); }
+/* Touch keeps the full 44px target; the tighter toolbar is for pointer input. */
+@media (pointer: coarse) { #content-management { --content-search-height: 44px; } }
+#access-entry #content-management .content-search-clear { position: absolute; top: 50%; right: 1px; translate: 0 -50%; display: grid; place-items: center; width: 36px; min-height: 36px; padding: 0; border-color: transparent; border-radius: var(--content-radius); background: transparent; color: var(--content-muted); }
 #access-entry #content-management .content-search-clear[hidden] { display: none; }
-#access-entry #content-management .content-filter { flex: 0 1 auto; min-height: var(--content-search-height); padding: var(--content-control-inset) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; }
-#access-entry #content-management .content-action { display: inline-flex; align-items: center; gap: var(--content-space-2); margin-left: auto; }
+#access-entry #content-management .content-filter { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: var(--content-search-height); padding: 6px 32px 6px var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background-color: var(--content-background); font: inherit; font-size: var(--content-text-small); line-height: 1.25; text-overflow: ellipsis; cursor: pointer; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+#access-entry #content-management .content-action { grid-area: action; display: inline-flex; align-items: center; justify-content: center; gap: var(--content-space-2); min-height: var(--content-search-height); padding-block: 0; padding-inline: var(--content-space-3); font-size: var(--content-text-small); white-space: nowrap; }
 
-#content-management .content-table-wrap { border: 1px solid var(--content-border); border-radius: var(--content-radius); }
-#content-management .content-table { width: 100%; border-collapse: collapse; }
-#content-management .content-table :is(th, td) { padding: var(--content-space-2) var(--content-space-3); border-bottom: 1px solid var(--content-border); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
-#content-management .content-table thead th { background: var(--content-surface); color: var(--content-muted); font-size: var(--content-text-small); font-weight: var(--content-weight-strong); }
-#content-management .content-table tbody th { min-width: 7rem; font-weight: var(--content-weight-strong); overflow-wrap: break-word; }
+/* Headers never split mid-word; the name column takes the free width and the others size to their content. */
+#content-management .content-table-wrap { overflow-x: auto; border: 1px solid var(--content-border); border-radius: var(--content-radius); }
+#content-management .content-table { width: 100%; min-width: 30rem; border-collapse: collapse; }
+#content-management .content-table :is(th, td) { padding: var(--content-space-2) var(--content-space-3); border-bottom: 1px solid var(--content-border); text-align: left; vertical-align: middle; overflow-wrap: break-word; }
+#content-management .content-table thead th { background: var(--content-surface); color: var(--content-muted); font-size: var(--content-text-small); font-weight: var(--content-weight-strong); white-space: nowrap; overflow-wrap: normal; }
+#content-management .content-table tbody th { min-width: 11rem; font-weight: var(--content-weight-strong); }
+#content-management .content-table td.content-col-category { white-space: nowrap; }
+#content-management .content-table td:empty::before { content: "—"; color: var(--content-muted); }
 #content-management .content-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
 #content-management .content-table tbody tr:hover { background: var(--content-disabled); }
 #content-management .content-table .content-col-actions { width: 56px; text-align: right; }
@@ -182,13 +198,38 @@
 @media (max-width: 640px) {
   #content-management :is(.content-catalog, .content-summary-card) > :is(h3, p) { padding-inline: var(--content-space-3); }
   #content-management [role="tabpanel"] { padding-inline: var(--content-space-3); }
-  #content-management .content-tabs { padding-inline: var(--content-space-2); }
-  #access-entry #content-management .content-tab { flex: 1 1 0; min-width: 0; justify-content: center; gap: var(--content-space-1); padding-inline: var(--content-space-1); font-size: var(--content-text-small); }
-  #content-management .content-search { flex-basis: 100%; max-width: none; }
-  #content-management .content-search-field, #access-entry #content-management .content-filter { flex: 1 1 100%; }
-  #access-entry #content-management .content-action { flex: 1 1 100%; justify-content: center; margin-left: 0; }
+  #content-management .content-tabs { gap: var(--content-space-4); padding-inline: var(--content-space-3); }
+  #access-entry #content-management .content-tab { flex: 0 0 auto; font-size: var(--content-text-small); }
+}
+/* Narrow catalog card: the toolbar stacks, the filters pair up, and an odd last filter takes the full row. */
+@container (max-width: 36rem) {
+  #content-management .content-toolbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "filters" "action"; }
+  #content-management .content-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #content-management .content-filters .content-filter:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  #access-entry #content-management .content-action { width: 100%; }
+}
+/* A tab with a single filter keeps search, filter and primary action on one row while the card is wide enough. */
+@container (width > 36rem) {
+  #content-management .content-toolbar[data-single-filter] { grid-template-columns: minmax(0, 1fr) minmax(0, 13rem) auto; grid-template-areas: "search filters action"; }
+  #content-management .content-toolbar[data-single-filter] .content-filters { grid-template-columns: minmax(0, 1fr); }
+}
+/* Places has two filters, so it needs a wider card before search, filters and action fit on one row. */
+@container (width > 48rem) {
+  #content-management .content-toolbar:not([data-single-filter]) { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "search filters action"; }
+  #content-management .content-toolbar:not([data-single-filter]) .content-filters { grid-template-columns: repeat(2, minmax(0, 11rem)); }
+}
+/* Columns drop out by the width of the catalog card, which is narrower than the viewport beside the sidebar. */
+@container (max-width: 44rem) {
   #content-management .content-table .content-col-updated { display: none; }
 }
+@container (max-width: 32rem) {
+  #content-management .content-table { min-width: 0; }
+  #content-management .content-table .content-col-category { display: none; }
+}
+
+/* Switching tabs changes the page height; reserving the scrollbar keeps the cards from shifting sideways. */
+:root:has(#content-management) { scrollbar-gutter: stable; }
+#content-management [role="tabpanel"] { min-height: 22rem; }
 
 /* The page title already names the media view, so its summary stays only as a hidden, programmatic focus target. */
 #content-management[data-view="media"] #media-management > summary { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -225,12 +266,16 @@
   #content-management .content-record-add { width: 100%; }
 }
 
-#content-management .content-breadcrumbs { margin: 0 0 var(--content-space-2); font-size: var(--content-text-small); }
+#content-management .content-breadcrumbs { margin: 0; font-size: var(--content-text-small); }
 #content-management .content-breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: var(--content-space-1); margin: 0; padding: 0; list-style: none; }
 #content-management .content-breadcrumbs li { display: inline-flex; align-items: center; gap: var(--content-space-1); padding: 0; border: 0; color: var(--content-muted); }
 #content-management .content-breadcrumbs li + li::before { content: "›"; }
 #access-entry #content-management .content-crumb { min-height: 2.75rem; padding: 0 var(--content-space-2); border-color: transparent; background: transparent; color: var(--content-action); font: inherit; text-decoration: underline; text-underline-offset: .2em; }
 #content-management .content-crumb-current { font-weight: var(--content-weight-strong); }
+/* The 44px target only matters for touch; with a mouse the trail stays tight to the cards below. */
+@media (pointer: fine) {
+  #access-entry #content-management .content-crumb { min-height: 1.75rem; }
+}
 @media (max-width: 640px) {
   /* Only the parent level stays, as a back link, so the trail never wraps or overflows. */
   #content-management .content-breadcrumbs li:not(:nth-last-child(2)) { display: none; }
