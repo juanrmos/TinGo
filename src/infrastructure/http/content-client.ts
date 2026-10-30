@@ -100,7 +100,7 @@ export function createContentClient(send: typeof fetch = fetch) {
     async save(request: ContentRequest, set: ContentSet, title: string | null = request.title) {
       return proposal((await http.mutate(path(request.id) + '/members', { version: request.version, ...set, title }, 'PUT'))?.request);
     },
-    async discard(request: ContentRequest) { return proposal((await http.mutate(path(request.id) + '/discard', { version: request.version }))?.request); },
+    async discard(request: Pick<ContentRequest, 'id' | 'version'>) { return proposal((await http.mutate(path(request.id) + '/discard', { version: request.version }))?.request); },
     async submit(request: ContentRequest) { return proposal((await http.mutate(path(request.id) + '/submission', { version: request.version }))?.request); },
     async decide(request: ContentRequest, outcome: 'approved' | 'rejected', reasonCode: string | null, note: string | null = null) {
       return proposal((await http.mutate(path(request.id) + '/decision', { version: request.version, submittedVersion: request.submittedVersion, outcome, reasonCode, note }))?.request);

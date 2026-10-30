@@ -301,6 +301,23 @@
 #content-category-form :is(input, select) { min-width: 0; width: 100%; padding: var(--content-control-inset) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; min-height: var(--content-control-height); }
 #content-management .content-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--content-space-3); margin-top: var(--content-space-5); }
 
+/* Proposal context in the record view: who wrote, sent and decided it, the title and the reviewer's note. */
+#content-management .content-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--content-space-1) var(--content-space-4); margin: 0 0 var(--content-space-4); padding: var(--content-space-3) var(--content-space-4); border: 1px solid var(--content-border); border-radius: var(--content-radius); background: var(--content-surface); font-size: var(--content-text-small); }
+#content-management .content-details[hidden] { display: none; }
+#content-management .content-details dt { color: var(--content-muted); font-weight: var(--content-weight-strong); }
+#content-management .content-details dd { margin: 0; overflow-wrap: anywhere; }
+#content-management .content-details .content-details-note { white-space: pre-wrap; }
+#content-management .content-proposal-title-field { display: grid; gap: var(--content-space-2); max-width: 36rem; margin-bottom: var(--content-space-4); }
+#content-management .content-proposal-title-field label, #content-decision label { font-weight: var(--content-weight-normal); }
+#content-management .content-proposal-title-field input, #content-decision textarea { min-width: 0; width: 100%; padding: var(--content-control-inset) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; min-height: var(--content-control-height); }
+#content-decision textarea { min-height: var(--content-textarea-height); resize: vertical; }
+#content-management .content-proposal-title-field input:disabled { color: var(--content-muted); background: var(--content-disabled); opacity: 1; }
+#content-management .content-state[data-state="discarded"] { background: var(--content-disabled); color: var(--content-muted); border-color: var(--content-border); }
+#content-management .content-table .content-col-author { font-size: var(--content-text-small); color: var(--content-muted); overflow-wrap: anywhere; }
+@container (max-width: 44rem) {
+  #content-management .content-table .content-col-author { display: none; }
+}
+
 /* The compact toolbar action grows to a full touch target where touch is the main input. */
 @media (max-width: 768px), (pointer: coarse) {
   #access-entry #content-management .content-action { min-height: var(--content-control-height); }
