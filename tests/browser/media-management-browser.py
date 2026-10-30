@@ -129,6 +129,9 @@ with sync_playwright() as p:
     expect(page.locator('#media-record-state')).to_have_text('Rights approved')
     assert page.request.get(origin + '/media/' + upload_id + '/').status == 404
 
+    # Media is its own view; Places in the sidebar returns to the catalog before a place is added.
+    page.locator('#content-open').click()
+    content_wait()
     page.locator('#content-new-place').click()
     content_wait()
     basic = details('Place and location')
@@ -168,6 +171,11 @@ with sync_playwright() as p:
     assert public.headers['content-type'] == 'image/webp'
     assert b'PRIVATE_CAMERA_AUTHOR' not in public.body() and b'PRIVATE_GPS_REFERENCE' not in public.body()
     etag = public.headers['etag']
+    # Returning to Media starts a fresh view, so the upload is reopened from the list.
+    page.locator('#workspace-media-open').click()
+    content_wait()
+    page.locator('#media-list').get_by_role('button', name='Synthetic uploaded photo · Rights approved', exact=True).click()
+    wait()
     unlock_media()
     page.locator('#media-outcome').select_option('rejected')
     page.locator('#media-reason').select_option('rights_missing')

@@ -28,7 +28,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   const find = <T extends HTMLElement>(id: string) => panel.querySelector<T>('#' + id)!;
   const client = createMediaClient(), auth = createAuthClient(), events = new AbortController();
   let current: MediaUpload | null = null, records: MediaUpload[] = [], uploadId = '', previewUrl = '';
-  let busy = false, parentBusy = false, unlocked = false, generation = 0, transfer: AbortController | undefined;
+  let listPending = false, busy = false, parentBusy = false, unlocked = false, generation = 0, transfer: AbortController | undefined;
   const input = (id: string) => find<HTMLInputElement>(id);
   function controls() {
     panel.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement>('input, textarea, select, button').forEach((node) => { node.disabled = busy || parentBusy; });
@@ -125,8 +125,15 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
       list(records.map((r) => r.id === value.id ? value : r)); show(value); language.set(find('media-status'), value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
     });
   });
-  panel.addEventListener('toggle', () => { if (panel.open && !records.length) void refresh(); }, { signal: events.signal });
+  // Opening while the catalog pane is still loading would drop the request silently; remember it and list once the pane is idle.
+  panel.addEventListener('toggle', () => {
+    if (!panel.open || records.length) return;
+    if (busy || parentBusy) listPending = true; else void refresh();
+  }, { signal: events.signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { input('media-password').value = ''; unlocked = false; controls(); } }, { signal: events.signal });
   controls();
-  return { close, refresh, setDisabled(value: boolean) { parentBusy = value; controls(); }, destroy() { close(); events.abort(); } };
+  return { close, refresh, setDisabled(value: boolean) {
+    parentBusy = value; controls();
+    if (!value && listPending && panel.open && !busy) { listPending = false; void refresh(); }
+  }, destroy() { close(); events.abort(); } };
 }
