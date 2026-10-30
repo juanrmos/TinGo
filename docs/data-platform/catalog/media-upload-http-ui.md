@@ -6,7 +6,7 @@ This implements the upload policy in [owner decisions](../requirements/owner-dec
 
 ## Operator and administrator workflow
 
-Open `/workspace/`, choose **Places**, then **Upload and review images**.
+Open `/workspace/`, choose **Media** in the sidebar (the upload and review workspace; it no longer sits inside **Places**).
 Administrators/operators select a static JPEG, PNG or WebP, inspect the local
 preview, enter attribution and permission/license evidence, and attest that the
 photo depicts the place. Upload shows progress and supports cancellation. Refresh

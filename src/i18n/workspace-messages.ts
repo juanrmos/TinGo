@@ -34,9 +34,10 @@ function formatParameter(locale: Locale, value: WorkspaceMessageParameter): stri
   if (typeof value === 'number') return new Intl.NumberFormat(locale).format(value);
   if (typeof value === 'string') return value;
   if ('message' in value) return workspaceMessage(locale, value.message);
+  // Instants are shown in Lima time (UTC-5, no daylight saving); UTC days are calendar buckets and stay UTC.
   // Unparseable values stay as received instead of failing the whole message.
   const [raw, date, options] = 'utc' in value
-    ? [value.utc, new Date(value.utc), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' } as const]
+    ? [value.utc, new Date(value.utc), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' } as const]
     : [value.utcDay, new Date(`${value.utcDay}T00:00:00Z`), { dateStyle: 'medium', timeZone: 'UTC' } as const];
   return Number.isNaN(date.getTime()) ? raw : new Intl.DateTimeFormat(locale, options).format(date);
 }

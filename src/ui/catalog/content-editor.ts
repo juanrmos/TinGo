@@ -3,6 +3,7 @@ import type { CatalogWorkspace } from '../../application/catalog/workspace-servi
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
+import { placeReadiness, type PlaceStep } from './place-readiness';
 
 type Row = Record<string, string | number | boolean | null | undefined>;
 // An option is either stored data shown verbatim or a message that follows the interface language.
@@ -14,11 +15,25 @@ export class ContentEditorError extends Error {
 }
 const message = (id: string, key: WorkspaceMessageKey): Choice => ({ id, key });
 
+// A place is edited in steps; each editor section belongs to one step and the last step lists what is still missing.
+type StepId = PlaceStep | 'review';
+const stepOrder: StepId[] = ['basic', 'visitor', 'media', 'details', 'review'];
+const stepMessage: Record<StepId, WorkspaceMessageKey> = {
+  basic: 'workspaceEditorStepBasic', visitor: 'workspaceEditorStepVisitor', media: 'workspaceEditorStepMedia', details: 'workspaceEditorStepDetails', review: 'workspaceEditorStepReview'
+};
+const sectionStep: Record<string, PlaceStep> = { basic: 'basic', visitor: 'visitor', images: 'media', sources: 'media', contacts: 'details', menu: 'details', items: 'details', lodging: 'details', features: 'details' };
+
 // Edit a cloned, complete snapshot. Fields without a control remain intact;
 // related translations/quotes are removed only by an explicit Remove action.
+// An optional slot (the source registration form) is shown inside the sources section and returned to its place afterwards.
 export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLanguage, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
-  catalog: CatalogWorkspace, readonly: boolean, changed: () => void) {
+  catalog: CatalogWorkspace, readonly: boolean, notify: () => void, slot?: HTMLElement) {
   const state = structuredClone(snapshot) as unknown as Record<string, unknown>;
+  const changed = () => { notify(); refreshReview(); };
+  let step: StepId = 'basic', reviewList: HTMLElement | undefined, previousButton: HTMLButtonElement | undefined, nextButton: HTMLButtonElement | undefined, revealInvalid = false;
+  const stepButtons = new Map<StepId, HTMLButtonElement>(), badges = new Map<StepId, { badge: HTMLElement; count: HTMLElement; text: HTMLElement }>();
+  const home = slot?.parentNode ? { parent: slot.parentNode, next: slot.nextSibling } : null;
+  const restoreSlot = () => { if (slot && home && slot.parentNode !== home.parent) home.parent.insertBefore(slot, home.next?.parentNode === home.parent ? home.next : null); };
   const rows = (key: string): Row[] => (state[key] ??= []) as Row[];
   const translations = (key: string, locale: string, foreign?: string, id?: string): Row => {
     const list = rows(key), found = list.find((r) => r.locale === locale && (!foreign || r[foreign] === id));
@@ -77,10 +92,11 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     parent.append(wrapper); return control;
   }
   // The section id is stable across languages so open sections survive both redraws and language changes.
-  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters, open = false) {
+  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters, open = true) {
     const detail = document.createElement('details'), heading = document.createElement('summary');
     language.set(heading, title, parameters);
-    detail.dataset.section = id; detail.open = open || expanded.has(id); detail.append(heading); form.append(detail); return detail;
+    detail.dataset.section = id; detail.dataset.step = sectionStep[id]; detail.hidden = sectionStep[id] !== step; detail.open = open || expanded.has(id);
+    detail.append(heading); form.append(detail); return detail;
   }
   function textFields(parent: HTMLElement, table: string, fields: [string, WorkspaceMessageKey, string?][], foreign?: string, id?: string) {
     for (const locale of ['es', 'en']) {
@@ -127,7 +143,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   const chargingUnits = choices(['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => [id, chargingUnitMessage[id]]));
   function render() {
     expanded = new Set([...form.querySelectorAll<HTMLDetailsElement>('details[open][data-section]')].map((node) => node.dataset.section!));
-    form.replaceChildren(); references = [];
+    restoreSlot(); form.replaceChildren(); references = []; stepButtons.clear(); badges.clear(); reviewList = undefined;
     if (kind === 'category') {
       const iconRow = state as Row;
       field(form, iconRow, 'icon_key', 'workspaceEditorCategorySymbol', 'text', choices([
@@ -158,7 +174,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       ['name', 'workspaceEditorPlaceName'], ['description', 'workspaceEditorDescription', 'textarea'], ['visit_notes', 'workspaceEditorVisitNotes', 'textarea'],
       ['access_text', 'workspaceEditorAccessText', 'textarea'], ['hours_text', 'workspaceEditorHours'], ['admission_text', 'workspaceEditorAdmissionText', 'textarea']
     ]);
-    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length });
+    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length }, true);
     const help = document.createElement('p'); language.set(help, 'workspaceEditorImagesHelp'); gallery.append(help);
     collection(gallery, 'place_media', 'workspaceEditorImage', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (box, row) => {
       const previous = row.media_id;
@@ -170,9 +186,11 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       field(box, row, 'is_primary', 'workspaceEditorPrimaryImage', 'checkbox');
       textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
-    collection(section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length }), 'place_sources', 'workspaceEditorSource', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
+    const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length }, true);
+    collection(sources, 'place_sources', 'workspaceEditorSource', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
       field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true); field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
     });
+    if (slot) sources.append(slot);
     collection(section('contacts', 'workspaceEditorContactsSection', { count: rows('place_contacts').length }), 'place_contacts', 'workspaceEditorContact', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (box, row) => {
       field(box, row, 'channel', 'workspaceEditorContactChannel', 'text', choices([['phone', 'workspaceEditorChannelPhone'], ['whatsapp', 'workspaceEditorChannelWhatsapp']]), true);
       field(box, row, 'number', 'workspaceEditorContactNumber', 'tel', undefined, true);
@@ -220,16 +238,75 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     collection(section('features', 'workspaceEditorFeaturesSection', { count: rows('place_features').length }), 'place_features', 'workspaceEditorFeature', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (box, row) => {
       textFields(box, 'place_feature_translations', [['description', 'workspaceEditorFeatureDescription']], 'feature_id', String(row.id));
     }, (row) => erase('place_feature_translations', 'feature_id', row.id));
+    buildSteps();
+  }
+  function showStep(next: StepId, focus = false) {
+    step = next;
+    form.querySelectorAll<HTMLElement>('[data-step]').forEach((node) => { node.hidden = node.dataset.step !== step; });
+    stepButtons.forEach((button, id) => { if (id === step) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current'); });
+    const index = stepOrder.indexOf(step);
+    if (previousButton) previousButton.hidden = index === 0;
+    if (nextButton) nextButton.hidden = index === stepOrder.length - 1;
+    if (focus) form.querySelector<HTMLElement>(`[data-step="${step}"]`)?.querySelector<HTMLElement>('summary, [tabindex="-1"]')?.focus();
+  }
+  function buildSteps() {
+    const nav = document.createElement('nav'), list = document.createElement('ol');
+    nav.className = 'content-steps'; language.attribute(nav, 'aria-label', 'workspaceEditorStepsLabel');
+    stepOrder.forEach((id, index) => {
+      const item = document.createElement('li'), button = document.createElement('button'), number = document.createElement('span'), label = document.createElement('span');
+      const badge = document.createElement('span'), count = document.createElement('span'), text = document.createElement('span');
+      button.type = 'button'; button.dataset.stepControl = ''; button.className = 'content-step';
+      number.className = 'content-step-number'; number.textContent = String(index + 1); number.setAttribute('aria-hidden', 'true'); label.className = 'content-step-label'; language.set(label, stepMessage[id]);
+      badge.className = 'content-step-badge'; count.setAttribute('aria-hidden', 'true'); text.className = 'content-visually-hidden'; badge.append(count, text);
+      button.append(number, label, badge); button.addEventListener('click', () => showStep(id)); item.append(button); list.append(item);
+      stepButtons.set(id, button); badges.set(id, { badge, count, text });
+    });
+    nav.append(list); form.prepend(nav);
+    const review = document.createElement('section'), title = document.createElement('h4'), intro = document.createElement('p');
+    review.className = 'content-review-step'; review.dataset.step = 'review'; title.tabIndex = -1; language.set(title, 'workspaceEditorReviewTitle'); language.set(intro, 'workspaceEditorReviewIntro');
+    reviewList = document.createElement('ul'); review.append(title, intro, reviewList); form.append(review);
+    const actions = document.createElement('div'); actions.className = 'content-step-actions';
+    previousButton = document.createElement('button'); previousButton.type = 'button'; previousButton.dataset.stepControl = ''; language.set(previousButton, 'workspaceEditorStepPrevious');
+    nextButton = document.createElement('button'); nextButton.type = 'button'; nextButton.dataset.stepControl = ''; nextButton.className = 'content-primary'; language.set(nextButton, 'workspaceEditorStepNext');
+    previousButton.addEventListener('click', () => showStep(stepOrder[Math.max(0, stepOrder.indexOf(step) - 1)], true));
+    nextButton.addEventListener('click', () => showStep(stepOrder[Math.min(stepOrder.length - 1, stepOrder.indexOf(step) + 1)], true));
+    actions.append(previousButton, nextButton); form.append(actions);
+    showStep(step); refreshReview();
+  }
+  // Advisory only: the server repeats these checks when the proposal is submitted.
+  function refreshReview() {
+    if (!reviewList) return;
+    const issues = placeReadiness(state);
+    reviewList.replaceChildren();
+    if (!issues.length) { const ready = document.createElement('li'); ready.className = 'content-ready'; language.set(ready, 'workspaceEditorReviewReady'); reviewList.append(ready); }
+    for (const issue of issues) {
+      const item = document.createElement('li'), text = document.createElement('span'), fix = document.createElement('button');
+      language.set(text, issue.key); fix.type = 'button'; fix.dataset.stepControl = ''; language.set(fix, 'workspaceEditorReviewFix');
+      fix.addEventListener('click', () => showStep(issue.step, true)); item.append(text, fix); reviewList.append(item);
+    }
+    for (const [id, { badge, count, text }] of badges) {
+      const pending = id === 'review' ? issues.length : issues.filter((issue) => issue.step === id).length;
+      badge.hidden = pending === 0; count.textContent = pending ? String(pending) : '';
+      if (pending) language.set(text, 'workspaceEditorStepIssues', { count: pending }); else language.clear(text);
+    }
   }
   const invalidListener = (event: Event) => {
-    let node = (event.target as HTMLElement).parentElement;
-    while (node && node !== form) { if (node instanceof HTMLDetailsElement) node.open = true; node = node.parentElement; }
+    let node = (event.target as HTMLElement).parentElement, panel: HTMLElement | null = null;
+    while (node && node !== form) { if (node instanceof HTMLDetailsElement) node.open = true; if (node.dataset.step) panel = node; node = node.parentElement; }
+    // The first invalid control decides which step opens.
+    if (revealInvalid && panel) { revealInvalid = false; showStep(panel.dataset.step as StepId); }
   };
   form.addEventListener('invalid', invalidListener, true);
   render();
   return {
     read(validate = true): CategorySnapshot | PlaceSnapshot {
-      if (validate && !form.reportValidity()) throw new ContentEditorError('workspaceEditorErrorIncomplete');
+      if (validate) {
+        // Every step is displayed while validating so a control in another step can report its error.
+        revealInvalid = true; form.classList.add('is-validating');
+        const valid = form.reportValidity();
+        form.classList.remove('is-validating'); revealInvalid = false;
+        if (!valid) throw new ContentEditorError('workspaceEditorErrorIncomplete');
+      }
       // Empty optional translations are absent, not invalid empty database rows.
       for (const key of Object.keys(state).filter((key) => key === 'translations' || key.endsWith('_translations'))) {
         state[key] = rows(key).filter((r) => Object.entries(r).some(([k, v]) => !['locale', 'media_id', 'item_id', 'quote_id', 'section_id', 'feature_id'].includes(k) && v !== null && v !== undefined && v !== ''));
@@ -239,6 +316,6 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       }
       return structuredClone(state) as unknown as CategorySnapshot | PlaceSnapshot;
     },
-    destroy() { form.removeEventListener('invalid', invalidListener, true); }
+    destroy() { form.removeEventListener('invalid', invalidListener, true); restoreSlot(); }
   };
 }

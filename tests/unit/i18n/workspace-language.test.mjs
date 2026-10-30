@@ -32,7 +32,7 @@ test('workspace dictionaries have identical keys, complete values and identical 
 test('Spanish and English values differ except for deliberately shared words', () => {
   const shared = new Set(['workspaceFormatValue', 'workspaceAccountsResult', 'workspaceReportsQuote', 'workspaceReportsQuoteWithAudience', 'workspaceReportsSummary',
     'workspaceBusinessesViewLabel', 'workspaceMediaListItem', 'workspaceSettingsLanguageSpanish', 'workspaceSettingsLanguageEnglish', 'workspaceCommonNo',
-    'workspaceSettingsGeneral', 'workspaceEditorChannelWhatsapp', 'workspaceAccessErrorRateLimited', 'workspaceAccountsErrorRateLimited', 'workspaceNavbarMenu']);
+    'workspaceSettingsGeneral', 'workspacePlacesUpdated', 'workspaceEditorChannelWhatsapp', 'workspaceAccessErrorRateLimited', 'workspaceAccountsErrorRateLimited', 'workspaceNavbarMenu']);
   const identical = Object.keys(dictionaries.es).filter((key) => dictionaries.es[key] === dictionaries.en[key] && !shared.has(key));
   assert.deepEqual(identical, []);
 });
@@ -68,10 +68,10 @@ test('interpolation, pluralization and nested messages follow each locale', () =
   assert.throws(() => workspaceMessage('es', 'workspaceOverviewViewsCount', { views: 'many' }), /Plural parameter must be a number/);
 });
 
-test('dates use Intl in the active locale, stay in UTC and keep unparseable values', () => {
+test('dates use Intl in the active locale, show instants in Lima time and keep unparseable values', () => {
   const stamp = { utc: '2026-10-29T23:30:00Z' };
-  assert.equal(workspaceMessage('en', 'workspaceAccountsExpires', { expiresAt: stamp }), 'Expires: Oct 29, 2026, 11:30 PM (UTC)');
-  assert.match(workspaceMessage('es', 'workspaceAccountsExpires', { expiresAt: stamp }), /^Caduca: 29 oct 2026,? 23:30 \(UTC\)$/);
+  assert.equal(workspaceMessage('en', 'workspaceAccountsExpires', { expiresAt: stamp }), 'Expires: Oct 29, 2026, 6:30 PM (Lima time)');
+  assert.match(workspaceMessage('es', 'workspaceAccountsExpires', { expiresAt: stamp }), /^Caduca: 29 oct 2026,? 18:30 \(hora de Lima\)$/);
   assert.equal(workspaceMessage('en', 'workspaceFormatValue', { value: { utcDay: '2026-10-29' } }), 'Oct 29, 2026');
   assert.match(workspaceMessage('es', 'workspaceFormatValue', { value: { utcDay: '2026-10-29' } }), /^29 oct 2026$/);
   assert.equal(workspaceMessage('en', 'workspaceFormatValue', { value: { utcDay: 'not a date' } }), 'not a date');

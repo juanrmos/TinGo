@@ -99,14 +99,14 @@ def main():
             expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'false')
             page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
             ready = page.evaluate('performance.now()') - start
-            page.locator('#content-query').fill('no-match-performance-lab')
+            page.locator('#content-query-places').fill('no-match-performance-lab')
             start = page.evaluate('performance.now()')
-            page.locator('#content-search button[type=submit]').click()
+            page.locator('#content-query-places').press('Enter')
             expect(page.locator('#content-results')).to_contain_text('Showing 0 places')
             expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'false')
             page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
             search = page.evaluate('performance.now()') - start
-            page.locator('#content-clear-search').click()
+            page.locator('#content-clear-places').click()
             expect(page.locator('#content-results')).to_contain_text('Showing 5 places')
             expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'false')
             # Allow Event Timing observer delivery; this is not a readiness milestone.

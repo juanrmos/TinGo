@@ -53,6 +53,11 @@ export function createContentClient(send: typeof fetch = fetch) {
           if (!uuid('entityId' in item ? item.entityId : item.id)) return unavailable();
         }
       }
+      for (const entry of [...row.categories, ...row.places]) {
+        if (entry.updatedAt != null && (typeof entry.updatedAt !== 'string' || Number.isNaN(Date.parse(entry.updatedAt)))) return unavailable();
+        if (entry.categoryName != null && typeof entry.categoryName !== 'string') return unavailable();
+        if (entry.kind !== undefined && !['attraction', 'lodging', 'restaurant', 'other'].includes(entry.kind)) return unavailable();
+      }
       return structuredClone(row);
     },
     async live(kind: 'category' | 'place', id: string) {

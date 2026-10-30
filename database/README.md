@@ -111,6 +111,7 @@ provision, migrate or deploy a production database.
 | `1792627200020_price_amount_removal.sql` | Reviewed currency/unit numeric bounds, quote aliases and min/max position changes | PLATFORM-FR-021 bounded numeric-price slice |
 | `1792627200021_menu_removal.sql` | Reviewed source-menu identities, dish/section text aliases and opaque recovery coverage | PLATFORM-FR-021 bounded menu slice |
 | `1792627200022_literal_snapshot_removal.sql` | Bounded snapshot paths, literal string copies, explicit reviewed groups and per-place opaque recovery coverage | PLATFORM-FR-021 place-snapshot literal slice |
+| `1792627200023_catalog_workspace_columns.sql` | Catalog workspace rows add place kind, category name and approval time | Protected catalog editing |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

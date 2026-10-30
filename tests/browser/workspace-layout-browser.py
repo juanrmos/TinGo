@@ -78,7 +78,9 @@ with sync_playwright() as p:
         assert page.locator('#account-title').evaluate('el => getComputedStyle(el).outlineStyle') == 'none', 'Script-focused headings must not draw a focus ring'
     nav_control('#content-open').click()
     expect(page.locator('#content-title')).to_have_text('Places')
-    expect(page.locator('#content-back')).to_have_text('Back to overview')
+    expect(page.locator('#content-back')).to_be_hidden()  # the sidebar already leads back to the overview
+    expect(page.locator('#content-catalog-title')).to_have_text('Tourism catalog')
+    expect(page.locator('#media-management')).to_be_hidden()
     assert page.locator('#account-title').bounding_box()['height'] <= 1, 'Places must not stack a second visible title'
     nav_control('[data-workspace-home]').click()
     expect(page.locator('#account-title')).to_be_focused()
@@ -144,6 +146,8 @@ with sync_playwright() as p:
     expect(page.locator('#account-title')).to_be_focused()
     nav_control('#workspace-media-open').click()
     expect(page.locator('#media-management')).to_have_attribute('open', '')
+    expect(page.locator('#content-title')).to_have_text('Media')
+    expect(page.locator('.content-catalog')).to_be_hidden()
     expect(nav_control('#workspace-media-open')).to_have_attribute('aria-current', 'page')
     nav_control('[data-workspace-home]').click()
     # Existing assignment edit guards must also protect sidebar navigation.

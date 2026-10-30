@@ -38,6 +38,7 @@ class ScriptContent(HTMLParser):
 
 # Editor sections are identified by stable ids, not by their translated titles.
 SECTIONS = {'Place and location': 'basic', 'Name and visitor information': 'visitor', 'Images': 'images', 'Reference sources': 'sources'}
+STEP_INDEX = {'basic': 0, 'visitor': 1, 'images': 2, 'sources': 2}
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
@@ -66,6 +67,7 @@ with sync_playwright() as p:
         page.locator(selector).click()
         wait()
     def details(title):
+        page.locator('#content-editor .content-step').nth(STEP_INDEX[SECTIONS[title]]).click()
         node = page.locator('#content-editor details[data-section="' + SECTIONS[title] + '"]')
         if not node.evaluate('(node)=>node.open'):
             node.locator('summary').click()
@@ -114,13 +116,13 @@ with sync_playwright() as p:
     }"""), 'Skip link is obscured by the workspace navbar'
     page.keyboard.press('Enter')
     expect(page.locator('#account-title')).to_be_focused()
-    check_control_contrast('#content-query')
-    check_control_contrast('#content-clear-search')
+    check_control_contrast('#content-query-places')
+    check_control_contrast('#content-filter-places')
     for preferences in [dict(forced_colors='active', reduced_motion='reduce'), dict(forced_colors='none', reduced_motion='no-preference')]:
         page.emulate_media(**preferences)
-        page.locator('#content-query').focus()
+        page.locator('#content-query-places').focus()
         page.keyboard.press('Tab')
-        expect(page.locator('#content-search button[type=submit]')).to_be_focused()
+        expect(page.locator('#content-filter-places')).to_be_focused()
         assert page.locator(':focus').evaluate('(el)=>getComputedStyle(el).outlineStyle') != 'none'
     page.emulate_media(forced_colors='none', reduced_motion='no-preference')
     # Presentation checks use this disposable catalog, never the managed database.
@@ -128,49 +130,47 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': width, 'height': 900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
         expect(page.locator('#content-results')).to_contain_text('Showing 5 places')
-        for row in page.locator('#content-places > li').all():
+        for row in page.locator('#content-places > tr').all():
             name = row.locator('.content-record-button').inner_text()
-            expect(row.get_by_role('button', name='Propose withdrawal of ' + name, exact=True)).to_be_visible()
-        assert page.locator('#content-places').evaluate('(e)=>getComputedStyle(e).overflowY') != 'auto'
+            expect(row.get_by_role('button', name='Actions for ' + name, exact=True)).to_be_visible()
+        assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth'), 'table overflows at ' + str(width)
         page.screenshot(path=str(evidence / ('catalog-content-' + str(width) + '.png')), full_page=True)
-    page.locator('#content-query').focus()
+    # Search is live: typing needs no submit button, and the clear control is part of the field.
+    page.locator('#content-query-places').focus()
     page.keyboard.type('no-such-catalog-entry-visual-check')
-    page.keyboard.press('Enter')
-    wait()
-    expect(page.locator('#content-query')).to_be_focused()
     expect(page.locator('#content-results')).to_contain_text('Showing 0 places')
+    expect(page.locator('#content-query-places')).to_be_focused()
     expect(page.locator('#content-places')).to_contain_text('Clear the search')
-    page.locator('#content-clear-search').focus()
+    page.locator('#content-clear-places').focus()
     page.keyboard.press('Space')
-    wait()
-    expect(page.locator('#content-clear-search')).to_be_focused()
+    expect(page.locator('#content-query-places')).to_be_focused()
     expect(page.locator('#content-results')).to_contain_text('Showing 5 places')
-    # A delayed response must not take focus back after deliberate keyboard navigation.
+    # A delayed response must neither lock typing nor take focus away from the field.
     pending_search = []
-    catalog_url = '**/api/v1/manage/catalog/'
+    catalog_url = '**/api/v1/manage/catalog/**'
     def delay_search(route):
         pending_search.append(route)
     page.route(catalog_url, delay_search)
-    page.locator('#content-query').focus()
-    with page.expect_request(lambda request: request.url.endswith('/api/v1/manage/catalog/')):
-        page.keyboard.press('Enter')
-    expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'true')
-    page.locator('#content-back').focus()
+    page.locator('#content-query-places').focus()
+    with page.expect_request(lambda request: '/api/v1/manage/catalog/' in request.url):
+        page.keyboard.type('c')
+    expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'false')
+    page.locator('#content-filter-places').focus()
     assert pending_search
     for route in pending_search:
         route.continue_()
     page.unroute(catalog_url, delay_search)
     wait()
-    expect(page.locator('#content-back')).to_be_focused()
+    expect(page.locator('#content-filter-places')).to_be_focused()
 
     def unavailable_search(route):
         route.fulfill(status=503, json={'error': {'code': 'temporarily_unavailable'}})
     page.route(catalog_url, unavailable_search)
-    page.locator('#content-query').focus()
+    page.locator('#content-query-places').focus()
     page.keyboard.press('Enter')
     wait()
     expect(page.locator('#content-error')).to_contain_text('service is unavailable')
-    expect(page.locator('#content-query')).to_be_focused()
+    expect(page.locator('#content-query-places')).to_be_focused()
     page.unroute(catalog_url, unavailable_search)
     page.keyboard.press('Enter')
     wait()
@@ -196,6 +196,7 @@ with sync_playwright() as p:
     texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Description', exact=True).fill('Synthetic content for an isolated workflow test. <script>unsafe</script>')
     texts.get_by_role('group', name='English', exact=True).get_by_label('Place name', exact=True).fill('Synthetic reviewed attraction EN')
     texts.get_by_role('group', name='English', exact=True).get_by_label('Description', exact=True).fill('Synthetic English visitor description.')
+    page.locator('#content-editor .content-step').nth(2).click()
     page.locator('#content-source-options > summary').click()
     page.locator('#content-source-title').fill('Browser synthetic reference')
     page.locator('#content-source-url').fill('https://example.invalid/browser-reference')
@@ -206,7 +207,7 @@ with sync_playwright() as p:
     gallery.get_by_label('Image', exact=True).select_option(label='TinGO · Reference image placeholder')
     gallery.get_by_role('group', name='Spanish', exact=True).get_by_label('Image description', exact=True).fill('Imagen de referencia para la prueba.')
     sources = details('Reference sources')
-    sources.get_by_role('button', name='Add source', exact=True).click()
+    sources.get_by_role('button', name='Add source', exact=True).first.click()
     sources.get_by_label('Reference source', exact=True).select_option(label='Browser synthetic reference')
     sources.get_by_label('Checked on', exact=True).fill(args.checked_on)
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
@@ -220,9 +221,10 @@ with sync_playwright() as p:
     expect(page.locator('#content-dirty')).to_be_hidden()
     # A withdrawal remains a draft change and removing it does not publish anything.
     published_before = public_places()
-    withdrawal = page.get_by_role('button', name='Propose withdrawal of Atractivos', exact=True)
-    withdrawal.focus()
-    page.keyboard.press('Enter')
+    page.locator('#content-record-back').click()
+    page.locator('#content-tab-categories').click()
+    page.get_by_role('button', name='Actions for Atractivos', exact=True).click()
+    page.get_by_role('menuitem', name='Propose withdrawal').click()
     wait()
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
@@ -231,9 +233,15 @@ with sync_playwright() as p:
     page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove from proposal: Atractivos', exact=True).click()
     wait()
-    expect(page.locator('#content-members .content-record-button').first).to_be_focused()
-    click('#content-save')
+    # Nothing remains to open, so focus returns to the record title; leaving discards the emptied draft.
+    expect(page.locator('#content-record-title')).to_be_focused()
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.locator('#content-record-back').click()
     assert public_places() == published_before
+    # The place proposal is still a draft: reopen it from the Proposals tab to submit it.
+    page.locator('#content-tab-proposals').click()
+    page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction', exact=True).click()
+    wait()
 
     page.locator('#content-record-title').scroll_into_view_if_needed()
     page.screenshot(path=str(evidence / 'draft-desktop.png'))
@@ -257,12 +265,10 @@ with sync_playwright() as p:
     for width in [360, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
-        page.locator('#content-query').focus()
+        page.locator('#content-query-places').focus()
         page.keyboard.press('Tab')
-        expect(page.locator('#content-search button[type=submit]')).to_be_focused()
+        expect(page.locator('#content-filter-places')).to_be_focused()
         assert page.locator(':focus').evaluate('(e)=>getComputedStyle(e).outlineStyle') == 'solid'
-        page.keyboard.press('Tab')
-        expect(page.locator('#content-clear-search')).to_be_focused()
         page.screenshot(path=str(evidence / ('catalog-admin-' + str(width) + '.png')), full_page=True)
     page.set_viewport_size({'width': 320, 'height': 900})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -277,22 +283,24 @@ with sync_playwright() as p:
         else:
             route.continue_()
     page.route('**/api/v1/manage/catalog/**', stress_response)
-    click('#content-clear-search')
+    page.locator('#content-query-places').fill('x')
+    page.locator('#content-query-places').fill('')
     expect(page.locator('#content-results')).to_contain_text('Showing 24 places')
     expect(page.locator('#content-results')).to_contain_text('Some results are not shown')
     for width in [360, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 900})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), str(width)
-        assert page.locator('#content-places').evaluate('(e)=>e.scrollHeight <= e.clientHeight')
-        for selector in ['#content-create', '#content-clear-search', '#content-places .content-record-button', '#content-places .content-row-actions button']:
+        assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth'), 'table overflows at ' + str(width)
+        for selector in ['#content-new-place', '#content-places .content-record-button', '#content-places .content-menu-trigger']:
             box = page.locator(selector).first.bounding_box()
             assert box['width'] >= 44 and box['height'] >= 44, (selector, box)
     page.unroute('**/api/v1/manage/catalog/**', stress_response)
-    click('#content-clear-search')
+    page.locator('#content-query-places').fill('x')
+    page.locator('#content-query-places').fill('')
     expect(page.locator('#content-places')).to_contain_text('Cueva de las Lechuzas')
     page.set_viewport_size({'width': 1440, 'height': 1000})
     page.locator('#content-tab-proposals').click()
-    page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction · Awaiting administrator review', exact=True).click()
+    page.locator('#content-proposals').get_by_role('button', name='Synthetic reviewed attraction', exact=True).click()
     wait()
     expect(page.locator('#content-review')).to_be_visible()
     check_control_contrast('#content-password')
@@ -344,7 +352,7 @@ with sync_playwright() as p:
         route.fulfill(status=503, content_type='application/json', body=json.dumps({'error': {'code': 'temporarily_unavailable'}}))
     page.route(base_url, missing_base)
     page.locator('#content-tab-proposals').click()
-    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · Awaiting administrator review', exact=True).click()
+    page.locator('#content-proposals').get_by_role('button', name=reviewed_name, exact=True).click()
     wait()
     expect(page.locator('#content-comparison-status')).to_contain_text('could not be verified')
     page.locator('#content-password').fill(password)
@@ -385,7 +393,7 @@ with sync_playwright() as p:
     page.route(base_url, delay_base)
     with page.expect_request(lambda request: request.url.endswith('/manage/catalog/place/' + changed_entity + '/')):
         page.locator('#content-comparison-retry').click()
-    page.locator('#content-back').click()
+    page.locator('#content-back').dispatch_event('click')  # hidden on purpose: breadcrumbs and the sidebar drive it
     expect(page.locator('#content-management')).to_be_hidden()
     assert pending_comparison
     for route in pending_comparison:
@@ -395,7 +403,7 @@ with sync_playwright() as p:
     page.locator('#content-open').click()
     wait()
     page.locator('#content-tab-proposals').click()
-    page.locator('#content-proposals').get_by_role('button', name=reviewed_name + ' · Awaiting administrator review', exact=True).click()
+    page.locator('#content-proposals').get_by_role('button', name=reviewed_name, exact=True).click()
     wait()
     expect(page.locator('#content-comparison-status')).to_contain_text('match the proposal’s base version')
     page.locator('#content-password').fill(password)
@@ -416,7 +424,7 @@ with sync_playwright() as p:
     texts = details('Name and visitor information')
     texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True).fill('Synthetic hotel edit')
     page.once('dialog', lambda dialog: dialog.dismiss())
-    page.locator('#content-back').click()
+    page.locator('#content-back').dispatch_event('click')  # hidden on purpose: breadcrumbs and the sidebar drive it
     expect(page.locator('#content-management')).to_be_visible()
     expect(texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True)).to_have_value('Synthetic hotel edit')
 

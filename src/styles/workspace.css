@@ -32,7 +32,7 @@
   scrollbar-color: var(--workspace-scrollbar) var(--workspace-surface);
 }
 #access-entry[data-access-page="workspace"] .access-account {
-  width: 100%; max-width: 1440px; padding: var(--workspace-section) clamp(24px, 3vw, 48px);
+  width: 100%; max-width: 1440px; margin-inline: auto; padding: var(--workspace-section) clamp(24px, 3vw, 48px);
 }
 #access-entry .workspace-navigation { display: flex; flex: 1; flex-direction: column; gap: 4px; }
 #access-entry .workspace-nav-group { display: grid; gap: 4px; margin-bottom: 16px; }
@@ -78,7 +78,7 @@
 #access-entry .workspace-navbar [hidden] { display: none; }
 
 /* Settings view. */
-#access-entry .workspace-settings { max-width: 640px; }
+#access-entry .workspace-settings { max-width: 640px; margin-inline: auto; }
 #access-entry .workspace-settings > section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--workspace-border); }
 #access-entry .workspace-settings h3 { margin: 0 0 12px; font-size: 1.125rem; }
 #access-entry .workspace-settings :is(p, dl) { margin: 0 0 12px; }
@@ -192,7 +192,7 @@
 #access-entry #admin-dashboard :is(td, thead th:last-child) { text-align: right; }
 #access-entry #admin-dashboard tbody th { font-weight: 400; }
 #access-entry[data-access-page="workspace"] #price-reports { margin-top: 40px; padding-top: var(--workspace-section); }
-#access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 960px; }
+#access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 960px; margin-inline: auto; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > :is(h2, h3):first-child { margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > p { max-width: 75ch; }
 #access-entry[data-access-page="workspace"].is-changing-password #access-change { max-width: 60ch; }

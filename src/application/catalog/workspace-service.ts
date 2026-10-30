@@ -1,7 +1,11 @@
 import { ContentError, type ContentMember, type PlaceSnapshot, type CategorySnapshot } from './content-service.ts';
 import type { IdentitySecurity } from '../identity/contracts.ts';
 
-export interface CatalogEntry { entityId: string; publicId: string; version: string; status: string; name: string }
+export type PlaceKind = 'attraction' | 'lodging' | 'restaurant' | 'other';
+export interface CatalogEntry {
+  entityId: string; publicId: string; version: string; status: string; name: string;
+  kind?: PlaceKind; categoryName?: string | null; updatedAt?: string | null;
+}
 export interface CatalogWorkspace {
   categories: CatalogEntry[]; places: CatalogEntry[];
   businesses: { id: string; name: string; version: string }[];
