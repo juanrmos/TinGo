@@ -322,3 +322,10 @@
 @media (max-width: 768px), (pointer: coarse) {
   #access-entry #content-management .content-action { min-height: var(--content-control-height); }
 }
+
+/* Media: the form's main action reads as primary, and the search field and its button share a row. */
+#access-entry #content-management :is(#media-upload, #media-reauth, #media-decision) button[type="submit"] { background: var(--content-action); color: var(--content-background); border-color: var(--content-action); font-weight: var(--content-weight-strong); }
+#access-entry #content-management :is(#media-upload, #media-reauth, #media-decision) button[type="submit"]:hover:not(:disabled) { background: var(--content-action-hover); }
+#media-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--content-space-2); align-items: end; }
+#media-search label { grid-column: 1 / -1; }
+#media-list > li:first-child { padding-top: 0; }
