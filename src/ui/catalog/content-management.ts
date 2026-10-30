@@ -47,6 +47,11 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   const allowed = () => principal && !principal.passwordChangeRequired && ['administrator', 'operator'].includes(principal.role);
   const blocked = () => Boolean(current?.blockedByRemovalId || current?.members.length || current?.categories.some((r) => r.redacted) || current?.places.some((r) => r.redacted));
   const editable = () => current?.state === 'draft' && !blocked() && !needsReload;
+  // A new proposal exists only in this pane until its first save: the server creates the draft then, so leaving never leaves an empty draft behind.
+  const unsaved = () => current !== null && current.id === '';
+  const unsavedProposal = (): ContentRequest => ({ id: '', authorId: principal?.id ?? '', state: 'draft', version: '0', submittedVersion: null, submittedBy: null,
+    decidedBy: null, rejectionReason: null, blockedByRemovalId: null, decisionCatalogRevision: null, createdAt: '', updatedAt: '', submittedAt: null, decidedAt: null,
+    members: [], categories: [], places: [] });
   const entries = () => selection?.kind === 'category' ? set.categories : set.places;
   function controls() {
     find('content-record').hidden = !current;
@@ -59,7 +64,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     });
     form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>('input, select, textarea, button:not([data-step-control])').forEach((control) => { control.disabled = busy || !editable(); });
     for (const id of ['content-save', 'content-submit', 'content-new-category', 'content-new-place', 'content-record-new-category', 'content-record-new-place']) find<HTMLButtonElement>(id).disabled = busy || needsReload || Boolean(current && !editable());
-    find<HTMLButtonElement>('content-save').disabled ||= !current || !dirty;
+    find<HTMLButtonElement>('content-save').disabled ||= !current || !dirty || unsaved() && set.categories.length + set.places.length === 0;
     find<HTMLButtonElement>('content-create').disabled = busy || needsReload;
     find<HTMLButtonElement>('content-submit').disabled ||= !current || dirty || set.categories.length + set.places.length === 0;
     find('content-source-options').hidden = !editable();
@@ -292,7 +297,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     pane.querySelectorAll<HTMLInputElement>('.content-query').forEach((input) => { if (input.value !== value) input.value = value; });
     pane.querySelectorAll<HTMLButtonElement>('.content-search-clear').forEach((button) => { button.hidden = !value; });
   }
-  async function ensureDraft() { if (!current) display(await client.create()); if (!editable()) throw new ContentEditorError('workspacePlacesErrorOpenDraft'); }
+  async function ensureDraft() { if (!current) display(unsavedProposal()); if (!editable()) throw new ContentEditorError('workspacePlacesErrorOpenDraft'); }
   function addLive(kind: Selection['kind'], id: string, withdraw: boolean) {
     if (busy) return;
     try { capture(); } catch (cause) { fail(cause); return; }
@@ -301,7 +306,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       if (list.some((r) => r.entityId === member.entityId)) throw new ContentEditorError('workspacePlacesErrorAlreadyInProposal');
       const value = { ...member, ...(withdraw ? { action: 'withdraw' as const, snapshot: null } : {}) };
       list.push(value as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
-    }, true, 'content-record-title');
+    }, false, 'content-record-title');
   }
   function addNew(kind: Selection['kind']) {
     try { capture(); } catch (cause) { fail(cause); return; }
@@ -311,7 +316,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
           { root: { category_id: '', kind: 'attraction', latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
       const list = kind === 'category' ? set.categories : set.places;
       list.push(member as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
-    }, true, 'content-record-title');
+    }, false, 'content-record-title');
   }
   const tabs = bindContentTabs(pane.querySelector<HTMLElement>('.content-browser')!, events.signal);
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
@@ -340,14 +345,24 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     clear.addEventListener('click', () => { setQuery(''); input.focus(); search(); }, { signal: events.signal });
   });
   pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => select.addEventListener('change', browser, { signal: events.signal }));
-  listen('content-create', 'click', () => { if (discard()) void perform(() => client.create(), display, true, 'content-record-title'); });
+  listen('content-create', 'click', () => { if (!busy && !pane.hidden && allowed() && discard()) { language.clear(find('content-error')); display(unsavedProposal()); find('content-record-title').focus(); } });
   listen('content-new-category', 'click', () => addNew('category')); listen('content-new-place', 'click', () => addNew('place'));
-  listen('content-reload', 'click', () => { if (current && discard()) void perform(() => client.read(current!.id), display, false, 'content-record-title'); });
+  listen('content-reload', 'click', () => {
+    if (!current) return;
+    // Nothing exists on the server yet, so there is nothing to reload: keep the edits and allow saving again.
+    if (unsaved()) { needsReload = false; language.clear(find('content-error')); controls(); return; }
+    if (discard()) void perform(() => client.read(current!.id), display, false, 'content-record-title');
+  });
   listen('content-comparison-retry', 'click', () => { if (current && !busy) void loadComparison(current); });
   listen('content-outcome', 'change', controls);
   listen('content-save', 'click', () => {
     if (!current || !editable()) return;
-    try { capture(true); const saved = current, copy = structuredClone(set); void perform(() => client.save(saved, copy), (value) => { display(value); browser(); }, true, 'content-record-title'); }
+    try {
+      capture(true); const saved = current, copy = structuredClone(set);
+      // The first save creates the draft; it becomes current before the members are saved so a failed save retries on it instead of creating another.
+      void perform(async () => { let target = saved; if (!target.id) { target = await client.create(); current = target; } return client.save(target, copy); },
+        (value) => { display(value); browser(); }, true, 'content-record-title');
+    }
     catch (cause) { fail(cause); }
   });
   listen('content-submit', 'click', () => { if (current && editable() && !dirty) { const saved = current; void perform(() => client.submit(saved), display, true, 'content-record-title'); } });

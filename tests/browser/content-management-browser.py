@@ -44,8 +44,10 @@ with sync_playwright() as p:
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
     use_english_workspace(context)
     page = context.new_page()
-    errors, external = [], []
+    errors, external, creations = [], [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
+    # A proposal is created on the server by the first save, never by opening an empty one.
+    page.on('request', lambda request: creations.append(request.url) if request.method == 'POST' and request.url.rstrip('/').endswith('/manage/content-requests') else None)
     def isolate(route):
         if urlparse(route.request.url).netloc != urlparse(origin).netloc:
             external.append(route.request.url)
@@ -179,6 +181,8 @@ with sync_playwright() as p:
 
     click('#content-new-place')
     expect(page.locator('#content-record-title')).to_be_focused()
+    assert not creations, 'opening a new place must not create a draft: ' + str(creations)
+    expect(page.locator('#content-save')).to_be_disabled()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
     check_control_contrast('#content-editor input:not([type=checkbox])')
@@ -213,6 +217,7 @@ with sync_playwright() as p:
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()
+    assert len(creations) == 1, 'the first save creates exactly one draft: ' + str(creations)
     expect(page.locator('#content-record-title')).to_be_focused()
     saved = response.value.json()['request']
     request_id = saved['id']
