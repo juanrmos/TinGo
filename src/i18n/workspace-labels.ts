@@ -11,11 +11,12 @@ export const accountStatusMessage: Record<'active' | 'disabled', WorkspaceMessag
   disabled: 'workspaceAccountsStatusDisabled'
 };
 // Proposal lifecycle shared by content and assignment proposals.
-export const proposalStateMessage: Record<'draft' | 'submitted' | 'approved' | 'rejected', WorkspaceMessageKey> = {
+export const proposalStateMessage: Record<'draft' | 'submitted' | 'approved' | 'rejected' | 'discarded', WorkspaceMessageKey> = {
   draft: 'workspaceProposalStateDraft',
   submitted: 'workspaceProposalStateSubmitted',
   approved: 'workspaceProposalStateApproved',
-  rejected: 'workspaceProposalStateRejected'
+  rejected: 'workspaceProposalStateRejected',
+  discarded: 'workspaceProposalStateDiscarded'
 };
 // Price vocabulary shared by the owner price reports and the content editor.
 export const priceKindMessage: Record<string, WorkspaceMessageKey> = {

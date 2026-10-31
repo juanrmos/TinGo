@@ -13,6 +13,12 @@ is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
 
 ## Sources and versions
 
+Migration twenty-four adds proposal management: a current draft can be discarded (state `discarded`, kept for
+audit and reserved identities, never deleted), a proposal carries an optional title, the reviewer can leave a short
+note when deciding, and the catalog list and proposal detail report the author and decision context. The title and
+note share the erasable `request_review_notes` row, so the reviewed `review_note` removal scope covers both. All
+twenty-four prior checksums are preserved.
+
 Migration twenty-three adds [literal snapshot-path removal](../docs/data-platform/catalog/literal-removal.md).
 Bounded paths select source text without command-line values. Embedded copies
 within one place or an explicitly reviewed group derive opaque snapshot coverage;
@@ -112,6 +118,7 @@ provision, migrate or deploy a production database.
 | `1792627200021_menu_removal.sql` | Reviewed source-menu identities, dish/section text aliases and opaque recovery coverage | PLATFORM-FR-021 bounded menu slice |
 | `1792627200022_literal_snapshot_removal.sql` | Bounded snapshot paths, literal string copies, explicit reviewed groups and per-place opaque recovery coverage | PLATFORM-FR-021 place-snapshot literal slice |
 | `1792627200023_catalog_workspace_columns.sql` | Catalog workspace rows add place kind, category name and approval time | Protected catalog editing |
+| `1792627200024_proposal_management.sql` | `discarded` draft state and function, optional proposal title and reviewer note in the erasable review text, author and decision context on the catalog list and proposal detail | Protected catalog editing |
 
 `migrations/` is the source of truth. `migration-manifest.json` records SHA-256
 over UTF-8 text normalized to LF. The generated

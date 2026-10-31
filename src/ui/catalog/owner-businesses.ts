@@ -3,23 +3,24 @@ import { AuthClientError } from '../../infrastructure/http/auth-client';
 import { createOwnerBusinessClient } from '../../infrastructure/http/owner-business-client';
 import { placePath } from '../../domain/navigation/place-links';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Alerts } from '../feedback/alerts';
 
-export function bindOwnerBusinesses(surface: HTMLElement, language: WorkspaceLanguage, accessChanged: () => void) {
+export function bindOwnerBusinesses(surface: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, accessChanged: () => void) {
   const root = surface.querySelector<HTMLElement>('#owner-businesses');
   if (!root) return { setAccount(_account: PublicAccount | null) {}, close() {}, destroy() {} };
   const find = <T extends HTMLElement>(id: string) => root.querySelector<T>('#' + id)!;
-  const list = find('owner-business-list'), status = find('owner-business-status'), error = find('owner-business-error');
+  const list = find('owner-business-list'), status = find('owner-business-status');
   const refresh = find<HTMLButtonElement>('owner-business-refresh'), next = find<HTMLButtonElement>('owner-business-next');
   const events = new AbortController(), client = createOwnerBusinessClient();
   let accountId: string | null = null, cursor: string | null = null, generation = 0, destroyed = false;
   function close() {
     generation++; accountId = null; cursor = null; root!.hidden = true;
-    list.replaceChildren(); language.clear(status); language.clear(error); next.hidden = true;
+    list.replaceChildren(); language.clear(status); next.hidden = true;
     root!.setAttribute('aria-busy', 'false');
   }
   async function load(after: string | null = null, focus = false) {
     const current = ++generation;
-    list.replaceChildren(); language.clear(error); language.set(status, 'workspaceBusinessesLoading');
+    list.replaceChildren(); alerts.clearErrors(); language.set(status, 'workspaceBusinessesLoading');
     root!.setAttribute('aria-busy', 'true'); refresh.disabled = true; next.hidden = true;
     try {
       const result = await client.list(after);
@@ -60,7 +61,7 @@ export function bindOwnerBusinesses(surface: HTMLElement, language: WorkspaceLan
       if (cause instanceof AuthClientError && ['session_required', 'password_change_required', 'forbidden'].includes(cause.code)) {
         close(); accessChanged(); return;
       }
-      language.set(error, 'workspaceBusinessesErrorLoad');
+      alerts.error('workspaceBusinessesErrorLoad');
     } finally {
       if (!destroyed && current === generation) { root!.setAttribute('aria-busy', 'false'); refresh.disabled = false; }
     }

@@ -32,7 +32,7 @@ test('workspace dictionaries have identical keys, complete values and identical 
 test('Spanish and English values differ except for deliberately shared words', () => {
   const shared = new Set(['workspaceFormatValue', 'workspaceAccountsResult', 'workspaceReportsQuote', 'workspaceReportsQuoteWithAudience', 'workspaceReportsSummary',
     'workspaceBusinessesViewLabel', 'workspaceMediaListItem', 'workspaceSettingsLanguageSpanish', 'workspaceSettingsLanguageEnglish', 'workspaceCommonNo',
-    'workspaceSettingsGeneral', 'workspacePlacesUpdated', 'workspaceEditorChannelWhatsapp', 'workspaceAccessErrorRateLimited', 'workspaceAccountsErrorRateLimited', 'workspaceNavbarMenu']);
+    'workspaceSettingsGeneral', 'workspacePlacesUpdated', 'workspacePlacesDetailByAt', 'workspaceEditorChannelWhatsapp', 'workspaceAccessErrorRateLimited', 'workspaceAccountsErrorRateLimited', 'workspaceNavbarMenu', 'workspaceAlertKindError']);
   const identical = Object.keys(dictionaries.es).filter((key) => dictionaries.es[key] === dictionaries.en[key] && !shared.has(key));
   assert.deepEqual(identical, []);
 });

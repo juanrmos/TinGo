@@ -3,11 +3,12 @@ import { AuthClientError, createPrivateClient } from '../../infrastructure/http/
 import type { Dashboard } from '../../application/catalog/dashboard-service';
 import { placePath } from '../../domain/navigation/place-links';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Alerts } from '../feedback/alerts';
 import { chartGeometry, drawChart } from './dashboard-chart';
 
 const TOP_PLACES = 5;
 
-export function bindAdminDashboard(surface: HTMLElement, language: WorkspaceLanguage, accessChanged: () => void) {
+export function bindAdminDashboard(surface: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, accessChanged: () => void) {
   const root = surface.querySelector<HTMLElement>('#admin-dashboard');
   if (!root) return { setAccount(_account: PublicAccount | null) {}, close() {}, destroy() {} };
   const find = <T extends HTMLElement>(id: string) => root.querySelector<T>('#dashboard-' + id)!;
@@ -35,7 +36,7 @@ export function bindAdminDashboard(surface: HTMLElement, language: WorkspaceLang
     for (const id of ['days', 'top', 'chart-x']) find(id).replaceChildren();
     plot.replaceChildren();
     root!.querySelectorAll<HTMLElement>('[data-dashboard-count]').forEach((element) => language.clear(element));
-    for (const id of ['status', 'error', 'metrics-status', 'total', 'kpi-views', 'kpi-views-context', 'chart-max', 'drafts-badge', 'reviews-badge']) language.clear(find(id));
+    for (const id of ['status', 'metrics-status', 'total', 'kpi-views', 'kpi-views-context', 'chart-max', 'drafts-badge', 'reviews-badge']) language.clear(find(id));
     for (const id of ['drafts-badge', 'reviews-badge']) delete find(id).dataset.tone;
     find('chart').removeAttribute('aria-label'); find('chart').removeAttribute('data-i18n-attrs');
     find('metrics').hidden = true; find('lower').hidden = true; find('top-empty').hidden = true;
@@ -61,7 +62,7 @@ export function bindAdminDashboard(surface: HTMLElement, language: WorkspaceLang
   }
   async function load() {
     const current = ++generation;
-    clear(); language.set(find('status'), 'workspaceOverviewLoading'); root!.setAttribute('aria-busy', 'true');
+    clear(); alerts.clearErrors(); language.set(find('status'), 'workspaceOverviewLoading'); root!.setAttribute('aria-busy', 'true');
     root!.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.disabled = true; });
     markPresets();
     try {
@@ -111,7 +112,7 @@ export function bindAdminDashboard(surface: HTMLElement, language: WorkspaceLang
       if (destroyed || current !== generation) return;
       clear();
       if (error instanceof AuthClientError && ['session_required', 'forbidden', 'password_change_required'].includes(error.code)) { close(); accessChanged(); return; }
-      language.set(find('error'), error instanceof AuthClientError && error.code === 'invalid_input' ? 'workspaceOverviewErrorRange' : 'workspaceOverviewErrorLoad');
+      alerts.error(error instanceof AuthClientError && error.code === 'invalid_input' ? 'workspaceOverviewErrorRange' : 'workspaceOverviewErrorLoad');
     } finally {
       if (!destroyed && current === generation) {
         root!.setAttribute('aria-busy', 'false'); root!.querySelectorAll<HTMLButtonElement>('button').forEach((button) => { button.disabled = false; });

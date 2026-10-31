@@ -1,6 +1,8 @@
 import { createOwnershipClient, type Assignment, type OwnershipProposal, type OwnershipDirectory } from '../../infrastructure/http/ownership-client';
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Feedback } from '../feedback/feedback';
+import { guardLeave } from '../feedback/leave-guard';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 
 const messages: Record<string, WorkspaceMessageKey> = {
@@ -25,7 +27,7 @@ const reasonMessages: Record<string, WorkspaceMessageKey> = {
 };
 const uuid = (value: string) => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
-export function bindOwnershipManagement(surface: HTMLElement, language: WorkspaceLanguage, onSessionLost: () => void) {
+export function bindOwnershipManagement(surface: HTMLElement, language: WorkspaceLanguage, { alerts, confirm }: Feedback, onSessionLost: () => void) {
   const element = surface.querySelector<HTMLElement>('#ownership-management');
   if (!element) return { close() {}, setAccount(_value: PublicAccount | null) {}, destroy() {} };
   const pane: HTMLElement = element;
@@ -115,30 +117,34 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
     for (const kind of directoryKinds) { clearDirectory(kind); find<HTMLDetailsElement>(`ownership-directory-${kind}`).open = false; }
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
     language.clear(find('ownership-business-result')); find('ownership-business-result').hidden = true;
-    language.clear(find('ownership-status')); language.clear(find('ownership-error'));
     pane.hidden = true; surface.classList.remove('is-assigning');
     find<HTMLDetailsElement>('ownership-business-options').open = false;
     if (!surface.classList.contains('is-managing')) surface.setAttribute('aria-labelledby', 'account-title');
     render();
   }
-  function discard() { return (!dirty && !editing) || window.confirm(language.text('workspaceAssignmentsDiscardConfirm')); }
+  // Nothing to lose answers at once; unsaved assignments ask the user, so callers continue only after the answer.
+  const discard = (): true | Promise<boolean> => !dirty && !editing ? true : confirm.discardChanges('workspaceAssignmentsDiscardConfirm');
+  function whenDiscarded(action: () => void) {
+    const answer = discard();
+    if (answer === true) action(); else void answer.then((accepted) => { if (accepted) action(); });
+  }
   async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId = 'ownership-title') {
     if (busy || pane.hidden || !allowed()) return;
-    const ticket = generation; busy = true;
-    language.clear(find('ownership-error')); language.set(find('ownership-status'), 'workspaceCommonPleaseWait'); render();
+    const ticket = generation; busy = true; alerts.clearErrors(); render();
     try {
       const value = await operation();
       if (ticket !== generation) return;
       complete(value); render(); find(focusId).focus();
+      if (mutation) alerts.success('workspaceAlertSaved');
     } catch (cause) {
       if (ticket !== generation) return;
       const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
       if (['session_required', 'password_change_required'].includes(code)) { onSessionLost(); return; }
       if (['conflict', 'stale_public_base', 'blocked_request', 'csrf_failed'].includes(code)) needsReload = true;
       if (code === 'reauthentication_required') reauth = true;
-      language.set(find('ownership-error'), messages[code] ?? (mutation ? 'workspaceAssignmentsErrorUnconfirmed' : 'workspaceAssignmentsErrorUnavailable'));
+      alerts.error(messages[code] ?? (mutation ? 'workspaceAssignmentsErrorUnconfirmed' : 'workspaceAssignmentsErrorUnavailable'));
     } finally {
-      if (ticket === generation) { busy = false; language.clear(find('ownership-status')); render(); }
+      if (ticket === generation) { busy = false; render(); }
     }
   }
   const listen = (id: string, type: string, action: (event: Event) => void) => find(id).addEventListener(type, action, { signal: events.signal });
@@ -154,7 +160,7 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
         if (kind === 'requests') {
           const request = row as OwnershipDirectory['requests'];
           language.set(button, 'workspaceAssignmentsRequestResult', { name: request.name, state: { message: stateMessages[request.state] ?? 'workspaceAssignmentsStateUnknown' }, updatedAt: { utc: request.updatedAt }, id: request.id });
-          button.addEventListener('click', () => { if (discard()) void perform(() => client.request(request.id), display, false, 'ownership-record-title'); });
+          button.addEventListener('click', () => whenDiscarded(() => void perform(() => client.request(request.id), display, false, 'ownership-record-title')));
         } else {
           button.dataset.directoryCandidate = kind;
           if (kind === 'businesses') {
@@ -194,7 +200,7 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
     if (!allowed()) return;
     close(); pane.hidden = false; surface.classList.add('is-assigning'); surface.setAttribute('aria-labelledby', 'ownership-title'); find('ownership-title').focus();
   }, { signal: events.signal });
-  listen('ownership-back', 'click', () => { if (discard()) { close(); opener.focus(); } });
+  listen('ownership-back', 'click', () => guardLeave(find('ownership-back'), discard, () => { close(); opener.focus(); }));
   listen('ownership-business', 'submit', (event) => {
     event.preventDefault(); const name = input('ownership-business-name').value;
     void perform(() => client.createBusiness(name), (business) => {
@@ -204,13 +210,13 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
       if (editable()) editing = true;
     }, true);
   });
-  listen('ownership-create', 'click', () => { if (discard()) void perform(() => client.create(), display, true); });
+  listen('ownership-create', 'click', () => whenDiscarded(() => void perform(() => client.create(), display, true)));
   listen('ownership-lookup', 'submit', (event) => {
     event.preventDefault(); const id = input('ownership-request-id').value;
-    if (discard()) void perform(() => client.request(id), display);
+    whenDiscarded(() => void perform(() => client.request(id), display));
   });
   listen('ownership-reload', 'click', () => {
-    if (current && discard()) { const id = current.id; void perform(() => client.request(id), display); }
+    if (current) whenDiscarded(() => { if (current) { const id = current.id; void perform(() => client.request(id), display); } });
   });
   listen('ownership-member', 'input', () => { editing = true; find('ownership-dirty').hidden = false;
     find<HTMLButtonElement>('ownership-save').disabled = true; find<HTMLButtonElement>('ownership-submit').disabled = true; });
@@ -219,10 +225,10 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
     const businessId = input('ownership-business-id').value, baseBusinessVersion = input('ownership-business-version').value;
     const ownerAccountId = input('ownership-owner-id').value || null;
     if (!uuid(businessId) || (ownerAccountId !== null && !uuid(ownerAccountId)) || !/^[1-9][0-9]{0,18}$/.test(baseBusinessVersion)) {
-      language.set(find('ownership-error'), messages.invalid_input); return;
+      alerts.error(messages.invalid_input); return;
     }
     const index = assignments.findIndex((row) => row.businessId.toLowerCase() === businessId.toLowerCase());
-    if (index < 0 && assignments.length >= 25) { language.set(find('ownership-error'), messages.invalid_input); return; }
+    if (index < 0 && assignments.length >= 25) { alerts.error(messages.invalid_input); return; }
     const row = { businessId, baseBusinessVersion, ownerAccountId };
     if (index < 0) assignments.push(row); else assignments[index] = row;
     dirty = true; editing = false; find<HTMLFormElement>('ownership-member').reset(); render();

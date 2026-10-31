@@ -11,6 +11,7 @@ import ContentManagement from '../catalog/ContentManagement.astro';
 import OwnerBusinesses from '../catalog/OwnerBusinesses.astro';
 import PriceReports from '../catalog/PriceReports.astro';
 import AdminDashboard from '../catalog/AdminDashboard.astro';
+import AlertRegion from '../feedback/AlertRegion.astro';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import type { PageAccount } from '../../server/identity/access-pages';
 interface Props { page: 'login' | 'workspace'; account: PageAccount | null }
@@ -38,8 +39,6 @@ const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOw
           </header>
         : <h1 id="account-title" tabindex="-1" {...i(title)}>{t(title)}</h1>}
       <p id="access-description" {...i(descriptionKey)}>{t(descriptionKey)}</p>
-      <p id="access-status" role="status" aria-live="polite" aria-atomic="true"></p>
-      <p id="access-error" role="alert" aria-atomic="true"></p>
       <form id="access-login" hidden>
         <label for="access-email" {...i('workspaceAccessEmailLabel')}>{t('workspaceAccessEmailLabel')}</label>
         <input id="access-email" type="email" autocomplete="username" maxlength="254" required />
@@ -76,4 +75,5 @@ const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOw
       <noscript><p>{t('workspaceAccessNoScript')}</p></noscript>
     </section>
   </div>
+  <AlertRegion />
 </section>

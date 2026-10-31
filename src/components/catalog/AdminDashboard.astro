@@ -23,7 +23,6 @@ const requests = [
       <button id="dashboard-refresh" type="button" class="dashboard-button"><WorkspaceIcon name="refresh" /><span {...i('workspaceOverviewRefresh')}>{t('workspaceOverviewRefresh')}</span></button>
     </div>
   </header>
-  <p id="dashboard-error" role="alert"></p>
 
   <ul class="dashboard-kpis" {...a({ 'aria-label': 'workspaceOverviewKpiLabel' })}>
     {kpis.map((kpi) => <li class="dashboard-kpi">

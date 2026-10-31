@@ -60,7 +60,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(evidence / f'dashboard-{width}.png'), full_page=True)
     page.route('**/api/v1/admin/dashboard/**', lambda route: route.fulfill(status=503, json={'error': {'code': 'temporarily_unavailable'}}))
     page.locator('#dashboard-refresh').click()
-    expect(page.locator('#dashboard-error')).to_contain_text('Refresh overview')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('Refresh overview')
     expect(page.locator('#dashboard-kpi-hotel')).to_be_empty()
     page.unroute('**/api/v1/admin/dashboard/**')
     def metrics_outage(route):

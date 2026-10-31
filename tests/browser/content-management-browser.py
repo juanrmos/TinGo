@@ -44,8 +44,10 @@ with sync_playwright() as p:
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, timezone_id='UTC')
     use_english_workspace(context)
     page = context.new_page()
-    errors, external = [], []
+    errors, external, creations = [], [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
+    # A proposal is created on the server by the first save, never by opening an empty one.
+    page.on('request', lambda request: creations.append(request.url) if request.method == 'POST' and request.url.rstrip('/').endswith('/manage/content-requests') else None)
     def isolate(route):
         if urlparse(route.request.url).netloc != urlparse(origin).netloc:
             external.append(route.request.url)
@@ -169,16 +171,19 @@ with sync_playwright() as p:
     page.locator('#content-query-places').focus()
     page.keyboard.press('Enter')
     wait()
-    expect(page.locator('#content-error')).to_contain_text('service is unavailable')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('service is unavailable')
     expect(page.locator('#content-query-places')).to_be_focused()
     page.unroute(catalog_url, unavailable_search)
     page.keyboard.press('Enter')
     wait()
-    expect(page.locator('#content-error')).to_be_empty()
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_count(0)
     page.set_viewport_size({'width': 1440, 'height': 1000})
 
     click('#content-new-place')
     expect(page.locator('#content-record-title')).to_be_focused()
+    assert not creations, 'opening a new place must not create a draft: ' + str(creations)
+    expect(page.locator('#content-record-title')).to_have_text('New place')
+    expect(page.locator('#content-save')).to_be_enabled()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
     check_control_contrast('#content-editor input:not([type=checkbox])')
@@ -213,6 +218,7 @@ with sync_playwright() as p:
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()
+    assert len(creations) == 1, 'the first save creates exactly one draft: ' + str(creations)
     expect(page.locator('#content-record-title')).to_be_focused()
     saved = response.value.json()['request']
     request_id = saved['id']
@@ -230,13 +236,13 @@ with sync_playwright() as p:
         click('#content-save')
     assert any(member['action'] == 'withdraw' for member in response.value.json()['request']['categories'])
     assert public_places() == published_before
-    page.once('dialog', lambda dialog: dialog.accept())
     page.get_by_role('button', name='Remove from proposal: Atractivos', exact=True).click()
+    page.locator('#workspace-confirm [data-confirm-confirm]').click()
     wait()
     # Nothing remains to open, so focus returns to the record title; leaving discards the emptied draft.
     expect(page.locator('#content-record-title')).to_be_focused()
-    page.once('dialog', lambda dialog: dialog.accept())
     page.locator('#content-record-back').click()
+    page.locator('#workspace-confirm [data-confirm-confirm]').click()
     assert public_places() == published_before
     # The place proposal is still a draft: reopen it from the Proposals tab to submit it.
     page.locator('#content-tab-proposals').click()
@@ -293,7 +299,8 @@ with sync_playwright() as p:
         assert page.locator('.content-table-wrap').first.evaluate('(e)=>e.scrollWidth <= e.clientWidth'), 'table overflows at ' + str(width)
         for selector in ['#content-new-place', '#content-places .content-record-button', '#content-places .content-menu-trigger']:
             box = page.locator(selector).first.bounding_box()
-            assert box['width'] >= 44 and box['height'] >= 44, (selector, box)
+            minimum = 44 if width <= 768 else 36  # full touch target where touch is the main input; compact beside a mouse
+            assert box['width'] >= minimum and box['height'] >= minimum, (selector, box)
     page.unroute('**/api/v1/manage/catalog/**', stress_response)
     page.locator('#content-query-places').fill('x')
     page.locator('#content-query-places').fill('')
@@ -308,7 +315,7 @@ with sync_playwright() as p:
     page.locator('#content-password').fill('Incorrect synthetic password')
     page.locator('#content-reauth button').click()
     wait()
-    expect(page.locator('#content-error')).to_contain_text('password is incorrect')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('password is incorrect')
     expect(page.locator('#content-reauth button')).to_be_focused()
     page.locator('#content-password').fill(password)
     page.locator('#content-reauth button').click()
@@ -415,6 +422,79 @@ with sync_playwright() as p:
     assert next(place for place in public_places() if place['id'] == place_id)['name'] == reviewed_name
     logout()
 
+    # Proposal context: the list names the author, a title and a discarded draft, and a rejection explains itself.
+    operator_email = 'operator@catalog.example.invalid'
+    def add_category(name):
+        page.locator('#content-tab-categories').click()
+        click('#content-new-category')
+        dialog = page.locator('#content-category-dialog')
+        expect(dialog).to_be_visible()
+        dialog.get_by_role('group', name='Spanish', exact=True).get_by_label('Category name', exact=True).fill(name)
+        click('#content-category-confirm')
+        expect(dialog).to_be_hidden()
+        page.locator('#content-tab-proposals').click()
+    def open_proposal(name):
+        page.locator('#content-tab-proposals').click()
+        page.locator('#content-proposals').get_by_role('button', name=name, exact=True).click()
+        wait()
+
+    login('operator')
+    add_category('Context category')
+    expect(page.locator('#content-proposals tr', has_text='Context category')).to_contain_text(operator_email)
+    open_proposal('Context category')
+    expect(page.locator('#content-proposal-details')).to_contain_text(operator_email)
+    page.locator('#content-proposal-title').fill('Context route')
+    click('#content-save')
+    expect(page.locator('#content-proposal-title')).to_have_value('Context route')
+    page.locator('#content-record-back').click()
+    expect(page.locator('#content-proposals')).to_contain_text('Context route')
+    page.get_by_role('button', name='Actions for Context route', exact=True).click()
+    page.get_by_role('menuitem', name='Discard draft').click()
+    page.locator('#workspace-confirm [data-confirm-confirm]').click()
+    expect(page.locator('.workspace-alert[data-kind="success"] [data-alert-message]').last).to_contain_text('Draft discarded')
+    expect(page.locator('#content-proposals')).not_to_contain_text('Context route')
+    page.locator('#content-filter-proposals').select_option('discarded')
+    expect(page.locator('#content-proposals')).to_contain_text('Context route')
+    expect(page.locator('#content-proposals')).to_contain_text('Discarded')
+    page.locator('#content-filter-proposals').select_option('')
+
+    add_category('Rejected category')
+    open_proposal('Rejected category')
+    click('#content-submit')
+    expect(page.locator('#content-summary')).to_contain_text('Awaiting administrator review')
+    logout()
+
+    login('admin')
+    open_proposal('Rejected category')
+    page.locator('#content-password').fill(password)
+    click('#content-reauth button')
+    expect(page.locator('#content-outcome')).to_be_focused()
+    page.locator('#content-outcome').select_option('rejected')
+    page.locator('#content-reason').select_option('source_missing')
+    page.locator('#content-review-note').fill('Add the source.\nThen resubmit.')
+    page.locator('#content-confirm').check()
+    click('#content-decide')
+    expect(page.locator('#content-summary')).to_contain_text('Rejected')
+    for fragment in ['Missing source', 'Add the source.', operator_email, 'admin@catalog.example.invalid']:
+        expect(page.locator('#content-proposal-details')).to_contain_text(fragment)
+    logout()
+
+    login('operator')
+    open_proposal('Rejected category')
+    expect(page.locator('#content-proposal-details')).to_contain_text('Add the source.')
+    expect(page.locator('#content-proposal-title')).to_be_disabled()
+    click('#content-reopen')
+    expect(page.locator('.workspace-alert[data-kind="success"] [data-alert-message]').last).to_contain_text('New draft created')
+    expect(page.locator('#content-proposal-details')).to_be_hidden()
+    expect(page.locator('#content-save')).to_be_enabled()
+    click('#content-save')
+    expect(page.locator('#content-summary')).to_contain_text('Draft')
+    expect(page.locator('#content-proposal-details')).to_contain_text(operator_email)
+    page.locator('#content-record-back').click()
+    expect(page.locator('#content-proposals')).to_contain_text('Rejected')
+    expect(page.locator('#content-proposals')).to_contain_text('Draft')
+    logout()
+
     login('operator')
     published = catalog()
     hotel = next(row for row in published['places'] if row['publicId'] == 'hotel-shushupe')
@@ -423,8 +503,8 @@ with sync_playwright() as p:
     wait()
     texts = details('Name and visitor information')
     texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True).fill('Synthetic hotel edit')
-    page.once('dialog', lambda dialog: dialog.dismiss())
     page.locator('#content-back').dispatch_event('click')  # hidden on purpose: breadcrumbs and the sidebar drive it
+    page.locator('#workspace-confirm [data-confirm-cancel]').click()
     expect(page.locator('#content-management')).to_be_visible()
     expect(texts.get_by_role('group', name='Spanish', exact=True).get_by_label('Place name', exact=True)).to_have_value('Synthetic hotel edit')
 
@@ -437,7 +517,7 @@ with sync_playwright() as p:
             assert before[key] == after[key], key
     assert before['place_translations'][0]['locale'] == after['place_translations'][0]['locale']
     click('#content-submit')
-    expect(page.locator('#content-error')).to_contain_text('publication checks')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('publication checks')
     assert next(place for place in public_places() if place['id'] == 'hotel-shushupe')['name'] == 'Shushupe Hotel'
     for width in (320, 360):
         page.set_viewport_size({'width': width, 'height': 800})

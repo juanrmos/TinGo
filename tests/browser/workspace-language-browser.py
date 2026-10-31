@@ -89,7 +89,7 @@ with sync_playwright() as p:
     page.locator('#access-email').fill('admin@example.invalid')
     page.locator('#access-password').fill('wrong password value here')
     page.locator('#access-login button').click()
-    expect(page.locator('#access-error')).to_have_text('El correo o la contraseña no son correctos. Revisa tus datos e inténtalo de nuevo.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('El correo o la contraseña no son correctos. Revisa tus datos e inténtalo de nuevo.')
     page.evaluate('(key) => localStorage.setItem(key, "en")', KEY)
     page.reload()
     expect(page.locator('html')).to_have_attribute('lang', 'en')
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     page.locator('#access-email').fill('admin@example.invalid')
     page.locator('#access-password').fill('wrong password value here')
     page.locator('#access-login button').click()
-    expect(page.locator('#access-error')).to_have_text('The email or password is incorrect. Check your details and try again.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('The email or password is incorrect. Check your details and try again.')
     page.evaluate('(key) => localStorage.removeItem(key)', KEY)
 
     # Every role: Spanish workspace, selector in Settings > General, persistent choice.
@@ -193,22 +193,24 @@ with sync_playwright() as p:
     # The fixture has no directory endpoint, so this exercises a localized fallback for an unavailable service.
     page.locator('#ownership-directory-requests > summary').click()
     page.locator('#ownership-search-requests button[type=submit]').click()
-    expect(page.locator('#ownership-error')).to_have_text('Las asignaciones de negocios no están disponibles por el momento. Inténtalo de nuevo.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('Las asignaciones de negocios no están disponibles por el momento. Inténtalo de nuevo.')
     page.evaluate(SWITCH, 'en')
-    expect(page.locator('#ownership-error')).to_have_text('Business assignments are temporarily unavailable. Try again.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('Business assignments are temporarily unavailable. Try again.')
     page.screenshot(path=str(evidence / 'operator-assignments-en.png'), full_page=True)
     page.evaluate(SWITCH, 'es')
-    expect(page.locator('#ownership-error')).to_have_text('Las asignaciones de negocios no están disponibles por el momento. Inténtalo de nuevo.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('Las asignaciones de negocios no están disponibles por el momento. Inténtalo de nuevo.')
     # Errors that are already visible switch language, and a later error uses the active one.
     page.locator('#ownership-lookup input').fill('not-a-proposal-id')
     page.locator('#ownership-lookup button').click()
-    expect(page.locator('#ownership-error')).not_to_be_empty()
-    spanish_error = page.locator('#ownership-error').inner_text()
+    if page.locator('#workspace-confirm').is_visible(): page.locator('#workspace-confirm [data-confirm-confirm]').click()
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).not_to_have_count(0)
+    spanish_error = page.locator('.workspace-alert[data-kind="error"] [data-alert-message]').inner_text()
     page.evaluate(SWITCH, 'en')
-    english_error = page.locator('#ownership-error').inner_text()
+    english_error = page.locator('.workspace-alert[data-kind="error"] [data-alert-message]').inner_text()
     assert spanish_error != english_error and re.search(r'[A-Za-z]', english_error)
     page.evaluate(SWITCH, 'es')
     page.locator('#ownership-back').click()
+    if page.locator('#workspace-confirm').is_visible(): page.locator('#workspace-confirm [data-confirm-confirm]').click()
 
     # A request in flight completes once, in the language active when it finishes.
     hold_dashboard['on'] = True
@@ -244,9 +246,9 @@ with sync_playwright() as p:
     page.locator('#access-new').fill('a perfectly long synthetic password')
     page.locator('#access-confirm').fill('a different long synthetic password')
     page.locator('#access-change button[type=submit]').click()
-    expect(page.locator('#access-error')).to_have_text('Las contraseñas nuevas no coinciden. Escribe la misma contraseña en ambos campos.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('Las contraseñas nuevas no coinciden. Escribe la misma contraseña en ambos campos.')
     page.evaluate(SWITCH, 'en')
-    expect(page.locator('#access-error')).to_have_text('The new passwords do not match. Enter the same password in both fields.')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('The new passwords do not match. Enter the same password in both fields.')
     expect(page.locator('label[for=access-confirm]')).to_have_text('Confirm new password')
     assert page.locator('#access-new').input_value() == 'a perfectly long synthetic password'
     page.evaluate(SWITCH, 'es')

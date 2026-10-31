@@ -1,0 +1,59 @@
+/* Workspace notifications and confirmation dialog. */
+.workspace-alerts {
+  --feedback-success-ink: #0f4a33; --feedback-success-surface: #e6f3ea; --feedback-success-border: #9fc9b0;
+  --feedback-info-ink: #1b4a73; --feedback-info-surface: #e8f1fa; --feedback-info-border: #a8c6e2;
+  --feedback-warning-ink: #704112; --feedback-warning-surface: #fff4e5; --feedback-warning-border: #e3b982;
+  --feedback-error-ink: #922c15; --feedback-error-surface: #fdecea; --feedback-error-border: #e6a79b;
+  --feedback-text: #18392d; --feedback-action: #175e42; --feedback-action-hover: #124b35; --feedback-danger: #922c15;
+  /* Above the navbar (20) but under the navigation drawer and its scrim (24-25), so an open menu is never covered. */
+  position: fixed; z-index: 22; top: calc(var(--workspace-navbar-height, 64px) + 12px); right: 16px; width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.workspace-alerts [data-alert-list] { display: grid; gap: 8px; }
+
+.workspace-alert {
+  pointer-events: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 8px 12px 14px;
+  border: 1px solid var(--feedback-border); border-radius: 12px; background: var(--feedback-surface); color: var(--feedback-ink);
+  box-shadow: 0 8px 24px #12352130; animation: workspace-alert-in .18s ease-out;
+}
+.workspace-alert[data-kind="success"] { --feedback-ink: var(--feedback-success-ink); --feedback-surface: var(--feedback-success-surface); --feedback-border: var(--feedback-success-border); }
+.workspace-alert[data-kind="info"] { --feedback-ink: var(--feedback-info-ink); --feedback-surface: var(--feedback-info-surface); --feedback-border: var(--feedback-info-border); }
+.workspace-alert[data-kind="warning"] { --feedback-ink: var(--feedback-warning-ink); --feedback-surface: var(--feedback-warning-surface); --feedback-border: var(--feedback-warning-border); }
+.workspace-alert[data-kind="error"] { --feedback-ink: var(--feedback-error-ink); --feedback-surface: var(--feedback-error-surface); --feedback-border: var(--feedback-error-border); }
+.workspace-alert-icon { margin-top: 2px; }
+.workspace-alert-body { display: grid; gap: 2px; margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.workspace-alert-body strong { font-size: .8125rem; letter-spacing: .02em; text-transform: uppercase; }
+.workspace-alert-body span { color: var(--feedback-text); }
+/* The workspace styles every button by id, so these rules carry the same id to win over them. */
+#access-entry .workspace-alert-close {
+  display: grid; place-items: center; min-width: 44px; min-height: 44px; margin: -8px 0; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: var(--feedback-ink); cursor: pointer;
+}
+#access-entry .workspace-alert-close:hover { background: #ffffff99; color: var(--feedback-ink); }
+#access-entry .workspace-alert-close:focus-visible, #access-entry .workspace-confirm button:focus-visible { outline: 2px solid var(--feedback-action); outline-offset: 2px; }
+
+.workspace-confirm {
+  pointer-events: auto; width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid #d1ded5; border-radius: 12px;
+  background: #fff; color: var(--feedback-text); box-shadow: 0 16px 48px #12352140;
+}
+.workspace-confirm::backdrop { background: #112e2461; }
+.workspace-confirm h2 { margin: 0 0 8px; font-size: 1.125rem; }
+.workspace-confirm p { margin: 0 0 20px; line-height: 1.5; }
+.workspace-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#access-entry .workspace-confirm button {
+  min-height: 44px; margin: 0; padding: 0 16px; border: 1px solid var(--feedback-action); border-radius: 8px; background: #fff; color: var(--feedback-action); font: inherit; font-weight: 700; cursor: pointer;
+}
+#access-entry .workspace-confirm button:hover { background: #e2eee5; color: var(--feedback-action-hover); }
+#access-entry .workspace-confirm [data-confirm-confirm] { background: var(--feedback-action); color: #fff; }
+#access-entry .workspace-confirm [data-confirm-confirm]:hover { background: var(--feedback-action-hover); color: #fff; }
+#access-entry .workspace-confirm[data-tone="danger"] [data-confirm-confirm] { border-color: var(--feedback-danger); background: var(--feedback-danger); }
+#access-entry .workspace-confirm[data-tone="danger"] [data-confirm-confirm]:hover { background: #701f0e; }
+
+@keyframes workspace-alert-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  /* Small screens: alerts sit at the bottom, within thumb reach, and span the width. */
+  .workspace-alerts { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; }
+  .workspace-confirm-actions { flex-direction: column-reverse; }
+  #access-entry .workspace-confirm button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .workspace-alert { animation: none; } }

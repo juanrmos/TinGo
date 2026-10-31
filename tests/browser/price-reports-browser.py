@@ -55,7 +55,7 @@ with sync_playwright() as p:
         page.locator('#price-report-choice').select_option('unchanged')
         page.locator('#price-report-confirm').check()
     def report_id():
-        return page.locator('#price-report-status').inner_text().split('Report received: ')[1].split('.')[0]
+        return page.locator('.workspace-alert[data-kind="success"] [data-alert-message]').last.inner_text().split('Report received: ')[1].split('.')[0]
     def lost_response(route):
         if route.request.method == 'POST':
             saved = route.fetch()
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     page.route('**/api/v1/owner/price-reports/', lost_response)
     page.locator('#price-report-submit').click()
     wait()
-    expect(page.locator('#price-report-error')).to_contain_text('could not be confirmed')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('could not be confirmed')
     expect(page.locator('#price-report-choice')).to_be_disabled()
     expect(page.locator('#price-report-submit')).to_have_text('Retry same report')
     assert len(rows()) == before + 1
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     wait()
     first = report_id()
     assert len(rows()) == before + 1
-    expect(page.locator('#price-report-status')).to_contain_text('Public prices were not changed')
+    expect(page.locator('.workspace-alert[data-kind="success"] [data-alert-message]').last).to_contain_text('Public prices were not changed')
     open_report()
     page.locator('#price-report-choice').select_option('changed')
     page.set_viewport_size({'width': 320, 'height': 850})

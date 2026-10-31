@@ -1,3 +1,5 @@
+import { isLeavePending, whenLeaveSettled } from '../feedback/leave-guard';
+
 // Coordinate presentation navigation through each task's existing close guard.
 export function bindWorkspaceNavigation(surface: HTMLElement) {
   const navigation = surface.querySelector<HTMLElement>('#workspace-navigation');
@@ -51,13 +53,21 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
       setMenu(false, true);
     }
   }, { signal: events.signal });
-  surface.addEventListener('click', (event) => {
-    const action = (event.target as HTMLElement).closest('#access-change-open, #access-logout');
-    if (!action) return;
+  // Going back invokes the controller's unsaved-change guard and cleanup. The guard may ask the user first;
+  // then the click is held back and repeated once the user has agreed to leave.
+  function mayLeave(control: HTMLElement) {
     const active = tasks.find((task) => surface.classList.contains(task.state));
-    if (!active) return;
-    surface.querySelector<HTMLButtonElement>('#' + active.back)?.click();
-    if (surface.classList.contains(active.state)) { event.preventDefault(); event.stopImmediatePropagation(); }
+    if (!active) return true;
+    const back = surface.querySelector<HTMLButtonElement>('#' + active.back);
+    back?.click();
+    if (!surface.classList.contains(active.state)) return true;
+    if (back && isLeavePending(back)) void whenLeaveSettled(back).then((left) => { if (left) control.click(); });
+    return false;
+  }
+  surface.addEventListener('click', (event) => {
+    const action = (event.target as HTMLElement).closest<HTMLElement>('#access-change-open, #access-logout');
+    if (!action) return;
+    if (!mayLeave(action)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, { capture: true, signal: events.signal });
   // The location changes only after the click handlers; until then the clicked anchor decides the selection.
   let pendingHash = '';
@@ -78,14 +88,7 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
       const opener = surface.querySelector<HTMLButtonElement>('#' + control.dataset.workspaceTrigger);
       if (!opener || opener.disabled || opener.hidden) { event.preventDefault(); return; }
     }
-    const active = tasks.find((task) => surface.classList.contains(task.state));
-    if (active) {
-      // Going back invokes the controller's unsaved-change confirmation and cleanup.
-      surface.querySelector<HTMLButtonElement>('#' + active.back)?.click();
-      if (surface.classList.contains(active.state)) {
-        event.preventDefault(); event.stopImmediatePropagation(); return;
-      }
-    }
+    if (!mayLeave(control)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
     // Release the inert page content first so task controllers can move focus into it.
     setMenu(false);
     detailId = control.dataset.workspaceDetail ?? '';

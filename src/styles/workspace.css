@@ -118,7 +118,6 @@
 #access-entry #admin-dashboard .dashboard-subtitle { margin-top: 4px; color: var(--workspace-muted); }
 #access-entry #admin-dashboard .dashboard-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 #access-entry #dashboard-status { font-size: .8125rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard #dashboard-error { margin-bottom: 24px; }
 #access-entry #admin-dashboard :is(.dashboard-button, .dashboard-link) { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
 #access-entry #admin-dashboard .dashboard-button { padding: 8px 14px; border-color: var(--workspace-action); color: var(--workspace-action); font-weight: 650; }
 #access-entry #admin-dashboard .dashboard-button[type="submit"] { color: var(--workspace-chrome); }
@@ -192,7 +191,15 @@
 #access-entry #admin-dashboard :is(td, thead th:last-child) { text-align: right; }
 #access-entry #admin-dashboard tbody th { font-weight: 400; }
 #access-entry[data-access-page="workspace"] #price-reports { margin-top: 40px; padding-top: var(--workspace-section); }
-#access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 960px; margin-inline: auto; }
+#access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 1120px; margin-inline: auto; }
+/* Accounts and Assignments share the catalog's card language: each task block is a bordered, rounded card on the page. */
+#access-entry[data-access-page="workspace"] :is(#management-reauth, #management-create, #management-lookup, #management-record, #management-credential,
+  #account-management .management-directory, #ownership-business-options, #ownership-business, #ownership-lookup, #ownership-record,
+  #ownership-management .management-directory) {
+  max-width: none; margin-block: 16px; padding: 20px; border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome);
+}
+#access-entry[data-access-page="workspace"] :is(#management-record, #ownership-record) form + form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--workspace-border); }
+#access-entry[data-access-page="workspace"] :is(#management-record, #ownership-record, #management-credential) > :is(h4, dl):first-child { margin-top: 0; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > :is(h2, h3):first-child { margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > p { max-width: 75ch; }
 #access-entry[data-access-page="workspace"].is-changing-password #access-change { max-width: 60ch; }

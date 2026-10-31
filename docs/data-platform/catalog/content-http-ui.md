@@ -397,9 +397,10 @@ before processing a write and again by the database transaction.
 | `POST manage/content-sources/` | `{url,title}` | Registered/deduplicated immutable source reference; public content is unchanged. No server URL fetch. |
 | `POST manage/content-requests/` | `{}` | Server-created request envelope, `201` and Location. |
 | `GET manage/content-requests/{id}/` | UUID | Explicit typed content DTO. Operators can read their own requests; administrators can review all. |
-| `PUT manage/content-requests/{id}/members/` | `{version,categories,places}` | Full typed member set saved with exact optimistic version. Existing ownership members are preserved by SQL. |
+| `PUT manage/content-requests/{id}/members/` | `{version,categories,places,title}` | Full typed member set saved with exact optimistic version. `title` is an optional trimmed single line of at most 120 characters; `null` clears it. Existing ownership members are preserved by SQL. |
 | `POST manage/content-requests/{id}/submission/` | `{version}` | Frozen submitted version after full publication validation. |
-| `POST manage/content-requests/{id}/decision/` | `{version,submittedVersion,outcome,reasonCode}` | Administrator-only atomic approval/rejection after exact reviewed-version comparison and revalidation. |
+| `POST manage/content-requests/{id}/discard/` | `{version}` | Moves a current draft to `discarded` for its author or an administrator. The request, audit and reserved identities stay; a sent or decided proposal answers `409`. |
+| `POST manage/content-requests/{id}/decision/` | `{version,submittedVersion,outcome,reasonCode,note}` | Administrator-only atomic approval/rejection after exact reviewed-version comparison and revalidation. `note` is an optional trimmed reviewer note of at most 500 characters, kept with the erasable review text and shown to the author and administrators; a retried decision keeps the first note. |
 
 Members use the existing `entityId/publicId/baseHeadVersion/action/snapshot`
 contract; the UI generates stable draft identities without exposing ID fields.

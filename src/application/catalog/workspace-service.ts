@@ -11,7 +11,9 @@ export interface CatalogWorkspace {
   businesses: { id: string; name: string; version: string }[];
   media: { id: string; credit: string; width: number; height: number; awaitingRights?: boolean }[];
   sources: CatalogSource[];
-  requests: { id: string; name: string; state: string; version: string; updatedAt: string }[];
+  // A proposal has no stored name: it is titled, else named by its first place or category, else the name is null.
+  requests: { id: string; name: string | null; title: string | null; state: string; version: string; updatedAt: string; authorEmail: string;
+    submittedAt: string | null; decidedAt: string | null; rejectionReason: string | null; memberCount: number }[];
   truncated: boolean;
 }
 export interface CatalogSource { id: string; title: string; url: string }

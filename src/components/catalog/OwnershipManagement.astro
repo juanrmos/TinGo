@@ -11,8 +11,6 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
 <section id="ownership-management" hidden aria-labelledby="ownership-title">
   <h3 id="ownership-title" tabindex="-1" {...i('workspaceAssignmentsTitle')}>{t('workspaceAssignmentsTitle')}</h3>
   <p {...i('workspaceAssignmentsIntro')}>{t('workspaceAssignmentsIntro')}</p>
-  <p id="ownership-status" role="status" aria-live="polite" aria-atomic="true"></p>
-  <p id="ownership-error" role="alert" aria-atomic="true"></p>
   <details id="ownership-business-options">
   <summary {...i('workspaceAssignmentsReserve')}>{t('workspaceAssignmentsReserve')}</summary>
   <form id="ownership-business">

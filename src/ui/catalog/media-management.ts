@@ -3,6 +3,7 @@ import { createAuthClient, AuthClientError, type PublicAccount } from '../../inf
 import { MAX_UPLOAD_BYTES, imageFormat } from '../../domain/catalog/media-policy';
 import type { MediaUpload } from '../../application/catalog/media-service';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 
 const messages: Record<string, WorkspaceMessageKey> = {
@@ -23,7 +24,7 @@ const messages: Record<string, WorkspaceMessageKey> = {
   invalid_credentials: 'workspaceMediaErrorInvalidCredentials'
 };
 const stateLabel = (row: MediaUpload): WorkspaceMessageKey => row.state === 'pending' ? 'workspaceMediaStatePending' : row.rightsStatus === 'pending' ? 'workspaceMediaStateAwaiting' : row.rightsStatus === 'approved' ? 'workspaceMediaStateApproved' : 'workspaceMediaStateRejected';
-export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void) {
+export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void) {
   const panel = root.querySelector<HTMLDetailsElement>('#media-management')!;
   const find = <T extends HTMLElement>(id: string) => panel.querySelector<T>('#' + id)!;
   const client = createMediaClient(), auth = createAuthClient(), events = new AbortController();
@@ -42,13 +43,13 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
     if (['session_required', 'forbidden', 'password_change_required'].includes(code)) { close(); sessionLost(); return; }
     unlocked = false; input('media-password').value = '';
-    if (code === 'cancelled') { language.clear(find('media-error')); language.set(find('media-status'), 'workspaceMediaCancelled'); }
-    else { language.set(find('media-error'), messages[code] ?? messages.temporarily_unavailable); language.clear(find('media-status')); }
+    if (code === 'cancelled') alerts.info('workspaceMediaCancelled');
+    else alerts.error(messages[code] ?? messages.temporarily_unavailable);
   }
   async function run<T>(operation: () => Promise<T>, complete: (value: T) => void) {
     if (busy || parentBusy) return;
-    const ticket = generation; busy = true; language.clear(find('media-error')); language.set(find('media-status'), 'workspaceCommonPleaseWait'); controls();
-    try { const value = await operation(); if (ticket === generation) { language.clear(find('media-status')); complete(value); } }
+    const ticket = generation; busy = true; alerts.clearErrors(); controls();
+    try { const value = await operation(); if (ticket === generation) complete(value); }
     catch (cause) { if (ticket === generation) fail(cause); }
     finally { if (ticket === generation) { busy = false; transfer = undefined; controls(); } }
   }
@@ -82,13 +83,13 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   function close() {
     generation++; transfer?.abort(); transfer = undefined; busy = false; current = null; records = []; uploadId = ''; unlocked = false;
     clearPreview(); find<HTMLFormElement>('media-upload').reset(); find<HTMLFormElement>('media-search').reset();
-    input('media-password').value = ''; language.clear(find('media-error')); language.clear(find('media-status')); find('media-list').replaceChildren();
+    input('media-password').value = ''; find('media-list').replaceChildren();
     find('media-record').hidden = true; find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
     find('media-progress').hidden = true; find('media-progress-label').hidden = true; panel.open = false; controls();
   }
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
   listen('media-file', 'change', () => {
-    clearPreview(); uploadId = ''; language.clear(find('media-error')); language.clear(find('media-status')); input('media-attestation').checked = false;
+    clearPreview(); uploadId = ''; input('media-attestation').checked = false;
     const file = input('media-file').files?.[0]; if (!file) return;
     try { imageFormat(file.type, file.name.split('.').at(-1) ?? ''); if (file.size > MAX_UPLOAD_BYTES) throw new AuthClientError('body_too_large'); }
     catch (cause) { fail(cause instanceof AuthClientError ? cause : new AuthClientError('unsupported_media_type')); input('media-file').value = ''; return; }
@@ -108,7 +109,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     }, (row) => {
       find<HTMLProgressElement>('media-progress').value = 100; list([row, ...records.filter((r) => r.id !== row.id)]); show(row);
       clearPreview(); find<HTMLFormElement>('media-upload').reset(); uploadId = '';
-      language.set(find('media-status'), 'workspaceMediaUploaded');
+      alerts.success('workspaceMediaUploaded');
     });
   });
   listen('media-cancel', 'click', () => transfer?.abort());
@@ -122,7 +123,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     event.preventDefault(); if (!current || !unlocked || principal()?.role !== 'administrator') return;
     const row = current, outcome = find<HTMLSelectElement>('media-outcome').value as 'approved' | 'rejected';
     void run(() => client.decide(row, outcome, input('media-rights-confirmed').checked, outcome === 'rejected' ? find<HTMLSelectElement>('media-reason').value : null), (value) => {
-      list(records.map((r) => r.id === value.id ? value : r)); show(value); language.set(find('media-status'), value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
+      list(records.map((r) => r.id === value.id ? value : r)); show(value); alerts[value.rightsStatus === 'approved' ? 'success' : 'info'](value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
     });
   });
   // Opening while the catalog pane is still loading would drop the request silently; remember it and list once the pane is idle.
