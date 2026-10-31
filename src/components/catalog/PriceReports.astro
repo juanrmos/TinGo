@@ -10,7 +10,6 @@ const intro = owner ? 'workspaceReportsOwnerIntro' : 'workspaceReportsStaffIntro
   <h2 id="price-reports-title" tabindex="-1" {...i(title)}>{t(title)}</h2>
   <p {...i(intro)}>{t(intro)}</p>
   <p id="price-report-status" role="status" aria-live="polite" aria-atomic="true"></p>
-  <p id="price-report-error" role="alert"></p>
   {owner && <section id="price-report-compose" hidden aria-labelledby="price-report-place">
     <h3 id="price-report-place" tabindex="-1"></h3>
     <p id="price-report-base"></p>

@@ -1,5 +1,4 @@
 {
-  "workspaceCommonPleaseWait": "Espera un momento…",
   "workspaceCommonYes": "Sí",
   "workspaceCommonNo": "No",
   "workspaceCommonFirstPage": "Primera página",
@@ -734,5 +733,18 @@
   "workspaceComparisonItemReference": "Referencia del concepto",
   "workspaceComparisonQuoteReference": "Referencia del precio",
   "workspaceComparisonSectionReference": "Referencia de la sección",
-  "workspaceComparisonFeatureReference": "Referencia de la característica"
+  "workspaceComparisonFeatureReference": "Referencia de la característica",
+  "workspaceAlertRegionLabel": "Notificaciones",
+  "workspaceAlertClose": "Cerrar notificación",
+  "workspaceAlertKindSuccess": "Éxito",
+  "workspaceAlertKindInfo": "Información",
+  "workspaceAlertKindWarning": "Aviso",
+  "workspaceAlertKindError": "Error",
+  "workspaceAlertSaved": "Cambios guardados.",
+  "workspaceAlertConfirmTitle": "Confirma la acción",
+  "workspaceAlertConfirm": "Confirmar",
+  "workspaceAlertCancel": "Cancelar",
+  "workspaceAlertLeaveTitle": "Cambios sin guardar",
+  "workspaceAlertLeaveDiscard": "Descartar cambios",
+  "workspaceAlertLeaveKeep": "Seguir editando"
 }

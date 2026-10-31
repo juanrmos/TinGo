@@ -75,7 +75,7 @@ with sync_playwright() as p:
     page.route('**/api/v1/owner/businesses/**', unavailable)
     page.locator('#owner-business-refresh').click()
     wait()
-    expect(page.locator('#owner-business-error')).to_contain_text('could not be loaded')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('could not be loaded')
     expect(page.locator('#owner-business-list > li')).to_have_count(0)
     page.unroute('**/api/v1/owner/businesses/**', unavailable)
     page.locator('#owner-business-refresh').click()

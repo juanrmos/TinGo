@@ -56,7 +56,7 @@ with sync_playwright() as p:
     assert denied.status == 303 and denied.headers['location'] == '/login/'
     assert denied.headers['cache-control'] == 'no-store'
     assert 'account-management' not in denied.text()
-    expect(page.locator('dialog')).to_have_count(0)
+    expect(page.locator('dialog[open]')).to_have_count(0)
     expect(page.locator('#account-management')).to_have_count(0)
     expect(page.locator('#discovery-map')).to_have_count(0)
     assert page.locator('#access-entry').bounding_box()['width'] == 1440
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     expect(page.locator('#access-login button')).to_be_focused()
 
     sign_in(password='Incorrect synthetic password')
-    expect(page.locator('#access-error')).to_contain_text('email or password is incorrect')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('email or password is incorrect')
     expect(page.locator('#access-password')).to_have_value('')
     sign_in()
     workspace()
@@ -96,7 +96,7 @@ with sync_playwright() as p:
     page.locator('#access-new').fill(replacement)
     page.locator('#access-confirm').fill('Different synthetic password')
     page.locator('#access-change button').click()
-    expect(page.locator('#access-error')).to_contain_text('do not match')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('do not match')
     page.locator('#access-confirm').fill(replacement)
     page.locator('#access-change button').click()
     expect(page.locator('#access-signed-in')).to_be_visible()
@@ -156,12 +156,12 @@ with sync_playwright() as p:
             route.fulfill(status=status, json={'error': {'code': code}})
         page.route('**/api/v1/auth/login/', fail_login)
         sign_in()
-        expect(page.locator('#access-error')).not_to_be_empty()
+        expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).not_to_have_count(0)
         expect(page.locator('#access-login')).to_be_visible()
         page.unroute('**/api/v1/auth/login/')
     page.route('**/api/v1/auth/csrf/', lambda route: route.abort())
     sign_in()
-    expect(page.locator('#access-error')).to_contain_text('temporarily unavailable')
+    expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('temporarily unavailable')
     page.unroute('**/api/v1/auth/csrf/')
     page.screenshot(path=str(evidence / 'entry-mobile.png'))
     assert page.locator('#access-contact').get_attribute('href').startswith('mailto:')

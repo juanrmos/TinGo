@@ -32,8 +32,6 @@ const tabs = [
     <!-- The sidebar already leads back to the overview; navigation still closes this task through this guard. -->
     <button id="content-back" type="button" hidden {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
   </header>
-  <p id="content-status" role="status" aria-live="polite" aria-atomic="true"></p>
-  <p id="content-error" role="alert" aria-atomic="true"></p>
   <section class="content-summary-card" aria-labelledby="content-summary-title">
     <h3 id="content-summary-title" {...i('workspacePlacesKpiLabel')}>{t('workspacePlacesKpiLabel')}</h3>
     <ul class="content-kpis">

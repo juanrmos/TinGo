@@ -4,17 +4,18 @@ import { createPriceReportClient } from '../../infrastructure/http/price-report-
 import type { PriceContext, PriceReport, PriceReportIntent, PriceReviewIntent } from '../../application/catalog/price-report-service';
 import { placePath } from '../../domain/navigation/place-links';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
 
 const staleReasons = { unavailable: 'workspaceReportsStaleUnavailable', association_changed: 'workspaceReportsStaleAssociation', new_revision: 'workspaceReportsStaleRevision' } as const;
 
-export function bindPriceReports(surface: HTMLElement, language: WorkspaceLanguage, accessChanged: () => void) {
+export function bindPriceReports(surface: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, accessChanged: () => void) {
   const root = surface.querySelector<HTMLElement>('#price-reports');
   if (!root) return {setAccount(_account: PublicAccount | null) {},close() {},destroy() {}};
   const owner = root.dataset.reportMode === 'owner', client = createPriceReportClient(), events = new AbortController();
   const find = <T extends HTMLElement>(id: string) => root.querySelector<T>('#'+id)!;
-  const status = find('price-report-status'), error = find('price-report-error'), list = find('price-report-list');
+  const status = find('price-report-status'), list = find('price-report-list');
   const compose = find('price-report-compose'), filter = find<HTMLSelectElement>('price-report-state');
   const next = find<HTMLButtonElement>('price-report-next');
   let accountId: string | null = null, cursor: string | null = null, context: PriceContext | null = null;
@@ -31,14 +32,14 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
   }
   function close() {
     generation++; accountId = null; cursor = null; context = null; intent = null; reviewIntent = null; busy = false;
-    root!.hidden = true; root!.setAttribute('aria-busy','false'); list.replaceChildren(); language.clear(status); language.clear(error);
+    root!.hidden = true; root!.setAttribute('aria-busy','false'); list.replaceChildren(); language.clear(status);
     if (owner) { compose.hidden = true; find('price-report-prices').replaceChildren(); language.clear(find('price-report-place')); language.clear(find('price-report-base')); find<HTMLFormElement>('price-report-send').reset(); }
     next.hidden = true;
   }
   async function run(action: (valid: () => boolean) => Promise<void>) {
     if (busy || destroyed || !accountId) return;
     const current = ++generation, valid = () => !destroyed && generation === current;
-    busy = true; language.clear(error); language.set(status, 'workspaceCommonPleaseWait'); root!.setAttribute('aria-busy','true'); controls();
+    busy = true; alerts.clearErrors(); language.clear(status); root!.setAttribute('aria-busy','true'); controls();
     try { await action(valid); }
     catch (cause) {
       if (!valid()) return;
@@ -47,11 +48,11 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
       if (['session_required','password_change_required','forbidden'].includes(code)) { close(); accessChanged(); return; }
       if (['stale_public_base','conflict','not_found'].includes(code)) {
         intent = null; reviewIntent = null; context = null; if (owner) compose.hidden = true;
-        language.set(error, 'workspaceReportsErrorChanged');
+        alerts.error('workspaceReportsErrorChanged');
       } else if (code === 'invalid_input') {
-        intent = null; reviewIntent = null; language.set(error, 'workspaceReportsErrorInvalid');
-      } else if (code === 'quota_exceeded') language.set(error, 'workspaceReportsErrorQuota');
-      else language.set(error, 'workspaceReportsErrorUnconfirmed');
+        intent = null; reviewIntent = null; alerts.error('workspaceReportsErrorInvalid');
+      } else if (code === 'quota_exceeded') alerts.error('workspaceReportsErrorQuota');
+      else alerts.error('workspaceReportsErrorUnconfirmed');
     } finally {
       if (valid()) { busy = false; root!.setAttribute('aria-busy','false'); controls(); }
     }
@@ -92,7 +93,7 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
             const result = await client.review(report.id,reviewIntent!.value);
             if (!valid()) return;
             reviewIntent = null; await history(valid);
-            if (valid()) language.set(status, 'workspaceReportsReviewSaved', { id: result.id, state: { message: result.state === 'pending' ? 'workspaceReportsStatePending' : 'workspaceReportsStateClosed' } });
+            if (valid()) alerts.success('workspaceReportsReviewSaved', { id: result.id, state: { message: result.state === 'pending' ? 'workspaceReportsStatePending' : 'workspaceReportsStateClosed' } });
           }).then(() => { if (row.isConnected && reviewIntent?.reportId === report.id) { select.disabled = true; draft.disabled = true; language.set(submit, 'workspaceReportsRetryReview'); } });
         });
       }
@@ -108,7 +109,7 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
     else language.set(status, 'workspaceReportsNone');
   }
   function refresh(after: string | null = null) {
-    if (intent || reviewIntent) { language.set(error, 'workspaceReportsRetryFirst'); return; }
+    if (intent || reviewIntent) { alerts.warning('workspaceReportsRetryFirst'); return; }
     void run(valid => history(valid,after));
   }
   // Item names are user-entered translations: choose the one matching the language in use, never translate it.
@@ -145,7 +146,7 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
     events.signal.addEventListener('abort', unsubscribe);
     surface.addEventListener('price-report-open',event => {
       if (!accountId || busy || typeof (event as CustomEvent).detail !== 'string') return;
-      if (intent) { language.set(error, 'workspaceReportsRetryFirstReport'); return; }
+      if (intent) { alerts.warning('workspaceReportsRetryFirstReport'); return; }
       compose.hidden = true; context = null;
       void run(async valid => {
         const c = await client.context((event as CustomEvent<string>).detail);
@@ -165,7 +166,7 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
         const result = await client.create(intent!);
         if (!valid()) return;
         intent = null; context = null; compose.hidden = true; await history(valid);
-        if (valid()) language.set(status, 'workspaceReportsReceived', { id: result.id });
+        if (valid()) alerts.success('workspaceReportsReceived', { id: result.id });
       });
     },{signal:events.signal});
   }

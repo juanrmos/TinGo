@@ -7,8 +7,6 @@ const { administrator, operator, business_owner: owner } = roleMessage;
 <section id="account-management" aria-labelledby="management-title" hidden>
   <h3 id="management-title" tabindex="-1" {...i('workspaceAccountsTitle')}>{t('workspaceAccountsTitle')}</h3>
   <p {...i('workspaceAccountsIntro')}>{t('workspaceAccountsIntro')}</p>
-  <p id="management-status" role="status" aria-live="polite" aria-atomic="true"></p>
-  <p id="management-error" role="alert" aria-atomic="true"></p>
   <form id="management-reauth">
     <label for="management-password" {...i('workspaceAccountsConfirmPassword')}>{t('workspaceAccountsConfirmPassword')}</label>
     <input id="management-password" type="password" autocomplete="current-password" maxlength="256" required />

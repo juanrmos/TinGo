@@ -7,6 +7,7 @@ import { bindOwnerBusinesses } from '../catalog/owner-businesses';
 import { bindPriceReports } from '../catalog/price-reports';
 import { bindAdminDashboard } from '../catalog/admin-dashboard';
 import { bindWorkspaceNavigation } from './workspace-navigation';
+import { createFeedback } from '../feedback/feedback';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 import { roleMessage } from '../../i18n/workspace-labels';
@@ -32,8 +33,6 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
   const login = find<HTMLFormElement>('access-login');
   const change = find<HTMLFormElement>('access-change');
   const title = find('account-title');
-  const error = find('access-error');
-  const status = find('access-status');
   const workspace = surface.dataset.accessPage === 'workspace';
   const input = (id: string) => find<HTMLInputElement>(id);
   let principal: PublicAccount | null = null;
@@ -41,29 +40,30 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
   let busy = false;
   let unavailable = false;
   let destroyed = false;
-  let notice: WorkspaceMessageKey | null = null;
-  const management = bindAccountManagement(surface, language, () => {
+  // Results and unsaved-change questions reach the user through the shared alert region.
+  const notifier = createFeedback(surface, language);
+  const management = bindAccountManagement(surface, language, notifier.alerts, () => {
     principal = null; changing = false;
-    language.set(error, 'workspaceAccessErrorAccessChanged');
+    notifier.alerts.error('workspaceAccessErrorAccessChanged');
     routeAccount();
     render();
   });
-  const ownership = bindOwnershipManagement(surface, language, () => {
+  const ownership = bindOwnershipManagement(surface, language, notifier, () => {
     principal = null; changing = false;
-    language.set(error, 'workspaceAccessErrorAccessChanged');
+    notifier.alerts.error('workspaceAccessErrorAccessChanged');
     routeAccount();
     render();
   });
-  const content = bindContentManagement(surface, language, () => {
+  const content = bindContentManagement(surface, language, notifier, () => {
     principal = null; changing = false; routeAccount(); render();
   });
-  const businesses = bindOwnerBusinesses(surface, language, () => {
+  const businesses = bindOwnerBusinesses(surface, language, notifier.alerts, () => {
     principal = null; changing = false; routeAccount(); render();
   });
-  const reports = bindPriceReports(surface, language, () => {
+  const reports = bindPriceReports(surface, language, notifier.alerts, () => {
     principal = null; changing = false; routeAccount(); render();
   });
-  const dashboard = bindAdminDashboard(surface, language, () => { principal = null; changing = false; routeAccount(); render(); });
+  const dashboard = bindAdminDashboard(surface, language, notifier.alerts, () => { principal = null; changing = false; routeAccount(); render(); });
 
   const navigation = bindWorkspaceNavigation(surface);
 
@@ -95,7 +95,6 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
     find('access-logout').hidden = !principal;
     find('access-retry').hidden = !unavailable;
     if (principal) language.set(find('access-role'), roleMessage[principal.role]); else language.clear(find('access-role'));
-    if (busy) language.set(status, 'workspaceCommonPleaseWait'); else if (notice) language.set(status, notice); else language.clear(status);
     surface!.setAttribute('aria-busy', String(busy));
     surface!.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((control) => {
       control.disabled = busy;
@@ -110,14 +109,12 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
   function fail(cause: unknown) {
     const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
     if (['session_required', 'session_not_saved'].includes(code)) { principal = null; changing = false; routeAccount(); }
-    notice = null;
-    language.set(error, feedback[code] ?? feedback.temporarily_unavailable);
+    notifier.alerts.error(feedback[code] ?? feedback.temporarily_unavailable);
   }
   async function run(operation: () => Promise<void>) {
     if (busy || destroyed) return;
     busy = true;
-    notice = null;
-    language.clear(error);
+    notifier.alerts.clearErrors();
     render();
     try { await operation(); }
     catch (cause) { if (!destroyed) fail(cause); }
@@ -162,13 +159,14 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
     if (busy) return;
     const current = input('access-current').value;
     const next = input('access-new').value;
+    notifier.alerts.clearErrors();
     if (!isAcceptablePassword(next)) {
-      language.set(error, feedback.invalid_input);
+      notifier.alerts.error(feedback.invalid_input);
       input('access-new').focus();
       return;
     }
     if (next !== input('access-confirm').value) {
-      language.set(error, 'workspaceAccessErrorPasswordMismatch');
+      notifier.alerts.error('workspaceAccessErrorPasswordMismatch');
       input('access-confirm').focus();
       return;
     }
@@ -176,13 +174,12 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
     void run(async () => {
       principal = await client.changePassword(current, next);
       changing = false;
-      notice = 'workspaceAccessPasswordChanged';
-      language.clear(error);
+      notifier.alerts.success('workspaceAccessPasswordChanged');
       routeAccount();
     });
   });
-  listen(find('access-change-open'), 'click', () => { changing = true; language.clear(error); render(); input('access-current').focus(); });
-  listen(find('access-change-cancel'), 'click', () => { changing = false; clearPasswords(); language.clear(error); render(); title.focus(); });
+  listen(find('access-change-open'), 'click', () => { changing = true; notifier.alerts.clearErrors(); render(); input('access-current').focus(); });
+  listen(find('access-change-cancel'), 'click', () => { changing = false; clearPasswords(); notifier.alerts.clearErrors(); render(); title.focus(); });
   listen(find('access-logout'), 'click', () => {
     clearPasswords();
     void run(async () => { await client.logout(); principal = null; changing = false; unavailable = false; login.reset(); routeAccount(); });
@@ -193,5 +190,5 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
   listen(window, 'pagehide', () => { dashboard.close(); clearPasswords(); management.close(); ownership.close(); content.close(); businesses.close(); reports.close(); });
   render();
   void restore();
-  return { destroy() { navigation.destroy(); dashboard.destroy(); reports.destroy(); businesses.destroy(); content.destroy(); ownership.destroy(); management.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
+  return { destroy() { navigation.destroy(); dashboard.destroy(); reports.destroy(); businesses.destroy(); content.destroy(); ownership.destroy(); management.destroy(); notifier.alerts.destroy(); notifier.confirm.destroy(); destroyed = true; clearPasswords(); events.abort(); } };
 }

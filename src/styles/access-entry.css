@@ -12,8 +12,7 @@
 #admin-dashboard summary, #admin-dashboard a { min-height: 44px; padding-block: 10px; }
 #admin-dashboard a { display: inline-block; }
 #admin-dashboard p, #admin-dashboard li { overflow-wrap: anywhere; }
-#dashboard-error { color: #922c15; }
-#dashboard-error:empty, #dashboard-status:empty { display: none; }
+#dashboard-status:empty { display: none; }
 #access-entry.is-managing #admin-dashboard, #access-entry.is-assigning #admin-dashboard, #access-entry.is-editing-content #admin-dashboard { display: none; }
 .access-brand { display: block; }
 .access-logo { display: block; width: auto; height: 32px; }
@@ -47,8 +46,6 @@
 #access-entry button[type=submit]:hover { background: #124b35; color: #fff; }
 #access-entry ::selection { background: #cce5d5; color: #18392d; }
 #access-entry .access-help, #access-description { font-size: .875rem; color: #47634f; }
-#access-entry #access-error { color: #922c15; }
-#access-status:empty, #access-error:empty { display: none; }
 #access-entry.is-managing #access-signed-in, #access-entry.is-managing #access-description { display: none; }
 #account-management h3 { font-size: 1.3rem; margin: 24px 0 12px; }
 #access-entry.is-managing #management-title { margin-top: 0; font-size: 1.7rem; }
@@ -71,8 +68,7 @@
 #owner-business-list li li { margin-block: 12px; }
 #owner-business-list li li span { display: block; }
 #owner-business-list a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; }
-#owner-business-error { color: #922c15; }
-#owner-business-error:empty, #owner-business-status:empty { display: none; }
+#owner-business-status:empty { display: none; }
 #price-reports { margin-top: 40px; padding-top: 24px; border-top: 1px solid #d1ded5; }
 #price-reports h3, #price-reports p { overflow-wrap: anywhere; }
 #price-reports select { width: 100%; min-height: 46px; padding: 10px; font: inherit; color: inherit; background: #fff; border: 1px solid var(--access-control-border); border-radius: 7px; }
@@ -82,11 +78,8 @@
 #price-report-compose { margin-block: 24px; padding: 16px; background: #edf4ef; }
 #price-reports .report-confirm { display: flex; align-items: center; gap: 12px; }
 #price-reports input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; }
-#price-report-error { color: #922c15; }
-#price-report-error:empty, #price-report-status:empty { display: none; }
+#price-report-status:empty { display: none; }
 #access-entry.is-managing #price-reports, #access-entry.is-assigning #price-reports, #access-entry.is-editing-content #price-reports { display: none; }
-#management-error { color: #922c15; }
-#management-error:empty, #management-status:empty { display: none; }
 #management-credential { margin-top: 24px; padding-block: 12px; border-block: 1px solid var(--access-control-border); }
 #access-entry.is-assigning #access-description, #access-entry.is-assigning #access-signed-in { display: none; }
 #ownership-title { margin-top: 0; font-size: 1.7rem; }
@@ -100,8 +93,6 @@
 #ownership-members { padding-left: 20px; }
 #ownership-members li { padding-block: 16px; border-bottom: 1px solid var(--access-control-border); overflow-wrap: anywhere; }
 #ownership-members button + button { margin-left: 8px; }
-#ownership-error { color: #922c15; }
-#ownership-status:empty, #ownership-error:empty { display: none; }
 #ownership-business-options > summary { min-height: 44px; padding-block: 10px; font-weight: 650; cursor: pointer; }
 #access-entry[aria-busy=true] { cursor: progress; }
 @media (max-width: 640px) {

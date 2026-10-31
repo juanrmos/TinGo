@@ -1,6 +1,7 @@
 import type { CategorySnapshot, PlaceSnapshot } from '../../application/catalog/content-service';
 import type { CatalogWorkspace } from '../../application/catalog/workspace-service';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Confirmations } from '../feedback/confirm-dialog';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
 import { placeReadiness, type PlaceStep } from './place-readiness';
@@ -26,7 +27,7 @@ const sectionStep: Record<string, PlaceStep> = { basic: 'basic', visitor: 'visit
 // Edit a cloned, complete snapshot. Fields without a control remain intact;
 // related translations/quotes are removed only by an explicit Remove action.
 // An optional slot (the source registration form) is shown inside the sources section and returned to its place afterwards.
-export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLanguage, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
+export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLanguage, confirm: Confirmations, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
   catalog: CatalogWorkspace, readonly: boolean, notify: () => void, slot?: HTMLElement) {
   const state = structuredClone(snapshot) as unknown as Record<string, unknown>;
   const changed = () => { notify(); refreshReview(); };
@@ -117,8 +118,10 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       if (!readonly) {
         const button = document.createElement('button'); button.type = 'button'; language.set(button, `${prefix}Remove`);
         button.addEventListener('click', () => {
-          if (!window.confirm(language.text(`${prefix}RemoveConfirm`))) return;
-          remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
+          void confirm.ask({ message: `${prefix}RemoveConfirm`, tone: 'danger' }).then((accepted) => {
+            if (!accepted) return;
+            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
+          });
         }); box.append(button);
       }
       parent.append(box);

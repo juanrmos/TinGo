@@ -1,6 +1,7 @@
 import { createAccountClient, type ManagedAccount } from '../../infrastructure/http/account-client';
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
+import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 import { accountStatusMessage, roleMessage } from '../../i18n/workspace-labels';
 
@@ -17,7 +18,7 @@ const messages: Record<string, WorkspaceMessageKey> = {
   rate_limited: 'workspaceAccountsErrorRateLimited'
 };
 
-export function bindAccountManagement(surface: HTMLElement, language: WorkspaceLanguage, onSessionLost: () => void) {
+export function bindAccountManagement(surface: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, onSessionLost: () => void) {
   const element = surface.querySelector<HTMLElement>('#account-management');
   if (!element) return { close() {}, setAccount(_value: PublicAccount | null) {}, destroy() {} };
   const pane: HTMLElement = element;
@@ -80,8 +81,6 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     searchQuery = { q: '', role: '', status: '' };
     clearSecret(); clearRecord(); clearSearch();
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
-    language.clear(find('management-error'));
-    language.clear(find('management-status'));
     pane.hidden = true;
     surface.classList.remove('is-managing');
     surface.setAttribute('aria-labelledby', 'account-title');
@@ -110,8 +109,7 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     const ticket = generation;
     busy = true;
     clearSecret();
-    language.clear(find('management-error'));
-    language.set(find('management-status'), 'workspaceCommonPleaseWait');
+    alerts.clearErrors();
     render();
     try {
       const value = await operation();
@@ -119,15 +117,16 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
       complete(value);
       render();
       find(focusId).focus();
+      if (mutation) alerts.success('workspaceAlertSaved');
     } catch (cause) {
       if (ticket !== generation) return;
       const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
       if (['session_required', 'forbidden', 'password_change_required'].includes(code)) { onSessionLost(); return; }
       if (code === 'reauthentication_required') { ready = false; clearRecord(); clearSearch(); }
       if (code === 'conflict') { clearRecord(); creating = false; }
-      language.set(find('management-error'), messages[code] ?? (mutation ? 'workspaceAccountsErrorUnconfirmed' : 'workspaceAccountsErrorUnavailable'));
+      alerts.error(messages[code] ?? (mutation ? 'workspaceAccountsErrorUnconfirmed' : 'workspaceAccountsErrorUnavailable'));
     } finally {
-      if (ticket === generation) { busy = false; language.clear(find('management-status')); render(); }
+      if (ticket === generation) { busy = false; render(); }
     }
   }
   const listen = (id: string, type: string, action: (event: Event) => void) =>
