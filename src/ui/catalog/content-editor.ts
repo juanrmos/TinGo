@@ -155,21 +155,30 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     }
     const root = state.root as Row;
     const basic = section('basic', 'workspaceEditorBasicSection');
-    const type = field(basic, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
+    // Related fields share a titled group, like the Spanish and English groups of the information step.
+    const group = (title: WorkspaceMessageKey) => {
+      const box = document.createElement('fieldset'), legend = document.createElement('legend');
+      language.set(legend, title); box.append(legend); basic.append(box); return box;
+    };
+    const place = group('workspaceEditorGroupPlace');
+    const type = field(place, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
       ['attraction', 'workspaceEditorKindAttraction'], ['lodging', 'workspaceEditorKindLodging'], ['restaurant', 'workspaceEditorKindRestaurant'], ['other', 'workspaceEditorKindOther']
     ]), true);
     type.addEventListener('change', () => { if (root.kind !== 'attraction') root.admission_mode = null; render(); });
-    field(basic, root, 'category_id', 'workspaceEditorCategory', 'text', () => options('categories'), true);
-    field(basic, root, 'business_id', 'workspaceEditorBusiness', 'text', () => options('businesses'));
-    field(basic, root, 'address', 'workspaceEditorAddress');
-    field(basic, root, 'latitude', 'workspaceEditorLatitude', 'number', undefined, true);
-    field(basic, root, 'longitude', 'workspaceEditorLongitude', 'number', undefined, true);
-    field(basic, root, 'arrival_latitude', 'workspaceEditorArrivalLatitude', 'number');
-    field(basic, root, 'arrival_longitude', 'workspaceEditorArrivalLongitude', 'number');
-    field(basic, root, 'arrival_verified_at', 'workspaceEditorArrivalVerified', 'datetime-local');
-    field(basic, root, 'verified_at', 'workspaceEditorVerified', 'datetime-local');
-    field(basic, root, 'source_checked_on', 'workspaceEditorSourcesChecked', 'date');
-    if (root.kind === 'attraction' || root.admission_mode) field(basic, root, 'admission_mode', 'workspaceEditorAdmission', 'text', choices([
+    field(place, root, 'category_id', 'workspaceEditorCategory', 'text', () => options('categories'), true);
+    field(place, root, 'business_id', 'workspaceEditorBusiness', 'text', () => options('businesses'));
+    const map = group('workspaceEditorGroupMap');
+    field(map, root, 'address', 'workspaceEditorAddress');
+    field(map, root, 'latitude', 'workspaceEditorLatitude', 'number', undefined, true);
+    field(map, root, 'longitude', 'workspaceEditorLongitude', 'number', undefined, true);
+    const entrance = group('workspaceEditorGroupEntrance');
+    field(entrance, root, 'arrival_latitude', 'workspaceEditorArrivalLatitude', 'number');
+    field(entrance, root, 'arrival_longitude', 'workspaceEditorArrivalLongitude', 'number');
+    field(entrance, root, 'arrival_verified_at', 'workspaceEditorArrivalVerified', 'datetime-local');
+    const checks = group('workspaceEditorGroupVerification');
+    field(checks, root, 'verified_at', 'workspaceEditorVerified', 'datetime-local');
+    field(checks, root, 'source_checked_on', 'workspaceEditorSourcesChecked', 'date');
+    if (root.kind === 'attraction' || root.admission_mode) field(checks, root, 'admission_mode', 'workspaceEditorAdmission', 'text', choices([
       ['free', 'workspaceEditorAdmissionFree'], ['paid', 'workspaceEditorAdmissionPaid'], ['unknown', 'workspaceEditorAdmissionUnknown']
     ]));
     textFields(section('visitor', 'workspaceEditorVisitorSection'), 'place_translations', [
