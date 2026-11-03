@@ -193,6 +193,13 @@ with sync_playwright() as p:
     page.locator('#content-submit').click()
     content_wait()
     expect(page.locator('#content-summary')).to_contain_text('Awaiting administrator review')
+    # A place is edited without its proposal controls; review happens from the Proposals tab of the catalog.
+    page.locator('#content-open').click()
+    content_wait()
+    page.locator('#content-tab-proposals').click()
+    page.locator('#content-proposals').get_by_role('button', name='Synthetic photo publication', exact=True).click()
+    content_wait()
+    expect(page.locator('#content-review')).to_be_visible()
     page.locator('#content-password').fill(password)
     page.locator('#content-reauth button').click()
     content_wait()
