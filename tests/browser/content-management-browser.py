@@ -232,7 +232,8 @@ with sync_playwright() as p:
     expect(dialog.get_by_label('Reference source', exact=True)).to_have_value(re.compile('.+'))
     dialog.get_by_label('Checked on', exact=True).fill(args.checked_on)
     dialog.get_by_role('button', name='Done', exact=True).click()
-    expect(sources.locator('.content-compact-row')).to_contain_text('Browser synthetic reference')
+    # A place may already start with a registered source, so look for the new one among the rows.
+    expect(sources.locator('.content-compact-row').filter(has_text='Browser synthetic reference')).to_have_count(1)
     # Services common to the kind are offered as a checklist and stored as ordinary features.
     page.locator('#content-editor .content-step').nth(3).click()
     features = page.locator('#content-editor details[data-section="features"]')

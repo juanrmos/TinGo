@@ -67,3 +67,10 @@ test('recommendations are advice only and never appear among the requirements', 
   assert.deepEqual(placeRecommendations({ root: { kind: 'other' } }), []);
   assert.deepEqual(placeRecommendations({ ...lodging, place_features: [{ id: 'f' }], place_contacts: [{ id: 'c' }] }), []);
 });
+
+test('references are not listed as pending when a registered source can be added for the operator', () => {
+  const draft = { root: { kind: 'attraction' }, place_translations: [{ locale: 'es', name: 'X' }], place_sources: [], price_quotes: [{ id: 'q', price_kind: 'exact' }] };
+  assert.ok(placeReadiness(draft).some((i) => i.key === 'workspaceReadySource'));
+  assert.ok(placeReadiness(draft).some((i) => i.key === 'workspaceReadyQuote'));
+  assert.ok(placeReadiness(draft, true).every((i) => i.key !== 'workspaceReadySource' && i.key !== 'workspaceReadyQuote'));
+});

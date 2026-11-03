@@ -41,6 +41,10 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   const home = slot?.parentNode ? { parent: slot.parentNode, next: slot.nextSibling } : null;
   const restoreSlot = () => { if (slot && home && slot.parentNode !== home.parent) home.parent.insertBefore(slot, home.next?.parentNode === home.parent ? home.next : null); };
   const rows = (key: string): Row[] => (state[key] ??= []) as Row[];
+  // A place with no reference yet starts with the latest registered source and today's date; the server still requires one.
+  if (kind === 'place' && !readonly && !rows('place_sources').length && catalog.sources.length) {
+    rows('place_sources').push({ source_id: catalog.sources[catalog.sources.length - 1].id, checked_on: today(), display_order: 0 });
+  }
   const translations = (key: string, locale: string, foreign?: string, id?: string): Row => {
     const list = rows(key), found = list.find((r) => r.locale === locale && (!foreign || r[foreign] === id));
     if (found) return found;
@@ -432,7 +436,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   // Advisory only: the server repeats these checks when the proposal is submitted.
   function refreshReview() {
     if (!reviewList) return;
-    const issues = placeReadiness(state);
+    const issues = placeReadiness(state, catalog.sources.length > 0);
     reviewList.replaceChildren();
     const tips = placeRecommendations(state);
     tipList?.replaceChildren(); if (tipTitle) tipTitle.hidden = tips.length === 0; if (tipList) tipList.hidden = tips.length === 0;

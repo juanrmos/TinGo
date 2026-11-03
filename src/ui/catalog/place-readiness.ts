@@ -11,7 +11,8 @@ const priced = (quote: Row) => ['exact', 'from', 'range'].includes(String(quote.
 // Advisory mirror of the publication rules the database enforces on submit (validate_content in
 // database/migrations/1792627200006_content_review.sql). The server remains authoritative; this only tells the
 // editor what is still missing. Province-boundary checks need the server's geometry and are not repeated here.
-export function placeReadiness(state: Row): ReadinessIssue[] {
+// When a registered source can be added on the operator's behalf (autoSource), references are not listed as pending.
+export function placeReadiness(state: Row, autoSource = false): ReadinessIssue[] {
   const issues: ReadinessIssue[] = [];
   const add = (step: PlaceStep, key: WorkspaceMessageKey) => issues.push({ step, key });
   const root = (state.root ?? {}) as Row, kind = String(root.kind ?? '');
@@ -27,7 +28,7 @@ export function placeReadiness(state: Row): ReadinessIssue[] {
   if (!media.some((row) => row.is_primary && has(row.media_id))) add('media', 'workspaceReadyPrimaryImage');
   if (media.some((row) => !alt.some((t) => t.media_id === row.media_id && t.locale === 'es' && has(t.alt_text)))) add('media', 'workspaceReadyImageAlt');
   const sources = rows(state, 'place_sources');
-  if (!sources.length || sources.some((row) => !has(row.source_id) || !has(row.checked_on))) add('media', 'workspaceReadySource');
+  if (!autoSource && (!sources.length || sources.some((row) => !has(row.source_id) || !has(row.checked_on)))) add('media', 'workspaceReadySource');
 
   const items = rows(state, 'price_items'), quotes = rows(state, 'price_quotes'), itemText = rows(state, 'price_item_translations');
   const itemQuotes = (item: Row, units: string[]) => quotes.some((q) => q.item_id === item.id && priced(q) && units.includes(String(q.charging_unit)));
@@ -42,7 +43,7 @@ export function placeReadiness(state: Row): ReadinessIssue[] {
   }
   if (kind === 'attraction' && root.admission_mode === 'paid' && !items.some((item) => item.kind === 'admission' && itemQuotes(item, ['person', 'visit']))) add('details', 'workspaceReadyAdmissionPrice');
   const listed = new Set(sources.map((row) => row.source_id));
-  if (quotes.some((q) => priced(q) && (!has(q.checked_on) || !listed.has(q.source_id)))) add('details', 'workspaceReadyQuote');
+  if (!autoSource && quotes.some((q) => priced(q) && (!has(q.checked_on) || !listed.has(q.source_id)))) add('details', 'workspaceReadyQuote');
   return issues;
 }
 
