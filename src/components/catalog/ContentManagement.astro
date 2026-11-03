@@ -122,14 +122,14 @@ const tabs = [
     </div>
     <ul id="content-members" {...a({ 'aria-label': 'workspacePlacesMembersLabel' })}></ul>
     <form id="content-editor" hidden novalidate></form>
-    <details id="content-source-options">
-      <summary {...i('workspacePlacesSourceSummary')}>{t('workspacePlacesSourceSummary')}</summary>
+    <fieldset id="content-source-options">
+      <legend {...i('workspacePlacesSourceSummary')}>{t('workspacePlacesSourceSummary')}</legend>
       <form id="content-source">
         <label for="content-source-title" {...i('workspacePlacesSourceTitle')}>{t('workspacePlacesSourceTitle')}</label><input id="content-source-title" maxlength="200" required />
         <label for="content-source-url" {...i('workspacePlacesSourceUrl')}>{t('workspacePlacesSourceUrl')}</label><input id="content-source-url" type="url" maxlength="2000" required />
         <button type="submit" {...i('workspacePlacesSourceAdd')}>{t('workspacePlacesSourceAdd')}</button>
       </form>
-    </details>
+    </fieldset>
     <div class="management-actions">
       <!-- Leaving sits with the other record actions: the breadcrumb already leads back, so the header stays quiet. -->
       <button id="content-record-back" type="button" class="content-record-back"><WorkspaceIcon name="back" /><span {...i('workspacePlacesRecordBack')}>{t('workspacePlacesRecordBack')}</span></button>

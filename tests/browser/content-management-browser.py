@@ -2,6 +2,7 @@
 
 Never point this scenario at the owner's development or deployed database.
 """
+import re
 import argparse
 import json
 from html.parser import HTMLParser
@@ -210,19 +211,24 @@ with sync_playwright() as p:
     texts.get_by_role('group', name='English', exact=True).get_by_label('Place name', exact=True).fill('Synthetic reviewed attraction EN')
     texts.get_by_role('group', name='English', exact=True).get_by_label('Description', exact=True).fill('Synthetic English visitor description.')
     page.locator('#content-editor .content-step').nth(2).click()
-    page.locator('#content-source-options > summary').click()
+    # Images and sources are listed compactly and edited in a dialog; a new source is registered inside its dialog.
+    gallery = details('Images')
+    gallery.get_by_role('button', name='Add image', exact=True).click()
+    dialog = page.locator('.content-item-dialog')
+    dialog.get_by_label('Image', exact=True).select_option(label='TinGO · Reference image placeholder')
+    dialog.get_by_role('group', name='Spanish', exact=True).get_by_label('Image description', exact=True).fill('Imagen de referencia para la prueba.')
+    dialog.get_by_role('button', name='Done', exact=True).click()
+    expect(gallery.locator('.content-compact-row')).to_have_count(1)
+    sources = details('Reference sources')
+    sources.get_by_role('button', name='Add source', exact=True).click()
     page.locator('#content-source-title').fill('Browser synthetic reference')
     page.locator('#content-source-url').fill('https://example.invalid/browser-reference')
     page.locator('#content-source button').click()
     wait()
-    gallery = details('Images')
-    gallery.get_by_role('button', name='Add image', exact=True).click()
-    gallery.get_by_label('Image', exact=True).select_option(label='TinGO · Reference image placeholder')
-    gallery.get_by_role('group', name='Spanish', exact=True).get_by_label('Image description', exact=True).fill('Imagen de referencia para la prueba.')
-    sources = details('Reference sources')
-    sources.get_by_role('button', name='Add source', exact=True).first.click()
-    sources.get_by_label('Reference source', exact=True).select_option(label='Browser synthetic reference')
-    sources.get_by_label('Checked on', exact=True).fill(args.checked_on)
+    expect(dialog.get_by_label('Reference source', exact=True)).to_have_value(re.compile('.+'))
+    dialog.get_by_label('Checked on', exact=True).fill(args.checked_on)
+    dialog.get_by_role('button', name='Done', exact=True).click()
+    expect(sources.locator('.content-compact-row')).to_contain_text('Browser synthetic reference')
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()

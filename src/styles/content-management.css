@@ -38,7 +38,7 @@
 #content-management form { max-width: none; }
 #content-editor { gap: var(--content-space-5); }
 #content-editor details { border-top: 1px solid var(--content-border); padding-block: var(--content-space-3); }
-#content-editor summary, #content-source-options > summary { min-height: var(--content-control-height); padding-block: var(--content-control-inset); font-weight: var(--content-weight-strong); cursor: pointer; }
+#content-editor summary { min-height: var(--content-control-height); padding-block: var(--content-control-inset); font-weight: var(--content-weight-strong); cursor: pointer; }
 /* Editor sections are fixed headings: the step navigation already decides what is shown. */
 #content-editor details[data-section] > summary { list-style: none; cursor: default; }
 #content-editor details[data-section] > summary::-webkit-details-marker { display: none; }
@@ -338,3 +338,12 @@
 #media-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--content-space-2); align-items: end; }
 #media-search label { grid-column: 1 / -1; }
 #media-list > li:first-child { padding-top: 0; }
+
+/* Images and sources are listed compactly; each one is edited in a dialog. */
+#content-editor .content-compact { display: grid; gap: var(--content-space-2); margin: 0 0 var(--content-space-3); padding: 0; list-style: none; }
+#content-editor .content-compact-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--content-space-2); padding: var(--content-space-2) var(--content-space-3); border: 1px solid var(--content-border); border-radius: var(--content-radius); }
+#content-editor .content-compact-text { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; font-weight: var(--content-weight-strong); }
+#content-management .content-chip { display: inline-block; padding: 0 var(--content-space-2); border-radius: 999px; background: var(--content-accent-surface); color: var(--content-accent); font-size: .75rem; font-weight: var(--content-weight-normal); }
+#content-management .content-chip[data-tone="warning"] { background: var(--content-warning-surface); color: var(--content-warning); }
+#content-management .content-item-dialog { width: min(640px, calc(100% - 32px)); }
+#content-management .content-item-dialog fieldset { min-width: 0; }

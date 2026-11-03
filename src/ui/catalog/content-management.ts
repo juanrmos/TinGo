@@ -490,7 +490,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   listen('content-source', 'submit', (event) => {
     event.preventDefault(); const url = find<HTMLInputElement>('content-source-url').value, title = find<HTMLInputElement>('content-source-title').value;
     try { capture(); } catch (cause) { fail(cause); return; }
-    void perform(() => client.source(url, title), (source) => { if (!catalog.sources.some((r) => r.id === source.id)) catalog.sources.push(source); find<HTMLFormElement>('content-source').reset(); showEditor(); }, true);
+    void perform(() => client.source(url, title), (source) => { if (!catalog.sources.some((r) => r.id === source.id)) catalog.sources.push(source); find<HTMLFormElement>('content-source').reset(); editor?.addSource(source); }, true);
   });
   listen('content-reauth', 'submit', (event) => {
     event.preventDefault(); const password = find<HTMLInputElement>('content-password').value; find<HTMLInputElement>('content-password').value = '';

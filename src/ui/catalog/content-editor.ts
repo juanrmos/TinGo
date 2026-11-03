@@ -9,6 +9,7 @@ import { placeReadiness, type PlaceStep } from './place-readiness';
 type Row = Record<string, string | number | boolean | null | undefined>;
 // An option is either stored data shown verbatim or a message that follows the interface language.
 type Choice = { id: string; label: string } | { id: string; key: WorkspaceMessageKey; parameters?: WorkspaceMessageParameters };
+type CompactPrefix = 'workspaceEditorImage' | 'workspaceEditorSource' | 'workspaceEditorContact' | 'workspaceEditorMenuSection' | 'workspaceEditorItem' | 'workspaceEditorFeature';
 type CollectionPrefix = 'workspaceEditorImage' | 'workspaceEditorSource' | 'workspaceEditorContact' | 'workspaceEditorMenuSection' | 'workspaceEditorItem' | 'workspaceEditorPrice' | 'workspaceEditorFeature';
 export class ContentEditorError extends Error {
   readonly key: WorkspaceMessageKey;
@@ -30,7 +31,7 @@ const sectionStep: Record<string, PlaceStep> = { basic: 'basic', visitor: 'visit
 export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLanguage, confirm: Confirmations, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
   catalog: CatalogWorkspace, readonly: boolean, notify: () => void, slot?: HTMLElement) {
   const state = structuredClone(snapshot) as unknown as Record<string, unknown>;
-  const changed = () => { notify(); refreshReview(); };
+  const changed = () => { if (editing) return; notify(); refreshReview(); };
   let step: StepId = 'basic', reviewList: HTMLElement | undefined, previousButton: HTMLButtonElement | undefined, nextButton: HTMLButtonElement | undefined, revealInvalid = false;
   const stepButtons = new Map<StepId, HTMLButtonElement>(), badges = new Map<StepId, { badge: HTMLElement; count: HTMLElement; text: HTMLElement }>();
   const home = slot?.parentNode ? { parent: slot.parentNode, next: slot.nextSibling } : null;
@@ -120,7 +121,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
         button.addEventListener('click', () => {
           void confirm.ask({ message: `${prefix}RemoveConfirm`, tone: 'danger' }).then((accepted) => {
             if (!accepted) return;
-            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
+            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); redrawView();
           });
         }); box.append(button);
       }
@@ -129,9 +130,73 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     if (!readonly) {
       const add = document.createElement('button'); add.type = 'button'; language.set(add, `${prefix}Add`);
       add.addEventListener('click', () => {
-        const row = create(); rows(table).push(row); changed(); render();
-        form.querySelector<HTMLElement>(`[data-editor-row="${rowKey(row)}"] input, [data-editor-row="${rowKey(row)}"] select`)?.focus();
+        const row = create(); rows(table).push(row); changed(); redrawView();
+        (modal ?? form).querySelector<HTMLElement>(`[data-editor-row="${rowKey(row)}"] input, [data-editor-row="${rowKey(row)}"] select`)?.focus();
       }); parent.append(add);
+    }
+  }
+  // Images and sources are long records, so the page lists them compactly and each one is added or edited in its own dialog.
+  // The dialog edits the live state and an untouched copy restores it on cancel; notifications wait until the dialog is confirmed.
+  let modalRedraw: (() => void) | undefined;
+  const redrawView = () => (modalRedraw ? modalRedraw() : render());
+  let editing = false, modal: HTMLDialogElement | undefined, activeSource: { row: Row } | null = null;
+  function setChoice(node: HTMLElement, choice: Choice) { if ('key' in choice) language.set(node, choice.key, choice.parameters); else node.textContent = choice.label; }
+  function chip(parent: HTMLElement, key: WorkspaceMessageKey, warning = false) {
+    const node = document.createElement('span'); node.className = 'content-chip'; if (warning) node.dataset.tone = 'warning'; language.set(node, key); parent.append(' ', node);
+  }
+  function openItemDialog(title: WorkspaceMessageKey, row: Row, snapshot: unknown, draw: (box: HTMLElement, row: Row, redraw: () => void) => void, withSlot: boolean, opener: HTMLElement) {
+    editing = true;
+    const dialog = document.createElement('dialog'), heading = document.createElement('h3'), fields = document.createElement('div'), actions = document.createElement('div');
+    const cancel = document.createElement('button'), done = document.createElement('button'), outer = references, openerKey = opener.dataset.opener!;
+    dialog.className = 'content-dialog content-item-dialog'; heading.tabIndex = -1; language.set(heading, title);
+    actions.className = 'content-dialog-actions'; cancel.type = 'button'; done.type = 'button'; done.className = 'content-primary';
+    language.set(cancel, 'workspacePlacesCategoryDialogCancel'); language.set(done, 'workspaceEditorDialogDone');
+    const redraw = () => { references = []; fields.replaceChildren(); draw(fields, row, redraw); };
+    modalRedraw = redraw;
+    function finish(commit: boolean) {
+      if (commit && !readonly) for (const control of fields.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')) if (!control.reportValidity()) return;
+      if (!commit) { for (const key of Object.keys(state)) delete state[key]; Object.assign(state, structuredClone(snapshot)); }
+      restoreSlot(); editing = false; activeSource = null; modalRedraw = undefined; references = outer; modal = undefined; dialog.close(); dialog.remove();
+      if (commit && !readonly) changed();
+      render();
+      form.querySelector<HTMLElement>(`[data-opener="${openerKey}"]`)?.focus();
+    }
+    cancel.addEventListener('click', () => finish(false)); done.addEventListener('click', () => finish(true));
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(false); });
+    if (!readonly) actions.append(cancel);
+    actions.append(done);
+    dialog.append(heading, fields);
+    if (withSlot && slot && !readonly) dialog.append(slot);
+    dialog.append(actions);
+    (form.parentElement ?? document.body).append(dialog); modal = dialog; redraw(); dialog.showModal();
+  }
+  function compactList(parent: HTMLElement, table: string, prefix: CompactPrefix, editKey: WorkspaceMessageKey, create: () => Row, describe: (line: HTMLElement, row: Row, index: number) => void,
+    draw: (box: HTMLElement, row: Row, redraw: () => void) => void, remove?: (row: Row) => void, withSlot = false) {
+    const list = document.createElement('ul'); list.className = 'content-compact';
+    const addKey = `${prefix}Add` as WorkspaceMessageKey;
+    rows(table).forEach((row, position) => {
+      const item = document.createElement('li'), line = document.createElement('span'), edit = document.createElement('button'), id = rowKey(row);
+      item.className = 'content-compact-row'; line.className = 'content-compact-text'; line.id = 'content-compact-' + id; describe(line, row, position);
+      edit.type = 'button'; edit.dataset.opener = id; language.set(edit, readonly ? 'workspaceEditorItemView' : 'workspaceEditorItemEdit'); edit.setAttribute('aria-describedby', line.id);
+      edit.addEventListener('click', () => openItemDialog(editKey, row, structuredClone(state), draw, withSlot, edit));
+      item.append(line, edit);
+      if (!readonly) {
+        const drop = document.createElement('button'); drop.type = 'button'; language.set(drop, `${prefix}Remove`); drop.setAttribute('aria-describedby', line.id);
+        drop.addEventListener('click', () => {
+          void confirm.ask({ message: `${prefix}RemoveConfirm`, tone: 'danger' }).then((accepted) => {
+            if (!accepted) return;
+            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
+          });
+        });
+        item.append(drop);
+      }
+      list.append(item);
+    });
+    parent.append(list);
+    if (!readonly) {
+      const add = document.createElement('button'); add.type = 'button'; add.dataset.opener = prefix + '-add'; language.set(add, addKey);
+      add.addEventListener('click', () => { const snapshot = structuredClone(state), row = create(); rows(table).push(row); openItemDialog(addKey, row, snapshot, draw, withSlot, add); });
+      parent.append(add);
     }
   }
   const options = (key: 'categories' | 'businesses' | 'media' | 'sources'): Choice[] => catalog[key].map((r): Choice => {
@@ -187,40 +252,58 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     ]);
     const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length });
     const help = document.createElement('p'); language.set(help, 'workspaceEditorImagesHelp'); gallery.append(help);
-    collection(gallery, 'place_media', 'workspaceEditorImage', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (box, row) => {
+    compactList(gallery, 'place_media', 'workspaceEditorImage', 'workspaceEditorImageDialogEdit', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (line, row) => {
+      setChoice(line, options('media').find((c) => c.id === row.media_id) ?? message(String(row.media_id), 'workspaceEditorRetained'));
+      if (row.is_primary) chip(line, 'workspaceEditorPrimaryImage');
+      if (!rows('place_media_translations').some((t) => t.media_id === row.media_id && t.locale === 'es' && t.alt_text)) chip(line, 'workspaceEditorImageNoAlt', true);
+    }, (box, row, redraw) => {
       const previous = row.media_id;
       const select = field(box, row, 'media_id', 'workspaceEditorImageField', 'text', () => options('media'), true);
       select.addEventListener('change', () => {
         rows('place_media_translations').filter((t) => t.media_id === previous).forEach((t) => { t.media_id = row.media_id; });
-        render();
+        redraw();
       });
       field(box, row, 'is_primary', 'workspaceEditorPrimaryImage', 'checkbox');
       textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
     const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length });
-    collection(sources, 'place_sources', 'workspaceEditorSource', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
-      field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true); field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
-    });
-    if (slot) sources.append(slot);
-    collection(section('contacts', 'workspaceEditorContactsSection', { count: rows('place_contacts').length }), 'place_contacts', 'workspaceEditorContact', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (box, row) => {
+    compactList(sources, 'place_sources', 'workspaceEditorSource', 'workspaceEditorSourceDialogEdit', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (line, row) => {
+      setChoice(line, sourceOptions().find((c) => c.id === row.source_id) ?? message(String(row.source_id), 'workspaceEditorRetained'));
+      if (row.checked_on) line.append(' · ' + String(row.checked_on)); else chip(line, 'workspaceEditorSourceNoDate', true);
+    }, (box, row) => {
+      activeSource = { row }; field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true);
+      field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
+    }, undefined, true);
+    const sectionLabel = (id: unknown, index: number) => {
+      const label = name('menu_section_translations', 'section_id', id);
+      return label ? { id: String(id), label } : { id: String(id), key: 'workspaceEditorSectionFallback' as const, parameters: { number: index + 1 } };
+    };
+    compactList(section('contacts', 'workspaceEditorContactsSection', { count: rows('place_contacts').length }), 'place_contacts', 'workspaceEditorContact', 'workspaceEditorContactDialogEdit', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (line, row) => {
+      const channel = document.createElement('span'); setChoice(channel, message(String(row.channel), row.channel === 'whatsapp' ? 'workspaceEditorChannelWhatsapp' : 'workspaceEditorChannelPhone'));
+      line.append(channel, ' · ' + String(row.number ?? ''));
+    }, (box, row) => {
       field(box, row, 'channel', 'workspaceEditorContactChannel', 'text', choices([['phone', 'workspaceEditorChannelPhone'], ['whatsapp', 'workspaceEditorChannelWhatsapp']]), true);
       field(box, row, 'number', 'workspaceEditorContactNumber', 'tel', undefined, true);
     });
-    collection(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (box, row) => {
+    compactList(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', 'workspaceEditorMenuSectionDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (line, row, index) => {
+      setChoice(line, sectionLabel(row.id, index));
+    }, (box, row) => {
       textFields(box, 'menu_section_translations', [['name', 'workspaceEditorSectionName']], 'section_id', String(row.id));
     }, (row) => erase('menu_section_translations', 'section_id', row.id));
-    collection(section('items', 'workspaceEditorItemsSection', { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', () => ({
+    compactList(section('items', 'workspaceEditorItemsSection', { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', 'workspaceEditorItemDialogEdit', () => ({
       id: crypto.randomUUID(), kind: root.kind === 'lodging' ? 'room' : root.kind === 'restaurant' ? 'dish' : 'admission', display_order: rows('price_items').length
-    }), (box, row) => {
+    }), (line, row) => {
+      const kinds: Record<string, WorkspaceMessageKey> = { room: 'workspaceEditorItemRoom', dish: 'workspaceEditorItemDish', admission: 'workspaceEditorItemAdmission', other: 'workspaceEditorItemOther' };
+      const kind = document.createElement('span'); setChoice(kind, message(String(row.kind), kinds[String(row.kind)] ?? 'workspaceEditorItemOther'));
+      line.append(kind, ' · ' + (name('price_item_translations', 'item_id', row.id) || '—'));
+      if (!rows('price_quotes').some((q) => q.item_id === row.id)) chip(line, 'workspaceEditorItemNoPrice', true);
+    }, (box, row) => {
       field(box, row, 'kind', 'workspaceEditorItemType', 'text', choices([
         ['room', 'workspaceEditorItemRoom'], ['dish', 'workspaceEditorItemDish'], ['admission', 'workspaceEditorItemAdmission'], ['other', 'workspaceEditorItemOther']
       ]), true);
       textFields(box, 'price_item_translations', [['name', 'workspaceEditorItemName'], ['features_text', 'workspaceEditorItemFeatures', 'textarea']], 'item_id', String(row.id));
       field(box, row, 'guests', 'workspaceEditorGuests', 'number');
-      field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((section, index): Choice => {
-        const label = name('menu_section_translations', 'section_id', section.id);
-        return label ? { id: String(section.id), label } : { id: String(section.id), key: 'workspaceEditorSectionFallback', parameters: { number: index + 1 } };
-      }));
+      field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((menu, index): Choice => sectionLabel(menu.id, index)));
       field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
       const priceBox = document.createElement('div'); box.append(priceBox);
       collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN',
@@ -246,7 +329,10 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       field(lodging, detail, 'booking_url', 'workspaceEditorBookingUrl', 'url');
       textFields(lodging, 'lodging_translations', [['stay_note', 'workspaceEditorStayNote', 'textarea']]);
     }
-    collection(section('features', 'workspaceEditorFeaturesSection', { count: rows('place_features').length }), 'place_features', 'workspaceEditorFeature', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (box, row) => {
+    compactList(section('features', 'workspaceEditorFeaturesSection', { count: rows('place_features').length }), 'place_features', 'workspaceEditorFeature', 'workspaceEditorFeatureDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (line, row, index) => {
+      const text = name('place_feature_translations', 'feature_id', row.id, 'description');
+      if (text) line.textContent = text; else language.set(line, 'workspaceEditorFeatureLegend', { number: index + 1 });
+    }, (box, row) => {
       textFields(box, 'place_feature_translations', [['description', 'workspaceEditorFeatureDescription']], 'feature_id', String(row.id));
     }, (row) => erase('place_feature_translations', 'feature_id', row.id));
     buildSteps();
@@ -327,6 +413,12 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       }
       return structuredClone(state) as unknown as CategorySnapshot | PlaceSnapshot;
     },
-    destroy() { form.removeEventListener('invalid', invalidListener, true); restoreSlot(); }
+    // A source registered while its dialog is open becomes a choice there and is selected.
+    addSource(source: CatalogWorkspace['sources'][number]) {
+      if (!catalog.sources.some((r) => r.id === source.id)) catalog.sources.push(source);
+      if (activeSource) activeSource.row.source_id = source.id;
+      references.forEach((refresh) => refresh());
+    },
+    destroy() { form.removeEventListener('invalid', invalidListener, true); restoreSlot(); modal?.remove(); }
   };
 }
