@@ -41,7 +41,11 @@ export interface OwnershipDirectory {
   owners: { id: string; email: string };
   requests: Pick<OwnershipRequest, 'id' | 'state' | 'version' | 'authorId' | 'updatedAt'> & { name: string };
 }
-export interface OwnershipQuery { q: string; state: OwnershipRequest['state'] | null; after: string | null }
+// `state` filters requests by workflow state and businesses by assignment.
+export interface OwnershipQuery { q: string; state: OwnershipRequest['state'] | 'assigned' | 'unassigned' | null; after: string | null }
+const stateFilters: Record<string, readonly string[]> = {
+  requests: ['draft', 'submitted', 'approved', 'rejected'], businesses: ['assigned', 'unassigned'], owners: []
+};
 export interface OwnershipPage<K extends keyof OwnershipDirectory> { items: OwnershipDirectory[K][]; nextAfter: string | null }
 export interface OwnershipStore {
   list<K extends keyof OwnershipDirectory>(digest: string, kind: K, query: OwnershipQuery): Promise<OwnershipPage<K>>;
@@ -71,7 +75,7 @@ export function createOwnershipService(store: OwnershipStore, security: Pick<Ide
       if (!['businesses', 'owners', 'requests'].includes(kind) || typeof query.q !== 'string' ||
           [...query.q].length > 80 || /[\u0000-\u001f\u007f\ud800-\udfff]/u.test(query.q) ||
           (query.after !== null && !uuid(query.after)) ||
-          (query.state !== null && (kind !== 'requests' || !['draft','submitted','approved','rejected'].includes(query.state)))) invalid();
+          (query.state !== null && !stateFilters[kind]?.includes(query.state))) invalid();
       return store.list(value, kind, query);
     },
     async createBusiness(token: string, name: string) {

@@ -191,7 +191,8 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
     listen(`ownership-search-${kind}`, 'input', () => clearDirectory(kind));
     listen(`ownership-search-${kind}`, 'submit', (event) => {
       event.preventDefault();
-      search(kind, input(`ownership-query-${kind}`).value, kind === 'requests' ? find<HTMLSelectElement>('ownership-search-state').value : '', null);
+      const filter = kind === 'requests' ? 'ownership-search-state' : kind === 'businesses' ? 'ownership-search-assignment' : null;
+      search(kind, input(`ownership-query-${kind}`).value, filter ? find<HTMLSelectElement>(filter).value : '', null);
     });
     listen(`ownership-next-${kind}`, 'click', () => { const page = pages.get(kind); if (page?.nextAfter) search(kind, page.q, page.state, page.nextAfter); });
     listen(`ownership-first-${kind}`, 'click', () => { const page = pages.get(kind); if (page) search(kind, page.q, page.state, null); });

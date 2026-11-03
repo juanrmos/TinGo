@@ -30,6 +30,8 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
       <input id={`ownership-query-${kind}`} type="search" maxlength="80" autocomplete="off" />
       {kind === 'requests' && <><label for="ownership-search-state" {...i('workspaceAssignmentsFilterState')}>{t('workspaceAssignmentsFilterState')}</label>
         <select id="ownership-search-state"><option value="" {...i('workspaceAssignmentsAllStates')}>{t('workspaceAssignmentsAllStates')}</option><option value="draft" {...i('workspaceProposalStateDraft')}>{t('workspaceProposalStateDraft')}</option><option value="submitted" {...i('workspaceAssignmentsStateSubmittedOption')}>{t('workspaceAssignmentsStateSubmittedOption')}</option><option value="approved" {...i('workspaceProposalStateApproved')}>{t('workspaceProposalStateApproved')}</option><option value="rejected" {...i('workspaceProposalStateRejected')}>{t('workspaceProposalStateRejected')}</option></select></>}
+      {kind === 'businesses' && <><label for="ownership-search-assignment" {...i('workspaceAssignmentsFilterAssignment')}>{t('workspaceAssignmentsFilterAssignment')}</label>
+        <select id="ownership-search-assignment"><option value="" {...i('workspaceAssignmentsAllBusinesses')}>{t('workspaceAssignmentsAllBusinesses')}</option><option value="assigned" {...i('workspaceAssignmentsFilterAssigned')}>{t('workspaceAssignmentsFilterAssigned')}</option><option value="unassigned" {...i('workspaceAssignmentsFilterUnassigned')}>{t('workspaceAssignmentsFilterUnassigned')}</option></select></>}
       <p class="access-help" {...i(help)}>{t(help)}</p>
       <button type="submit" {...i(action)}>{t(action)}</button>
     </form>

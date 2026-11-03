@@ -32,6 +32,24 @@ export function ownershipFixture(context, ownerExists) {
     }
   }
   const service = createOwnershipService({
+    // Mirrors tingo_review.ownership_directory: name order, assignment filter, 25-row pages, id cursors.
+    async list(digest, kind, { q, state, after }) {
+      const principal = actor(digest), needle = q.toLowerCase();
+      const rows = kind === 'businesses'
+        ? [...businesses.values()].filter((row) => row.name.toLowerCase().includes(needle) &&
+            (state === null || (state === 'assigned') === (row.owner !== null)))
+            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id))
+            .map(({ id, name, version, owner }) => ({ id, name, version, ownerAccountId: owner }))
+        : kind === 'requests'
+        ? [...requests.values()].filter((row) => (principal.role === 'administrator' || row.authorId === principal.accountId) &&
+            (state === null || row.state === state) && row.id.toLowerCase().includes(needle))
+            .sort((a, b) => a.id.localeCompare(b.id)).map((row) => ({ id: row.id, name: 'Assignment proposal', state: row.state,
+              version: row.version, authorId: row.authorId, updatedAt: row.updatedAt }))
+        : [];
+      const start = after === null ? 0 : rows.findIndex((row) => row.id === after) + 1;
+      const page = rows.slice(start, start + 25);
+      return { items: page, nextAfter: start + 25 < rows.length ? page.at(-1).id : null };
+    },
     async createBusiness(digest, id, name) {
       actor(digest); const row = { id, name, version: '1', owner: null }; businesses.set(id, row); return row;
     },

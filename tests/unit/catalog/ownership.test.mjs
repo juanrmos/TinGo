@@ -29,6 +29,18 @@ test('ownership input rejects invalid versions ids names and ambiguous member se
   }
 });
 
+test('directory state filters are limited to the kind they describe', async () => {
+  const calls = [];
+  const service = createOwnershipService({ list: async (_digest, kind, query) => { calls.push([kind, query.state]); return { items: [], nextAfter: null }; } }, security);
+  for (const [kind, state] of [['businesses', null], ['businesses', 'assigned'], ['businesses', 'unassigned'], ['requests', 'draft'], ['owners', null]]) {
+    await service.list('valid', kind, { q: '', state, after: null });
+  }
+  assert.equal(calls.length, 5);
+  for (const [kind, state] of [['businesses', 'draft'], ['requests', 'assigned'], ['owners', 'assigned'], ['businesses', 'ASSIGNED'], ['requests', '']]) {
+    await assert.rejects(service.list('valid', kind, { q: '', state, after: null }), code('invalid_input'));
+  }
+});
+
 test('ownership service generates revision ids without accepting caller revisions or mutating input', async () => {
   let saved;
   const service = createOwnershipService({ save: async (...args) => { saved = args; return 'saved'; } }, security);
