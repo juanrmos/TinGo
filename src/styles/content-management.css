@@ -62,14 +62,10 @@
 .content-comparison dd { margin: var(--content-space-2) 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--content-space-4); }
 .content-comparison dd p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .content-comparison dd strong { display: block; }
-#media-management > summary { min-height: var(--content-control-height); padding-block: var(--content-control-inset); font-weight: var(--content-weight-strong); cursor: pointer; }
-#media-management form { max-width: 65ch; margin-block: var(--content-space-6); }
-#media-management textarea, #media-management select { width: 100%; min-height: var(--content-control-height); padding: var(--content-control-inset) var(--content-space-3); font: inherit; color: inherit; background: var(--content-background); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); }
-#media-management textarea { min-height: var(--content-textarea-height); resize: vertical; }
 #media-management .management-confirm { display: flex; align-items: start; gap: var(--content-space-3); margin-top: var(--content-space-4); }
 #media-management input[type=checkbox] { width: var(--content-checkbox-size); min-height: var(--content-checkbox-size); flex-shrink: 0; accent-color: var(--content-action); }
 .media-preview { display: block; max-width: 100%; width: min(100%, 560px); max-height: 360px; object-fit: contain; background: var(--content-surface); margin-block: var(--content-space-4); }
-#media-evidence-details dd { margin: var(--content-space-1) 0 var(--content-space-4); overflow-wrap: anywhere; white-space: pre-wrap; }
+#media-evidence-details dd { white-space: pre-wrap; }
 #media-progress { width: 100%; accent-color: var(--content-action); }
 @media (max-width: 640px) { #content-editor fieldset { padding: var(--content-space-3); } }
 @media (max-width: 640px) { .content-comparison dd { grid-template-columns: 1fr; gap: var(--content-space-2); } }
@@ -83,8 +79,8 @@
 #access-entry #content-management .content-record-button { flex: 1 1 8rem; min-width: 0; padding-inline: var(--content-gap); border-color: transparent; font-weight: var(--content-weight-strong); overflow-wrap: anywhere; }
 .content-row-actions { display: flex; flex-wrap: wrap; gap: var(--content-gap); margin-left: auto; }
 #access-entry #content-management .content-row-actions button { font-size: var(--content-text-small); border-color: transparent; text-decoration: underline; text-underline-offset: .2em; }
-#content-management .content-empty, #content-results, .content-field-help { font-size: var(--content-text-small); color: var(--content-muted); }
-#content-results:empty { display: none; }
+#content-management .content-empty, #content-results, #media-results, .content-field-help { font-size: var(--content-text-small); color: var(--content-muted); }
+#content-results:empty, #media-results:empty { display: none; }
 .content-field-help { order: 1; }
 
 /* Places overview: compact header, summary cards, toolbar, media panel and tabbed lists. */
@@ -103,13 +99,8 @@
 #content-management .content-kpi-value { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
 #content-management .content-kpi-value:empty::before { content: "—"; color: var(--content-muted); font-weight: 400; }
 
-#content-results { margin: var(--content-space-3) 0 0; }
-#content-truncated { margin: var(--content-space-1) 0 0; }
-
-#media-management { margin: var(--content-space-4) 0 0; padding: 0 var(--content-space-5); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-background); }
-#media-management > summary { display: flex; align-items: center; min-height: 52px; padding-block: var(--content-space-2); }
-#media-management[open] > summary { border-bottom: 1px solid var(--content-border); margin-bottom: var(--content-space-4); }
-#media-management[open] { padding-bottom: var(--content-space-4); }
+#content-results, #media-results { margin: var(--content-space-3) 0 0; }
+#content-truncated, #media-truncated { margin: var(--content-space-1) 0 0; }
 
 #content-management .content-browser { display: block; margin-top: var(--content-space-5); }
 #content-management .content-tabs { display: flex; align-items: center; gap: var(--content-space-6); border-bottom: 1px solid var(--content-border); overflow-x: auto; }
@@ -134,13 +125,13 @@
   #content-management .content-kpis > li { gap: var(--content-space-2); padding: var(--content-space-2); }
   #content-management .content-kpi-icon { flex-basis: 28px; width: 28px; height: 28px; }
   #content-management .content-kpi-value { font-size: 1.125rem; }
-  #media-management { padding-inline: var(--content-space-3); }
 }
 
 /* Views: the pane shows either the tourism catalog or, from the sidebar's Multimedia entry, the media workspace. */
-#content-management[data-view="media"] :is(.content-summary-card, .content-catalog, #content-record) { display: none; }
+/* Only the pane's own cards are swapped; the media view reuses the same card classes inside its container. */
+#content-management[data-view="media"] > :is(.content-summary-card, .content-catalog, #content-record) { display: none; }
 #content-management:not([data-view="media"]) #media-management { display: none; }
-#media-management > summary { list-style: none; font-size: var(--content-text-heading); cursor: default; }
+#media-management > summary { list-style: none; }
 #media-management > summary::-webkit-details-marker { display: none; }
 
 /* Tourism catalog card: heading, result summary and tabs, each tab with its own toolbar and table. */
@@ -238,12 +229,13 @@
 :root:has(#content-management) { scrollbar-gutter: stable; }
 #content-management [role="tabpanel"] { min-height: 22rem; }
 
-/* The page title already names the media view, so its summary stays only as a hidden, programmatic focus target. */
-#content-management[data-view="media"] #media-management > summary { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-#content-management[data-view="media"] #media-management[open] { padding-top: var(--content-space-4); }
+/* The breadcrumb names the media view, so its summary stays only as a hidden, programmatic focus target. */
+#media-management > summary { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* An open upload takes over the media view, as an open place does in Places. */
+#media-management[data-record] > :is(.content-summary-card, .content-catalog) { display: none; }
 
 /* Record view: an open proposal takes over the pane; a place is edited in steps. */
-#content-management[data-view="record"] :is(.content-summary-card, .content-catalog) { display: none; }
+#content-management[data-view="record"] > :is(.content-summary-card, .content-catalog) { display: none; }
 #content-management #content-record > h3 { margin-top: var(--content-space-4); }
 #content-management .content-record-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--content-space-3); }
 #access-entry #content-management .content-record-back { display: inline-flex; align-items: center; gap: var(--content-space-2); }
@@ -252,8 +244,8 @@
 #content-management .content-status p:empty { display: none; }
 #content-management .content-status [hidden] { display: none; }
 /* In the place view the actions stay in reach while the long form scrolls. */
-#content-record[data-flow="place"] .management-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; margin-block: var(--content-space-6) 0; padding: var(--content-space-3) var(--content-space-4); border: 1px solid var(--content-bar-border); border-radius: var(--content-radius); background: var(--content-bar); box-shadow: 0 -4px 12px #12352118; }
-@media (max-width: 640px) { #content-record[data-flow="place"] .management-actions > button { flex: 1 1 auto; } #content-management .content-status { order: -1; flex-basis: 100%; justify-content: flex-start; } }
+#content-record[data-flow="place"] .management-actions, #media-record .management-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; margin-block: var(--content-space-6) 0; padding: var(--content-space-3) var(--content-space-4); border: 1px solid var(--content-bar-border); border-radius: var(--content-radius); background: var(--content-bar); box-shadow: 0 -4px 12px #12352118; }
+@media (max-width: 640px) { #content-record[data-flow="place"] .management-actions > button, #media-record .management-actions > button { flex: 1 1 auto; } #content-management .content-status { order: -1; flex-basis: 100%; justify-content: flex-start; } }
 #content-record[data-flow="place"] .content-record-header { display: none; }
 #content-management .content-record-add { display: flex; flex-wrap: wrap; gap: var(--content-space-2); }
 #access-entry #content-management .content-record-add button { display: inline-flex; align-items: center; gap: var(--content-space-2); }
@@ -335,12 +327,27 @@
   #access-entry #content-management .content-action { min-height: var(--content-control-height); }
 }
 
-/* Media: the form's main action reads as primary, and the search field and its button share a row. */
+/* Media: forms follow the category dialog's field rhythm, and the submit action reads as primary. */
 #access-entry #content-management :is(#media-upload, #media-reauth, #media-decision) button[type="submit"] { background: var(--content-action); color: var(--content-background); border-color: var(--content-action); font-weight: var(--content-weight-strong); }
 #access-entry #content-management :is(#media-upload, #media-reauth, #media-decision) button[type="submit"]:hover:not(:disabled) { background: var(--content-action-hover); }
-#media-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--content-space-2); align-items: end; }
-#media-search label { grid-column: 1 / -1; }
-#media-list > li:first-child { padding-top: 0; }
+#content-management .media-intro { max-width: 70ch; color: var(--content-muted); font-size: var(--content-text-small); }
+#content-management .media-panel { padding: var(--content-space-4) var(--content-space-5) var(--content-space-5); }
+#content-management .media-actions { grid-area: action; display: flex; gap: var(--content-space-2); }
+#content-management .media-form .content-field { display: grid; gap: var(--content-space-2); margin-block: var(--content-space-4); }
+#content-management .media-form label { font-weight: var(--content-weight-normal); }
+#content-management .media-form :is(input:not([type=checkbox], [type=file]), select, textarea) { min-width: 0; width: 100%; min-height: var(--content-control-height); padding: var(--content-control-inset) var(--content-space-3); border: 1px solid var(--content-control-border); border-radius: var(--content-radius); color: inherit; background: var(--content-background); font: inherit; }
+#content-management .media-form textarea { min-height: var(--content-textarea-height); resize: vertical; }
+#content-management .media-form input[type=file] { max-width: 100%; }
+#content-management .media-name { min-width: 11rem; }
+#content-management .media-name > .media-thumb { float: left; width: 44px; height: 44px; margin-right: var(--content-space-3); object-fit: cover; border-radius: var(--content-radius); background: var(--content-surface); }
+#content-management .media-name::after { content: ""; display: table; clear: both; }
+#content-management #media-record > h3 { margin-top: var(--content-space-4); }
+#content-management .media-review { margin-top: var(--content-space-6); padding-top: var(--content-space-4); border-top: 1px solid var(--content-border); }
+#content-management .media-review > h4 { margin: 0; font-size: var(--content-text-heading); }
+@container (max-width: 36rem) {
+  #content-management .media-actions { flex-direction: column; }
+}
+@media (max-width: 640px) { #content-management .media-panel { padding-inline: var(--content-space-3); } }
 
 /* Images and sources are listed compactly; each one is edited in a dialog. */
 #content-editor .content-compact { display: grid; gap: var(--content-space-2); margin: 0 0 var(--content-space-3); padding: 0; list-style: none; }

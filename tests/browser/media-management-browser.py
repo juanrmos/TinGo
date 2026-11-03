@@ -72,6 +72,11 @@ with sync_playwright() as p:
         wait()
 
     login('operator')
+    # The list opens first: it starts empty with a call to action, and uploading is a dialog opened from the toolbar.
+    expect(page.locator('#media-list .content-empty')).to_have_count(1)
+    expect(page.locator('#media-upload-dialog')).not_to_be_visible()
+    page.locator('#media-new').click()
+    expect(page.locator('#media-upload-dialog')).to_be_visible()
     page.locator('#media-file').set_input_files({'name': 'forged.jpg', 'mimeType': 'image/jpeg', 'buffer': b'<svg onload="alert(1)"></svg>'})
     upload_metadata('Synthetic forged image')
     page.locator('#media-upload button[type=submit]').click()
@@ -93,6 +98,10 @@ with sync_playwright() as p:
     assert upload['rightsStatus'] == 'pending'
     assert 'storageKey' not in upload
     expect(page.locator('#media-progress')).to_have_attribute('value', '100')
+    # A finished upload closes the dialog and opens its record view, with a three-level trail.
+    expect(page.locator('#media-upload-dialog')).not_to_be_visible()
+    expect(page.locator('#content-breadcrumbs')).to_contain_text('Photo review')
+    expect(page.locator('#media-kpi-awaiting')).to_have_text('1')
     expect(page.locator('#media-server-preview')).to_have_js_property('naturalWidth', 1200)
     expect(page.locator('#media-review')).to_be_hidden()
     assert page.request.get(origin + '/media/' + upload_id + '/').status == 404
@@ -115,7 +124,20 @@ with sync_playwright() as p:
     logout()
 
     login('admin')
-    page.locator('#media-list').get_by_role('button', name='Synthetic uploaded photo · Awaiting rights approval', exact=True).click()
+    expect(page.locator('#media-list tr', has_text='Synthetic uploaded photo').locator('.content-state')).to_have_text('Awaiting rights approval')
+    page.screenshot(path=str(evidence / 'media-list-desktop.png'))
+    page.set_viewport_size({'width': 390, 'height': 800})
+    assert page.locator('body').evaluate('(node)=>node.scrollWidth<=window.innerWidth')
+    page.screenshot(path=str(evidence / 'media-list-mobile.png'))
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+    page.locator('#media-filter').select_option('approved')
+    expect(page.locator('#media-list .content-empty')).to_have_count(1)
+    page.locator('#media-filter').select_option('')
+    page.locator('#media-list').get_by_role('button', name='Synthetic uploaded photo', exact=True).click()
+    wait()
+    page.locator('#media-record-back').click()
+    expect(page.locator('#media-record')).to_be_hidden()
+    page.locator('#media-list').get_by_role('button', name='Synthetic uploaded photo', exact=True).click()
     wait()
     expect(page.locator('#media-evidence-details')).to_contain_text('PRIVATE_PERMISSION_RECORD')
     page.locator('#media-password').fill('Wrong synthetic password')
@@ -178,7 +200,8 @@ with sync_playwright() as p:
     # Returning to Media starts a fresh view, so the upload is reopened from the list.
     page.locator('#workspace-media-open').click()
     content_wait()
-    page.locator('#media-list').get_by_role('button', name='Synthetic uploaded photo · Rights approved', exact=True).click()
+    expect(page.locator('#media-list tr', has_text='Synthetic uploaded photo').locator('.content-state')).to_have_text('Rights approved')
+    page.locator('#media-list').get_by_role('button', name='Synthetic uploaded photo', exact=True).click()
     wait()
     unlock_media()
     page.locator('#media-outcome').select_option('rejected')

@@ -228,7 +228,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   }
   function close() {
     media?.close(); shownView = ''; placeFlow = false; recordTitle = defaultRecordTitle; dialog.close(); kindDialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
-    pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => { select.value = ''; });
+    pane.querySelectorAll<HTMLSelectElement>('.content-filter[id^="content-filter-"]').forEach((select) => { select.value = ''; });
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
     selection = null; dirty = false; busy = false; needsReload = false; unlocked = false; form.replaceChildren(); form.hidden = true;
@@ -242,12 +242,15 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   let shownView = '';
   function view() {
     const mode = find<HTMLDetailsElement>('media-management').open ? 'media' : current ? 'record' : 'catalog';
-    const stamp = mode === 'record' ? mode + recordTitle : mode;
+    // An upload opened in the media view adds a third level to the trail, like a place does under Places.
+    const upload = mode === 'media' && !find('media-record').hidden;
+    const stamp = mode === 'record' ? mode + recordTitle : upload ? 'media-record' : mode;
     if (stamp === shownView) return;
     shownView = stamp; pane.dataset.view = mode;
     // Home leaves through the same guard as the hidden back button; Places returns from a proposal to the catalog.
     const home: Crumb = { key: 'workspaceNavigationOverview', go: () => find('content-back').click() };
-    renderBreadcrumbs(find('content-breadcrumbs'), language, mode === 'media' ? [home, { key: 'workspaceNavigationMedia' }]
+    renderBreadcrumbs(find('content-breadcrumbs'), language, upload ? [home, { key: 'workspaceNavigationMedia', go: () => media?.closeRecord() }, { key: 'workspaceMediaRecordTitle' }]
+      : mode === 'media' ? [home, { key: 'workspaceNavigationMedia' }]
       : mode === 'record' ? [home, { key: 'workspaceNavigationPlaces', go: leaveRecord }, { key: recordTitle }]
       : [home, { key: 'workspaceNavigationPlaces' }]);
     language.set(find('content-title'), mode === 'media' ? 'workspaceNavigationMedia' : 'workspacePlacesTitle');
@@ -341,8 +344,8 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   }
   function setQuery(value: string) {
     query = value.trim();
-    pane.querySelectorAll<HTMLInputElement>('.content-query').forEach((input) => { if (input.value !== value) input.value = value; });
-    pane.querySelectorAll<HTMLButtonElement>('.content-search-clear').forEach((button) => { button.hidden = !value; });
+    pane.querySelectorAll<HTMLInputElement>('.content-search[data-tab] .content-query').forEach((input) => { if (input.value !== value) input.value = value; });
+    pane.querySelectorAll<HTMLButtonElement>('.content-search[data-tab] .content-search-clear').forEach((button) => { button.hidden = !value; });
   }
   async function ensureDraft() { if (!current) display(unsavedProposal()); if (!editable()) throw new ContentEditorError('workspacePlacesErrorOpenDraft'); }
   function addLive(kind: Selection['kind'], id: string, withdraw: boolean) {
@@ -436,14 +439,14 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   listen('content-record-new-place', 'click', chooseKind); listen('content-record-new-category', 'click', () => openCategoryDialog());
   listen('content-category-cancel', 'click', () => { if (!busy) dialog.close(); }); listen('content-category-confirm', 'click', confirmCategory);
   listen('content-back', 'click', () => guardLeave(find('content-back'), discard, () => { close(); opener.focus(); }));
-  pane.querySelectorAll<HTMLFormElement>('.content-search').forEach((searchForm) => {
+  pane.querySelectorAll<HTMLFormElement>('.content-search[data-tab]').forEach((searchForm) => {
     const input = searchForm.querySelector<HTMLInputElement>('.content-query')!, clear = searchForm.querySelector<HTMLButtonElement>('.content-search-clear')!;
     input.addEventListener('input', () => { setQuery(input.value); window.clearTimeout(searchTimer); searchTimer = window.setTimeout(search, 300); }, { signal: events.signal });
     input.addEventListener('keydown', (event) => { if (event.key === 'Escape' && input.value) { event.preventDefault(); setQuery(''); search(); } }, { signal: events.signal });
     searchForm.addEventListener('submit', (event) => { event.preventDefault(); search(); }, { signal: events.signal });
     clear.addEventListener('click', () => { setQuery(''); input.focus(); search(); }, { signal: events.signal });
   });
-  pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => select.addEventListener('change', browser, { signal: events.signal }));
+  pane.querySelectorAll<HTMLSelectElement>('.content-filter[id^="content-filter-"]').forEach((select) => select.addEventListener('change', browser, { signal: events.signal }));
   listen('content-new-category', 'click', () => openCategoryDialog()); listen('content-new-place', 'click', chooseKind);
   titleInput.addEventListener('input', () => { dirty = true; controls(); }, { signal: events.signal });
   // A discarded draft stays in the history, never deleted, so the confirmation says it can no longer be edited or sent.
@@ -524,7 +527,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
         credit: row.credit, awaitingRights: row.rightsStatus === 'pending', width: row.width!, height: row.height! });
     }
     showEditor(); controls();
-  }, sessionLost);
+  }, sessionLost, view);
   return { close, setAccount(value: PublicAccount | null) {
     if (value?.id !== principal?.id || value?.role !== principal?.role || value?.passwordChangeRequired !== principal?.passwordChangeRequired) close();
     principal = value; opener.hidden = !allowed();

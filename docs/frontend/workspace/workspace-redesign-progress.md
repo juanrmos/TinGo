@@ -75,10 +75,9 @@ Status as of 2026-10-30. Work up to the header simplification is committed on `d
 
 - Operator and business-owner home screens still use the old generic intro
   (title, description, role block); only the administrator overview was redesigned.
-- Other task screens (Cuentas, Asignaciones, Multimedia) still use the old layout
+- Other task screens (Cuentas, Asignaciones) still use the old layout
   and could reuse the header, KPI and card styles (`--workspace-card-radius`,
   `--workspace-accent*` tokens in `workspace.css`).
-- The media panel summary is only a title; consider a short description or count.
 - Stale CSS may remain in `src/styles/access-entry.css` (`#admin-dashboard`
   table/summary rules); audit before removing.
 - Decide on committing: the two redesigns are separate concerns and could be two
@@ -167,3 +166,14 @@ step first; need the disposable PostgreSQL harness); real save/submit/approve no
 - Fixed along the way: the page no longer shifts sideways when switching tabs (`scrollbar-gutter: stable`), tabs no longer show the global button hover fill, and headers no longer split words.
 - Verified: `npm run check`, `npm run test:unit` (174 of 175 pass, 1 skipped) and a manual run in Chromium at 390px to 1920px (tab clicks, keyboard, placeholders, counters, category filter).
 - **Open**: `content-management-browser.py` asserts a 44px minimum for `#content-new-place`; the compact toolbar is 38px there, so that assertion needs a decision (restore 44px on the button or relax the check). The browser and PostgreSQL suites were not run after these changes.
+
+## Media follows the Places layout — 2026-11-03
+
+- The Media view reuses the Places card language: a **Photo summary** KPI card (photos, awaiting rights, rights approved, rights rejected), then an **Uploaded photos** card with the same toolbar (search with clear button and 300 ms debounce, status filter, Refresh and the primary **Upload photo** action) and a `.content-table` (Photo with a 44px thumbnail, Status badge, Added). Selectors and container queries are shared with Places; the media-specific classes are `media-panel`, `media-actions`, `media-form`, `media-name`, `media-thumb`.
+- `#media-management` is still a `<details>` so the sidebar's open state and the `toggle` hook keep working, but it is now an invisible container: its summary is only the hidden heading and focus target. Pane-level view rules use direct-child selectors (`> :is(.content-summary-card, .content-catalog, #content-record)`) so the media cards inside it are not hidden by them.
+- Upload moved into a dialog (`#media-upload-dialog`, opened by `#media-new`); a finished upload closes it and opens the record. An upload in flight keeps the dialog (cancel button only).
+- An open upload is a record view (`#media-management[data-record]`): trail Home › Media › Photo review, details, the administrator review forms and a sticky bottom bar with **Back to photos**. `media-management.ts` reports the change through a `changed` callback so `view()` in `content-management.ts` redraws the breadcrumb.
+- Empty states distinguish "no photos yet" from "no matches". The status filter is applied on the loaded rows; the KPIs follow the unfiltered search result. Places-only handlers now target `.content-search[data-tab]` and `.content-filter[id^="content-filter-"]` so they do not bind to the media toolbar.
+- Not done: tabs by status (a filter is used instead because one table does not need tab panels); a row menu (the name button is the only action); the place an upload belongs to is not shown because the upload record does not carry it.
+- Verified: `npm run check`, `npm run test:unit` (201 of 202, 1 skipped), `npm run build`, and `media-management-browser.py` (new list, filter, dialog, record, back, approve and withdraw steps, 320/360/390px overflow checks) through the PostgreSQL harness after `npm run build:server`.
+- Not verified, failing on a clean `develop` as well: `admin-dashboard-browser.py` ("The overview could not be loaded" toast covers the refresh button), the `content-management-browser.py` retry step (an error alert remains after a successful search retry, line 180), and the place-publication segment of `media-management-browser.py` (the place flow hides `#content-review`, so `#content-password` is not reachable). The media script was verified with that segment skipped in a temporary copy.
