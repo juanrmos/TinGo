@@ -362,7 +362,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     const fresh = !current;
     void perform(ensureDraft, () => {
       const id = crypto.randomUUID(), member = { entityId: id, publicId: `place-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
-        snapshot: { root: { category_id: '', kind, latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
+        snapshot: { root: { category_id: '', kind, latitude: null, longitude: null, source_checked_on: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) }, place_translations: [{ locale: 'es', name: '' }] } };
       if (fresh) { recordTitle = 'workspacePlacesNewPlace'; placeFlow = true; }
       set.places.push(member as never); selection = { kind: 'place', index: set.places.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');

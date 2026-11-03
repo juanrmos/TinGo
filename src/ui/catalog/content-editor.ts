@@ -17,6 +17,8 @@ export class ContentEditorError extends Error {
   constructor(key: WorkspaceMessageKey) { super(key); this.key = key; }
 }
 const message = (id: string, key: WorkspaceMessageKey): Choice => ({ id, key });
+// Check dates start as today in the operator's calendar; a date that is wrong is easier to correct than one that is empty.
+const today = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 // A place is edited in steps; each editor section belongs to one step and the last step lists what is still missing.
 type StepId = PlaceStep | 'review';
@@ -168,7 +170,8 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     if (!readonly) actions.append(cancel);
     actions.append(done);
     dialog.append(heading, fields);
-    if (withSlot && slot && !readonly) dialog.append(slot);
+    // With no source registered yet, registering one is the first thing to do, so it comes before the choice.
+    if (withSlot && slot && !readonly) { if (catalog.sources.length) dialog.append(slot); else dialog.insertBefore(slot, fields); }
     dialog.append(actions);
     (form.parentElement ?? document.body).append(dialog); modal = dialog; redraw(); dialog.showModal();
   }
@@ -310,7 +313,8 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
     const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length });
-    compactList(sources, 'place_sources', 'workspaceEditorSource', 'workspaceEditorSourceDialogEdit', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (line, row) => {
+    const sourcesHelp = document.createElement('p'); language.set(sourcesHelp, 'workspaceEditorSourcesHelp'); sources.append(sourcesHelp);
+    compactList(sources, 'place_sources', 'workspaceEditorSource', 'workspaceEditorSourceDialogEdit', () => ({ source_id: '', checked_on: today(), display_order: rows('place_sources').length }), (line, row) => {
       setChoice(line, sourceOptions().find((c) => c.id === row.source_id) ?? message(String(row.source_id), 'workspaceEditorRetained'));
       if (row.checked_on) line.append(' · ' + String(row.checked_on)); else chip(line, 'workspaceEditorSourceNoDate', true);
     }, (box, row) => {
@@ -356,7 +360,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
         field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
       }
       const priceBox = document.createElement('div'); box.append(priceBox);
-      collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN',
+      collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN', source_id: rows('place_sources').find((r) => r.source_id)?.source_id ?? null, checked_on: today(),
         charging_unit: row.kind === 'room' ? 'room_night' : row.kind === 'dish' ? 'dish' : 'person' }), (quoteBox, quote) => {
         field(quoteBox, quote, 'price_kind', 'workspaceEditorPriceKind', 'text', priceKinds, true);
         field(quoteBox, quote, 'amount_min', 'workspaceEditorAmountMin', 'text');

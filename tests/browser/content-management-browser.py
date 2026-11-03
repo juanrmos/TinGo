@@ -223,6 +223,8 @@ with sync_playwright() as p:
     expect(gallery.locator('.content-compact-row')).to_have_count(1)
     sources = details('Reference sources')
     sources.get_by_role('button', name='Add source', exact=True).click()
+    # A new source starts with today's date, which the operator only corrects.
+    expect(dialog.get_by_label('Checked on', exact=True)).not_to_have_value('')
     page.locator('#content-source-title').fill('Browser synthetic reference')
     page.locator('#content-source-url').fill('https://example.invalid/browser-reference')
     page.locator('#content-source button').click()
