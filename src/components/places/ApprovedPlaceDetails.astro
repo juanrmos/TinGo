@@ -1,6 +1,6 @@
 ---
 import type { PublicDetail, PublicCategory } from '../../application/catalog/public-catalog';
-import { publicPlace, publicText } from '../../application/catalog/public-catalog';
+import { publicPlace, publicText, placeFacts } from '../../application/catalog/public-catalog';
 import type { Locale } from '../../i18n/locale';
 import { message, type MessageKey } from '../../i18n/messages';
 import { placePath,discoveryPath } from '../../domain/navigation/place-links';
@@ -13,6 +13,8 @@ const name=publicText(detail.texts,'name',locale)!;
 const primary=detail.images.find((image)=>image.primary);
 const content=['description','visitNotes','access','hours','admission','stayNote'] as const;
 const directions=directionsUrl(publicPlace(detail));
+const facts=placeFacts(detail,locale);
+const hasFacts=Boolean(facts.admission||facts.hours||facts.nightlyFrom||facts.featuredDishes.length);
 const money=(amount: string,currency: string)=>new Intl.NumberFormat(locale==='es'?'es-PE':'en-US',{ style:'currency',currency }).format(Number(amount));
 ---
 <article data-place-details data-place-id={detail.id} data-locale={locale} data-title={`${name.text} · TinGO`}>
@@ -32,7 +34,13 @@ const money=(amount: string,currency: string)=>new Intl.NumberFormat(locale==='e
     <p class="detail-category">{category[locale]}</p>
     <h1 id="detail-place-name" tabindex="-1" lang={name.lang}>{name.text}</h1>
     {locale==='en' && publicText(detail.texts,'description',locale)?.lang==='es' && <p class="translation-note">{text('spanishFallback')}</p>}
-    {detail.admissionMode==='free' && <p>{text('freeAdmission')}</p>}
+    {hasFacts && <dl class="detail-facts" aria-label={text('visitInformation')} data-place-facts={detail.kind}>
+      {facts.admission && <div><dt>{text('entryPrice')}</dt><dd>{facts.admission==='free'?text('freeAdmission'):<>{text('priceFrom')} {money(facts.admission.min,facts.admission.currency)}</>}</dd></div>}
+      {facts.nightlyFrom && <div><dt>{text('roomsAndRates')}</dt><dd>{text('priceFrom')} {money(facts.nightlyFrom.min,facts.nightlyFrom.currency)} · {text('perNight')}</dd></div>}
+      {facts.hours && <div><dt>{text('visitingHours')}</dt><dd lang={facts.hours.lang}>{facts.hours.text}</dd></div>}
+      {facts.featuredDishes.length>0 && <div><dt>{text('featuredDish')}</dt><dd>{facts.featuredDishes.map((dish,index)=><>{index>0&&', '}<span lang={dish.lang}>{dish.text}</span></>)}</dd></div>}
+    </dl>}
+    {detail.admissionMode==='free' && !facts.admission && <p>{text('freeAdmission')}</p>}
     {content.map((field)=>{ const value=publicText(detail.texts,field,locale);return value && <p lang={value.lang} data-public-field={field}>{value.text}</p>; })}
     {detail.address && <p>{detail.address}</p>}
     {detail.items.length>0 && <section>
