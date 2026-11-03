@@ -1,49 +1,118 @@
 ---
+import WorkspaceIcon from '../identity/WorkspaceIcon.astro';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 const { t, i, a } = workspaceMarkup();
+const kpis = [
+  { id: 'total', icon: 'media', tone: 'total', label: 'workspaceMediaKpiTotal' },
+  { id: 'awaiting', icon: 'clock', tone: 'pending', label: 'workspaceMediaKpiAwaiting' },
+  { id: 'approved', icon: 'requests', tone: 'approved', label: 'workspaceMediaKpiApproved' },
+  { id: 'rejected', icon: 'close', tone: 'rejected', label: 'workspaceMediaKpiRejected' }
+] as const;
+const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'workspaceMediaStateApproved'], ['rejected', 'workspaceMediaStateRejected'], ['pending', 'workspaceMediaStatePending']] as const;
 ---
+<!-- The details element only carries the open state the sidebar drives; its summary is the hidden heading and focus target of the media view. -->
 <details id="media-management">
   <summary {...i('workspaceMediaSummary')}>{t('workspaceMediaSummary')}</summary>
-  <p {...i('workspaceMediaIntro')}>{t('workspaceMediaIntro')}</p>
-  <form id="media-upload">
-    <label for="media-file" {...i('workspaceMediaFile')}>{t('workspaceMediaFile')}</label>
-    <input id="media-file" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="media-file-help" />
-    <p id="media-file-help" {...i('workspaceMediaFileHelp')}>{t('workspaceMediaFileHelp')}</p>
-    <img id="media-local-preview" class="media-preview" {...a({ alt: 'workspaceMediaLocalPreview' })} hidden />
-    <label for="media-credit" {...i('workspaceMediaCredit')}>{t('workspaceMediaCredit')}</label><input id="media-credit" maxlength="200" required />
-    <label for="media-source-url" {...i('workspaceMediaSourceUrl')}>{t('workspaceMediaSourceUrl')}</label><input id="media-source-url" type="url" maxlength="2000" />
-    <label for="media-license-url" {...i('workspaceMediaLicenseUrl')}>{t('workspaceMediaLicenseUrl')}</label><input id="media-license-url" type="url" maxlength="2000" />
-    <label for="media-evidence" {...i('workspaceMediaEvidence')}>{t('workspaceMediaEvidence')}</label><textarea id="media-evidence" maxlength="2000" required></textarea>
-    <label class="management-confirm"><input id="media-attestation" type="checkbox" required /><span {...i('workspaceMediaAttestation')}>{t('workspaceMediaAttestation')}</span></label>
-    <button type="submit" {...i('workspaceMediaUpload')}>{t('workspaceMediaUpload')}</button>
-    <button id="media-cancel" type="button" hidden {...i('workspaceMediaCancel')}>{t('workspaceMediaCancel')}</button>
-    <label id="media-progress-label" for="media-progress" hidden {...i('workspaceMediaProgress')}>{t('workspaceMediaProgress')}</label><progress id="media-progress" max="100" value="0" hidden></progress>
-  </form>
-  <form id="media-search" role="search">
-    <label for="media-query" {...i('workspaceMediaFind')}>{t('workspaceMediaFind')}</label><input id="media-query" type="search" maxlength="80" />
-    <button type="submit" {...i('workspaceMediaRefresh')}>{t('workspaceMediaRefresh')}</button>
-  </form>
-  <p id="media-truncated" hidden {...i('workspaceMediaTruncated')}>{t('workspaceMediaTruncated')}</p>
-  <ul id="media-list"></ul>
+  <section class="content-summary-card" aria-labelledby="media-summary-title">
+    <h3 id="media-summary-title" {...i('workspaceMediaKpiLabel')}>{t('workspaceMediaKpiLabel')}</h3>
+    <ul class="content-kpis">
+      {kpis.map((kpi) => <li class="content-kpi">
+        <span class="content-kpi-icon" data-tone={kpi.tone}><WorkspaceIcon name={kpi.icon} /></span>
+        <div>
+          <p class="content-kpi-label" {...i(kpi.label)}>{t(kpi.label)}</p>
+          <p class="content-kpi-value" id={'media-kpi-' + kpi.id}></p>
+        </div>
+      </li>)}
+    </ul>
+  </section>
+  <section class="content-catalog media-catalog" aria-labelledby="media-catalog-title">
+    <h3 id="media-catalog-title" {...i('workspaceMediaCatalogTitle')}>{t('workspaceMediaCatalogTitle')}</h3>
+    <p class="media-intro" {...i('workspaceMediaIntro')}>{t('workspaceMediaIntro')}</p>
+    <p id="media-results" class="content-visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p id="media-truncated" hidden {...i('workspaceMediaTruncated')}>{t('workspaceMediaTruncated')}</p>
+    <div class="media-panel">
+      <div class="content-toolbar" data-single-filter>
+        <form id="media-search" class="content-search" role="search">
+          <label for="media-query" class="content-visually-hidden" {...i('workspaceMediaFind')}>{t('workspaceMediaFind')}</label>
+          <div class="content-search-field">
+            <WorkspaceIcon name="search" />
+            <input id="media-query" class="content-query" type="search" maxlength="80" autocomplete="off" {...a({ placeholder: 'workspaceMediaSearchPlaceholder' })} />
+            <button type="button" id="media-clear" class="content-search-clear" hidden {...a({ 'aria-label': 'workspacePlacesClearSearch' })}><WorkspaceIcon name="close" /></button>
+          </div>
+        </form>
+        <div class="content-filters">
+          <label for="media-filter" class="content-visually-hidden" {...i('workspacePlacesFilterLabel')}>{t('workspacePlacesFilterLabel')}</label>
+          <select id="media-filter" class="content-filter">
+            <option value="" {...i('workspacePlacesFilterAll')}>{t('workspacePlacesFilterAll')}</option>
+            {statuses.map(([value, label]) => <option value={value} {...i(label)}>{t(label)}</option>)}
+          </select>
+        </div>
+        <div class="media-actions">
+          <button id="media-refresh" type="button" class="content-action"><WorkspaceIcon name="refresh" /><span {...i('workspaceMediaRefresh')}>{t('workspaceMediaRefresh')}</span></button>
+          <button id="media-new" type="button" class="content-action content-primary"><WorkspaceIcon name="plus" /><span {...i('workspaceMediaAdd')}>{t('workspaceMediaAdd')}</span></button>
+        </div>
+      </div>
+      <div class="content-table-wrap">
+        <table class="content-table media-table" aria-labelledby="media-catalog-title">
+          <thead><tr>
+            <th scope="col" {...i('workspaceMediaColumnPhoto')}>{t('workspaceMediaColumnPhoto')}</th>
+            <th scope="col" {...i('workspacePlacesColumnStatus')}>{t('workspacePlacesColumnStatus')}</th>
+            <th scope="col" class="content-col-updated" {...i('workspaceMediaColumnAdded')}>{t('workspaceMediaColumnAdded')}</th>
+          </tr></thead>
+          <tbody id="media-list"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <dialog id="media-upload-dialog" class="content-dialog content-item-dialog" aria-labelledby="media-upload-title">
+    <h3 id="media-upload-title" tabindex="-1" {...i('workspaceMediaAdd')}>{t('workspaceMediaAdd')}</h3>
+    <form id="media-upload" class="media-form">
+      <div class="content-field">
+        <label for="media-file" {...i('workspaceMediaFile')}>{t('workspaceMediaFile')}</label>
+        <input id="media-file" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="media-file-help" />
+        <p id="media-file-help" class="content-field-help" {...i('workspaceMediaFileHelp')}>{t('workspaceMediaFileHelp')}</p>
+        <img id="media-local-preview" class="media-preview" {...a({ alt: 'workspaceMediaLocalPreview' })} hidden />
+      </div>
+      <div class="content-field"><label for="media-credit" {...i('workspaceMediaCredit')}>{t('workspaceMediaCredit')}</label><input id="media-credit" maxlength="200" required /></div>
+      <div class="content-field"><label for="media-source-url" {...i('workspaceMediaSourceUrl')}>{t('workspaceMediaSourceUrl')}</label><input id="media-source-url" type="url" maxlength="2000" /></div>
+      <div class="content-field"><label for="media-license-url" {...i('workspaceMediaLicenseUrl')}>{t('workspaceMediaLicenseUrl')}</label><input id="media-license-url" type="url" maxlength="2000" /></div>
+      <div class="content-field"><label for="media-evidence" {...i('workspaceMediaEvidence')}>{t('workspaceMediaEvidence')}</label><textarea id="media-evidence" maxlength="2000" required></textarea></div>
+      <label class="management-confirm"><input id="media-attestation" type="checkbox" required /><span {...i('workspaceMediaAttestation')}>{t('workspaceMediaAttestation')}</span></label>
+      <label id="media-progress-label" for="media-progress" hidden {...i('workspaceMediaProgress')}>{t('workspaceMediaProgress')}</label><progress id="media-progress" max="100" value="0" hidden></progress>
+      <div class="content-dialog-actions">
+        <button id="media-cancel" type="button" hidden {...i('workspaceMediaCancel')}>{t('workspaceMediaCancel')}</button>
+        <button id="media-upload-close" type="button" {...i('workspacePlacesCategoryDialogCancel')}>{t('workspacePlacesCategoryDialogCancel')}</button>
+        <button type="submit" class="content-primary" {...i('workspaceMediaUpload')}>{t('workspaceMediaUpload')}</button>
+      </div>
+    </form>
+  </dialog>
   <section id="media-record" hidden aria-labelledby="media-record-title">
     <h3 id="media-record-title" tabindex="-1"></h3>
-    <p id="media-record-state"></p>
+    <p class="content-record-help" {...i('workspaceMediaRecordHelp')}>{t('workspaceMediaRecordHelp')}</p>
+    <p><span id="media-record-state" class="content-state"></span></p>
     <img id="media-server-preview" class="media-preview" {...a({ alt: 'workspaceMediaServerPreview' })} hidden />
-    <dl id="media-evidence-details"></dl>
-    <section id="media-review" hidden aria-labelledby="media-review-title">
+    <dl id="media-evidence-details" class="content-details"></dl>
+    <section id="media-review" class="media-review" hidden aria-labelledby="media-review-title">
       <h4 id="media-review-title" {...i('workspaceMediaReviewTitle')}>{t('workspaceMediaReviewTitle')}</h4>
-      <form id="media-reauth">
-        <label for="media-password" {...i('workspaceMediaPasswordLabel')}>{t('workspaceMediaPasswordLabel')}</label><input id="media-password" type="password" autocomplete="current-password" maxlength="256" required />
-        <button type="submit" {...i('workspaceMediaUnlock')}>{t('workspaceMediaUnlock')}</button>
+      <form id="media-reauth" class="media-form">
+        <div class="content-field"><label for="media-password" {...i('workspaceMediaPasswordLabel')}>{t('workspaceMediaPasswordLabel')}</label><input id="media-password" type="password" autocomplete="current-password" maxlength="256" required /></div>
+        <button type="submit" class="content-primary" {...i('workspaceMediaUnlock')}>{t('workspaceMediaUnlock')}</button>
       </form>
-      <form id="media-decision" hidden>
-        <label for="media-outcome" {...i('workspaceMediaDecision')}>{t('workspaceMediaDecision')}</label>
-        <select id="media-outcome"><option value="approved" {...i('workspaceMediaApprove')}>{t('workspaceMediaApprove')}</option><option value="rejected" {...i('workspaceMediaReject')}>{t('workspaceMediaReject')}</option></select>
-        <label for="media-reason" {...i('workspaceMediaReason')}>{t('workspaceMediaReason')}</label>
-        <select id="media-reason"><option value="rights_missing" {...i('workspaceMediaReasonRights')}>{t('workspaceMediaReasonRights')}</option><option value="wrong_place" {...i('workspaceMediaReasonWrongPlace')}>{t('workspaceMediaReasonWrongPlace')}</option><option value="other" {...i('workspaceRejectionOther')}>{t('workspaceRejectionOther')}</option></select>
+      <form id="media-decision" class="media-form" hidden>
+        <div class="content-field">
+          <label for="media-outcome" {...i('workspaceMediaDecision')}>{t('workspaceMediaDecision')}</label>
+          <select id="media-outcome"><option value="approved" {...i('workspaceMediaApprove')}>{t('workspaceMediaApprove')}</option><option value="rejected" {...i('workspaceMediaReject')}>{t('workspaceMediaReject')}</option></select>
+        </div>
+        <div class="content-field">
+          <label for="media-reason" {...i('workspaceMediaReason')}>{t('workspaceMediaReason')}</label>
+          <select id="media-reason"><option value="rights_missing" {...i('workspaceMediaReasonRights')}>{t('workspaceMediaReasonRights')}</option><option value="wrong_place" {...i('workspaceMediaReasonWrongPlace')}>{t('workspaceMediaReasonWrongPlace')}</option><option value="other" {...i('workspaceRejectionOther')}>{t('workspaceRejectionOther')}</option></select>
+        </div>
         <label class="management-confirm"><input id="media-rights-confirmed" type="checkbox" required /><span {...i('workspaceMediaRightsConfirm')}>{t('workspaceMediaRightsConfirm')}</span></label>
-        <button type="submit" {...i('workspaceMediaConfirmDecision')}>{t('workspaceMediaConfirmDecision')}</button>
+        <button type="submit" class="content-primary" {...i('workspaceMediaConfirmDecision')}>{t('workspaceMediaConfirmDecision')}</button>
       </form>
     </section>
+    <div class="management-actions">
+      <button id="media-record-back" type="button" class="content-record-back"><WorkspaceIcon name="back" /><span {...i('workspaceMediaBackToList')}>{t('workspaceMediaBackToList')}</span></button>
+    </div>
   </section>
 </details>

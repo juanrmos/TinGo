@@ -23,14 +23,21 @@ const messages: Record<string, WorkspaceMessageKey> = {
   reauthentication_required: 'workspaceMediaErrorReauthentication',
   invalid_credentials: 'workspaceMediaErrorInvalidCredentials'
 };
-const stateLabel = (row: MediaUpload): WorkspaceMessageKey => row.state === 'pending' ? 'workspaceMediaStatePending' : row.rightsStatus === 'pending' ? 'workspaceMediaStateAwaiting' : row.rightsStatus === 'approved' ? 'workspaceMediaStateApproved' : 'workspaceMediaStateRejected';
-export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void) {
+type MediaStatus = 'pending' | 'awaiting' | 'approved' | 'rejected';
+const statusOf = (row: MediaUpload): MediaStatus => row.state === 'pending' ? 'pending' : row.rightsStatus === 'pending' ? 'awaiting' : row.rightsStatus;
+const statusLabel: Record<MediaStatus, WorkspaceMessageKey> = { pending: 'workspaceMediaStatePending', awaiting: 'workspaceMediaStateAwaiting', approved: 'workspaceMediaStateApproved', rejected: 'workspaceMediaStateRejected' };
+// The shared status badge styles know the proposal states; an upload awaiting rights reads like a submission awaiting review.
+const badgeState: Record<MediaStatus, string> = { pending: 'draft', awaiting: 'submitted', approved: 'approved', rejected: 'rejected' };
+const stateLabel = (row: MediaUpload) => statusLabel[statusOf(row)];
+export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void, changed: () => void) {
   const panel = root.querySelector<HTMLDetailsElement>('#media-management')!;
   const find = <T extends HTMLElement>(id: string) => panel.querySelector<T>('#' + id)!;
   const client = createMediaClient(), auth = createAuthClient(), events = new AbortController();
+  const dialog = find<HTMLDialogElement>('media-upload-dialog');
   let current: MediaUpload | null = null, records: MediaUpload[] = [], uploadId = '', previewUrl = '';
-  let listPending = false, busy = false, parentBusy = false, unlocked = false, generation = 0, transfer: AbortController | undefined;
+  let searchTimer = 0, listPending = false, busy = false, parentBusy = false, unlocked = false, generation = 0, transfer: AbortController | undefined;
   const input = (id: string) => find<HTMLInputElement>(id);
+  const text = (id: string) => input(id).value;
   function controls() {
     panel.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement>('input, textarea, select, button').forEach((node) => { node.disabled = busy || parentBusy; });
     find<HTMLButtonElement>('media-cancel').disabled = !transfer; find('media-cancel').hidden = !transfer;
@@ -53,10 +60,10 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     catch (cause) { if (ticket === generation) fail(cause); }
     finally { if (ticket === generation) { busy = false; transfer = undefined; controls(); } }
   }
-  function show(row: MediaUpload) {
+  function show(row: MediaUpload, focus = false) {
     current = row; unlocked = false; input('media-password').value = ''; input('media-rights-confirmed').checked = false;
-    find('media-record').hidden = false; find('media-record-title').textContent = row.credit;
-    language.set(find('media-record-state'), stateLabel(row));
+    find('media-record').hidden = false; panel.dataset.record = ''; find('media-record-title').textContent = row.credit;
+    const state = find('media-record-state'); state.dataset.state = badgeState[statusOf(row)]; language.set(state, stateLabel(row));
     find<HTMLSelectElement>('media-outcome').value = row.rightsStatus === 'approved' ? 'rejected' : 'approved';
     const preview = find<HTMLImageElement>('media-server-preview'); preview.hidden = row.state !== 'ready';
     if (row.state === 'ready') preview.src = client.preview(row.id); else preview.removeAttribute('src');
@@ -64,27 +71,60 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     for (const [label, value] of [['workspaceMediaEvidenceTerm', row.rightsEvidence], ['workspaceMediaSourceTerm', row.sourceUrl], ['workspaceMediaLicenseTerm', row.licenseUrl]] as const) {
       if (!value) continue; const term = document.createElement('dt'), detail = document.createElement('dd'); language.set(term, label); detail.textContent = value; evidence.append(term, detail);
     }
-    controls();
+    evidence.hidden = !evidence.children.length;
+    controls(); changed();
+    if (focus) find('media-record-title').focus();
+  }
+  // Leaving the upload returns to the list; the page heading takes focus because the opening row may no longer be listed.
+  function closeRecord() {
+    current = null; unlocked = false; input('media-password').value = '';
+    find('media-record').hidden = true; delete panel.dataset.record;
+    find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
+    controls(); changed(); root.querySelector<HTMLElement>('#content-title')?.focus();
+  }
+  function totals(rows: MediaUpload[]) {
+    const count = (status: MediaStatus) => rows.filter((row) => statusOf(row) === status).length;
+    for (const [id, value] of [['total', rows.length], ['awaiting', count('awaiting')], ['approved', count('approved')], ['rejected', count('rejected')]] as const) language.set(find('media-kpi-' + id), 'workspaceFormatValue', { value });
+  }
+  function emptyRow(body: HTMLElement, key: WorkspaceMessageKey) {
+    const row = document.createElement('tr'), cell = document.createElement('td'); cell.className = 'content-empty'; cell.colSpan = 3; language.set(cell, key); row.append(cell); body.append(row);
+  }
+  // Rows follow the search; the status filter narrows them here. The summary cards keep counting the whole search result.
+  function render() {
+    const body = find('media-list'), status = find<HTMLSelectElement>('media-filter').value, shown = records.filter((row) => !status || statusOf(row) === status);
+    body.replaceChildren();
+    for (const row of shown) {
+      const tr = document.createElement('tr'), name = document.createElement('th'), button = document.createElement('button'), state = document.createElement('td'), added = document.createElement('td');
+      name.scope = 'row'; name.className = 'media-name'; button.type = 'button'; button.className = 'content-record-button'; button.textContent = row.credit;
+      // An upload still waiting for its bytes has no preview yet; an empty tile of the same size keeps the names aligned.
+      if (row.state === 'ready') { const thumb = document.createElement('img'); thumb.className = 'media-thumb'; thumb.alt = ''; thumb.loading = 'lazy'; thumb.src = client.preview(row.id); name.append(thumb); }
+      else { const thumb = document.createElement('span'); thumb.className = 'media-thumb'; thumb.setAttribute('aria-hidden', 'true'); name.append(thumb); }
+      button.addEventListener('click', () => { void run(() => client.read(row.id), (value) => show(value, true)); });
+      name.append(button);
+      const badge = document.createElement('span'); badge.className = 'content-state'; badge.dataset.state = badgeState[statusOf(row)]; language.set(badge, stateLabel(row)); state.append(badge);
+      added.className = 'content-col-updated'; language.set(added, 'workspacePlacesUpdated', { updatedAt: { utc: row.createdAt } });
+      tr.append(name, state, added); body.append(tr);
+    }
+    if (!shown.length) emptyRow(body, records.length || text('media-query') ? 'workspaceMediaNoUploads' : 'workspaceMediaEmpty');
+    language.set(find('media-results'), 'workspaceMediaResults', { count: shown.length });
   }
   function list(rows: MediaUpload[], truncated = false) {
-    records = rows; find('media-truncated').hidden = !truncated; find('media-list').replaceChildren();
-    for (const row of rows) {
-      const item = document.createElement('li'), button = document.createElement('button'); button.type = 'button'; language.set(button, 'workspaceMediaListItem', { credit: row.credit, state: { message: stateLabel(row) } });
-      button.addEventListener('click', () => { void run(() => client.read(row.id), show); }); item.append(button); find('media-list').append(item);
-    }
-    if (!rows.length) { const item = document.createElement('li'); language.set(item, 'workspaceMediaNoUploads'); find('media-list').append(item); }
-    available(rows);
+    records = rows; find('media-truncated').hidden = !truncated;
+    if (!text('media-query')) totals(rows);
+    render(); available(rows);
   }
-  const refresh = () => run(() => client.list(input('media-query').value), (result) => {
+  const refresh = () => run(() => client.list(text('media-query')), (result) => {
     list(result.uploads, result.truncated);
-    if (current) { const row = result.uploads.find((r) => r.id === current!.id); if (row) show(row); else { current = null; find('media-record').hidden = true; } }
+    if (current) { const row = result.uploads.find((r) => r.id === current!.id); if (row) show(row); else closeRecord(); }
   });
   function clearPreview() { if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; const image = find<HTMLImageElement>('media-local-preview'); image.hidden = true; image.removeAttribute('src'); }
   function close() {
     generation++; transfer?.abort(); transfer = undefined; busy = false; current = null; records = []; uploadId = ''; unlocked = false;
-    clearPreview(); find<HTMLFormElement>('media-upload').reset(); find<HTMLFormElement>('media-search').reset();
-    input('media-password').value = ''; find('media-list').replaceChildren();
-    find('media-record').hidden = true; find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
+    window.clearTimeout(searchTimer); dialog.close();
+    clearPreview(); find<HTMLFormElement>('media-upload').reset(); find<HTMLFormElement>('media-search').reset(); find<HTMLSelectElement>('media-filter').value = ''; find('media-clear').hidden = true;
+    input('media-password').value = ''; find('media-list').replaceChildren(); find('media-results').replaceChildren();
+    for (const id of ['total', 'awaiting', 'approved', 'rejected']) language.clear(find('media-kpi-' + id));
+    find('media-record').hidden = true; delete panel.dataset.record; find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
     find('media-progress').hidden = true; find('media-progress-label').hidden = true; panel.open = false; controls();
   }
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
@@ -107,13 +147,28 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
       if (signal.aborted || ticket !== generation) throw new AuthClientError('cancelled');
       return reserved.state === 'ready' ? reserved : client.upload(id, file, signal, (percent) => { find<HTMLProgressElement>('media-progress').value = percent; });
     }, (row) => {
-      find<HTMLProgressElement>('media-progress').value = 100; list([row, ...records.filter((r) => r.id !== row.id)]); show(row);
-      clearPreview(); find<HTMLFormElement>('media-upload').reset(); uploadId = '';
+      find<HTMLProgressElement>('media-progress').value = 100; list([row, ...records.filter((r) => r.id !== row.id)]);
+      clearPreview(); find<HTMLFormElement>('media-upload').reset(); uploadId = ''; dialog.close(); show(row, true);
       alerts.success('workspaceMediaUploaded');
     });
   });
   listen('media-cancel', 'click', () => transfer?.abort());
-  listen('media-search', 'submit', (event) => { event.preventDefault(); void refresh(); });
+  const syncClear = () => { find('media-clear').hidden = !text('media-query'); };
+  listen('media-search', 'submit', (event) => { event.preventDefault(); window.clearTimeout(searchTimer); void refresh(); });
+  listen('media-query', 'input', () => { syncClear(); window.clearTimeout(searchTimer); searchTimer = window.setTimeout(() => { void refresh(); }, 300); });
+  listen('media-query', 'keydown', (event) => { if ((event as KeyboardEvent).key === 'Escape' && text('media-query')) { event.preventDefault(); input('media-query').value = ''; syncClear(); void refresh(); } });
+  listen('media-clear', 'click', () => { input('media-query').value = ''; syncClear(); input('media-query').focus(); void refresh(); });
+  listen('media-filter', 'change', render);
+  listen('media-refresh', 'click', () => { window.clearTimeout(searchTimer); void refresh(); });
+  listen('media-new', 'click', () => { if (busy || parentBusy) return; dialog.showModal(); find('media-upload-title').focus(); });
+  listen('media-upload-close', 'click', () => { if (!busy) dialog.close(); });
+  listen('media-record-back', 'click', closeRecord);
+  // An upload in flight keeps the dialog: it is cancelled with its own button, never by dismissing the dialog.
+  dialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); }, { signal: events.signal });
+  dialog.addEventListener('close', () => {
+    clearPreview(); uploadId = ''; find<HTMLFormElement>('media-upload').reset();
+    if (!busy) { find('media-progress').hidden = true; find('media-progress-label').hidden = true; }
+  }, { signal: events.signal });
   listen('media-reauth', 'submit', (event) => {
     event.preventDefault(); const password = input('media-password').value; input('media-password').value = '';
     void run(() => auth.reauthenticate(password), () => { unlocked = true; input('media-rights-confirmed').checked = false; });
@@ -133,7 +188,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   }, { signal: events.signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { input('media-password').value = ''; unlocked = false; controls(); } }, { signal: events.signal });
   controls();
-  return { close, refresh, setDisabled(value: boolean) {
+  return { close, closeRecord, refresh, setDisabled(value: boolean) {
     parentBusy = value; controls();
     if (!value && listPending && panel.open && !busy) { listPending = false; void refresh(); }
   }, destroy() { close(); events.abort(); } };
