@@ -31,6 +31,12 @@ const messages: Record<string, WorkspaceMessageKey> = {
   not_found: 'workspacePlacesErrorNotFound',
   temporarily_unavailable: 'workspacePlacesErrorUnavailable'
 };
+// Place view wording: the same failures without the proposal vocabulary.
+const placeMessages: Record<string, WorkspaceMessageKey> = {
+  conflict: 'workspacePlacesPlaceErrorConflict',
+  stale_public_base: 'workspacePlacesPlaceErrorStaleBase',
+  blocked_request: 'workspacePlacesPlaceErrorBlocked'
+};
 type Selection = { kind: 'category' | 'place'; index: number };
 const empty = (): CatalogWorkspace => ({ categories: [], places: [], businesses: [], media: [], sources: [], requests: [], truncated: false });
 export function bindContentManagement(surface: HTMLElement, language: WorkspaceLanguage, { alerts, confirm }: Feedback, sessionLost: () => void) {
@@ -43,6 +49,8 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   let principal: PublicAccount | null = null, current: ContentRequest | null = null;
   let catalog = empty(), set: ContentSet = { categories: [], places: [] }, selection: Selection | null = null;
   let editor: ReturnType<typeof renderContentEditor> | undefined;
+  // True while the record view edits one place started from the Places tab, so it hides the proposal wrapper.
+  let placeFlow = false;
   let busy = false, dirty = false, needsReload = false, unlocked = false, generation = 0;
   let comparison: ContentReviewComparison | null = null, comparisonState: 'idle' | 'loading' | 'ready' | 'stale' | 'failed' = 'idle', comparisonGeneration = 0;
   let media: ReturnType<typeof bindMediaManagement> | undefined;
@@ -63,7 +71,18 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     find('content-record').hidden = !current;
     find('content-dirty').hidden = !dirty;
     language.set(find('content-record-title'), recordTitle);
-    if (current) language.set(find('content-summary'), blocked() ? 'workspacePlacesSummaryBlocked' : 'workspacePlacesSummary', { state: { message: proposalStateMessage[current.state] }, categories: set.categories.length, places: set.places.length });
+    // A single place is edited as a place: proposal wording and controls stay in the Proposals tab.
+    const solo = placeFlow && Boolean(current);
+    find('content-record').dataset.flow = solo ? 'place' : 'proposal';
+    language.set(find('content-save'), solo ? 'workspacePlacesPlaceSave' : 'workspacePlacesSaveDraft');
+    language.set(find('content-submit'), solo ? 'workspacePlacesPlaceSubmit' : 'workspacePlacesSubmit');
+    language.set(find('content-dirty'), solo ? 'workspacePlacesPlaceDirty' : 'workspacePlacesDirty');
+    language.set(find('content-reload'), solo ? 'workspacePlacesPlaceReload' : 'workspacePlacesReload');
+    find('content-reload').hidden = !(current && needsReload && !unsaved());
+    // A draft is the expected state of a place being edited; only a different state (e.g. awaiting review) is worth naming.
+    if (current && solo && current.state === 'draft') language.clear(find('content-summary'));
+    else if (current && solo) language.set(find('content-summary'), 'workspaceFormatValue', { value: { message: proposalStateMessage[current.state] } });
+    else if (current) language.set(find('content-summary'), blocked() ? 'workspacePlacesSummaryBlocked' : 'workspacePlacesSummary', { state: { message: proposalStateMessage[current.state] }, categories: set.categories.length, places: set.places.length });
     else language.clear(find('content-summary'));
     pane.setAttribute('aria-busy', String(busy));
     pane.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>('input, select, textarea, button').forEach((control) => {
@@ -180,7 +199,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     if (['session_required', 'password_change_required', 'forbidden'].includes(code)) { close(); sessionLost(); return; }
     if (['conflict', 'stale_public_base', 'blocked_request'].includes(code) || mutation && ['temporarily_unavailable', 'csrf_failed'].includes(code)) needsReload = true;
     unlocked = false;
-    report(messages[code] ?? messages.temporarily_unavailable);
+    report(placeFlow && placeMessages[code] || messages[code] || messages.temporarily_unavailable);
   }
   async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId?: string) {
     if (busy || pane.hidden || !allowed()) return;
@@ -207,7 +226,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     if (answer === true) action(); else void answer.then((accepted) => { if (accepted) action(); });
   }
   function close() {
-    media?.close(); shownView = ''; recordTitle = defaultRecordTitle; dialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
+    media?.close(); shownView = ''; placeFlow = false; recordTitle = defaultRecordTitle; dialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
     pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => { select.value = ''; });
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
@@ -294,7 +313,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       const untitled = request.name === null, name = request.name ?? language.text('workspacePlacesUntitledProposal');
       const row = document.createElement('tr'), button = document.createElement('button'); button.type = 'button'; button.className = 'content-record-button';
       if (untitled) language.set(button, 'workspacePlacesUntitledProposal'); else button.textContent = request.name;
-      const open = () => whenDiscarded(() => void perform(() => client.read(request.id), display, false, 'content-record-title'));
+      const open = () => whenDiscarded(() => void perform(() => client.read(request.id), (value) => { placeFlow = false; recordTitle = defaultRecordTitle; display(value); }, false, 'content-record-title'));
       const items: RowMenuItem[] = [{ label: 'workspacePlacesMenuOpen', run: open }];
       if (request.state === 'draft') items.push({ label: 'workspacePlacesDiscardDraft', run: () => discardDraft(request.id, request.version) });
       button.addEventListener('click', open); cell('th', row).append(button);
@@ -328,7 +347,9 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   function addLive(kind: Selection['kind'], id: string, withdraw: boolean) {
     if (busy) return;
     try { capture(); } catch (cause) { fail(cause); return; }
+    const fresh = !current;
     void perform(async () => { await ensureDraft(); return client.live(kind, id); }, (member) => {
+      if (fresh && kind === 'place' && !withdraw) placeFlow = true;
       const list = kind === 'category' ? set.categories : set.places;
       if (list.some((r) => r.entityId === member.entityId)) throw new ContentEditorError('workspacePlacesErrorAlreadyInProposal');
       const value = { ...member, ...(withdraw ? { action: 'withdraw' as const, snapshot: null } : {}) };
@@ -341,7 +362,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     void perform(ensureDraft, () => {
       const id = crypto.randomUUID(), member = { entityId: id, publicId: `place-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
         snapshot: { root: { category_id: '', kind: 'attraction', latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
-      if (fresh) recordTitle = 'workspacePlacesNewPlace';
+      if (fresh) { recordTitle = 'workspacePlacesNewPlace'; placeFlow = true; }
       set.places.push(member as never); selection = { kind: 'place', index: set.places.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');
   }
@@ -397,7 +418,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   function leaveRecord() { whenDiscarded(clearRecord); }
   function clearRecord() {
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
-    current = null; recordTitle = defaultRecordTitle; set = { categories: [], places: [] }; selection = null; dirty = false; needsReload = false; unlocked = false;
+    current = null; placeFlow = false; recordTitle = defaultRecordTitle; set = { categories: [], places: [] }; selection = null; dirty = false; needsReload = false; unlocked = false;
     find<HTMLInputElement>('content-password').value = ''; find<HTMLFormElement>('content-source').reset();
     titleInput.value = ''; reviewNote.value = ''; renderProposalDetails(find('content-proposal-details'), language, null);
     members(); showEditor(); controls(); search(); find('content-title').focus();
@@ -419,7 +440,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   // A discarded draft stays in the history, never deleted, so the confirmation says it can no longer be edited or sent.
   function discardDraft(id: string, version: string) {
     if (busy) return;
-    void confirm.ask({ message: 'workspacePlacesDiscardDraftConfirm', confirm: 'workspacePlacesDiscardDraft', tone: 'danger' }).then((accepted) => {
+    void confirm.ask({ message: placeFlow && current?.id === id ? 'workspacePlacesPlaceDiscardConfirm' : 'workspacePlacesDiscardDraftConfirm', confirm: 'workspacePlacesDiscardDraft', tone: 'danger' }).then((accepted) => {
       if (!accepted || busy) return;
       let done = false;
       void perform(() => client.discard({ id, version }), () => { done = true; if (current?.id === id) clearRecord(); else search(); }, true)
@@ -437,7 +458,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       try { copy = contentSet(source); } catch (cause) { fail(cause); return; }
       const rebased = <T extends { entityId: string; baseHeadVersion: string }>(rows: T[], stored: { entityId: string; currentHeadVersion: string }[]) =>
         rows.map((row) => ({ ...row, baseHeadVersion: row.baseHeadVersion === '0' ? '0' : stored.find((item) => item.entityId === row.entityId)?.currentHeadVersion ?? row.baseHeadVersion }));
-      recordTitle = defaultRecordTitle;
+      placeFlow = false; recordTitle = defaultRecordTitle;
       display(unsavedProposal());
       set = { categories: rebased(copy.categories, source.categories), places: rebased(copy.places, source.places) };
       titleInput.value = source.title ?? ''; dirty = true;

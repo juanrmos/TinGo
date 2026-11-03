@@ -108,7 +108,6 @@ const tabs = [
   </dialog>
   <section id="content-record" hidden aria-labelledby="content-record-title">
     <div class="content-record-header">
-      <button id="content-record-back" type="button" class="content-record-back"><WorkspaceIcon name="back" /><span {...i('workspacePlacesRecordBack')}>{t('workspacePlacesRecordBack')}</span></button>
       <div class="content-record-add" role="group" {...a({ 'aria-label': 'workspacePlacesTabsLabel' })}>
         <button id="content-record-new-place" type="button"><WorkspaceIcon name="plus" /><span {...i('workspacePlacesAddPlace')}>{t('workspacePlacesAddPlace')}</span></button>
         <button id="content-record-new-category" type="button"><WorkspaceIcon name="plus" /><span {...i('workspacePlacesAddCategory')}>{t('workspacePlacesAddCategory')}</span></button>
@@ -121,9 +120,6 @@ const tabs = [
       <label for="content-proposal-title" {...i('workspacePlacesProposalTitleLabel')}>{t('workspacePlacesProposalTitleLabel')}</label>
       <input id="content-proposal-title" maxlength="120" autocomplete="off" />
     </div>
-    <p id="content-summary"></p>
-    <button id="content-reload" type="button" {...i('workspacePlacesReload')}>{t('workspacePlacesReload')}</button>
-    <p id="content-dirty" hidden {...i('workspacePlacesDirty')}>{t('workspacePlacesDirty')}</p>
     <ul id="content-members" {...a({ 'aria-label': 'workspacePlacesMembersLabel' })}></ul>
     <form id="content-editor" hidden novalidate></form>
     <details id="content-source-options">
@@ -135,8 +131,15 @@ const tabs = [
       </form>
     </details>
     <div class="management-actions">
+      <!-- Leaving sits with the other record actions: the breadcrumb already leads back, so the header stays quiet. -->
+      <button id="content-record-back" type="button" class="content-record-back"><WorkspaceIcon name="back" /><span {...i('workspacePlacesRecordBack')}>{t('workspacePlacesRecordBack')}</span></button>
       <button id="content-reopen" type="button" hidden {...i('workspacePlacesReopen')}>{t('workspacePlacesReopen')}</button>
       <button id="content-discard" type="button" hidden {...i('workspacePlacesDiscardDraft')}>{t('workspacePlacesDiscardDraft')}</button>
+      <div id="content-status" class="content-status">
+        <p id="content-summary"></p>
+        <p id="content-dirty" hidden {...i('workspacePlacesDirty')}>{t('workspacePlacesDirty')}</p>
+        <button id="content-reload" type="button" hidden {...i('workspacePlacesReload')}>{t('workspacePlacesReload')}</button>
+      </div>
       <button id="content-save" type="button" {...i('workspacePlacesSaveDraft')}>{t('workspacePlacesSaveDraft')}</button>
       <button id="content-submit" type="button" {...i('workspacePlacesSubmit')}>{t('workspacePlacesSubmit')}</button>
     </div>

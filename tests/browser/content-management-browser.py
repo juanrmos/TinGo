@@ -184,6 +184,11 @@ with sync_playwright() as p:
     assert not creations, 'opening a new place must not create a draft: ' + str(creations)
     expect(page.locator('#content-record-title')).to_have_text('New place')
     expect(page.locator('#content-save')).to_be_enabled()
+    # A single place is edited without its proposal wrapper and in operator wording.
+    expect(page.locator('#content-save')).to_have_text('Save and continue later')
+    expect(page.locator('#content-submit')).to_have_text('Send to publish')
+    for hidden in ['#content-reload', '#content-proposal-title', '#content-record-new-place', '#content-record-new-category', '#content-members']:
+        expect(page.locator(hidden)).to_be_hidden()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
     check_control_contrast('#content-editor input:not([type=checkbox])')
