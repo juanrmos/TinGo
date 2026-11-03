@@ -5,6 +5,7 @@ import type { Confirmations } from '../feedback/confirm-dialog';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
 import { placeReadiness, type PlaceStep } from './place-readiness';
+import { kindProfile } from './place-kinds';
 
 type Row = Record<string, string | number | boolean | null | undefined>;
 // An option is either stored data shown verbatim or a message that follows the interface language.
@@ -206,6 +207,9 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     return { id, label: r.title };
   });
   const sourceOptions = () => options('sources');
+  const itemKindChoices: Choice[] = [message('room', 'workspaceEditorItemRoom'), message('dish', 'workspaceEditorItemDish'), message('admission', 'workspaceEditorItemAdmission'), message('other', 'workspaceEditorItemOther')];
+  const itemsTitle = (kind: unknown): WorkspaceMessageKey => kind === 'lodging' ? 'workspaceEditorItemsSectionLodging' : kind === 'restaurant' ? 'workspaceEditorItemsSectionRestaurant'
+    : kind === 'attraction' ? 'workspaceEditorItemsSectionAttraction' : 'workspaceEditorItemsSection';
   const choices = (pairs: [string, WorkspaceMessageKey][]) => () => pairs.map(([id, key]) => message(id, key));
   const priceKinds = choices(['exact', 'from', 'range', 'on_request', 'unknown'].map((id) => [id, priceKindMessage[id]]));
   const chargingUnits = choices(['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => [id, chargingUnitMessage[id]]));
@@ -229,7 +233,19 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     const type = field(place, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
       ['attraction', 'workspaceEditorKindAttraction'], ['lodging', 'workspaceEditorKindLodging'], ['restaurant', 'workspaceEditorKindRestaurant'], ['other', 'workspaceEditorKindOther']
     ]), true);
-    type.addEventListener('change', () => { if (root.kind !== 'attraction') root.admission_mode = null; render(); });
+    let shownKind = String(root.kind ?? '');
+    type.addEventListener('change', () => {
+      const apply = () => { if (root.kind !== 'attraction') root.admission_mode = null; render(); };
+      const filled = (r: Row) => Object.entries(r).some(([k, v]) => k !== 'locale' && v !== null && v !== undefined && v !== '');
+      const kindData = rows('price_items').length > 0 || rows('menu_sections').length > 0 || rows('lodging_details').some(filled) || rows('lodging_translations').some(filled);
+      if (!kindData) { apply(); return; }
+      // Rooms, dishes, menu sections and stay details belong to one kind, so they leave with it.
+      void confirm.ask({ message: 'workspaceEditorKindChangeConfirm', tone: 'danger' }).then((accepted) => {
+        if (!accepted) { root.kind = shownKind; (type as HTMLSelectElement).value = shownKind; return; }
+        for (const key of ['price_items', 'price_quotes', 'price_item_translations', 'price_quote_translations', 'menu_sections', 'menu_section_translations', 'lodging_details', 'lodging_translations']) state[key] = [];
+        apply(); changed();
+      });
+    });
     field(place, root, 'category_id', 'workspaceEditorCategory', 'text', () => options('categories'), true);
     field(place, root, 'business_id', 'workspaceEditorBusiness', 'text', () => options('businesses'));
     const map = group('workspaceEditorGroupMap');
@@ -285,26 +301,33 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       field(box, row, 'channel', 'workspaceEditorContactChannel', 'text', choices([['phone', 'workspaceEditorChannelPhone'], ['whatsapp', 'workspaceEditorChannelWhatsapp']]), true);
       field(box, row, 'number', 'workspaceEditorContactNumber', 'tel', undefined, true);
     });
-    compactList(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', 'workspaceEditorMenuSectionDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (line, row, index) => {
+    const profile = kindProfile(root.kind);
+    if (profile.menu || rows('menu_sections').length) compactList(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', 'workspaceEditorMenuSectionDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (line, row, index) => {
       setChoice(line, sectionLabel(row.id, index));
     }, (box, row) => {
       textFields(box, 'menu_section_translations', [['name', 'workspaceEditorSectionName']], 'section_id', String(row.id));
     }, (row) => erase('menu_section_translations', 'section_id', row.id));
-    compactList(section('items', 'workspaceEditorItemsSection', { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', 'workspaceEditorItemDialogEdit', () => ({
-      id: crypto.randomUUID(), kind: root.kind === 'lodging' ? 'room' : root.kind === 'restaurant' ? 'dish' : 'admission', display_order: rows('price_items').length
+    compactList(section('items', itemsTitle(root.kind), { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', 'workspaceEditorItemDialogEdit', () => ({
+      id: crypto.randomUUID(), kind: profile.itemKinds[0], display_order: rows('price_items').length
     }), (line, row) => {
       const kinds: Record<string, WorkspaceMessageKey> = { room: 'workspaceEditorItemRoom', dish: 'workspaceEditorItemDish', admission: 'workspaceEditorItemAdmission', other: 'workspaceEditorItemOther' };
       const kind = document.createElement('span'); setChoice(kind, message(String(row.kind), kinds[String(row.kind)] ?? 'workspaceEditorItemOther'));
       line.append(kind, ' · ' + (name('price_item_translations', 'item_id', row.id) || '—'));
       if (!rows('price_quotes').some((q) => q.item_id === row.id)) chip(line, 'workspaceEditorItemNoPrice', true);
-    }, (box, row) => {
-      field(box, row, 'kind', 'workspaceEditorItemType', 'text', choices([
-        ['room', 'workspaceEditorItemRoom'], ['dish', 'workspaceEditorItemDish'], ['admission', 'workspaceEditorItemAdmission'], ['other', 'workspaceEditorItemOther']
-      ]), true);
+    }, (box, row, redraw) => {
+      const itemKind = field(box, row, 'kind', 'workspaceEditorItemType', 'text', () => itemKindChoices.filter((c) => profile.itemKinds.includes(c.id as never)), true);
+      // Fields that only make sense for one item kind leave with it, as the database requires.
+      itemKind.addEventListener('change', () => {
+        if (row.kind !== 'room') row.guests = null;
+        if (row.kind !== 'dish') { row.menu_section_id = null; row.is_featured = false; }
+        redraw();
+      });
       textFields(box, 'price_item_translations', [['name', 'workspaceEditorItemName'], ['features_text', 'workspaceEditorItemFeatures', 'textarea']], 'item_id', String(row.id));
-      field(box, row, 'guests', 'workspaceEditorGuests', 'number');
-      field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((menu, index): Choice => sectionLabel(menu.id, index)));
-      field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
+      if (row.kind === 'room') field(box, row, 'guests', 'workspaceEditorGuests', 'number');
+      if (row.kind === 'dish') {
+        field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((menu, index): Choice => sectionLabel(menu.id, index)), true);
+        field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
+      }
       const priceBox = document.createElement('div'); box.append(priceBox);
       collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN',
         charging_unit: row.kind === 'room' ? 'room_night' : row.kind === 'dish' ? 'dish' : 'person' }), (quoteBox, quote) => {
@@ -323,7 +346,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       for (const quote of quotes) erase('price_quote_translations', 'quote_id', quote.id);
       erase('price_quotes', 'item_id', row.id); erase('price_item_translations', 'item_id', row.id);
     });
-    if (root.kind === 'lodging' || rows('lodging_details').length) {
+    if (profile.lodging || rows('lodging_details').length) {
       const lodging = section('lodging', 'workspaceEditorLodgingSection');
       const detail = rows('lodging_details')[0] ?? {}; if (!rows('lodging_details').length) rows('lodging_details').push(detail);
       field(lodging, detail, 'booking_url', 'workspaceEditorBookingUrl', 'url');

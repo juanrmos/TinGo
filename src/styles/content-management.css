@@ -347,3 +347,8 @@
 #content-management .content-chip[data-tone="warning"] { background: var(--content-warning-surface); color: var(--content-warning); }
 #content-management .content-item-dialog { width: min(640px, calc(100% - 32px)); }
 #content-management .content-item-dialog fieldset { min-width: 0; }
+/* Choosing what kind of place is being added. */
+#content-management .content-kind-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--content-space-3); }
+#access-entry #content-management .content-kind-choices button { display: grid; gap: var(--content-space-1); align-content: start; justify-items: start; min-height: 5.5rem; padding: var(--content-space-3); text-align: left; }
+#content-management .content-kind-choices span { color: var(--content-muted); font-size: var(--content-text-small); font-weight: var(--content-weight-normal); }
+@media (max-width: 640px) { #content-management .content-kind-choices { grid-template-columns: minmax(0, 1fr); } }

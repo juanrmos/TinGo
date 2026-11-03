@@ -133,6 +133,7 @@ with sync_playwright() as p:
     page.locator('#content-open').click()
     content_wait()
     page.locator('#content-new-place').click()
+    page.locator('#content-kind-dialog [data-kind="attraction"]').click()
     content_wait()
     basic = details('Place and location')
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')

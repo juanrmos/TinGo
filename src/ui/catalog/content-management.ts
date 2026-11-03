@@ -7,6 +7,7 @@ import { bindMediaManagement } from './media-management';
 import { bindContentTabs } from './content-tabs';
 import { renderBreadcrumbs, type Crumb } from './breadcrumbs';
 import { renderProposalDetails } from './content-proposal-details';
+import { isPlaceKind, type PlaceKind } from './place-kinds';
 import { createRowMenu, type RowMenuItem } from './row-menu';
 import { renderContentComparison } from './content-comparison';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
@@ -226,7 +227,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     if (answer === true) action(); else void answer.then((accepted) => { if (accepted) action(); });
   }
   function close() {
-    media?.close(); shownView = ''; placeFlow = false; recordTitle = defaultRecordTitle; dialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
+    media?.close(); shownView = ''; placeFlow = false; recordTitle = defaultRecordTitle; dialog.close(); kindDialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
     pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => { select.value = ''; });
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
@@ -356,16 +357,24 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       list.push(value as never); selection = { kind, index: list.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');
   }
-  function addNewPlace() {
+  function addNewPlace(kind: PlaceKind) {
     try { capture(); } catch (cause) { fail(cause); return; }
     const fresh = !current;
     void perform(ensureDraft, () => {
       const id = crypto.randomUUID(), member = { entityId: id, publicId: `place-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
-        snapshot: { root: { category_id: '', kind: 'attraction', latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
+        snapshot: { root: { category_id: '', kind, latitude: null, longitude: null }, place_translations: [{ locale: 'es', name: '' }] } };
       if (fresh) { recordTitle = 'workspacePlacesNewPlace'; placeFlow = true; }
       set.places.push(member as never); selection = { kind: 'place', index: set.places.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');
   }
+  // The kind of place decides what the editor asks for, so it is chosen before the editor opens.
+  const kindDialog = find<HTMLDialogElement>('content-kind-dialog');
+  function chooseKind() { if (!busy) kindDialog.showModal(); }
+  kindDialog.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach((button) => button.addEventListener('click', () => {
+    const kind = button.dataset.kind;
+    kindDialog.close(); if (isPlaceKind(kind)) addNewPlace(kind);
+  }, { signal: events.signal }));
+  find('content-kind-cancel').addEventListener('click', () => kindDialog.close(), { signal: events.signal });
   const editEntry = (kind: Selection['kind'], id: string) => {
     if (kind === 'place') { addLive(kind, id, false); return; }
     if (!busy) void perform(() => client.live('category', id), (member) => openCategoryDialog(member));
@@ -424,7 +433,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     members(); showEditor(); controls(); search(); find('content-title').focus();
   }
   listen('content-record-back', 'click', leaveRecord);
-  listen('content-record-new-place', 'click', addNewPlace); listen('content-record-new-category', 'click', () => openCategoryDialog());
+  listen('content-record-new-place', 'click', chooseKind); listen('content-record-new-category', 'click', () => openCategoryDialog());
   listen('content-category-cancel', 'click', () => { if (!busy) dialog.close(); }); listen('content-category-confirm', 'click', confirmCategory);
   listen('content-back', 'click', () => guardLeave(find('content-back'), discard, () => { close(); opener.focus(); }));
   pane.querySelectorAll<HTMLFormElement>('.content-search').forEach((searchForm) => {
@@ -435,7 +444,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     clear.addEventListener('click', () => { setQuery(''); input.focus(); search(); }, { signal: events.signal });
   });
   pane.querySelectorAll<HTMLSelectElement>('.content-filter').forEach((select) => select.addEventListener('change', browser, { signal: events.signal }));
-  listen('content-new-category', 'click', () => openCategoryDialog()); listen('content-new-place', 'click', addNewPlace);
+  listen('content-new-category', 'click', () => openCategoryDialog()); listen('content-new-place', 'click', chooseKind);
   titleInput.addEventListener('input', () => { dirty = true; controls(); }, { signal: events.signal });
   // A discarded draft stays in the history, never deleted, so the confirmation says it can no longer be edited or sent.
   function discardDraft(id: string, version: string) {

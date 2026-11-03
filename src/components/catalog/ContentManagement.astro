@@ -106,6 +106,18 @@ const tabs = [
       <button id="content-category-confirm" type="button" class="content-primary" {...i('workspacePlacesCategoryDialogSave')}>{t('workspacePlacesCategoryDialogSave')}</button>
     </div>
   </dialog>
+  <dialog id="content-kind-dialog" class="content-dialog" aria-labelledby="content-kind-dialog-title">
+    <h3 id="content-kind-dialog-title" tabindex="-1" {...i('workspacePlacesKindDialogTitle')}>{t('workspacePlacesKindDialogTitle')}</h3>
+    <div class="content-kind-choices">
+      <button type="button" data-kind="attraction"><strong {...i('workspaceEditorKindAttraction')}>{t('workspaceEditorKindAttraction')}</strong><span {...i('workspacePlacesKindHintAttraction')}>{t('workspacePlacesKindHintAttraction')}</span></button>
+      <button type="button" data-kind="lodging"><strong {...i('workspaceEditorKindLodging')}>{t('workspaceEditorKindLodging')}</strong><span {...i('workspacePlacesKindHintLodging')}>{t('workspacePlacesKindHintLodging')}</span></button>
+      <button type="button" data-kind="restaurant"><strong {...i('workspaceEditorKindRestaurant')}>{t('workspaceEditorKindRestaurant')}</strong><span {...i('workspacePlacesKindHintRestaurant')}>{t('workspacePlacesKindHintRestaurant')}</span></button>
+      <button type="button" data-kind="other"><strong {...i('workspaceEditorKindOther')}>{t('workspaceEditorKindOther')}</strong><span {...i('workspacePlacesKindHintOther')}>{t('workspacePlacesKindHintOther')}</span></button>
+    </div>
+    <div class="content-dialog-actions">
+      <button id="content-kind-cancel" type="button" {...i('workspacePlacesCategoryDialogCancel')}>{t('workspacePlacesCategoryDialogCancel')}</button>
+    </div>
+  </dialog>
   <section id="content-record" hidden aria-labelledby="content-record-title">
     <div class="content-record-header">
       <div class="content-record-add" role="group" {...a({ 'aria-label': 'workspacePlacesTabsLabel' })}>

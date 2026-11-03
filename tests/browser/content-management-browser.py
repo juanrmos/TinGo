@@ -181,6 +181,8 @@ with sync_playwright() as p:
     page.set_viewport_size({'width': 1440, 'height': 1000})
 
     click('#content-new-place')
+    page.locator('#content-kind-dialog [data-kind="attraction"]').click()
+    wait()
     expect(page.locator('#content-record-title')).to_be_focused()
     assert not creations, 'opening a new place must not create a draft: ' + str(creations)
     expect(page.locator('#content-record-title')).to_have_text('New place')
