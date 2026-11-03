@@ -474,14 +474,17 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
         form.classList.remove('is-validating'); revealInvalid = false;
         if (!valid) throw new ContentEditorError('workspaceEditorErrorIncomplete');
       }
-      // Empty optional translations are absent, not invalid empty database rows.
-      for (const key of Object.keys(state).filter((key) => key === 'translations' || key.endsWith('_translations'))) {
-        state[key] = rows(key).filter((r) => Object.entries(r).some(([k, v]) => !['locale', 'media_id', 'item_id', 'quote_id', 'section_id', 'feature_id'].includes(k) && v !== null && v !== undefined && v !== ''));
-        for (const row of rows(key)) {
+      // Empty optional translations are absent, not invalid empty database rows. The result is a copy: dropping rows from the live
+      // state would leave the fields on screen bound to rows that are no longer part of it.
+      const result = structuredClone(state) as Record<string, unknown>;
+      for (const key of Object.keys(result).filter((key) => key === 'translations' || key.endsWith('_translations'))) {
+        const kept = ((result[key] ?? []) as Row[]).filter((r) => Object.entries(r).some(([k, v]) => !['locale', 'media_id', 'item_id', 'quote_id', 'section_id', 'feature_id'].includes(k) && v !== null && v !== undefined && v !== ''));
+        result[key] = kept;
+        for (const row of kept) {
           if (validate && ['translations', 'place_translations', 'price_item_translations', 'menu_section_translations'].includes(key) && !row.name) throw new ContentEditorError('workspaceEditorErrorNameRequired');
         }
       }
-      return structuredClone(state) as unknown as CategorySnapshot | PlaceSnapshot;
+      return result as unknown as CategorySnapshot | PlaceSnapshot;
     },
     // A source registered while its dialog is open becomes a choice there and is selected.
     addSource(source: CatalogWorkspace['sources'][number]) {
