@@ -190,6 +190,9 @@ with sync_playwright() as p:
     for hidden in ['#content-reload', '#content-proposal-title', '#content-record-new-place', '#content-record-new-category', '#content-members']:
         expect(page.locator(hidden)).to_be_hidden()
     basic = details('Place and location')
+    # Section headings are fixed: clicking one must not hide its fields.
+    basic.locator('summary').click()
+    expect(basic.get_by_label('Category', exact=True)).to_be_visible()
     basic.get_by_label('Category', exact=True).select_option(label='Atractivos')
     check_control_contrast('#content-editor input:not([type=checkbox])')
     check_control_contrast('#content-editor select')

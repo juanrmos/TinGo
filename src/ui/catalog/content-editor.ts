@@ -43,7 +43,6 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   };
   const name = (key: string, foreign: string, id: unknown, field = 'name') => String(rows(key).find((r) => r[foreign] === id && r.locale === 'es')?.[field] ?? '');
   let references: (() => void)[] = [];
-  let expanded = new Set<string>();
   const rowKeys = new WeakMap<Row, string>();
   const rowKey = (row: Row) => { if (!rowKeys.has(row)) rowKeys.set(row, crypto.randomUUID()); return rowKeys.get(row)!; };
   function field(parent: HTMLElement, row: Row, key: string, label: WorkspaceMessageKey, type = 'text', options?: () => Choice[], required = false) {
@@ -92,11 +91,12 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     }
     parent.append(wrapper); return control;
   }
-  // The section id is stable across languages so open sections survive both redraws and language changes.
-  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters, open = true) {
+  // The active step already limits what is shown, so a section is a fixed heading, not a toggle: it is always open.
+  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters) {
     const detail = document.createElement('details'), heading = document.createElement('summary');
-    language.set(heading, title, parameters);
-    detail.dataset.section = id; detail.dataset.step = sectionStep[id]; detail.hidden = sectionStep[id] !== step; detail.open = open || expanded.has(id);
+    language.set(heading, title, parameters); heading.tabIndex = -1;
+    heading.addEventListener('click', (event) => event.preventDefault());
+    detail.dataset.section = id; detail.dataset.step = sectionStep[id]; detail.hidden = sectionStep[id] !== step; detail.open = true;
     detail.append(heading); form.append(detail); return detail;
   }
   function textFields(parent: HTMLElement, table: string, fields: [string, WorkspaceMessageKey, string?][], foreign?: string, id?: string) {
@@ -145,7 +145,6 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   const priceKinds = choices(['exact', 'from', 'range', 'on_request', 'unknown'].map((id) => [id, priceKindMessage[id]]));
   const chargingUnits = choices(['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => [id, chargingUnitMessage[id]]));
   function render() {
-    expanded = new Set([...form.querySelectorAll<HTMLDetailsElement>('details[open][data-section]')].map((node) => node.dataset.section!));
     restoreSlot(); form.replaceChildren(); references = []; stepButtons.clear(); badges.clear(); reviewList = undefined;
     if (kind === 'category') {
       const iconRow = state as Row;
@@ -155,7 +154,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       textFields(form, 'translations', [['name', 'workspaceEditorCategoryName']]); return;
     }
     const root = state.root as Row;
-    const basic = section('basic', 'workspaceEditorBasicSection', undefined, true);
+    const basic = section('basic', 'workspaceEditorBasicSection');
     const type = field(basic, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
       ['attraction', 'workspaceEditorKindAttraction'], ['lodging', 'workspaceEditorKindLodging'], ['restaurant', 'workspaceEditorKindRestaurant'], ['other', 'workspaceEditorKindOther']
     ]), true);
@@ -173,11 +172,11 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     if (root.kind === 'attraction' || root.admission_mode) field(basic, root, 'admission_mode', 'workspaceEditorAdmission', 'text', choices([
       ['free', 'workspaceEditorAdmissionFree'], ['paid', 'workspaceEditorAdmissionPaid'], ['unknown', 'workspaceEditorAdmissionUnknown']
     ]));
-    textFields(section('visitor', 'workspaceEditorVisitorSection', undefined, true), 'place_translations', [
+    textFields(section('visitor', 'workspaceEditorVisitorSection'), 'place_translations', [
       ['name', 'workspaceEditorPlaceName'], ['description', 'workspaceEditorDescription', 'textarea'], ['visit_notes', 'workspaceEditorVisitNotes', 'textarea'],
       ['access_text', 'workspaceEditorAccessText', 'textarea'], ['hours_text', 'workspaceEditorHours'], ['admission_text', 'workspaceEditorAdmissionText', 'textarea']
     ]);
-    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length }, true);
+    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length });
     const help = document.createElement('p'); language.set(help, 'workspaceEditorImagesHelp'); gallery.append(help);
     collection(gallery, 'place_media', 'workspaceEditorImage', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (box, row) => {
       const previous = row.media_id;
@@ -189,7 +188,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       field(box, row, 'is_primary', 'workspaceEditorPrimaryImage', 'checkbox');
       textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
-    const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length }, true);
+    const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length });
     collection(sources, 'place_sources', 'workspaceEditorSource', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
       field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true); field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
     });
