@@ -5,6 +5,9 @@
   --content-muted: var(--workspace-muted, #47634f);
   --content-action: var(--workspace-action, #175e42);
   --content-action-hover: #124b35;
+  /* The place actions bar is a medium green so it reads apart from the form above it. */
+  --content-bar: var(--workspace-bar, #cfe3d5);
+  --content-bar-border: var(--workspace-bar-border, #9fc3ad);
   --content-danger: #922c15;
   --content-disabled: #f5f8f5;
   --content-background: #fff;
@@ -249,7 +252,7 @@
 #content-management .content-status p:empty { display: none; }
 #content-management .content-status [hidden] { display: none; }
 /* In the place view the actions stay in reach while the long form scrolls. */
-#content-record[data-flow="place"] .management-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; margin-block: var(--content-space-6) 0; padding: var(--content-space-3) 0; border-top: 1px solid var(--content-border); background: var(--content-background); }
+#content-record[data-flow="place"] .management-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; margin-block: var(--content-space-6) 0; padding: var(--content-space-3) var(--content-space-4); border: 1px solid var(--content-bar-border); border-radius: var(--content-radius); background: var(--content-bar); box-shadow: 0 -4px 12px #12352118; }
 @media (max-width: 640px) { #content-record[data-flow="place"] .management-actions > button { flex: 1 1 auto; } #content-management .content-status { order: -1; flex-basis: 100%; justify-content: flex-start; } }
 #content-record[data-flow="place"] .content-record-header { display: none; }
 #content-management .content-record-add { display: flex; flex-wrap: wrap; gap: var(--content-space-2); }
