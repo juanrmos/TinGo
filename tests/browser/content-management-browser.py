@@ -231,6 +231,13 @@ with sync_playwright() as p:
     dialog.get_by_label('Checked on', exact=True).fill(args.checked_on)
     dialog.get_by_role('button', name='Done', exact=True).click()
     expect(sources.locator('.content-compact-row')).to_contain_text('Browser synthetic reference')
+    # Services common to the kind are offered as a checklist and stored as ordinary features.
+    page.locator('#content-editor .content-step').nth(3).click()
+    features = page.locator('#content-editor details[data-section="features"]')
+    features.locator('[data-suggestion="toilets"]').check()
+    expect(features.locator('.content-compact-row')).to_have_count(1)
+    expect(features.locator('[data-suggestion="toilets"]')).to_be_checked()
+    expect(features.locator('[data-suggestion="wifi"]')).to_have_count(0)
     with page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as response:
         click('#content-save')
     assert response.value.status == 200, response.value.text()

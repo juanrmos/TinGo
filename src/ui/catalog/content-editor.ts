@@ -4,7 +4,7 @@ import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Confirmations } from '../feedback/confirm-dialog';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
-import { placeReadiness, type PlaceStep } from './place-readiness';
+import { placeReadiness, placeRecommendations, type PlaceStep } from './place-readiness';
 import { kindProfile } from './place-kinds';
 
 type Row = Record<string, string | number | boolean | null | undefined>;
@@ -33,6 +33,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   catalog: CatalogWorkspace, readonly: boolean, notify: () => void, slot?: HTMLElement) {
   const state = structuredClone(snapshot) as unknown as Record<string, unknown>;
   const changed = () => { if (editing) return; notify(); refreshReview(); };
+  let tipList: HTMLElement | undefined, tipTitle: HTMLElement | undefined;
   let step: StepId = 'basic', reviewList: HTMLElement | undefined, previousButton: HTMLButtonElement | undefined, nextButton: HTMLButtonElement | undefined, revealInvalid = false;
   const stepButtons = new Map<StepId, HTMLButtonElement>(), badges = new Map<StepId, { badge: HTMLElement; count: HTMLElement; text: HTMLElement }>();
   const home = slot?.parentNode ? { parent: slot.parentNode, next: slot.nextSibling } : null;
@@ -213,8 +214,34 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   const choices = (pairs: [string, WorkspaceMessageKey][]) => () => pairs.map(([id, key]) => message(id, key));
   const priceKinds = choices(['exact', 'from', 'range', 'on_request', 'unknown'].map((id) => [id, priceKindMessage[id]]));
   const chargingUnits = choices(['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => [id, chargingUnitMessage[id]]));
+  // Common services are offered as a checklist; a checked one is stored as an ordinary feature in both languages.
+  function suggestionGroup(parent: HTMLElement, suggestions: { id: string; es: string; en: string }[]) {
+    if (!suggestions.length) return;
+    const group = document.createElement('fieldset'), legend = document.createElement('legend');
+    group.className = 'content-suggestions'; language.set(legend, 'workspaceEditorSuggestedFeatures'); group.append(legend);
+    const featureOf = (es: string) => rows('place_features').find((f) => name('place_feature_translations', 'feature_id', f.id, 'description').toLowerCase() === es.toLowerCase());
+    for (const suggestion of suggestions) {
+      const label = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span');
+      box.type = 'checkbox'; box.checked = Boolean(featureOf(suggestion.es)); box.disabled = readonly; box.dataset.suggestion = suggestion.id; text.textContent = suggestion.es;
+      text.lang = 'es'; label.className = 'content-suggestion'; label.append(box, text);
+      box.addEventListener('change', () => {
+        const existing = featureOf(suggestion.es);
+        if (box.checked && !existing) {
+          const id = crypto.randomUUID();
+          rows('place_features').push({ id, display_order: rows('place_features').length });
+          rows('place_feature_translations').push({ feature_id: id, locale: 'es', description: suggestion.es }, { feature_id: id, locale: 'en', description: suggestion.en });
+        } else if (!box.checked && existing) {
+          erase('place_feature_translations', 'feature_id', existing.id); state.place_features = rows('place_features').filter((f) => f !== existing);
+        }
+        changed(); render();
+        form.querySelector<HTMLElement>(`[data-suggestion="${suggestion.id}"]`)?.focus();
+      });
+      group.append(label);
+    }
+    parent.append(group);
+  }
   function render() {
-    restoreSlot(); form.replaceChildren(); references = []; stepButtons.clear(); badges.clear(); reviewList = undefined;
+    restoreSlot(); form.replaceChildren(); references = []; stepButtons.clear(); badges.clear(); reviewList = undefined; tipList = undefined; tipTitle = undefined;
     if (kind === 'category') {
       const iconRow = state as Row;
       field(form, iconRow, 'icon_key', 'workspaceEditorCategorySymbol', 'text', choices([
@@ -352,7 +379,11 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       field(lodging, detail, 'booking_url', 'workspaceEditorBookingUrl', 'url');
       textFields(lodging, 'lodging_translations', [['stay_note', 'workspaceEditorStayNote', 'textarea']]);
     }
-    compactList(section('features', 'workspaceEditorFeaturesSection', { count: rows('place_features').length }), 'place_features', 'workspaceEditorFeature', 'workspaceEditorFeatureDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (line, row, index) => {
+    const featuresTitle: WorkspaceMessageKey = root.kind === 'lodging' ? 'workspaceEditorFeaturesSectionLodging' : root.kind === 'restaurant' ? 'workspaceEditorFeaturesSectionRestaurant'
+      : root.kind === 'attraction' ? 'workspaceEditorFeaturesSectionAttraction' : 'workspaceEditorFeaturesSection';
+    const featuresSection = section('features', featuresTitle, { count: rows('place_features').length });
+    suggestionGroup(featuresSection, profile.suggestions);
+    compactList(featuresSection, 'place_features', 'workspaceEditorFeature', 'workspaceEditorFeatureDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (line, row, index) => {
       const text = name('place_feature_translations', 'feature_id', row.id, 'description');
       if (text) line.textContent = text; else language.set(line, 'workspaceEditorFeatureLegend', { number: index + 1 });
     }, (box, row) => {
@@ -384,7 +415,8 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     nav.append(list); form.prepend(nav);
     const review = document.createElement('section'), title = document.createElement('h4'), intro = document.createElement('p');
     review.className = 'content-review-step'; review.dataset.step = 'review'; title.tabIndex = -1; language.set(title, 'workspaceEditorReviewTitle'); language.set(intro, 'workspaceEditorReviewIntro');
-    reviewList = document.createElement('ul'); review.append(title, intro, reviewList); form.append(review);
+    reviewList = document.createElement('ul'); tipTitle = document.createElement('h5'); tipList = document.createElement('ul'); language.set(tipTitle, 'workspaceEditorTipsTitle');
+    review.append(title, intro, reviewList, tipTitle, tipList); form.append(review);
     const actions = document.createElement('div'); actions.className = 'content-step-actions';
     previousButton = document.createElement('button'); previousButton.type = 'button'; previousButton.dataset.stepControl = ''; language.set(previousButton, 'workspaceEditorStepPrevious');
     nextButton = document.createElement('button'); nextButton.type = 'button'; nextButton.dataset.stepControl = ''; nextButton.className = 'content-primary'; language.set(nextButton, 'workspaceEditorStepNext');
@@ -398,6 +430,13 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     if (!reviewList) return;
     const issues = placeReadiness(state);
     reviewList.replaceChildren();
+    const tips = placeRecommendations(state);
+    tipList?.replaceChildren(); if (tipTitle) tipTitle.hidden = tips.length === 0; if (tipList) tipList.hidden = tips.length === 0;
+    for (const tip of tips) {
+      const item = document.createElement('li'), text = document.createElement('span'), fix = document.createElement('button');
+      language.set(text, tip.key); fix.type = 'button'; fix.dataset.stepControl = ''; language.set(fix, 'workspaceEditorReviewFix');
+      fix.addEventListener('click', () => showStep(tip.step, true)); item.append(text, fix); tipList?.append(item);
+    }
     if (!issues.length) { const ready = document.createElement('li'); ready.className = 'content-ready'; language.set(ready, 'workspaceEditorReviewReady'); reviewList.append(ready); }
     for (const issue of issues) {
       const item = document.createElement('li'), text = document.createElement('span'), fix = document.createElement('button');

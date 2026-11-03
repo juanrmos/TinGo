@@ -35,3 +35,13 @@ test('readiness only asks for item kinds the profile offers', () => {
     assert.ok(kindProfile(kind).itemKinds.includes(kind === 'lodging' ? 'room' : 'dish'));
   }
 });
+
+test('suggested services exist for kinds that need them, with both languages and unique ids', () => {
+  for (const kind of placeKinds) {
+    const list = kindProfile(kind).suggestions;
+    assert.equal(list.length > 0, kind !== 'other');
+    assert.equal(new Set(list.map((s) => s.id)).size, list.length);
+    assert.equal(new Set(list.map((s) => s.es.toLowerCase())).size, list.length);
+    for (const s of list) assert.ok(s.es.trim() && s.en.trim());
+  }
+});

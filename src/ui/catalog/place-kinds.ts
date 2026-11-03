@@ -11,15 +11,29 @@ export interface KindProfile {
   menu: boolean;
   /** Whether the place has booking and stay details (lodging only). */
   lodging: boolean;
+  /** Services visitors commonly look for; checking one stores it as an ordinary feature in both languages. */
+  suggestions: Suggestion[];
 }
+export interface Suggestion { id: string; es: string; en: string }
 
 export const placeKinds: PlaceKind[] = ['attraction', 'lodging', 'restaurant', 'other'];
 
+const parking: Suggestion = { id: 'parking', es: 'Estacionamiento', en: 'Parking' };
 const profiles: Record<PlaceKind, KindProfile> = {
-  attraction: { itemKinds: ['admission', 'other'], menu: false, lodging: false },
-  lodging: { itemKinds: ['room', 'other'], menu: false, lodging: true },
-  restaurant: { itemKinds: ['dish', 'other'], menu: true, lodging: false },
-  other: { itemKinds: ['other'], menu: false, lodging: false }
+  attraction: { itemKinds: ['admission', 'other'], menu: false, lodging: false, suggestions: [
+    { id: 'guide', es: 'Guía disponible', en: 'Guide available' }, { id: 'toilets', es: 'Servicios higiénicos', en: 'Toilets' }, parking,
+    { id: 'children', es: 'Apto para niños', en: 'Suitable for children' }, { id: 'food', es: 'Comida y tienda cerca', en: 'Food and shop nearby' },
+    { id: 'accessible', es: 'Camino accesible', en: 'Accessible path' }, { id: 'gear', es: 'Llevar repelente e impermeable', en: 'Bring repellent and rain gear' }] },
+  lodging: { itemKinds: ['room', 'other'], menu: false, lodging: true, suggestions: [
+    { id: 'wifi', es: 'Wifi', en: 'Wifi' }, { id: 'breakfast', es: 'Desayuno incluido', en: 'Breakfast included' }, parking,
+    { id: 'cooling', es: 'Aire acondicionado o ventilador', en: 'Air conditioning or fan' }, { id: 'bathroom', es: 'Baño privado', en: 'Private bathroom' },
+    { id: 'hot-water', es: 'Agua caliente', en: 'Hot water' }, { id: 'reception', es: 'Recepción las 24 horas', en: '24-hour reception' },
+    { id: 'pets', es: 'Se admiten mascotas', en: 'Pets allowed' }] },
+  restaurant: { itemKinds: ['dish', 'other'], menu: true, lodging: false, suggestions: [
+    { id: 'delivery', es: 'Reparto a domicilio', en: 'Delivery' }, { id: 'terrace', es: 'Terraza o mesas al aire libre', en: 'Terrace or outdoor seating' },
+    { id: 'cards', es: 'Pago con tarjeta', en: 'Card payments' }, { id: 'vegetarian', es: 'Opciones vegetarianas', en: 'Vegetarian options' },
+    { id: 'kids-menu', es: 'Menú infantil', en: "Children's menu" }, parking, { id: 'reservations', es: 'Se aceptan reservas', en: 'Reservations accepted' }] },
+  other: { itemKinds: ['other'], menu: false, lodging: false, suggestions: [] }
 };
 
 export const isPlaceKind = (value: unknown): value is PlaceKind => placeKinds.includes(value as PlaceKind);

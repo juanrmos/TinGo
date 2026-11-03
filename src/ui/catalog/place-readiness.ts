@@ -45,3 +45,14 @@ export function placeReadiness(state: Row): ReadinessIssue[] {
   if (quotes.some((q) => priced(q) && (!has(q.checked_on) || !listed.has(q.source_id)))) add('details', 'workspaceReadyQuote');
   return issues;
 }
+
+// Optional advice shown beside the missing requirements; it never blocks sending and is not counted as pending.
+export function placeRecommendations(state: Row): ReadinessIssue[] {
+  const tips: ReadinessIssue[] = [];
+  const root = (state.root ?? {}) as Row, kind = String(root.kind ?? '');
+  const spanish = rows(state, 'place_translations').find((row) => row.locale === 'es') ?? {};
+  if (['lodging', 'restaurant', 'attraction'].includes(kind) && !rows(state, 'place_features').length) tips.push({ step: 'details', key: 'workspaceTipFeatures' });
+  if (['restaurant', 'attraction'].includes(kind) && !has(spanish.hours_text)) tips.push({ step: 'visitor', key: 'workspaceTipHours' });
+  if (['lodging', 'restaurant'].includes(kind) && !rows(state, 'place_contacts').length) tips.push({ step: 'details', key: 'workspaceTipContact' });
+  return tips;
+}

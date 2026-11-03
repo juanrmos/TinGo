@@ -352,3 +352,8 @@
 #access-entry #content-management .content-kind-choices button { display: grid; gap: var(--content-space-1); align-content: start; justify-items: start; min-height: 5.5rem; padding: var(--content-space-3); text-align: left; }
 #content-management .content-kind-choices span { color: var(--content-muted); font-size: var(--content-text-small); font-weight: var(--content-weight-normal); }
 @media (max-width: 640px) { #content-management .content-kind-choices { grid-template-columns: minmax(0, 1fr); } }
+
+/* Suggested services are a checklist above the features list. */
+#content-editor .content-suggestions { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--content-space-2) var(--content-space-4); }
+#content-editor .content-suggestion { display: flex; align-items: center; gap: var(--content-space-2); min-height: var(--content-control-height); }
+#content-management .content-review-step > h5 { margin: var(--content-space-5) 0 var(--content-space-2); font-size: 1rem; }
