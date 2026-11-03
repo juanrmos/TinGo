@@ -18,6 +18,11 @@ Run `python tests/browser/account-management-browser.py` against the same fixtur
 for administrator reauthentication/create/read/access/reset and credential cleanup.
 Run `python tests/browser/ownership-management-browser.py` for operator proposal,
 submission and administrator review/approval/rejection with conflict recovery.
+Run `python tests/browser/place-editor-browser.py` for the place editor form at
+`/place-editor/`, a test-only page that mounts the real editor over synthetic data (kinds,
+suggested services, compact lists and dialogs, review step, kind change). It needs no
+database or session. The first run after a clean cache may take longer while Vite
+optimizes dependencies.
 The helper path depends on the local skill installation. Evidence/screenshots
 and Vite caches go to `.cache/access-ui/`; generated `.astro/` files are ignored.
 

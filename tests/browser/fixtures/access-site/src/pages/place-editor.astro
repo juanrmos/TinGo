@@ -1,0 +1,59 @@
+---
+// Test-only page: mounts the real place editor over synthetic data, with no server, database or session.
+import '@app/styles/content-management.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Place editor fixture</title>
+  </head>
+  <body>
+    <main id="access-entry">
+      <section id="content-management">
+        <form id="content-editor" novalidate></form>
+        <fieldset id="content-source-options">
+          <legend>Register a reference source</legend>
+          <form id="content-source">
+            <label for="content-source-title">Source title</label><input id="content-source-title" maxlength="200" required />
+            <label for="content-source-url">Source URL</label><input id="content-source-url" type="url" maxlength="2000" required />
+            <button type="submit">Add source</button>
+          </form>
+        </fieldset>
+      </section>
+    </main>
+    <script>
+      import { renderContentEditor } from '@app/ui/catalog/content-editor';
+      import { createWorkspaceLanguage } from '@app/ui/settings/workspace-language';
+
+      const params = new URLSearchParams(location.search);
+      const kind = params.get('kind') ?? 'restaurant';
+      const accept = params.get('confirm') !== 'reject';
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const catalog = {
+        categories: [{ entityId: 'category-1', publicId: 'category-1', version: '1', status: 'published', name: 'Synthetic category' }],
+        places: [], businesses: [], requests: [], truncated: false,
+        media: [{ id: 'media-1', credit: 'Synthetic photo', width: 1200, height: 800 }],
+        sources: params.get('sources') === '1' ? [{ id: 'source-1', title: 'Synthetic source', url: 'https://example.invalid/source' }] : []
+      };
+      const snapshot = { root: { category_id: '', kind, latitude: null, longitude: null, source_checked_on: today }, place_translations: [{ locale: 'es', name: '' }] };
+      const form = document.querySelector<HTMLFormElement>('#content-editor')!;
+      const sourceGroup = document.querySelector<HTMLElement>('#content-source-options')!;
+      const language = createWorkspaceLanguage();
+      const asked: string[] = [];
+      const confirm = { ask: async (request: { message: string }) => { asked.push(request.message); return accept; }, discardChanges: async () => true, destroy() {} };
+      let changes = 0;
+      const editor = renderContentEditor(form, language, confirm as never, 'place', snapshot as never, catalog as never, false, () => { changes++; }, sourceGroup);
+      document.querySelector<HTMLFormElement>('#content-source')!.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const source = { id: 'source-' + (catalog.sources.length + 1), title: (document.querySelector<HTMLInputElement>('#content-source-title')!).value,
+          url: (document.querySelector<HTMLInputElement>('#content-source-url')!).value };
+        catalog.sources.push(source); editor.addSource(source);
+      });
+      Object.assign(window, { __editor: { read: () => editor.read(false), asked: () => asked, changes: () => changes } });
+      document.documentElement.dataset.ready = 'true';
+    </script>
+  </body>
+</html>
