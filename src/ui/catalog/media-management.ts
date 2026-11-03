@@ -122,7 +122,9 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
         for (const [key, value] of Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) shape.setAttribute(key, value);
         shape.setAttribute('d', 'M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 14l2 2 4-4');
         svg.append(shape); review.append(svg);
-        review.addEventListener('click', () => { void run(() => client.read(row.id), (value) => { show(value, true); find('media-review').scrollIntoView({ block: 'center' }); find('media-password').focus(); }); });
+        // Fields are disabled while the read is in flight, so the password is focused only once `run` has re-enabled them.
+        review.addEventListener('click', () => { void run(() => client.read(row.id), (value) => { show(value, true); find('media-review').scrollIntoView({ block: 'center' }); })
+          .then(() => { if (current?.id === row.id) find('media-password').focus(); }); });
         actions.append(review);
       }
       tr.append(name, state, added, actions); body.append(tr);
