@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placeReadiness } from '../../../src/ui/catalog/place-readiness.ts';
+import { placeReadiness, placeRecommendations } from '../../../src/ui/catalog/place-readiness.ts';
 
 const keys = (state) => placeReadiness(state).map((issue) => issue.key);
 const complete = () => ({
@@ -58,4 +58,19 @@ test('a linked business needs an address or Spanish access text', () => {
   assert.deepEqual(keys(state), ['workspaceReadyAddress']);
   state.root.address = 'Calle 1';
   assert.deepEqual(keys(state), []);
+});
+
+test('recommendations are advice only and never appear among the requirements', () => {
+  const lodging = { root: { kind: 'lodging' }, place_translations: [{ locale: 'es', name: 'X' }] };
+  assert.deepEqual(placeRecommendations(lodging).map((t) => t.key), ['workspaceTipFeatures', 'workspaceTipContact']);
+  assert.ok(placeReadiness(lodging).every((issue) => !issue.key.startsWith('workspaceTip')));
+  assert.deepEqual(placeRecommendations({ root: { kind: 'other' } }), []);
+  assert.deepEqual(placeRecommendations({ ...lodging, place_features: [{ id: 'f' }], place_contacts: [{ id: 'c' }] }), []);
+});
+
+test('references are not listed as pending when a registered source can be added for the operator', () => {
+  const draft = { root: { kind: 'attraction' }, place_translations: [{ locale: 'es', name: 'X' }], place_sources: [], price_quotes: [{ id: 'q', price_kind: 'exact' }] };
+  assert.ok(placeReadiness(draft).some((i) => i.key === 'workspaceReadySource'));
+  assert.ok(placeReadiness(draft).some((i) => i.key === 'workspaceReadyQuote'));
+  assert.ok(placeReadiness(draft, true).every((i) => i.key !== 'workspaceReadySource' && i.key !== 'workspaceReadyQuote'));
 });

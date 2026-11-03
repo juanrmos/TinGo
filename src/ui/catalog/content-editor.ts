@@ -4,17 +4,21 @@ import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Confirmations } from '../feedback/confirm-dialog';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
-import { placeReadiness, type PlaceStep } from './place-readiness';
+import { placeReadiness, placeRecommendations, type PlaceStep } from './place-readiness';
+import { kindProfile } from './place-kinds';
 
 type Row = Record<string, string | number | boolean | null | undefined>;
 // An option is either stored data shown verbatim or a message that follows the interface language.
 type Choice = { id: string; label: string } | { id: string; key: WorkspaceMessageKey; parameters?: WorkspaceMessageParameters };
+type CompactPrefix = 'workspaceEditorImage' | 'workspaceEditorSource' | 'workspaceEditorContact' | 'workspaceEditorMenuSection' | 'workspaceEditorItem' | 'workspaceEditorFeature';
 type CollectionPrefix = 'workspaceEditorImage' | 'workspaceEditorSource' | 'workspaceEditorContact' | 'workspaceEditorMenuSection' | 'workspaceEditorItem' | 'workspaceEditorPrice' | 'workspaceEditorFeature';
 export class ContentEditorError extends Error {
   readonly key: WorkspaceMessageKey;
   constructor(key: WorkspaceMessageKey) { super(key); this.key = key; }
 }
 const message = (id: string, key: WorkspaceMessageKey): Choice => ({ id, key });
+// Check dates start as today in the operator's calendar; a date that is wrong is easier to correct than one that is empty.
+const today = () => { const now = new Date(); return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 // A place is edited in steps; each editor section belongs to one step and the last step lists what is still missing.
 type StepId = PlaceStep | 'review';
@@ -30,12 +34,17 @@ const sectionStep: Record<string, PlaceStep> = { basic: 'basic', visitor: 'visit
 export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLanguage, confirm: Confirmations, kind: 'category' | 'place', snapshot: CategorySnapshot | PlaceSnapshot,
   catalog: CatalogWorkspace, readonly: boolean, notify: () => void, slot?: HTMLElement) {
   const state = structuredClone(snapshot) as unknown as Record<string, unknown>;
-  const changed = () => { notify(); refreshReview(); };
+  const changed = () => { if (editing) return; notify(); refreshReview(); };
+  let tipList: HTMLElement | undefined, tipTitle: HTMLElement | undefined;
   let step: StepId = 'basic', reviewList: HTMLElement | undefined, previousButton: HTMLButtonElement | undefined, nextButton: HTMLButtonElement | undefined, revealInvalid = false;
   const stepButtons = new Map<StepId, HTMLButtonElement>(), badges = new Map<StepId, { badge: HTMLElement; count: HTMLElement; text: HTMLElement }>();
   const home = slot?.parentNode ? { parent: slot.parentNode, next: slot.nextSibling } : null;
   const restoreSlot = () => { if (slot && home && slot.parentNode !== home.parent) home.parent.insertBefore(slot, home.next?.parentNode === home.parent ? home.next : null); };
   const rows = (key: string): Row[] => (state[key] ??= []) as Row[];
+  // A place with no reference yet starts with the latest registered source and today's date; the server still requires one.
+  if (kind === 'place' && !readonly && !rows('place_sources').length && catalog.sources.length) {
+    rows('place_sources').push({ source_id: catalog.sources[catalog.sources.length - 1].id, checked_on: today(), display_order: 0 });
+  }
   const translations = (key: string, locale: string, foreign?: string, id?: string): Row => {
     const list = rows(key), found = list.find((r) => r.locale === locale && (!foreign || r[foreign] === id));
     if (found) return found;
@@ -43,7 +52,6 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   };
   const name = (key: string, foreign: string, id: unknown, field = 'name') => String(rows(key).find((r) => r[foreign] === id && r.locale === 'es')?.[field] ?? '');
   let references: (() => void)[] = [];
-  let expanded = new Set<string>();
   const rowKeys = new WeakMap<Row, string>();
   const rowKey = (row: Row) => { if (!rowKeys.has(row)) rowKeys.set(row, crypto.randomUUID()); return rowKeys.get(row)!; };
   function field(parent: HTMLElement, row: Row, key: string, label: WorkspaceMessageKey, type = 'text', options?: () => Choice[], required = false) {
@@ -92,11 +100,12 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     }
     parent.append(wrapper); return control;
   }
-  // The section id is stable across languages so open sections survive both redraws and language changes.
-  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters, open = true) {
+  // The active step already limits what is shown, so a section is a fixed heading, not a toggle: it is always open.
+  function section(id: string, title: WorkspaceMessageKey, parameters?: WorkspaceMessageParameters) {
     const detail = document.createElement('details'), heading = document.createElement('summary');
-    language.set(heading, title, parameters);
-    detail.dataset.section = id; detail.dataset.step = sectionStep[id]; detail.hidden = sectionStep[id] !== step; detail.open = open || expanded.has(id);
+    language.set(heading, title, parameters); heading.tabIndex = -1;
+    heading.addEventListener('click', (event) => event.preventDefault());
+    detail.dataset.section = id; detail.dataset.step = sectionStep[id]; detail.hidden = sectionStep[id] !== step; detail.open = true;
     detail.append(heading); form.append(detail); return detail;
   }
   function textFields(parent: HTMLElement, table: string, fields: [string, WorkspaceMessageKey, string?][], foreign?: string, id?: string) {
@@ -120,7 +129,7 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
         button.addEventListener('click', () => {
           void confirm.ask({ message: `${prefix}RemoveConfirm`, tone: 'danger' }).then((accepted) => {
             if (!accepted) return;
-            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
+            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); redrawView();
           });
         }); box.append(button);
       }
@@ -129,9 +138,74 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     if (!readonly) {
       const add = document.createElement('button'); add.type = 'button'; language.set(add, `${prefix}Add`);
       add.addEventListener('click', () => {
-        const row = create(); rows(table).push(row); changed(); render();
-        form.querySelector<HTMLElement>(`[data-editor-row="${rowKey(row)}"] input, [data-editor-row="${rowKey(row)}"] select`)?.focus();
+        const row = create(); rows(table).push(row); changed(); redrawView();
+        (modal ?? form).querySelector<HTMLElement>(`[data-editor-row="${rowKey(row)}"] input, [data-editor-row="${rowKey(row)}"] select`)?.focus();
       }); parent.append(add);
+    }
+  }
+  // Images and sources are long records, so the page lists them compactly and each one is added or edited in its own dialog.
+  // The dialog edits the live state and an untouched copy restores it on cancel; notifications wait until the dialog is confirmed.
+  let modalRedraw: (() => void) | undefined;
+  const redrawView = () => (modalRedraw ? modalRedraw() : render());
+  let editing = false, modal: HTMLDialogElement | undefined, activeSource: { row: Row } | null = null;
+  function setChoice(node: HTMLElement, choice: Choice) { if ('key' in choice) language.set(node, choice.key, choice.parameters); else node.textContent = choice.label; }
+  function chip(parent: HTMLElement, key: WorkspaceMessageKey, warning = false) {
+    const node = document.createElement('span'); node.className = 'content-chip'; if (warning) node.dataset.tone = 'warning'; language.set(node, key); parent.append(' ', node);
+  }
+  function openItemDialog(title: WorkspaceMessageKey, row: Row, snapshot: unknown, draw: (box: HTMLElement, row: Row, redraw: () => void) => void, withSlot: boolean, opener: HTMLElement) {
+    editing = true;
+    const dialog = document.createElement('dialog'), heading = document.createElement('h3'), fields = document.createElement('div'), actions = document.createElement('div');
+    const cancel = document.createElement('button'), done = document.createElement('button'), outer = references, openerKey = opener.dataset.opener!;
+    dialog.className = 'content-dialog content-item-dialog'; heading.tabIndex = -1; language.set(heading, title);
+    actions.className = 'content-dialog-actions'; cancel.type = 'button'; done.type = 'button'; done.className = 'content-primary';
+    language.set(cancel, 'workspacePlacesCategoryDialogCancel'); language.set(done, 'workspaceEditorDialogDone');
+    const redraw = () => { references = []; fields.replaceChildren(); draw(fields, row, redraw); };
+    modalRedraw = redraw;
+    function finish(commit: boolean) {
+      if (commit && !readonly) for (const control of fields.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')) if (!control.reportValidity()) return;
+      if (!commit) { for (const key of Object.keys(state)) delete state[key]; Object.assign(state, structuredClone(snapshot)); }
+      restoreSlot(); editing = false; activeSource = null; modalRedraw = undefined; references = outer; modal = undefined; dialog.close(); dialog.remove();
+      if (commit && !readonly) changed();
+      render();
+      form.querySelector<HTMLElement>(`[data-opener="${openerKey}"]`)?.focus();
+    }
+    cancel.addEventListener('click', () => finish(false)); done.addEventListener('click', () => finish(true));
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(false); });
+    if (!readonly) actions.append(cancel);
+    actions.append(done);
+    dialog.append(heading, fields);
+    // With no source registered yet, registering one is the first thing to do, so it comes before the choice.
+    if (withSlot && slot && !readonly) { if (catalog.sources.length) dialog.append(slot); else dialog.insertBefore(slot, fields); }
+    dialog.append(actions);
+    (form.parentElement ?? document.body).append(dialog); modal = dialog; redraw(); dialog.showModal();
+  }
+  function compactList(parent: HTMLElement, table: string, prefix: CompactPrefix, editKey: WorkspaceMessageKey, create: () => Row, describe: (line: HTMLElement, row: Row, index: number) => void,
+    draw: (box: HTMLElement, row: Row, redraw: () => void) => void, remove?: (row: Row) => void, withSlot = false) {
+    const list = document.createElement('ul'); list.className = 'content-compact';
+    const addKey = `${prefix}Add` as WorkspaceMessageKey;
+    rows(table).forEach((row, position) => {
+      const item = document.createElement('li'), line = document.createElement('span'), edit = document.createElement('button'), id = rowKey(row);
+      item.className = 'content-compact-row'; line.className = 'content-compact-text'; line.id = 'content-compact-' + id; describe(line, row, position);
+      edit.type = 'button'; edit.dataset.opener = id; language.set(edit, readonly ? 'workspaceEditorItemView' : 'workspaceEditorItemEdit'); edit.setAttribute('aria-describedby', line.id);
+      edit.addEventListener('click', () => openItemDialog(editKey, row, structuredClone(state), draw, withSlot, edit));
+      item.append(line, edit);
+      if (!readonly) {
+        const drop = document.createElement('button'); drop.type = 'button'; language.set(drop, `${prefix}Remove`); drop.setAttribute('aria-describedby', line.id);
+        drop.addEventListener('click', () => {
+          void confirm.ask({ message: `${prefix}RemoveConfirm`, tone: 'danger' }).then((accepted) => {
+            if (!accepted) return;
+            remove?.(row); state[table] = rows(table).filter((r) => r !== row); changed(); render();
+          });
+        });
+        item.append(drop);
+      }
+      list.append(item);
+    });
+    parent.append(list);
+    if (!readonly) {
+      const add = document.createElement('button'); add.type = 'button'; add.dataset.opener = prefix + '-add'; language.set(add, addKey);
+      add.addEventListener('click', () => { const snapshot = structuredClone(state), row = create(); rows(table).push(row); openItemDialog(addKey, row, snapshot, draw, withSlot, add); });
+      parent.append(add);
     }
   }
   const options = (key: 'categories' | 'businesses' | 'media' | 'sources'): Choice[] => catalog[key].map((r): Choice => {
@@ -141,12 +215,40 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     return { id, label: r.title };
   });
   const sourceOptions = () => options('sources');
+  const itemKindChoices: Choice[] = [message('room', 'workspaceEditorItemRoom'), message('dish', 'workspaceEditorItemDish'), message('admission', 'workspaceEditorItemAdmission'), message('other', 'workspaceEditorItemOther')];
+  const itemsTitle = (kind: unknown): WorkspaceMessageKey => kind === 'lodging' ? 'workspaceEditorItemsSectionLodging' : kind === 'restaurant' ? 'workspaceEditorItemsSectionRestaurant'
+    : kind === 'attraction' ? 'workspaceEditorItemsSectionAttraction' : 'workspaceEditorItemsSection';
   const choices = (pairs: [string, WorkspaceMessageKey][]) => () => pairs.map(([id, key]) => message(id, key));
   const priceKinds = choices(['exact', 'from', 'range', 'on_request', 'unknown'].map((id) => [id, priceKindMessage[id]]));
   const chargingUnits = choices(['person', 'night', 'room_night', 'visit', 'dish', 'other'].map((id) => [id, chargingUnitMessage[id]]));
+  // Common services are offered as a checklist; a checked one is stored as an ordinary feature in both languages.
+  function suggestionGroup(parent: HTMLElement, suggestions: { id: string; es: string; en: string }[]) {
+    if (!suggestions.length) return;
+    const group = document.createElement('fieldset'), legend = document.createElement('legend');
+    group.className = 'content-suggestions'; language.set(legend, 'workspaceEditorSuggestedFeatures'); group.append(legend);
+    const featureOf = (es: string) => rows('place_features').find((f) => name('place_feature_translations', 'feature_id', f.id, 'description').toLowerCase() === es.toLowerCase());
+    for (const suggestion of suggestions) {
+      const label = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span');
+      box.type = 'checkbox'; box.checked = Boolean(featureOf(suggestion.es)); box.disabled = readonly; box.dataset.suggestion = suggestion.id; text.textContent = suggestion.es;
+      text.lang = 'es'; label.className = 'content-suggestion'; label.append(box, text);
+      box.addEventListener('change', () => {
+        const existing = featureOf(suggestion.es);
+        if (box.checked && !existing) {
+          const id = crypto.randomUUID();
+          rows('place_features').push({ id, display_order: rows('place_features').length });
+          rows('place_feature_translations').push({ feature_id: id, locale: 'es', description: suggestion.es }, { feature_id: id, locale: 'en', description: suggestion.en });
+        } else if (!box.checked && existing) {
+          erase('place_feature_translations', 'feature_id', existing.id); state.place_features = rows('place_features').filter((f) => f !== existing);
+        }
+        changed(); render();
+        form.querySelector<HTMLElement>(`[data-suggestion="${suggestion.id}"]`)?.focus();
+      });
+      group.append(label);
+    }
+    parent.append(group);
+  }
   function render() {
-    expanded = new Set([...form.querySelectorAll<HTMLDetailsElement>('details[open][data-section]')].map((node) => node.dataset.section!));
-    restoreSlot(); form.replaceChildren(); references = []; stepButtons.clear(); badges.clear(); reviewList = undefined;
+    restoreSlot(); form.replaceChildren(); references = []; stepButtons.clear(); badges.clear(); reviewList = undefined; tipList = undefined; tipTitle = undefined;
     if (kind === 'category') {
       const iconRow = state as Row;
       field(form, iconRow, 'icon_key', 'workspaceEditorCategorySymbol', 'text', choices([
@@ -155,67 +257,114 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       textFields(form, 'translations', [['name', 'workspaceEditorCategoryName']]); return;
     }
     const root = state.root as Row;
-    const basic = section('basic', 'workspaceEditorBasicSection', undefined, true);
-    const type = field(basic, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
+    const basic = section('basic', 'workspaceEditorBasicSection');
+    // Related fields share a titled group, like the Spanish and English groups of the information step.
+    const group = (title: WorkspaceMessageKey) => {
+      const box = document.createElement('fieldset'), legend = document.createElement('legend');
+      language.set(legend, title); box.append(legend); basic.append(box); return box;
+    };
+    const place = group('workspaceEditorGroupPlace');
+    const type = field(place, root, 'kind', 'workspaceEditorPlaceType', 'text', choices([
       ['attraction', 'workspaceEditorKindAttraction'], ['lodging', 'workspaceEditorKindLodging'], ['restaurant', 'workspaceEditorKindRestaurant'], ['other', 'workspaceEditorKindOther']
     ]), true);
-    type.addEventListener('change', () => { if (root.kind !== 'attraction') root.admission_mode = null; render(); });
-    field(basic, root, 'category_id', 'workspaceEditorCategory', 'text', () => options('categories'), true);
-    field(basic, root, 'business_id', 'workspaceEditorBusiness', 'text', () => options('businesses'));
-    field(basic, root, 'address', 'workspaceEditorAddress');
-    field(basic, root, 'latitude', 'workspaceEditorLatitude', 'number', undefined, true);
-    field(basic, root, 'longitude', 'workspaceEditorLongitude', 'number', undefined, true);
-    field(basic, root, 'arrival_latitude', 'workspaceEditorArrivalLatitude', 'number');
-    field(basic, root, 'arrival_longitude', 'workspaceEditorArrivalLongitude', 'number');
-    field(basic, root, 'arrival_verified_at', 'workspaceEditorArrivalVerified', 'datetime-local');
-    field(basic, root, 'verified_at', 'workspaceEditorVerified', 'datetime-local');
-    field(basic, root, 'source_checked_on', 'workspaceEditorSourcesChecked', 'date');
-    if (root.kind === 'attraction' || root.admission_mode) field(basic, root, 'admission_mode', 'workspaceEditorAdmission', 'text', choices([
+    let shownKind = String(root.kind ?? '');
+    type.addEventListener('change', () => {
+      const apply = () => { if (root.kind !== 'attraction') root.admission_mode = null; render(); };
+      const filled = (r: Row) => Object.entries(r).some(([k, v]) => k !== 'locale' && v !== null && v !== undefined && v !== '');
+      const kindData = rows('price_items').length > 0 || rows('menu_sections').length > 0 || rows('lodging_details').some(filled) || rows('lodging_translations').some(filled);
+      if (!kindData) { apply(); return; }
+      // Rooms, dishes, menu sections and stay details belong to one kind, so they leave with it.
+      void confirm.ask({ message: 'workspaceEditorKindChangeConfirm', tone: 'danger' }).then((accepted) => {
+        if (!accepted) { root.kind = shownKind; (type as HTMLSelectElement).value = shownKind; return; }
+        for (const key of ['price_items', 'price_quotes', 'price_item_translations', 'price_quote_translations', 'menu_sections', 'menu_section_translations', 'lodging_details', 'lodging_translations']) state[key] = [];
+        apply(); changed();
+      });
+    });
+    field(place, root, 'category_id', 'workspaceEditorCategory', 'text', () => options('categories'), true);
+    field(place, root, 'business_id', 'workspaceEditorBusiness', 'text', () => options('businesses'));
+    const map = group('workspaceEditorGroupMap');
+    field(map, root, 'address', 'workspaceEditorAddress');
+    field(map, root, 'latitude', 'workspaceEditorLatitude', 'number', undefined, true);
+    field(map, root, 'longitude', 'workspaceEditorLongitude', 'number', undefined, true);
+    const entrance = group('workspaceEditorGroupEntrance');
+    field(entrance, root, 'arrival_latitude', 'workspaceEditorArrivalLatitude', 'number');
+    field(entrance, root, 'arrival_longitude', 'workspaceEditorArrivalLongitude', 'number');
+    field(entrance, root, 'arrival_verified_at', 'workspaceEditorArrivalVerified', 'datetime-local');
+    const checks = group('workspaceEditorGroupVerification');
+    field(checks, root, 'verified_at', 'workspaceEditorVerified', 'datetime-local');
+    field(checks, root, 'source_checked_on', 'workspaceEditorSourcesChecked', 'date');
+    if (root.kind === 'attraction' || root.admission_mode) field(checks, root, 'admission_mode', 'workspaceEditorAdmission', 'text', choices([
       ['free', 'workspaceEditorAdmissionFree'], ['paid', 'workspaceEditorAdmissionPaid'], ['unknown', 'workspaceEditorAdmissionUnknown']
     ]));
-    textFields(section('visitor', 'workspaceEditorVisitorSection', undefined, true), 'place_translations', [
+    textFields(section('visitor', 'workspaceEditorVisitorSection'), 'place_translations', [
       ['name', 'workspaceEditorPlaceName'], ['description', 'workspaceEditorDescription', 'textarea'], ['visit_notes', 'workspaceEditorVisitNotes', 'textarea'],
       ['access_text', 'workspaceEditorAccessText', 'textarea'], ['hours_text', 'workspaceEditorHours'], ['admission_text', 'workspaceEditorAdmissionText', 'textarea']
     ]);
-    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length }, true);
+    const gallery = section('images', 'workspaceEditorImagesSection', { count: rows('place_media').length });
     const help = document.createElement('p'); language.set(help, 'workspaceEditorImagesHelp'); gallery.append(help);
-    collection(gallery, 'place_media', 'workspaceEditorImage', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (box, row) => {
+    compactList(gallery, 'place_media', 'workspaceEditorImage', 'workspaceEditorImageDialogEdit', () => ({ media_id: '', is_primary: rows('place_media').length === 0, display_order: rows('place_media').length }), (line, row) => {
+      setChoice(line, options('media').find((c) => c.id === row.media_id) ?? message(String(row.media_id), 'workspaceEditorRetained'));
+      if (row.is_primary) chip(line, 'workspaceEditorPrimaryImage');
+      if (!rows('place_media_translations').some((t) => t.media_id === row.media_id && t.locale === 'es' && t.alt_text)) chip(line, 'workspaceEditorImageNoAlt', true);
+    }, (box, row, redraw) => {
       const previous = row.media_id;
       const select = field(box, row, 'media_id', 'workspaceEditorImageField', 'text', () => options('media'), true);
       select.addEventListener('change', () => {
         rows('place_media_translations').filter((t) => t.media_id === previous).forEach((t) => { t.media_id = row.media_id; });
-        render();
+        redraw();
       });
       field(box, row, 'is_primary', 'workspaceEditorPrimaryImage', 'checkbox');
       textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
-    const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length }, true);
-    collection(sources, 'place_sources', 'workspaceEditorSource', () => ({ source_id: '', checked_on: null, display_order: rows('place_sources').length }), (box, row) => {
-      field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true); field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
-    });
-    if (slot) sources.append(slot);
-    collection(section('contacts', 'workspaceEditorContactsSection', { count: rows('place_contacts').length }), 'place_contacts', 'workspaceEditorContact', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (box, row) => {
+    const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length });
+    const sourcesHelp = document.createElement('p'); language.set(sourcesHelp, 'workspaceEditorSourcesHelp'); sources.append(sourcesHelp);
+    compactList(sources, 'place_sources', 'workspaceEditorSource', 'workspaceEditorSourceDialogEdit', () => ({ source_id: '', checked_on: today(), display_order: rows('place_sources').length }), (line, row) => {
+      setChoice(line, sourceOptions().find((c) => c.id === row.source_id) ?? message(String(row.source_id), 'workspaceEditorRetained'));
+      if (row.checked_on) line.append(' · ' + String(row.checked_on)); else chip(line, 'workspaceEditorSourceNoDate', true);
+    }, (box, row) => {
+      activeSource = { row }; field(box, row, 'source_id', 'workspaceEditorReferenceSource', 'text', sourceOptions, true);
+      field(box, row, 'checked_on', 'workspaceEditorCheckedOn', 'date');
+    }, undefined, true);
+    const sectionLabel = (id: unknown, index: number) => {
+      const label = name('menu_section_translations', 'section_id', id);
+      return label ? { id: String(id), label } : { id: String(id), key: 'workspaceEditorSectionFallback' as const, parameters: { number: index + 1 } };
+    };
+    compactList(section('contacts', 'workspaceEditorContactsSection', { count: rows('place_contacts').length }), 'place_contacts', 'workspaceEditorContact', 'workspaceEditorContactDialogEdit', () => ({ id: crypto.randomUUID(), channel: 'phone', number: '', display_order: rows('place_contacts').length }), (line, row) => {
+      const channel = document.createElement('span'); setChoice(channel, message(String(row.channel), row.channel === 'whatsapp' ? 'workspaceEditorChannelWhatsapp' : 'workspaceEditorChannelPhone'));
+      line.append(channel, ' · ' + String(row.number ?? ''));
+    }, (box, row) => {
       field(box, row, 'channel', 'workspaceEditorContactChannel', 'text', choices([['phone', 'workspaceEditorChannelPhone'], ['whatsapp', 'workspaceEditorChannelWhatsapp']]), true);
       field(box, row, 'number', 'workspaceEditorContactNumber', 'tel', undefined, true);
     });
-    collection(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (box, row) => {
+    const profile = kindProfile(root.kind);
+    if (profile.menu || rows('menu_sections').length) compactList(section('menu', 'workspaceEditorMenuSectionsSection', { count: rows('menu_sections').length }), 'menu_sections', 'workspaceEditorMenuSection', 'workspaceEditorMenuSectionDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('menu_sections').length }), (line, row, index) => {
+      setChoice(line, sectionLabel(row.id, index));
+    }, (box, row) => {
       textFields(box, 'menu_section_translations', [['name', 'workspaceEditorSectionName']], 'section_id', String(row.id));
     }, (row) => erase('menu_section_translations', 'section_id', row.id));
-    collection(section('items', 'workspaceEditorItemsSection', { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', () => ({
-      id: crypto.randomUUID(), kind: root.kind === 'lodging' ? 'room' : root.kind === 'restaurant' ? 'dish' : 'admission', display_order: rows('price_items').length
-    }), (box, row) => {
-      field(box, row, 'kind', 'workspaceEditorItemType', 'text', choices([
-        ['room', 'workspaceEditorItemRoom'], ['dish', 'workspaceEditorItemDish'], ['admission', 'workspaceEditorItemAdmission'], ['other', 'workspaceEditorItemOther']
-      ]), true);
+    compactList(section('items', itemsTitle(root.kind), { count: rows('price_items').length }), 'price_items', 'workspaceEditorItem', 'workspaceEditorItemDialogEdit', () => ({
+      id: crypto.randomUUID(), kind: profile.itemKinds[0], display_order: rows('price_items').length
+    }), (line, row) => {
+      const kinds: Record<string, WorkspaceMessageKey> = { room: 'workspaceEditorItemRoom', dish: 'workspaceEditorItemDish', admission: 'workspaceEditorItemAdmission', other: 'workspaceEditorItemOther' };
+      const kind = document.createElement('span'); setChoice(kind, message(String(row.kind), kinds[String(row.kind)] ?? 'workspaceEditorItemOther'));
+      line.append(kind, ' · ' + (name('price_item_translations', 'item_id', row.id) || '—'));
+      if (!rows('price_quotes').some((q) => q.item_id === row.id)) chip(line, 'workspaceEditorItemNoPrice', true);
+    }, (box, row, redraw) => {
+      const itemKind = field(box, row, 'kind', 'workspaceEditorItemType', 'text', () => itemKindChoices.filter((c) => profile.itemKinds.includes(c.id as never)), true);
+      // Fields that only make sense for one item kind leave with it, as the database requires.
+      itemKind.addEventListener('change', () => {
+        if (row.kind !== 'room') row.guests = null;
+        if (row.kind !== 'dish') { row.menu_section_id = null; row.is_featured = false; }
+        redraw();
+      });
       textFields(box, 'price_item_translations', [['name', 'workspaceEditorItemName'], ['features_text', 'workspaceEditorItemFeatures', 'textarea']], 'item_id', String(row.id));
-      field(box, row, 'guests', 'workspaceEditorGuests', 'number');
-      field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((section, index): Choice => {
-        const label = name('menu_section_translations', 'section_id', section.id);
-        return label ? { id: String(section.id), label } : { id: String(section.id), key: 'workspaceEditorSectionFallback', parameters: { number: index + 1 } };
-      }));
-      field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
+      if (row.kind === 'room') field(box, row, 'guests', 'workspaceEditorGuests', 'number');
+      if (row.kind === 'dish') {
+        field(box, row, 'menu_section_id', 'workspaceEditorMenuSectionField', 'text', () => rows('menu_sections').map((menu, index): Choice => sectionLabel(menu.id, index)), true);
+        field(box, row, 'is_featured', 'workspaceEditorFeaturedDish', 'checkbox');
+      }
       const priceBox = document.createElement('div'); box.append(priceBox);
-      collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN',
+      collection(priceBox, 'price_quotes', 'workspaceEditorPrice', () => ({ id: crypto.randomUUID(), item_id: row.id, audience_code: 'general', price_kind: 'exact', currency_code: 'PEN', source_id: rows('place_sources').find((r) => r.source_id)?.source_id ?? null, checked_on: today(),
         charging_unit: row.kind === 'room' ? 'room_night' : row.kind === 'dish' ? 'dish' : 'person' }), (quoteBox, quote) => {
         field(quoteBox, quote, 'price_kind', 'workspaceEditorPriceKind', 'text', priceKinds, true);
         field(quoteBox, quote, 'amount_min', 'workspaceEditorAmountMin', 'text');
@@ -232,13 +381,20 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       for (const quote of quotes) erase('price_quote_translations', 'quote_id', quote.id);
       erase('price_quotes', 'item_id', row.id); erase('price_item_translations', 'item_id', row.id);
     });
-    if (root.kind === 'lodging' || rows('lodging_details').length) {
+    if (profile.lodging || rows('lodging_details').length) {
       const lodging = section('lodging', 'workspaceEditorLodgingSection');
       const detail = rows('lodging_details')[0] ?? {}; if (!rows('lodging_details').length) rows('lodging_details').push(detail);
       field(lodging, detail, 'booking_url', 'workspaceEditorBookingUrl', 'url');
       textFields(lodging, 'lodging_translations', [['stay_note', 'workspaceEditorStayNote', 'textarea']]);
     }
-    collection(section('features', 'workspaceEditorFeaturesSection', { count: rows('place_features').length }), 'place_features', 'workspaceEditorFeature', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (box, row) => {
+    const featuresTitle: WorkspaceMessageKey = root.kind === 'lodging' ? 'workspaceEditorFeaturesSectionLodging' : root.kind === 'restaurant' ? 'workspaceEditorFeaturesSectionRestaurant'
+      : root.kind === 'attraction' ? 'workspaceEditorFeaturesSectionAttraction' : 'workspaceEditorFeaturesSection';
+    const featuresSection = section('features', featuresTitle, { count: rows('place_features').length });
+    suggestionGroup(featuresSection, profile.suggestions);
+    compactList(featuresSection, 'place_features', 'workspaceEditorFeature', 'workspaceEditorFeatureDialogEdit', () => ({ id: crypto.randomUUID(), display_order: rows('place_features').length }), (line, row, index) => {
+      const text = name('place_feature_translations', 'feature_id', row.id, 'description');
+      if (text) line.textContent = text; else language.set(line, 'workspaceEditorFeatureLegend', { number: index + 1 });
+    }, (box, row) => {
       textFields(box, 'place_feature_translations', [['description', 'workspaceEditorFeatureDescription']], 'feature_id', String(row.id));
     }, (row) => erase('place_feature_translations', 'feature_id', row.id));
     buildSteps();
@@ -267,7 +423,8 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
     nav.append(list); form.prepend(nav);
     const review = document.createElement('section'), title = document.createElement('h4'), intro = document.createElement('p');
     review.className = 'content-review-step'; review.dataset.step = 'review'; title.tabIndex = -1; language.set(title, 'workspaceEditorReviewTitle'); language.set(intro, 'workspaceEditorReviewIntro');
-    reviewList = document.createElement('ul'); review.append(title, intro, reviewList); form.append(review);
+    reviewList = document.createElement('ul'); tipTitle = document.createElement('h5'); tipList = document.createElement('ul'); language.set(tipTitle, 'workspaceEditorTipsTitle');
+    review.append(title, intro, reviewList, tipTitle, tipList); form.append(review);
     const actions = document.createElement('div'); actions.className = 'content-step-actions';
     previousButton = document.createElement('button'); previousButton.type = 'button'; previousButton.dataset.stepControl = ''; language.set(previousButton, 'workspaceEditorStepPrevious');
     nextButton = document.createElement('button'); nextButton.type = 'button'; nextButton.dataset.stepControl = ''; nextButton.className = 'content-primary'; language.set(nextButton, 'workspaceEditorStepNext');
@@ -279,8 +436,15 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
   // Advisory only: the server repeats these checks when the proposal is submitted.
   function refreshReview() {
     if (!reviewList) return;
-    const issues = placeReadiness(state);
+    const issues = placeReadiness(state, catalog.sources.length > 0);
     reviewList.replaceChildren();
+    const tips = placeRecommendations(state);
+    tipList?.replaceChildren(); if (tipTitle) tipTitle.hidden = tips.length === 0; if (tipList) tipList.hidden = tips.length === 0;
+    for (const tip of tips) {
+      const item = document.createElement('li'), text = document.createElement('span'), fix = document.createElement('button');
+      language.set(text, tip.key); fix.type = 'button'; fix.dataset.stepControl = ''; language.set(fix, 'workspaceEditorReviewFix');
+      fix.addEventListener('click', () => showStep(tip.step, true)); item.append(text, fix); tipList?.append(item);
+    }
     if (!issues.length) { const ready = document.createElement('li'); ready.className = 'content-ready'; language.set(ready, 'workspaceEditorReviewReady'); reviewList.append(ready); }
     for (const issue of issues) {
       const item = document.createElement('li'), text = document.createElement('span'), fix = document.createElement('button');
@@ -310,15 +474,24 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
         form.classList.remove('is-validating'); revealInvalid = false;
         if (!valid) throw new ContentEditorError('workspaceEditorErrorIncomplete');
       }
-      // Empty optional translations are absent, not invalid empty database rows.
-      for (const key of Object.keys(state).filter((key) => key === 'translations' || key.endsWith('_translations'))) {
-        state[key] = rows(key).filter((r) => Object.entries(r).some(([k, v]) => !['locale', 'media_id', 'item_id', 'quote_id', 'section_id', 'feature_id'].includes(k) && v !== null && v !== undefined && v !== ''));
-        for (const row of rows(key)) {
+      // Empty optional translations are absent, not invalid empty database rows. The result is a copy: dropping rows from the live
+      // state would leave the fields on screen bound to rows that are no longer part of it.
+      const result = structuredClone(state) as Record<string, unknown>;
+      for (const key of Object.keys(result).filter((key) => key === 'translations' || key.endsWith('_translations'))) {
+        const kept = ((result[key] ?? []) as Row[]).filter((r) => Object.entries(r).some(([k, v]) => !['locale', 'media_id', 'item_id', 'quote_id', 'section_id', 'feature_id'].includes(k) && v !== null && v !== undefined && v !== ''));
+        result[key] = kept;
+        for (const row of kept) {
           if (validate && ['translations', 'place_translations', 'price_item_translations', 'menu_section_translations'].includes(key) && !row.name) throw new ContentEditorError('workspaceEditorErrorNameRequired');
         }
       }
-      return structuredClone(state) as unknown as CategorySnapshot | PlaceSnapshot;
+      return result as unknown as CategorySnapshot | PlaceSnapshot;
     },
-    destroy() { form.removeEventListener('invalid', invalidListener, true); restoreSlot(); }
+    // A source registered while its dialog is open becomes a choice there and is selected.
+    addSource(source: CatalogWorkspace['sources'][number]) {
+      if (!catalog.sources.some((r) => r.id === source.id)) catalog.sources.push(source);
+      if (activeSource) activeSource.row.source_id = source.id;
+      references.forEach((refresh) => refresh());
+    },
+    destroy() { form.removeEventListener('invalid', invalidListener, true); restoreSlot(); modal?.remove(); }
   };
 }

@@ -73,3 +73,7 @@ body:has(.place-modal[open]) > main { filter: blur(6px); opacity: .72; pointer-e
   .detail-actions a, .detail-actions button { padding: 10px 12px; font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .place-modal[open] { animation: none; } }
+.detail-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 12px 24px; margin: 0 0 24px; padding: 16px 18px; border: 1px solid #dce6dd; border-radius: 10px; background: #f4f8f4; }
+.detail-facts div { min-width: 0; }
+.detail-facts dt { margin: 0 0 2px; color: #47634f; font-size: .8rem; font-weight: 650; }
+.detail-facts dd { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }

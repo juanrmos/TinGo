@@ -5,6 +5,9 @@
   --content-muted: var(--workspace-muted, #47634f);
   --content-action: var(--workspace-action, #175e42);
   --content-action-hover: #124b35;
+  /* The place actions bar is a medium green so it reads apart from the form above it. */
+  --content-bar: var(--workspace-bar, #cfe3d5);
+  --content-bar-border: var(--workspace-bar-border, #9fc3ad);
   --content-danger: #922c15;
   --content-disabled: #f5f8f5;
   --content-background: #fff;
@@ -38,7 +41,10 @@
 #content-management form { max-width: none; }
 #content-editor { gap: var(--content-space-5); }
 #content-editor details { border-top: 1px solid var(--content-border); padding-block: var(--content-space-3); }
-#content-editor summary, #content-source-options > summary { min-height: var(--content-control-height); padding-block: var(--content-control-inset); font-weight: var(--content-weight-strong); cursor: pointer; }
+#content-editor summary { min-height: var(--content-control-height); padding-block: var(--content-control-inset); font-weight: var(--content-weight-strong); cursor: pointer; }
+/* Editor sections are fixed headings: the step navigation already decides what is shown. */
+#content-editor details[data-section] > summary { list-style: none; cursor: default; }
+#content-editor details[data-section] > summary::-webkit-details-marker { display: none; }
 #content-editor fieldset { min-width: 0; border: 1px solid var(--content-border); border-radius: var(--content-radius); padding: var(--content-space-5); margin-block: var(--content-space-4); }
 #content-editor legend { padding-inline: var(--content-space-2); font-weight: var(--content-weight-strong); }
 #content-editor .content-field { display: grid; gap: var(--content-space-2); margin-block: var(--content-space-4); }
@@ -47,7 +53,7 @@
 #content-editor textarea { min-height: var(--content-textarea-height); resize: vertical; }
 #content-editor input[type=checkbox], #content-confirm { width: var(--content-checkbox-size); min-height: var(--content-checkbox-size); accent-color: var(--content-action); }
 #content-editor :disabled { color: var(--content-muted); background: var(--content-disabled); opacity: 1; }
-#content-dirty { padding: var(--content-space-4); background: var(--content-warning-surface); color: var(--content-warning); }
+#content-dirty { margin: 0; color: var(--content-warning); font-weight: var(--content-weight-strong); }
 #content-publication-help, #content-truncated { font-size: var(--content-text-small); color: var(--content-muted); }
 #content-review { border-top: 1px solid var(--content-border); margin-top: var(--content-space-8); }
 .content-comparison { margin-block: var(--content-space-5); }
@@ -240,9 +246,19 @@
 #content-management[data-view="record"] :is(.content-summary-card, .content-catalog) { display: none; }
 #content-management #content-record > h3 { margin-top: var(--content-space-4); }
 #content-management .content-record-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--content-space-3); }
-#access-entry #content-management .content-record-back { display: inline-flex; align-items: center; gap: var(--content-space-2); border-color: transparent; background: transparent; color: var(--content-action); font-weight: var(--content-weight-strong); }
+#access-entry #content-management .content-record-back { display: inline-flex; align-items: center; gap: var(--content-space-2); }
+#content-management .content-status { display: flex; flex: 1 1 12rem; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--content-space-2) var(--content-space-3); min-width: 0; font-size: var(--content-text-small); color: var(--content-muted); }
+#content-management .content-status p { margin: 0; }
+#content-management .content-status p:empty { display: none; }
+#content-management .content-status [hidden] { display: none; }
+/* In the place view the actions stay in reach while the long form scrolls. */
+#content-record[data-flow="place"] .management-actions { position: sticky; bottom: 0; z-index: 1; align-items: center; margin-block: var(--content-space-6) 0; padding: var(--content-space-3) var(--content-space-4); border: 1px solid var(--content-bar-border); border-radius: var(--content-radius); background: var(--content-bar); box-shadow: 0 -4px 12px #12352118; }
+@media (max-width: 640px) { #content-record[data-flow="place"] .management-actions > button { flex: 1 1 auto; } #content-management .content-status { order: -1; flex-basis: 100%; justify-content: flex-start; } }
+#content-record[data-flow="place"] .content-record-header { display: none; }
 #content-management .content-record-add { display: flex; flex-wrap: wrap; gap: var(--content-space-2); }
 #access-entry #content-management .content-record-add button { display: inline-flex; align-items: center; gap: var(--content-space-2); }
+/* A single place is edited without its proposal wrapper; the Proposals tab keeps those controls. */
+#content-record[data-flow="place"] :is(.content-record-add, .content-record-help, .content-proposal-title-field, #content-members, #content-review, #content-proposal-details, #content-publication-help) { display: none; }
 #content-management .content-record-help { max-width: 70ch; margin: 0 0 var(--content-space-3); font-size: var(--content-text-small); color: var(--content-muted); }
 #content-management .content-steps ol { display: flex; padding: 0; list-style: none; flex-wrap: wrap; gap: var(--content-space-1); margin: 0 0 var(--content-space-5); border-bottom: 1px solid var(--content-border); }
 #content-management .content-steps li { padding: 0; border: 0; }
@@ -325,3 +341,22 @@
 #media-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--content-space-2); align-items: end; }
 #media-search label { grid-column: 1 / -1; }
 #media-list > li:first-child { padding-top: 0; }
+
+/* Images and sources are listed compactly; each one is edited in a dialog. */
+#content-editor .content-compact { display: grid; gap: var(--content-space-2); margin: 0 0 var(--content-space-3); padding: 0; list-style: none; }
+#content-editor .content-compact-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--content-space-2); padding: var(--content-space-2) var(--content-space-3); border: 1px solid var(--content-border); border-radius: var(--content-radius); }
+#content-editor .content-compact-text { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; font-weight: var(--content-weight-strong); }
+#content-management .content-chip { display: inline-block; padding: 0 var(--content-space-2); border-radius: 999px; background: var(--content-accent-surface); color: var(--content-accent); font-size: .75rem; font-weight: var(--content-weight-normal); }
+#content-management .content-chip[data-tone="warning"] { background: var(--content-warning-surface); color: var(--content-warning); }
+#content-management .content-item-dialog { width: min(640px, calc(100% - 32px)); }
+#content-management .content-item-dialog fieldset { min-width: 0; }
+/* Choosing what kind of place is being added. */
+#content-management .content-kind-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--content-space-3); }
+#access-entry #content-management .content-kind-choices button { display: grid; gap: var(--content-space-1); align-content: start; justify-items: start; min-height: 5.5rem; padding: var(--content-space-3); text-align: left; }
+#content-management .content-kind-choices span { color: var(--content-muted); font-size: var(--content-text-small); font-weight: var(--content-weight-normal); }
+@media (max-width: 640px) { #content-management .content-kind-choices { grid-template-columns: minmax(0, 1fr); } }
+
+/* Suggested services are a checklist above the features list. */
+#content-editor .content-suggestions { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--content-space-2) var(--content-space-4); }
+#content-editor .content-suggestion { display: flex; align-items: center; gap: var(--content-space-2); min-height: var(--content-control-height); }
+#content-management .content-review-step > h5 { margin: var(--content-space-5) 0 var(--content-space-2); font-size: 1rem; }

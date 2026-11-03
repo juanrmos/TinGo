@@ -111,3 +111,28 @@ export function publicText<T extends { locale: 'es' | 'en' }>(rows: readonly T[]
   const fallback=rows.find((row)=>row.locale==='es')?.[field];
   return typeof fallback==='string' && fallback ? { text:fallback,lang:'es' as const } : null;
 }
+
+export interface PlaceFacts {
+  admission: 'free' | { min: string; currency: string } | null;
+  hours: { text: string; lang: 'es' | 'en' } | null;
+  nightlyFrom: { min: string; currency: string } | null;
+  featuredDishes: { text: string; lang: 'es' | 'en' }[];
+}
+const lowest = (quotes: PublicQuote[], units: string[]) => {
+  const priced = quotes.filter((q) => ['exact', 'from', 'range'].includes(q.kind) && q.min !== null && q.currency !== null && units.includes(q.unit));
+  priced.sort((a, b) => Number(a.min) - Number(b.min));
+  return priced[0] ? { min: priced[0].min!, currency: priced[0].currency! } : null;
+};
+
+// The few facts a visitor looks for first, chosen by the kind of place; each comes from data the place already publishes.
+export function placeFacts(detail: PublicDetail, requested: 'es' | 'en'): PlaceFacts {
+  const of = (kind: string) => detail.items.filter((item) => item.kind === kind);
+  const quotes = (kind: string) => of(kind).flatMap((item) => item.quotes);
+  return {
+    admission: detail.kind !== 'attraction' ? null : detail.admissionMode === 'free' ? 'free' : lowest(quotes('admission'), ['person', 'visit']),
+    hours: detail.kind === 'lodging' ? null : publicText(detail.texts, 'hours', requested),
+    nightlyFrom: detail.kind === 'lodging' ? lowest(quotes('room'), ['night', 'room_night']) : null,
+    featuredDishes: detail.kind !== 'restaurant' ? [] : of('dish').filter((dish) => dish.featured)
+      .flatMap((dish) => { const label = publicText(dish.texts, 'name', requested); return label ? [label] : []; })
+  };
+}
