@@ -43,7 +43,8 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     find<HTMLButtonElement>('media-cancel').disabled = !transfer; find('media-cancel').hidden = !transfer;
     find('media-review').hidden = principal()?.role !== 'administrator' || current?.state !== 'ready' || current.rightsStatus === 'rejected';
     find('media-reauth').hidden = unlocked; find('media-decision').hidden = !unlocked;
-    input('media-rights-confirmed').required = find<HTMLSelectElement>('media-outcome').value === 'approved';
+    // Approving asks for nothing more than the confirm button; only rejecting reveals the reason.
+    find('media-reason-field').hidden = find<HTMLSelectElement>('media-outcome').value === 'approved';
     panel.setAttribute('aria-busy', String(busy));
   }
   function fail(cause: unknown) {
@@ -61,17 +62,25 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     finally { if (ticket === generation) { busy = false; transfer = undefined; controls(); } }
   }
   function show(row: MediaUpload, focus = false) {
-    current = row; unlocked = false; input('media-password').value = ''; input('media-rights-confirmed').checked = false;
+    current = row; unlocked = false; input('media-password').value = '';
     find('media-record').hidden = false; panel.dataset.record = ''; find('media-record-title').textContent = row.credit;
     const state = find('media-record-state'); state.dataset.state = badgeState[statusOf(row)]; language.set(state, stateLabel(row));
     find<HTMLSelectElement>('media-outcome').value = row.rightsStatus === 'approved' ? 'rejected' : 'approved';
     const preview = find<HTMLImageElement>('media-server-preview'); preview.hidden = row.state !== 'ready';
     if (row.state === 'ready') preview.src = client.preview(row.id); else preview.removeAttribute('src');
-    const evidence = find('media-evidence-details'); evidence.replaceChildren();
-    for (const [label, value] of [['workspaceMediaEvidenceTerm', row.rightsEvidence], ['workspaceMediaSourceTerm', row.sourceUrl], ['workspaceMediaLicenseTerm', row.licenseUrl]] as const) {
-      if (!value) continue; const term = document.createElement('dt'), detail = document.createElement('dd'); language.set(term, label); detail.textContent = value; evidence.append(term, detail);
+    const meta = find('media-record-meta'); meta.replaceChildren();
+    const added = document.createElement('span'); language.set(added, 'workspacePlacesUpdated', { updatedAt: { utc: row.createdAt } }); meta.append(added);
+    if (row.width && row.height) { const size = document.createElement('span'); language.set(size, 'workspaceMediaRecordSize', { width: row.width, height: row.height }); meta.append(size); }
+    // Origin groups what the uploader declared (credit and links); the permission evidence has its own block so it reads as one statement.
+    const origin = find('media-origin-details'); origin.replaceChildren();
+    for (const [label, value, link] of [['workspaceMediaCreditTerm', row.credit, false], ['workspaceMediaSourceTerm', row.sourceUrl, true], ['workspaceMediaLicenseTerm', row.licenseUrl, true]] as const) {
+      if (!value) continue; const term = document.createElement('dt'), detail = document.createElement('dd'); language.set(term, label);
+      if (link && /^https?:\/\//i.test(value)) { const anchor = document.createElement('a'); anchor.href = value; anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; anchor.textContent = value; detail.append(anchor); }
+      else detail.textContent = value;
+      origin.append(term, detail);
     }
-    evidence.hidden = !evidence.children.length;
+    const evidence = find('media-evidence-details'); evidence.replaceChildren();
+    const quote = document.createElement('dd'); quote.textContent = row.rightsEvidence; evidence.append(quote);
     controls(); changed();
     if (focus) find('media-record-title').focus();
   }
@@ -79,7 +88,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   function closeRecord() {
     current = null; unlocked = false; input('media-password').value = '';
     find('media-record').hidden = true; delete panel.dataset.record;
-    find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
+    find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-origin-details').replaceChildren(); find('media-evidence-details').replaceChildren();
     controls(); changed(); root.querySelector<HTMLElement>('#content-title')?.focus();
   }
   function totals(rows: MediaUpload[]) {
@@ -87,7 +96,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     for (const [id, value] of [['total', rows.length], ['awaiting', count('awaiting')], ['approved', count('approved')], ['rejected', count('rejected')]] as const) language.set(find('media-kpi-' + id), 'workspaceFormatValue', { value });
   }
   function emptyRow(body: HTMLElement, key: WorkspaceMessageKey) {
-    const row = document.createElement('tr'), cell = document.createElement('td'); cell.className = 'content-empty'; cell.colSpan = 3; language.set(cell, key); row.append(cell); body.append(row);
+    const row = document.createElement('tr'), cell = document.createElement('td'); cell.className = 'content-empty'; cell.colSpan = 4; language.set(cell, key); row.append(cell); body.append(row);
   }
   // Rows follow the search; the status filter narrows them here. The summary cards keep counting the whole search result.
   function render() {
@@ -103,7 +112,20 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
       name.append(button);
       const badge = document.createElement('span'); badge.className = 'content-state'; badge.dataset.state = badgeState[statusOf(row)]; language.set(badge, stateLabel(row)); state.append(badge);
       added.className = 'content-col-updated'; language.set(added, 'workspacePlacesUpdated', { updatedAt: { utc: row.createdAt } });
-      tr.append(name, state, added); body.append(tr);
+      const actions = document.createElement('td'); actions.className = 'content-col-actions';
+      // Only an administrator can decide on a finished, not yet rejected upload, so only those rows offer the shortcut.
+      if (principal()?.role === 'administrator' && row.state === 'ready' && row.rightsStatus !== 'rejected') {
+        const review = document.createElement('button'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        review.type = 'button'; review.className = 'media-review-action'; review.dataset.pending = String(row.rightsStatus === 'pending');
+        language.attribute(review, 'aria-label', 'workspaceMediaReviewRow', { name: row.credit });
+        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '20'); svg.setAttribute('height', '20'); svg.setAttribute('aria-hidden', 'true');
+        for (const [key, value] of Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) shape.setAttribute(key, value);
+        shape.setAttribute('d', 'M15 2H9a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 14l2 2 4-4');
+        svg.append(shape); review.append(svg);
+        review.addEventListener('click', () => { void run(() => client.read(row.id), (value) => { show(value, true); find('media-review').scrollIntoView({ block: 'center' }); find('media-password').focus(); }); });
+        actions.append(review);
+      }
+      tr.append(name, state, added, actions); body.append(tr);
     }
     if (!shown.length) emptyRow(body, records.length || text('media-query') ? 'workspaceMediaNoUploads' : 'workspaceMediaEmpty');
     language.set(find('media-results'), 'workspaceMediaResults', { count: shown.length });
@@ -124,7 +146,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     clearPreview(); find<HTMLFormElement>('media-upload').reset(); find<HTMLFormElement>('media-search').reset(); find<HTMLSelectElement>('media-filter').value = ''; find('media-clear').hidden = true;
     input('media-password').value = ''; find('media-list').replaceChildren(); find('media-results').replaceChildren();
     for (const id of ['total', 'awaiting', 'approved', 'rejected']) language.clear(find('media-kpi-' + id));
-    find('media-record').hidden = true; delete panel.dataset.record; find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-evidence-details').replaceChildren();
+    find('media-record').hidden = true; delete panel.dataset.record; find<HTMLImageElement>('media-server-preview').removeAttribute('src'); find('media-origin-details').replaceChildren(); find('media-evidence-details').replaceChildren(); find('media-record-meta').replaceChildren();
     find('media-progress').hidden = true; find('media-progress-label').hidden = true; panel.open = false; controls();
   }
   const listen = (id: string, event: string, action: (event: Event) => void) => find(id).addEventListener(event, action, { signal: events.signal });
@@ -171,13 +193,13 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   }, { signal: events.signal });
   listen('media-reauth', 'submit', (event) => {
     event.preventDefault(); const password = input('media-password').value; input('media-password').value = '';
-    void run(() => auth.reauthenticate(password), () => { unlocked = true; input('media-rights-confirmed').checked = false; });
+    void run(() => auth.reauthenticate(password), () => { unlocked = true; });
   });
   listen('media-outcome', 'change', controls);
   listen('media-decision', 'submit', (event) => {
     event.preventDefault(); if (!current || !unlocked || principal()?.role !== 'administrator') return;
     const row = current, outcome = find<HTMLSelectElement>('media-outcome').value as 'approved' | 'rejected';
-    void run(() => client.decide(row, outcome, input('media-rights-confirmed').checked, outcome === 'rejected' ? find<HTMLSelectElement>('media-reason').value : null), (value) => {
+    void run(() => client.decide(row, outcome, true, outcome === 'rejected' ? find<HTMLSelectElement>('media-reason').value : null), (value) => {
       list(records.map((r) => r.id === value.id ? value : r)); show(value); alerts[value.rightsStatus === 'approved' ? 'success' : 'info'](value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
     });
   });

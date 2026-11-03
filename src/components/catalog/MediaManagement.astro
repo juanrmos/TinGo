@@ -58,6 +58,7 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
             <th scope="col" {...i('workspaceMediaColumnPhoto')}>{t('workspaceMediaColumnPhoto')}</th>
             <th scope="col" {...i('workspacePlacesColumnStatus')}>{t('workspacePlacesColumnStatus')}</th>
             <th scope="col" class="content-col-updated" {...i('workspaceMediaColumnAdded')}>{t('workspaceMediaColumnAdded')}</th>
+            <th scope="col" class="content-col-actions"><span class="content-visually-hidden" {...i('workspaceMediaColumnActions')}>{t('workspaceMediaColumnActions')}</span></th>
           </tr></thead>
           <tbody id="media-list"></tbody>
         </table>
@@ -87,30 +88,44 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
     </form>
   </dialog>
   <section id="media-record" hidden aria-labelledby="media-record-title">
-    <h3 id="media-record-title" tabindex="-1"></h3>
-    <p class="content-record-help" {...i('workspaceMediaRecordHelp')}>{t('workspaceMediaRecordHelp')}</p>
-    <p><span id="media-record-state" class="content-state"></span></p>
-    <img id="media-server-preview" class="media-preview" {...a({ alt: 'workspaceMediaServerPreview' })} hidden />
-    <dl id="media-evidence-details" class="content-details"></dl>
-    <section id="media-review" class="media-review" hidden aria-labelledby="media-review-title">
-      <h4 id="media-review-title" {...i('workspaceMediaReviewTitle')}>{t('workspaceMediaReviewTitle')}</h4>
-      <form id="media-reauth" class="media-form">
-        <div class="content-field"><label for="media-password" {...i('workspaceMediaPasswordLabel')}>{t('workspaceMediaPasswordLabel')}</label><input id="media-password" type="password" autocomplete="current-password" maxlength="256" required /></div>
-        <button type="submit" class="content-primary" {...i('workspaceMediaUnlock')}>{t('workspaceMediaUnlock')}</button>
-      </form>
-      <form id="media-decision" class="media-form" hidden>
-        <div class="content-field">
-          <label for="media-outcome" {...i('workspaceMediaDecision')}>{t('workspaceMediaDecision')}</label>
-          <select id="media-outcome"><option value="approved" {...i('workspaceMediaApprove')}>{t('workspaceMediaApprove')}</option><option value="rejected" {...i('workspaceMediaReject')}>{t('workspaceMediaReject')}</option></select>
-        </div>
-        <div class="content-field">
-          <label for="media-reason" {...i('workspaceMediaReason')}>{t('workspaceMediaReason')}</label>
-          <select id="media-reason"><option value="rights_missing" {...i('workspaceMediaReasonRights')}>{t('workspaceMediaReasonRights')}</option><option value="wrong_place" {...i('workspaceMediaReasonWrongPlace')}>{t('workspaceMediaReasonWrongPlace')}</option><option value="other" {...i('workspaceRejectionOther')}>{t('workspaceRejectionOther')}</option></select>
-        </div>
-        <label class="management-confirm"><input id="media-rights-confirmed" type="checkbox" required /><span {...i('workspaceMediaRightsConfirm')}>{t('workspaceMediaRightsConfirm')}</span></label>
-        <button type="submit" class="content-primary" {...i('workspaceMediaConfirmDecision')}>{t('workspaceMediaConfirmDecision')}</button>
-      </form>
-    </section>
+    <header class="media-record-header">
+      <h3 id="media-record-title" tabindex="-1"></h3>
+      <span id="media-record-state" class="content-state"></span>
+    </header>
+    <p id="media-record-meta" class="media-record-meta"></p>
+    <div class="media-record-layout">
+      <figure class="media-record-figure">
+        <img id="media-server-preview" class="media-preview" {...a({ alt: 'workspaceMediaServerPreview' })} hidden />
+      </figure>
+      <div class="media-record-side">
+        <section class="media-card" aria-labelledby="media-origin-title">
+          <h4 id="media-origin-title" {...i('workspaceMediaSectionOrigin')}>{t('workspaceMediaSectionOrigin')}</h4>
+          <dl id="media-origin-details" class="media-facts"></dl>
+        </section>
+        <section class="media-card" aria-labelledby="media-evidence-title">
+          <h4 id="media-evidence-title" {...i('workspaceMediaEvidenceTerm')}>{t('workspaceMediaEvidenceTerm')}</h4>
+          <dl id="media-evidence-details" class="media-evidence"></dl>
+        </section>
+        <section id="media-review" class="media-card media-review" hidden aria-labelledby="media-review-title">
+          <h4 id="media-review-title" {...i('workspaceMediaReviewTitle')}>{t('workspaceMediaReviewTitle')}</h4>
+          <form id="media-reauth" class="media-form media-unlock">
+            <div class="content-field"><label for="media-password" {...i('workspaceMediaPasswordLabel')}>{t('workspaceMediaPasswordLabel')}</label><input id="media-password" type="password" autocomplete="current-password" maxlength="256" required /></div>
+            <button type="submit" class="content-primary" {...i('workspaceMediaUnlock')}>{t('workspaceMediaUnlock')}</button>
+          </form>
+          <form id="media-decision" class="media-form" hidden>
+            <div class="content-field">
+              <label for="media-outcome" {...i('workspaceMediaDecision')}>{t('workspaceMediaDecision')}</label>
+              <select id="media-outcome"><option value="approved" {...i('workspaceMediaApprove')}>{t('workspaceMediaApprove')}</option><option value="rejected" {...i('workspaceMediaReject')}>{t('workspaceMediaReject')}</option></select>
+            </div>
+            <div id="media-reason-field" class="content-field">
+              <label for="media-reason" {...i('workspaceMediaReason')}>{t('workspaceMediaReason')}</label>
+              <select id="media-reason"><option value="rights_missing" {...i('workspaceMediaReasonRights')}>{t('workspaceMediaReasonRights')}</option><option value="wrong_place" {...i('workspaceMediaReasonWrongPlace')}>{t('workspaceMediaReasonWrongPlace')}</option><option value="other" {...i('workspaceRejectionOther')}>{t('workspaceRejectionOther')}</option></select>
+            </div>
+            <button type="submit" class="content-primary" {...i('workspaceMediaConfirmDecision')}>{t('workspaceMediaConfirmDecision')}</button>
+          </form>
+        </section>
+      </div>
+    </div>
     <div class="management-actions">
       <button id="media-record-back" type="button" class="content-record-back"><WorkspaceIcon name="back" /><span {...i('workspaceMediaBackToList')}>{t('workspaceMediaBackToList')}</span></button>
     </div>
