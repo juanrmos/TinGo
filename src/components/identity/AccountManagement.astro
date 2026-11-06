@@ -15,7 +15,6 @@ const { administrator, operator, business_owner: owner } = roleMessage;
   <div id="management-tools" hidden>
     <nav class="management-actions" {...a({ 'aria-label': 'workspaceAccountsTasksLabel' })}>
       <button id="management-create-open" type="button" {...i('workspaceAccountsCreate')}>{t('workspaceAccountsCreate')}</button>
-      <button id="management-lookup-open" type="button" {...i('workspaceAccountsOpen')}>{t('workspaceAccountsOpen')}</button>
     </nav>
     <form id="management-create" hidden>
       <label for="management-email" {...i('workspaceAccountsNewEmail')}>{t('workspaceAccountsNewEmail')}</label>
@@ -23,6 +22,7 @@ const { administrator, operator, business_owner: owner } = roleMessage;
       <label for="management-create-role" {...i('workspaceAccountsRole')}>{t('workspaceAccountsRole')}</label>
       <select id="management-create-role"><option value="operator" {...i(operator)}>{t(operator)}</option><option value="business_owner" {...i(owner)}>{t(owner)}</option></select>
       <button type="submit" {...i('workspaceAccountsCreateSubmit')}>{t('workspaceAccountsCreateSubmit')}</button>
+      <button id="management-create-cancel" type="button" {...i('workspaceAlertCancel')}>{t('workspaceAlertCancel')}</button>
     </form>
     <section id="management-directory" class="management-directory" aria-labelledby="management-directory-title">
       <h4 id="management-directory-title" {...i('workspaceAccountsFind')}>{t('workspaceAccountsFind')}</h4>
@@ -42,29 +42,23 @@ const { administrator, operator, business_owner: owner } = roleMessage;
         <button id="management-search-next" type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
       </nav>
     </section>
-    <form id="management-lookup">
-      <label for="management-id" {...i('workspaceAccountsId')}>{t('workspaceAccountsId')}</label>
-      <input id="management-id" type="text" autocomplete="off" maxlength="36" required />
-      <button type="submit" {...i('workspaceAccountsOpen')}>{t('workspaceAccountsOpen')}</button>
-    </form>
     <section id="management-record" aria-labelledby="management-record-title" hidden>
       <h4 id="management-record-title" tabindex="-1"></h4>
-      <dl><dt {...i('workspaceAccountsId')}>{t('workspaceAccountsId')}</dt><dd id="management-record-id"></dd><dt {...i('workspaceAccountsVersion')}>{t('workspaceAccountsVersion')}</dt><dd id="management-version"></dd><dt {...i('workspaceAccountsPasswordChangeRequired')}>{t('workspaceAccountsPasswordChangeRequired')}</dt><dd id="management-restricted"></dd></dl>
       <form id="management-access">
         <label for="management-role" {...i('workspaceAccountsRole')}>{t('workspaceAccountsRole')}</label>
         <select id="management-role"><option value="administrator" {...i(administrator)}>{t(administrator)}</option><option value="operator" {...i(operator)}>{t(operator)}</option><option value="business_owner" {...i(owner)}>{t(owner)}</option></select>
         <label for="management-account-status" {...i('workspaceAccountsStatus')}>{t('workspaceAccountsStatus')}</label>
         <select id="management-account-status"><option value="active" {...i(accountStatusMessage.active)}>{t(accountStatusMessage.active)}</option><option value="disabled" {...i(accountStatusMessage.disabled)}>{t(accountStatusMessage.disabled)}</option></select>
-        <p class="access-help" {...i('workspaceAccountsAccessHelp')}>{t('workspaceAccountsAccessHelp')}</p>
-        <label class="management-confirm"><input id="management-access-confirm" type="checkbox" required /> <span {...i('workspaceAccountsAccessConfirm')}>{t('workspaceAccountsAccessConfirm')}</span></label>
         <button type="submit" {...i('workspaceAccountsAccessSave')}>{t('workspaceAccountsAccessSave')}</button>
       </form>
       <form id="management-reset">
-        <p class="access-help" {...i('workspaceAccountsResetHelp')}>{t('workspaceAccountsResetHelp')}</p>
-        <label class="management-confirm"><input id="management-reset-confirm" type="checkbox" required /> <span {...i('workspaceAccountsResetConfirm')}>{t('workspaceAccountsResetConfirm')}</span></label>
         <button type="submit" {...i('workspaceAccountsResetSubmit')}>{t('workspaceAccountsResetSubmit')}</button>
       </form>
       <p id="management-own-password" class="access-help" hidden {...i('workspaceAccountsOwnPassword')}>{t('workspaceAccountsOwnPassword')}</p>
+      <details class="management-details">
+        <summary {...i('workspaceAccountsDetails')}>{t('workspaceAccountsDetails')}</summary>
+        <dl><dt {...i('workspaceAccountsId')}>{t('workspaceAccountsId')}</dt><dd id="management-record-id"></dd><dt {...i('workspaceAccountsVersion')}>{t('workspaceAccountsVersion')}</dt><dd id="management-version"></dd><dt {...i('workspaceAccountsPasswordChangeRequired')}>{t('workspaceAccountsPasswordChangeRequired')}</dt><dd id="management-restricted"></dd></dl>
+      </details>
     </section>
     <section id="management-credential" aria-labelledby="management-credential-title" hidden>
       <h4 id="management-credential-title" {...i('workspaceAccountsTemporaryPassword')}>{t('workspaceAccountsTemporaryPassword')}</h4>

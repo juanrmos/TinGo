@@ -191,7 +191,7 @@ with sync_playwright() as p:
     expect(page.locator('#ownership-owner-id')).to_be_focused()
     page.locator('#ownership-owner-id').fill('')
     # The fixture has no directory endpoint, so this exercises a localized fallback for an unavailable service.
-    page.locator('#ownership-directory-requests > summary').click()
+    page.locator('#ownership-tab-requests').click()
     page.locator('#ownership-search-requests button[type=submit]').click()
     expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_have_text('Las asignaciones de negocios no están disponibles por el momento. Inténtalo de nuevo.')
     page.evaluate(SWITCH, 'en')

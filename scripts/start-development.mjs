@@ -45,6 +45,6 @@ async function main() {
 }
 main().catch((error) => {
   // Database driver errors may contain passwords/SQL: never print their detail.
-  console.error(error.code || !error.message ? 'Local development setup failed. See docs/contributing/local-development.md; no data was reset.' : error.message);
+  console.error(error.code || !error.message ? 'Local development setup failed. See docs/04-engineering/local-development.md; no data was reset.' : error.message);
   process.exitCode = 1;
 });

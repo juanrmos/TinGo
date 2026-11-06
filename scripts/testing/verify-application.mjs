@@ -69,7 +69,7 @@ async function verify() {
     if (JSON.stringify(report.inputs) !== JSON.stringify(await inputIdentity())) throw new Error('Acceptance source changed during execution');
     report.outcome = 'passed';
   } finally { report.finishedAt = new Date().toISOString(); if (report.outcome === 'running') report.outcome = 'failed'; await save(); }
-  console.log('Application acceptance passed. Manual and functional gates remain in docs/quality/application-readiness.md.');
+  console.log('Application acceptance passed. Manual and functional gates remain in docs/05-delivery/application-readiness.md.');
 }
 async function main() {
   if (process.argv.length !== 2) throw new Error('Application acceptance takes no arguments');

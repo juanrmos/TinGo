@@ -47,11 +47,18 @@ with sync_playwright() as p:
         page.locator('#management-reauth button').click()
         expect(page.locator('#account-management')).to_have_attribute('aria-busy', 'false')
 
+    def confirm_dialog():
+        expect(page.locator('#workspace-confirm')).to_be_visible()
+        page.locator('#workspace-confirm [data-confirm-confirm]').click()
+
+    def open_account(email):
+        page.locator('#management-search-results button', has_text=email).click()
+
     def save_access(role, status, session_expires=False):
         page.locator('#management-role').select_option(role)
         page.locator('#management-account-status').select_option(status)
-        page.locator('#management-access-confirm').check()
         page.locator('#management-access button').click()
+        confirm_dialog()
         if session_expires:
             expect(page).to_have_url(origin + '/login/')
         else:
@@ -66,15 +73,24 @@ with sync_playwright() as p:
     expect(page.locator('#management-password')).to_have_value('')
     unlock()
     expect(page.locator('#management-tools')).to_be_visible()
+    # The account list is shown right after unlocking; there is no search by id and one primary action.
+    expect(page.locator('#management-search-feedback')).to_be_visible()
+    expect(page.locator('#management-lookup')).to_have_count(0)
     page.locator('#management-create-open').click()
+    expect(page.locator('#management-create-open')).to_be_hidden()
     page.locator('#management-email').fill('new-owner@example.invalid')
     page.locator('#management-create-role').select_option('business_owner')
-    page.locator('#management-create button').click()
+    page.locator('#management-create button[type="submit"]').click()
     expect(page.locator('#management-record')).to_be_visible()
     expect(page.locator('#management-credential')).to_be_visible()
     expect(page.locator('#management-secret')).to_have_attribute('type', 'password')
-    target_id = page.locator('#management-record-id').inner_text()
+    # System data stays folded until the administrator asks for it.
+    expect(page.locator('#management-record .management-details')).not_to_have_attribute('open', '')
+    target_id = page.locator('#management-record-id').text_content()
+    assert target_id
     expect(page.locator('#management-version')).to_have_text('1')
+    # Nothing changed yet, so there is nothing to save.
+    expect(page.locator('#management-access button')).to_be_disabled()
     page.locator('#management-reveal').click()
     expect(page.locator('#management-secret')).to_have_attribute('type', 'text')
     page.screenshot(path=str(evidence / 'created-desktop.png'), mask=[page.locator('#management-secret')])
@@ -87,13 +103,18 @@ with sync_playwright() as p:
     save_access('business_owner', 'active')
     expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('account changed')
     expect(page.locator('#management-record')).to_be_hidden()
-    page.locator('#management-lookup button').click()
+    open_account('new-owner@example.invalid')
     expect(page.locator('#management-version')).to_have_text('3')
     save_access('business_owner', 'active')
     expect(page.locator('#management-version')).to_have_text('4')
 
-    page.locator('#management-reset-confirm').check()
+    # Declining the confirmation leaves the account untouched.
     page.locator('#management-reset button').click()
+    expect(page.locator('#workspace-confirm')).to_be_visible()
+    page.locator('#workspace-confirm [data-confirm-cancel]').click()
+    expect(page.locator('#management-version')).to_have_text('4')
+    page.locator('#management-reset button').click()
+    confirm_dialog()
     expect(page.locator('#management-version')).to_have_text('5')
     expect(page.locator('#management-credential')).to_be_visible()
     temporary = page.locator('#management-secret').input_value()
@@ -123,15 +144,15 @@ with sync_playwright() as p:
         page.locator('#workspace-menu-toggle').click()
     page.locator('#management-open').click()
     unlock()
-    page.locator('#management-id').fill(target_id)
+    expect(page.locator('#management-search-results button', has_text='new-owner@example.invalid')).to_be_visible()
     context.request.post(origin + '/api/v1/test/stale/')
-    page.locator('#management-lookup button').click()
+    open_account('new-owner@example.invalid')
     expect(page.locator('#management-reauth')).to_be_visible()
     expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('Confirm your password again')
     unlock()
     # Reauthentication does not replay the preceding read or any mutation.
     expect(page.locator('#management-record')).to_be_hidden()
-    page.locator('#management-lookup button').click()
+    open_account('new-owner@example.invalid')
     expect(page.locator('#management-record')).to_be_visible()
     context.request.post(origin + '/api/v1/test/expire/')
     save_access('operator', 'active', session_expires=True)

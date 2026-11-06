@@ -12,4 +12,4 @@ it against a real database. Both `npm.cmd run test:database-tools` and
 
 Application lifecycle scripts belong in `scripts/`. Add another tooling capability
 under `tools/` only when it has an actual owner and purpose; see the
-[repository guide](../docs/contributing/repository-structure.md).
+[repository guide](../docs/04-engineering/repository-structure.md).

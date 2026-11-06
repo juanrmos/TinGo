@@ -101,6 +101,10 @@
     {
       "file": "1792627200024_proposal_management.sql",
       "sha256": "d1493afc850e74bf6112e6bdaa98a857d0ac01734ee9ab54d573e5604a1d0ede"
+    },
+    {
+      "file": "1792627200025_ownership_directory_order.sql",
+      "sha256": "1955f1d5d2bd32c4b625013de155b519aaf6689312fa17bf8aeebceaed2c5151"
     }
   ]
 }

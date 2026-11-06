@@ -6,7 +6,7 @@ Use Spanish for conversations between the user and the agent, including progress
 
 ## Primary skills
 
-The following 30 skills with numeric prefixes are priorities for this project.
+The following 31 skills with numeric prefixes are priorities for this project.
 Their project-local instructions and supporting resources live in `skills/`.
 Prefer those copies when they match the scope and type of task; read
 `skills/<skill-name>/SKILL.md` before applying a skill.
@@ -24,6 +24,7 @@ Prefer those copies when they match the scope and type of task; read
 - `03-data-flow-design`
 - `03-data-model-design`
 - `03-domain-modeling`
+- `04-enterprise-application-ui`
 - `04-frontend-refinement`
 - `04-implementation-planning`
 - `04-task-decomposition`
@@ -42,7 +43,7 @@ Prefer those copies when they match the scope and type of task; read
 - `08-openai-docs`
 - `08-skill-creator`
 
-Select the skills relevant to each task; running all 30 for every change is
+Select the skills relevant to each task; running all 31 for every change is
 unnecessary. Other available skills may complement them when relevant.
 Unprefixed names such as `webapp-testing`, `impeccable`, `documentation-writer`,
 `frontend-design`, `feature-finish`, `computer-use`, `openai-docs` and
@@ -60,6 +61,7 @@ When UI logic and existing tests are complete, select `04-frontend-refinement` t
 - For shared visual tokens and component variants: `02-design-system-engineering`.
 - For presentation-component boundaries and composition: `05-component-composition`.
 - For screenshots, breakpoints and visual regressions: `06-responsive-visual-qa`.
+- For auditing and incrementally refining enterprise admin screens (tables, forms, workflows, dashboards): `04-enterprise-application-ui`. Audit first and change one bounded screen at a time.
 - Reuse existing `02-frontend-design`, `02-impeccable`, `02-ux-usability-accessibility`, `05-modular-development`, `06-webapp-testing`, and `06-quality-audit` only as relevant.
 
 The skills/ directory is a project snapshot, not automatically a Codex skill registry. Read these guides through AGENTS.md, or copy/link them into `.agents/skills/` if discoverability with `$` is required. Avoid duplicate registrations with identical names. Runtime dependencies (browser, Playwright, Impeccable engine) are separate.
@@ -67,7 +69,7 @@ The skills/ directory is a project snapshot, not automatically a Codex skill reg
 ## Repository organization and modularity
 
 Before creating, moving or substantially changing project files, read and follow
-[the repository structure and contributor guide](docs/contributing/repository-structure.md).
+[the repository structure and contributor guide](docs/04-engineering/repository-structure.md).
 It defines folder responsibilities, module boundaries, dependency directions and
 test placement for continued development.
 

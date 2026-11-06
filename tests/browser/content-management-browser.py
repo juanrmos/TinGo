@@ -66,7 +66,15 @@ with sync_playwright() as p:
         wait()
     def wait():
         expect(page.locator('#content-management')).to_have_attribute('aria-busy', 'false')
+    def dismiss_alerts():
+        # Alerts float over the page and pause while hovered, so a covered control would never become clickable.
+        if page.locator('dialog[open]').count():
+            return  # A modal dialog makes the rest of the page inert; its own errors stay inside it.
+        for close in page.locator('.workspace-alert [data-alert-close]').all():
+            if close.is_visible():
+                close.click()
     def click(selector):
+        dismiss_alerts()
         page.locator(selector).click()
         wait()
     def details(title):
@@ -510,7 +518,7 @@ with sync_playwright() as p:
     expect(page.locator('#content-proposal-details')).to_contain_text('Add the source.')
     expect(page.locator('#content-proposal-title')).to_be_disabled()
     click('#content-reopen')
-    expect(page.locator('.workspace-alert[data-kind="success"] [data-alert-message]').last).to_contain_text('New draft created')
+    expect(page.locator('.workspace-alert[data-kind="info"] [data-alert-message]').last).to_contain_text('New draft created')
     expect(page.locator('#content-proposal-details')).to_be_hidden()
     expect(page.locator('#content-save')).to_be_enabled()
     click('#content-save')
@@ -561,7 +569,7 @@ with sync_playwright() as p:
         expect(zone_page.locator('#content-places')).to_contain_text('Shushupe Hotel')
         zone_page.locator('#content-places').get_by_role('button', name='Shushupe Hotel', exact=True).click()
         expect(zone_page.locator('#content-save')).to_be_enabled()
-        expect(zone_page.locator('.content-field-help').first).to_have_text('Local time (' + zone + ').')
+        expect(zone_page.locator('#content-editor .content-field-help').first).to_have_text('Local time (' + zone + ').')
         with zone_page.expect_response(lambda r: '/members/' in r.url and r.request.method == 'PUT') as saved_zone:
             zone_page.locator('#content-save').click()
         preserved = saved_zone.value.json()['request']['places'][0]['snapshot']

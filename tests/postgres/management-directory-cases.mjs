@@ -44,6 +44,27 @@ export async function managementDirectoryCases({ migration, runtime, tokens }) {
     assert.equal((await ownership.list(tokens.operator, kind, { ...q, q: '%' })).items.length, 0);
     await assert.rejects(ownership.list(tokens.business_owner, kind, q), (e) => e.code === 'forbidden');
   }
+  // Businesses page by name; assigned/unassigned filters partition the same set and keep name-cursor paging.
+  const byName = (await ownership.list(tokens.operator, 'businesses', query)).items;
+  assert.deepEqual(byName.map((b) => b.name), byName.map((b) => b.name).sort());
+  const assignedIds = byName.slice(0, 3).map((b) => b.id);
+  for (const id of assignedIds) {
+    await migration.query(`INSERT INTO business_owners(business_id,account_id,assigned_by,approved_by,assignment_revision_id)
+      SELECT $1,$2,$3,$3,r.id FROM business_ownership_revisions r WHERE r.business_id=$1`, [id, accountIds[0], operatorId]);
+  }
+  const assigned = await ownership.list(tokens.operator, 'businesses', { ...query, state: 'assigned' });
+  assert.deepEqual(assigned.items.map((b) => b.id).sort(), assignedIds.slice().sort());
+  assert.ok(assigned.items.every((b) => b.ownerAccountId === accountIds[0]));
+  const unassigned = await ownership.list(tokens.operator, 'businesses', { ...query, state: 'unassigned' });
+  assert.equal(unassigned.items.length, 25);
+  assert.ok(unassigned.items.every((b) => b.ownerAccountId === null));
+  const rest = await ownership.list(tokens.operator, 'businesses', { ...query, state: 'unassigned', after: unassigned.nextAfter });
+  assert.equal(rest.items.length, 2); assert.equal(rest.nextAfter, null);
+  const unassignedNames = [...unassigned.items, ...rest.items].map((b) => b.name);
+  assert.deepEqual(unassignedNames, unassignedNames.slice().sort());
+  await assert.rejects(ownership.list(tokens.operator, 'businesses', { ...query, state: 'draft' }), (e) => e.code === 'invalid_input');
+  // Later browser journeys expect these fixture businesses to be unassigned.
+  await migration.query('DELETE FROM business_owners WHERE business_id=ANY($1::uuid[])', [assignedIds]);
   const adminRequest = await ownership.createRequest(tokens.administrator);
   assert.equal((await ownership.list(tokens.operator, 'requests', { ...query, q: adminRequest.id })).items.length, 0);
   assert.equal((await ownership.list(tokens.administrator, 'requests', { ...query, q: adminRequest.id })).items.length, 1);

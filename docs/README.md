@@ -6,15 +6,15 @@ they do not imply that a proposal has been approved or implemented.
 
 ## Joining the project
 
-1. Read [current implementation status](project/implementation-status.md) for
+1. Read [current implementation status](05-delivery/implementation-status.md) for
    delivered behavior and remaining work.
-2. Use the [repository guide](contributing/repository-structure.md) to locate code,
+2. Use the [repository guide](04-engineering/repository-structure.md) to locate code,
    understand allowed dependencies and run the relevant tests.
-3. Read [requirements](product/requirements.md) and [UX flows](product/ux.md) before
+3. Read [requirements](02-requirements/requirements.md) and [UX flows](03-design/ux.md) before
    changing product behavior.
 4. Consult the relevant area below and its dated evidence. The
-   [session handoff](project/session-handoff.md) records continuation context;
-   [project progress](project/project-progress.md) retains earlier checkpoints.
+   [session handoff](05-delivery/session-handoff.md) records continuation context;
+   [project progress](archive/project-progress.md) retains earlier checkpoints.
 
 ## Core documents
 
@@ -25,55 +25,52 @@ consolidate or supersede them.
 
 | Type | Canonical source | Supporting sources and notes |
 | --- | --- | --- |
-| Product requirements (PRD) | [Requirements baseline](product/requirements.md) and [product context](../PRODUCT.md) | Owner answers in [data-platform requirements](data-platform/requirements/owner-decisions.md) and [landing/dashboard/alerts](data-platform/requirements/landing-dashboard-alerts.md); [application readiness](quality/application-readiness.md) decides precedence and coverage. |
-| Technical requirements (TRD) | [Connected stack](adr/ADR-013-connected-platform-stack.md), [frontend stack](adr/ADR-012-stack.md) and [Node ingress](adr/ADR-014-node-ingress.md) | [Data-platform architecture](data-platform/design/architecture.md), [quality targets and risks](quality/quality-and-risks.md). The general [architecture](architecture/architecture.md) retains superseded historical wording. |
-| App flow | [UX flows](product/ux.md) | Staff flows: [approval workflow](data-platform/design/approval-workflow.md), [data flow](data-platform/design/data-flow.md) and [access pages](data-platform/identity/access-pages.md). |
-| Design brief | [Design brief](product/design-brief.md) | Descriptive snapshot of implemented visual decisions with its inconsistencies and open owner decisions; [product context](../PRODUCT.md) and the [UX wireframe brief](product/ux.md) remain the sources for principles and structure. |
-| Data schema | Versioned [migrations](../database/README.md) are the source of truth | [Relational model](data-platform/design/relational-model.md), [domain model](architecture/domain-model.md) and the generated [SQL review snapshot](data-platform/schema.proposed.sql). |
-| Implementation plan | [Implementation status](project/implementation-status.md) | [Migration plan](data-platform/delivery/migration-plan.md), per-capability `*-plan.md` files in their owning areas and the [session handoff](project/session-handoff.md). There is no single master plan. |
+| Product requirements (PRD) | [Requirements baseline](02-requirements/requirements.md) and [product context](../PRODUCT.md) | Owner answers in [data-platform requirements](02-requirements/owner-decisions.md) and [landing/dashboard/alerts](02-requirements/landing-dashboard-alerts.md); [application readiness](05-delivery/application-readiness.md) decides precedence and coverage. |
+| Technical requirements (TRD) | [Connected stack](decisions/ADR-0013-connected-platform-stack.md), [frontend stack](decisions/ADR-0012-stack.md) and [Node ingress](decisions/ADR-0014-node-ingress.md) | [Data-platform architecture](03-design/data-platform/architecture.md), [quality targets and risks](04-engineering/quality-and-risks.md). The general [architecture](03-design/architecture/architecture.md) retains superseded historical wording. |
+| App flow | [UX flows](03-design/ux.md) | Staff flows: [approval workflow](03-design/data-platform/approval-workflow.md), [data flow](03-design/data-platform/data-flow.md) and [access pages](03-design/identity/access-pages.md). |
+| Design brief | [Design brief](01-product/design-brief.md) | Descriptive snapshot of implemented visual decisions with its inconsistencies and open owner decisions; [product context](../PRODUCT.md) and the [UX wireframe brief](03-design/ux.md) remain the sources for principles and structure. |
+| Data schema | Versioned [migrations](../database/README.md) are the source of truth | [Relational model](03-design/data-platform/relational-model.md), [domain model](03-design/architecture/domain-model.md) and the generated [SQL review snapshot](data-platform/schema.proposed.sql). |
+| Implementation plan | [Implementation status](05-delivery/implementation-status.md) | [Migration plan](05-delivery/migration-plan.md), per-capability `*-plan.md` files in their owning areas and the [session handoff](05-delivery/session-handoff.md). There is no single master plan. |
 
 ## Documentation areas
 
-Current application closure: [requirement coverage, prioritized gaps and automated acceptance](quality/application-readiness.md).
+Current application closure: [requirement coverage, prioritized gaps and automated acceptance](05-delivery/application-readiness.md).
 
-Connected operations continuation: [dataset-bound persistent storage](deployment/persistent-storage.md).
+Connected operations continuation: [dataset-bound persistent storage](05-delivery/deployment/persistent-storage.md).
 
-Backup transport preparation: [encrypted export and isolated recovery](deployment/encrypted-backups.md).
+Backup transport preparation: [encrypted export and isolated recovery](05-delivery/deployment/encrypted-backups.md).
 
-External backup transport: [Amazon S3 upload, retention and version-pinned recovery](deployment/off-host-backups.md).
-Offline recovery: [coordinated database/media backups](deployment/coordinated-backups.md).
-Operational checks and expiry: [backup retention](deployment/backup-retention.md).
+External backup transport: [Amazon S3 upload, retention and version-pinned recovery](05-delivery/deployment/off-host-backups.md).
+Offline recovery: [coordinated database/media backups](05-delivery/deployment/coordinated-backups.md).
+Operational checks and expiry: [backup retention](05-delivery/deployment/backup-retention.md).
 
-| Area | Responsibility and entry points |
+| Phase | Responsibility and entry points |
 | --- | --- |
-| `project/` | Current [status](project/implementation-status.md), [progress](project/project-progress.md) and [handoff](project/session-handoff.md). |
-| `contributing/` | [Local connected startup](contributing/local-development.md), [repository structure](contributing/repository-structure.md), placement rules and contributor verification commands. |
-| `product/` | [Requirements](product/requirements.md), [UX](product/ux.md), [design brief](product/design-brief.md), [content collection](product/content.md) and [access/entry requirements](product/access-entry-requirements.md). |
-| `architecture/` | Application [architecture and candidate index](architecture/architecture.md) and [domain model](architecture/domain-model.md). |
-| `adr/` | Stable decision IDs: [map/tile candidates](adr/ADR-001-002-map.md), [frontend stack](adr/ADR-012-stack.md), [connected stack](adr/ADR-013-connected-platform-stack.md) and [checked Node ingress](adr/ADR-014-node-ingress.md). |
-| `frontend/discovery/` | [Category discovery](frontend/discovery/category-discovery-plan.md), [category presentation](frontend/discovery/category-presentation-review.md), [map controls](frontend/discovery/map-panel-review.md) and [PWA foundation](frontend/discovery/pwa-foundation.md). |
-| `frontend/location/` | [Live location](frontend/location/live-location-review.md), [entry policy](frontend/location/automatic-entry-location.md), [provincial boundaries](frontend/location/boundary-review.md), [coverage/directions](frontend/location/province-coverage-directions.md) and their earlier plans/reviews. |
-| `frontend/places/` | [Public URLs/content](frontend/places/public-place-plan.md), [cards](frontend/places/context-place-card-review.md), [modal details](frontend/places/place-modal-review.md), [contacts](frontend/places/contacts-review.md), [hotel review](frontend/places/hotel-content-review.md) and [content research](frontend/places/place-content-research.md). |
-| `frontend/workspace/` | [Workspace translations](frontend/workspace/workspace-i18n.md): dictionaries, language binding, adding keys and untranslated data. [Redesign progress](frontend/workspace/workspace-redesign-progress.md): Inicio and Lugares status, verification and next steps. |
-| `frontend/recovery/` | Independent catalog, photo, map and detail [recovery behavior](frontend/recovery/recovery-review.md). |
-| `data-platform/` | [Connected platform index](data-platform/README.md), organized into requirements, design, identity, catalog and delivery. |
-| `quality/` | [Quality targets and risks](quality/quality-and-risks.md), [performance evidence](quality/performance-review.md), [modular review](quality/modular-organization-review.md), [baseline corrections](quality/baseline-remediation.md) and [skill usage report](quality/skill-usage-report-2026-10-26.md). |
-| `deployment/` | [Dokploy runbook](deployment/dokploy.md), [checked Node ingress](deployment/trusted-ingress.md), [connected Node image](deployment/connected-container.md), [runtime files/database TLS](deployment/runtime-secrets.md), [verification](deployment/verification.md), [staging basemap](deployment/staging-basemap.md), [security remediation](deployment/security-remediation.md) and delivery reviews. |
-| `history/first-increment/` | Earlier [implementation proposal](history/first-increment/first-increment-plan.md), [first-slice authorization](history/first-increment/first-slice-authorization.md), [INC-11 authorization](history/first-increment/inc-11-authorization.md), [prototype brief](history/first-increment/inc-11-map-prototype-brief.md) and [sample](history/first-increment/inc-11-sample-places.md). |
+| `01-product/` | Product context for decisions: [design brief](01-product/design-brief.md), [content collection](01-product/content.md) and [place content research](01-product/place-content-research.md). The product statement lives in [PRODUCT.md](../PRODUCT.md). |
+| `02-requirements/` | What must be true: [requirements baseline](02-requirements/requirements.md), [access/entry requirements](02-requirements/access-entry-requirements.md), [owner decisions](02-requirements/owner-decisions.md), [requirements review](02-requirements/requirements-review.md), [landing/dashboard/alerts](02-requirements/landing-dashboard-alerts.md) and [reports/metrics/removal design](02-requirements/reports-metrics-removal-design.md). |
+| `03-design/` | How it behaves and is built: [UX flows](03-design/ux.md); `architecture/` ([architecture](03-design/architecture/architecture.md), [domain model](03-design/architecture/domain-model.md)); `data-platform/` ([connected platform index](03-design/data-platform/README.md) with architecture, data flow, relational model, API contract and approval workflow); `identity/` and `catalog/` capability plans and evidence; and `frontend/`. |
+| `03-design/frontend/` | `discovery/` ([category discovery](03-design/frontend/discovery/category-discovery-plan.md), [map controls](03-design/frontend/discovery/map-panel-review.md), [PWA foundation](03-design/frontend/discovery/pwa-foundation.md)); `location/` ([live location](03-design/frontend/location/live-location-review.md), [entry policy](03-design/frontend/location/automatic-entry-location.md), [boundaries](03-design/frontend/location/boundary-review.md)); `places/` ([public URLs/content](03-design/frontend/places/public-place-plan.md), [cards](03-design/frontend/places/context-place-card-review.md), [modal](03-design/frontend/places/place-modal-review.md), [contacts](03-design/frontend/places/contacts-review.md), [hotel review](03-design/frontend/places/hotel-content-review.md)); `workspace/` ([translations](03-design/frontend/workspace/workspace-i18n.md), [redesign progress](03-design/frontend/workspace/workspace-redesign-progress.md)); `recovery/` ([recovery behavior](03-design/frontend/recovery/recovery-review.md)). |
+| `04-engineering/` | How to work on it: [local development](04-engineering/local-development.md), [repository structure](04-engineering/repository-structure.md), [quality targets and risks](04-engineering/quality-and-risks.md) and [performance evidence](04-engineering/performance-review.md). |
+| `05-delivery/` | Status and operation: [implementation status](05-delivery/implementation-status.md), [session handoff](05-delivery/session-handoff.md), [application readiness](05-delivery/application-readiness.md), [migration plan](05-delivery/migration-plan.md), [quality/rollout](05-delivery/quality-and-rollout.md), [validation](05-delivery/validation.md); `deployment/` ([Dokploy](05-delivery/deployment/dokploy.md), [ingress](05-delivery/deployment/trusted-ingress.md), [Node image](05-delivery/deployment/connected-container.md), [runtime secrets](05-delivery/deployment/runtime-secrets.md), [verification](05-delivery/deployment/verification.md), [security remediation](05-delivery/deployment/security-remediation.md)); and `runbooks/` ([removal manifest](05-delivery/runbooks/removal-manifest-runbook.md), [removal execution](05-delivery/runbooks/removal-execution-runbook.md)). |
+| `decisions/` | Architecture decision records with stable IDs: [map/tile candidates](decisions/ADR-0001-0002-map.md), [frontend stack](decisions/ADR-0012-stack.md), [connected stack](decisions/ADR-0013-connected-platform-stack.md) and [checked Node ingress](decisions/ADR-0014-node-ingress.md). |
+| `archive/` | Dated and superseded records kept as evidence, not current guidance: [project progress](archive/project-progress.md), `first-increment/` ([plan](archive/first-increment/first-increment-plan.md)), `quality/` ([modular review](archive/quality/modular-organization-review.md), [baseline corrections](archive/quality/baseline-remediation.md), [skill usage report](archive/quality/skill-usage-report-2026-10-26.md)) and `deployment/` ([pre-delivery review](archive/deployment/pre-delivery-review.md), [commit review](archive/deployment/commit-review.md)). |
+| `data-platform/` | Only the generated [SQL review snapshot](data-platform/schema.proposed.sql), kept at its stable path because database tooling reads it. |
 
 ## Reading status and evidence
 
-Use `project/implementation-status.md` for the current delivery checkpoint.
+Use `05-delivery/implementation-status.md` for the current delivery checkpoint.
 Specifications, candidate decisions and plans may contain proposed or deferred
 work; a folder name never changes that status. Moving a document does not grant
 implementation, infrastructure or deployment approval.
 
 Historical sections retain their dates, original commands, source paths and
-reported results. Navigable Markdown links follow the new locations. Translate
+reported results. Navigable Markdown links follow the current locations. Translate
 old commands using the current repository guide rather than treating a historical
-test count or source path as current evidence. Accepted ADR IDs remain stable.
-`history/` groups the first-increment package; dated history also remains within
-the owning topic and the append-only progress/handoff documents.
+test count or source path as current evidence. ADR numbers are unchanged; file
+names pad them to four digits (for example `ADR-013` is
+`decisions/ADR-0013-connected-platform-stack.md`). `archive/` holds the
+first-increment package and other dated reviews; dated history also remains within
+the owning topic and the append-only handoff document.
 
 ## Adding or moving documentation
 
@@ -91,6 +88,14 @@ the owning topic and the append-only progress/handoff documents.
   its stable tooling path. Versioned migrations remain the source of truth;
   [database verification](../database/README.md) governs snapshot updates.
 
+The 2026-11-06 reorganization adopts the numbered phase layout of the
+`project-docs-structure` convention: 106 documents move into `01-product` to
+`05-delivery`, `decisions/` and `archive/` with `git mv`, ADR file names gain four
+digits, and relative links, README/test/tool references and the performance
+report default output are updated. Only `data-platform/schema.proposed.sql` keeps its
+path. No document content changed other than links, paths and index text; the
+verification sections below describe the earlier layout and keep their original paths.
+
 The 2026-10-23 documentation follow-up relocates 59 Markdown files and adds this
 index. It changes organization and navigation; it introduces no product behavior.
 
@@ -104,7 +109,7 @@ existing navigation/status summaries, 98 documents differ only in link locations
 
 The performance generator was executed against the existing measured evidence
 with an ignored temporary output. Its result exactly matches
-`docs/quality/performance-review.md`, including the repaired method link. This
+`docs/04-engineering/performance-review.md`, including the repaired method link. This
 reproduces a report; it does not rerun performance measurements.
 
 `npm.cmd run db:verify` validates all nine migration checksums and the unchanged

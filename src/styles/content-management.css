@@ -341,9 +341,36 @@
 #content-management .media-name { min-width: 11rem; }
 #content-management .media-name > .media-thumb { float: left; width: 44px; height: 44px; margin-right: var(--content-space-3); object-fit: cover; border-radius: var(--content-radius); background: var(--content-surface); }
 #content-management .media-name::after { content: ""; display: table; clear: both; }
+#access-entry #content-management .media-review-action { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border-color: transparent; background: transparent; color: var(--content-action); }
+#access-entry #content-management .media-review-action:hover:not(:disabled) { background: var(--content-surface); }
+#access-entry #content-management .media-review-action[data-pending="true"] { color: var(--content-accent); }
 #content-management #media-record > h3 { margin-top: var(--content-space-4); }
-#content-management .media-review { margin-top: var(--content-space-6); padding-top: var(--content-space-4); border-top: 1px solid var(--content-border); }
-#content-management .media-review > h4 { margin: 0; font-size: var(--content-text-heading); }
+/* Review page: header, then the photo beside three cards (origin, permission evidence, decision) so the admin reads and decides in one pass. */
+#content-management .media-record-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--content-space-3); margin-top: var(--content-space-4); }
+#content-management .media-record-header > h3 { margin: 0; overflow-wrap: anywhere; }
+#content-management .media-record-meta { display: flex; flex-wrap: wrap; gap: var(--content-space-1) var(--content-space-4); margin: var(--content-space-2) 0 0; font-size: var(--content-text-small); color: var(--content-muted); }
+#content-management .media-record-layout { display: grid; gap: var(--content-space-4); margin-top: var(--content-space-4); align-items: start; }
+#content-management .media-record-figure { margin: 0; }
+#content-management .media-record-figure .media-preview { width: 100%; max-height: 28rem; margin: 0; border: 1px solid var(--content-border); border-radius: var(--content-radius); }
+#content-management .media-record-side { display: grid; gap: var(--content-space-3); min-width: 0; }
+#content-management .media-card { padding: var(--content-space-4); border: 1px solid var(--content-border); border-radius: var(--content-radius); background: var(--content-background); }
+#content-management .media-card[hidden], #content-management .media-form [hidden] { display: none; }
+#content-management .media-card > h4 { margin: 0 0 var(--content-space-3); font-size: var(--content-text-small); font-weight: var(--content-weight-strong); text-transform: uppercase; letter-spacing: .04em; color: var(--content-muted); }
+#content-management .media-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--content-space-2) var(--content-space-4); margin: 0; font-size: var(--content-text-small); }
+#content-management .media-facts dt { color: var(--content-muted); font-weight: var(--content-weight-strong); }
+#content-management .media-facts dd { margin: 0; overflow-wrap: anywhere; }
+#content-management .media-facts a { color: var(--content-action); }
+#content-management .media-evidence { margin: 0; }
+#content-management .media-evidence dd { margin: 0; padding: var(--content-space-3); border-left: 3px solid var(--content-border); background: var(--content-surface); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--content-text-small); }
+#content-management .media-review { border-color: var(--content-action); }
+#content-management .media-review .media-form .content-field { margin-block: var(--content-space-3); }
+#content-management .media-unlock { display: grid; gap: var(--content-space-3); }
+/* The catalog card is a sibling of the record, never its ancestor, so the record needs its own container for the two-column layout. */
+#media-record { container-type: inline-size; }
+@container (width > 44rem) {
+  #content-management .media-record-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  #content-management .media-record-figure { position: sticky; top: var(--content-space-4); }
+}
 @container (max-width: 36rem) {
   #content-management .media-actions { flex-direction: column; }
 }

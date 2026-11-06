@@ -7,7 +7,7 @@ import type { OwnershipService } from './ownership-http.ts';
 export function directoryOperation(path: string, method: string) {
   if (method !== 'GET' && path !== 'manage/owners') return undefined;
   if (path === 'admin/accounts') return { kind: 'accounts' as const, fields: ['q','role','status','after'] };
-  if (path === 'manage/businesses') return { kind: 'businesses' as const, fields: ['q','after'] };
+  if (path === 'manage/businesses') return { kind: 'businesses' as const, fields: ['q','state','after'] };
   if (path === 'manage/owners') return { kind: 'owners' as const, fields: ['q','after'] };
   if (path === 'manage/ownership-requests') return { kind: 'requests' as const, fields: ['q','state','after'] };
   return undefined;

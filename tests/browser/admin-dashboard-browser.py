@@ -62,6 +62,8 @@ with sync_playwright() as p:
     page.locator('#dashboard-refresh').click()
     expect(page.locator('.workspace-alert[data-kind="error"] [data-alert-message]')).to_contain_text('Refresh overview')
     expect(page.locator('#dashboard-kpi-hotel')).to_be_empty()
+    # The alert floats over the header actions and pauses while hovered; close it before retrying.
+    page.locator('.workspace-alert[data-kind="error"] [data-alert-close]').click()
     page.unroute('**/api/v1/admin/dashboard/**')
     def metrics_outage(route):
         response = route.fetch()

@@ -104,4 +104,4 @@ running before measuring, so a failed run cannot leave a current complete report
 Measurements contain no passwords, session cookies, text values or query strings.
 The report records exact conditions and every sample without discarding outliers.
 The implementation/final observations are tracked in the
-[catalog acceptance document](../../docs/data-platform/catalog/content-http-ui.md#catalog-performance-continuation---2026-10-27).
+[catalog acceptance document](../../docs/03-design/catalog/content-http-ui.md#catalog-performance-continuation---2026-10-27).

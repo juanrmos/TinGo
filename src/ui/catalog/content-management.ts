@@ -339,6 +339,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     const ticket = ++searchTicket, session = generation;
     client.catalog(query).then((value) => {
       if (ticket !== searchTicket || session !== generation) return;
+      alerts.clearErrors(); // A search that now succeeds supersedes the failure announced for an earlier one.
       catalog = value; if (!current) needsReload = false; browser(); if (current) showEditor();
     }, (cause) => { if (ticket === searchTicket && session === generation) fail(cause); });
   }
