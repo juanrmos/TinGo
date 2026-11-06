@@ -18,9 +18,9 @@ dependencies. Actual Linux/PostgreSQL/TLS/Chromium login and database-outage
 recovery pass locally. Deployed environment acceptance remains separate; earlier
 statements below describe their original checkpoints.
 
-Implemented locally, 2026-10-22. [Plan](public-server-plan.md) and
+Implemented locally, 2026-10-22. [Plan](../../../features/FEAT-003-public-server/records/public-server-plan.md) and
 [executed evidence](../../05-delivery/validation.md). The Node runtime defaults to read-only public
-operation. The opt-in [HTTP identity backend](../identity/http-identity.md), implemented
+operation. The opt-in [HTTP identity backend](../../../features/FEAT-004-identity-login/records/http-identity.md), implemented
 2026-10-23, supports direct Node connections; management HTTP/UI remains pending.
 
 ## Build and run
@@ -96,7 +96,7 @@ does not introduce media registration, processing or uploads.
 Canonical Astro routes use trailing slashes. GET callers may follow redirects;
 unsupported writes to canonical public/API paths return 405, while unmatched paths
 return 404. With authentication disabled, no login operation is exposed; enabled
-identity routes follow their [separate contract](../identity/http-identity.md). Account/review
+identity routes follow their [separate contract](../../../features/FEAT-004-identity-login/records/http-identity.md). Account/review
 management routes remain unavailable. Valid `locale` values
 are es/en; the detail DTO preserves both actual translations rather than inventing
 English fields. HTML marks Spanish fallback and renders structured menu/room/price

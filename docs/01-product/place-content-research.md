@@ -1,7 +1,7 @@
 # Public information research for the three sample places
 
 Later owner revision added reference admission prices and downloaded actual place
-photos for a tourist-focused modal. See [current media provenance and restrictions](../03-design/frontend/places/place-modal-review.md).
+photos for a tourist-focused modal. See [current media provenance and restrictions](../../features/FEAT-009-places/records/place-modal-review.md).
 Earlier no-download/price-exclusion statements below describe the initial research
 checkpoint, not the latest owner-authorized local presentation.
 

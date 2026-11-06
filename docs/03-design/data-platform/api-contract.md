@@ -1,25 +1,25 @@
 # HTTP and frontend integration contract
 
-2026-10-24: [Management lists/search](../catalog/management-lists-search.md) adds private
+2026-10-24: [Management lists/search](../../../features/FEAT-013-management-directories/records/management-lists-search.md) adds private
 GET collections for administrator accounts, businesses, eligible owners and assignment
 proposals. The linked contract owns parameters, DTOs, 25-item UUID pages,
 passive/recent-auth rules and tested error semantics; existing POSTs are preserved.
 
 Implementation checkpoint, 2026-10-23: [connected public runtime](../catalog/connected-server.md)
 implements approved catalog/detail/HTML/media/readiness. The opt-in
-[HTTP identity backend](../identity/http-identity.md) implements the six auth operations below
-for direct Node connections. The [login UI](../identity/login-ui.md) and
-[administrator account HTTP/UI](../identity/account-http-ui.md) are implemented
-locally, together with [ownership proposals/review](../catalog/ownership-http-ui.md).
-The later [catalog workspace](../catalog/content-http-ui.md), full-page role entry,
-[assigned-business lookup](../catalog/owner-business-http-ui.md), private media and
-[owner reports/staff inbox](../catalog/price-reports-http-ui.md) are implemented locally.
+[HTTP identity backend](../../../features/FEAT-004-identity-login/records/http-identity.md) implements the six auth operations below
+for direct Node connections. The [login UI](../../../features/FEAT-004-identity-login/records/login-ui.md) and
+[administrator account HTTP/UI](../../../features/FEAT-005-accounts/records/account-http-ui.md) are implemented
+locally, together with [ownership proposals/review](../../../features/FEAT-001-ownership/records/ownership-http-ui.md).
+The later [catalog workspace](../../../features/FEAT-002-content-review/records/content-http-ui.md), full-page role entry,
+[assigned-business lookup](../../../features/FEAT-001-ownership/records/owner-business-http-ui.md), private media and
+[owner reports/staff inbox](../../../features/FEAT-010-price-reports/records/price-reports-http-ui.md) are implemented locally.
 The report contract defines current-base inspection, immutable retries and separate
 versioned triage without public activation. This mixed implementation/design
 inventory is not OpenAPI-validated; erasure mutations remain proposed. The
 [metadata-only removal status contract](../../05-delivery/runbooks/removal-manifest-runbook.md)
 is implemented. The
-[dashboard and aggregate metrics contract](../catalog/dashboard-http-ui.md)
+[dashboard and aggregate metrics contract](../../../features/FEAT-012-admin-dashboard/records/dashboard-http-ui.md)
 now records the implemented metric routes, date bounds and availability semantics.
 
 Historical design baseline: reviewable contract draft, 2026-10-21.
@@ -92,7 +92,7 @@ Implemented ownership continuation: the dedicated operations below use the same
 security/private-response rules and the existing ownership transactions. They
 refine the earlier generic request proposal; generic content/member routes in
 the larger inventory remain planned. Initial set size is 25 members under the
-8 KiB/five-second reader limit. See the [ownership contract plan](../catalog/ownership-http-ui-plan.md).
+8 KiB/five-second reader limit. See the [ownership contract plan](../../../features/FEAT-001-ownership/records/ownership-http-ui-plan.md).
 
 | Method and path | Request | Authority / result |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ scope, ordered by immutable ID. New public catalog stays unpaginated for the
 current local-filtering contract until a measured replacement is designed.
 Owner response derives IDs from account/business joins. Other businesses' public
 pages remain publicly accessible; this is not a secrecy rule for published HTML.
-The [implemented assigned-business contract](../catalog/owner-business-http-ui.md)
+The [implemented assigned-business contract](../../../features/FEAT-001-ownership/records/owner-business-http-ui.md)
 supersedes the proposed `/owner/pages` projection: it also represents assigned
 businesses with no public page and constructs existing bilingual paths in the UI.
 Report submission/base-revision receipts remain a separate pending contract.

@@ -4,7 +4,7 @@ Status: implemented and verified locally on `feature/pwa-foundation`, 2026-10-24
 This extends the [connected image](connected-container.md); no real secret,
 database trust store or deployed environment is changed.
 
-Source delivery is committed at `011b36e`; see the [delivery record](../session-handoff.md).
+Source delivery is committed at `011b36e`; see the [delivery record](../../archive/session-handoff-2026-10-18-to-27.md).
 
 ## Inputs
 

@@ -12,7 +12,8 @@ The [documentation index](../README.md) groups documents into numbered phases:
 `decisions/` for ADRs and `archive/` for dated records. Feature work that needs its own
 spec, plan and task list goes in `features/FEAT-NNN-<name>/` at the repository root.
 The [connected-platform index](../03-design/data-platform/README.md) covers its design
-package; identity and catalog capabilities sit beside it in `03-design/`.
+package; capability plans, reviews and delivery evidence (identity, ownership, content,
+removal and others) live in the [feature index](../../features/README.md).
 
 Put new documents with the capability they describe and link to the owning
 specification instead of duplicating it. Keep dates/status explicit. Existing
@@ -131,7 +132,7 @@ not application runtime dependencies or inputs to the default test runner.
 | `infra/aws/` | Reviewable dedicated backup-operator IAM policy template; placeholders require actual destination review. No automatic account/bucket/policy provisioning. |
 | `scripts/development/` | Local development configuration, private state, owned Docker database orchestration and atomic local reference-catalog/media bootstrap; reuses versioned database tooling. Never imported by production runtime. |
 | `scripts/media/` | Isolated Sharp upload decoder worker. The connected Node package needs this worker, its pure domain policy and installed native Sharp dependencies; cwd is the package root. |
-| `public/manifest.webmanifest`, `public/app-icons/` | Public installation metadata and existing-pin application icons; explicitly allowlisted in static/connected public output. Regenerate PNGs with `node scripts/generate-app-icons.mjs`. See [PWA foundation](../03-design/frontend/discovery/pwa-foundation.md). |
+| `public/manifest.webmanifest`, `public/app-icons/` | Public installation metadata and existing-pin application icons; explicitly allowlisted in static/connected public output. Regenerate PNGs with `node scripts/generate-app-icons.mjs`. See [PWA foundation](../../features/FEAT-008-discovery/records/pwa-foundation.md). |
 | `src/assets/brand/`, `scripts/generate-brand-logos.mjs` | Optimized WebP brand images (horizontal logo for the workspace navbar, circular jaguar mark for the login card) imported by `src/components/identity/` and bundled by Astro, so they need no `public/` allowlist entry. Regenerate with `node scripts/generate-brand-logos.mjs` from the heavy originals in `public/app-icons/tingo-*.png`, which are not shipped. |
 | `tests/unit/development/` | Startup options, instance isolation and private state validation without Docker. |
 

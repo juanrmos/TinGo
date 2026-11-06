@@ -35,7 +35,7 @@ twelve stages at `2026-10-26T00:22:25.370Z`, with 154 unit/81 HTTP passes, one P
 skip, fourteen actual recovery cases and all 340 input hashes matching. Broad SQL
 verification passes at `2026-10-26T00:18:28.354695+00:00`. Prerequisites and evidence
 limits are tracked in the
-[handoff](../05-delivery/session-handoff.md). The [literal contract](../03-design/catalog/literal-removal.md)
+[handoff](../05-delivery/session-handoff.md). The [literal contract](../../features/FEAT-006-removal/records/literal-removal.md)
 records remaining nontext/standalone/unlinked-note/external-copy boundaries. All
 changes remain local and uncommitted, with no real erasure or deployment.
 
@@ -50,7 +50,7 @@ acceptance passes all twelve stages at `2026-10-25T23:43:47.702Z`, with 153 unit
 81 HTTP passes, one POSIX skip, twelve actual recovery cases and all 339 input
 hashes matching. Broad SQL verification passes at `2026-10-25T23:39:20.065614+00:00`.
 Prerequisites and evidence limits are in the
-[handoff](../05-delivery/session-handoff.md). The [menu contract](../03-design/catalog/menu-removal.md)
+[handoff](../05-delivery/session-handoff.md). The [menu contract](../../features/FEAT-006-removal/records/menu-removal.md)
 records publication constraints and remaining arbitrary-path/literal-copy boundaries.
 Changes remain local and uncommitted, with no real erasure or deployment.
 
@@ -66,7 +66,7 @@ Final application acceptance passes all twelve stages at
 actual recovery cases and all 338 input hashes matching. Broad SQL verification
 passes at `2026-10-25T23:23:56.583153+00:00`. Prerequisites and evidence limits are
 in the [handoff](../05-delivery/session-handoff.md).
-The [price contract](../03-design/catalog/price-removal.md) records scope and
+The [price contract](../../features/FEAT-006-removal/records/price-removal.md) records scope and
 remaining menu/arbitrary-field/literal-copy boundaries. Changes remain local and
 uncommitted; no real erasure or deployment occurred.
 
@@ -80,7 +80,7 @@ contacts. Final application acceptance passes all twelve stages at
 `2026-10-25T23:14:18.327Z`, with 153 unit/81 HTTP passes, one POSIX skip, nine
 actual recovery cases and all 337 input hashes matching. The broad SQL run passes
 at `2026-10-25T23:10:05.201224+00:00`. Prerequisites and evidence limits are in the
-[handoff](../05-delivery/session-handoff.md). The [contact contract](../03-design/catalog/contact-removal.md)
+[handoff](../05-delivery/session-handoff.md). The [contact contract](../../features/FEAT-006-removal/records/contact-removal.md)
 records requirements, commands and remaining price/menu/arbitrary-field/literal-copy
 boundaries. Changes remain local and uncommitted, with no real erasure or deployment.
 
@@ -98,7 +98,7 @@ values. Final twelve-stage application acceptance passes at
 migration/role/workflow checks pass. Timestamps, prerequisites and evidence limits
 are tracked in the [handoff](../05-delivery/session-handoff.md).
 
-The [selector contract](../03-design/catalog/scalar-category-removal.md)
+The [selector contract](../../features/FEAT-006-removal/records/scalar-category-removal.md)
 defines snapshot erasure and the remaining contact/price/menu/arbitrary-path and
 unrelated literal-copy boundaries. Changes are uncommitted and unpushed; no real
 catalog/media, managed local database, AWS service or deployment was changed.
@@ -369,7 +369,7 @@ Fixed the Docker-context omission of the manifest/icons with exact allowlisted
 paths and set Nginx's manifest MIME explicitly. Added real container assertions
 for packaged icons, MIME, HEAD, ETag/304/no-cache and integrated PWA browser checks.
 Host types/169 tests, actual Linux image build, six container Node results and
-three browser scripts pass. [Evidence and limits](../03-design/frontend/discovery/pwa-foundation.md#container-delivery-continuation--2026-10-24).
+three browser scripts pass. [Evidence and limits](../../features/FEAT-008-discovery/records/pwa-foundation.md#container-delivery-continuation--2026-10-24).
 The test container was removed. Changes remain uncommitted, with no push or
 deployment. Native installation, real devices and HTTPS/trusted ingress remain.
 
@@ -377,7 +377,7 @@ deployment. Native installation, real devices and HTTPS/trusted ingress remain.
 
 Confirmed remote `develop` includes `dddf741` through PR #43 (`54d692c`), then
 fast-forwarded local `develop` and created `feature/pwa-foundation` as requested.
-Recommended and implemented the bounded [FR-015 installation foundation](../03-design/frontend/discovery/pwa-foundation.md):
+Recommended and implemented the bounded [FR-015 installation foundation](../../features/FEAT-008-discovery/records/pwa-foundation.md):
 public manifest/head metadata and existing-pin PNG/SVG icons, explicitly included
 in static/connected public output. No service worker/offline cache or new dependency.
 TypeScript, all 169 default tests, two release checks, three public-output checks,
@@ -393,7 +393,7 @@ search/filter/page/open, business and active-owner candidate selection, and
 author-scoped assignment proposal search/state filters. Existing writes retain
 their reviewed/versioned workflows. Migration seventeen adds two private functions
 with narrow EXECUTE grants and preserves all previous checksums.
-[Contract and verification](../03-design/catalog/management-lists-search.md).
+[Contract and verification](../../features/FEAT-013-management-directories/records/management-lists-search.md).
 The owner subsequently authorized committing this scope and pushing the feature
 branch normally; the containing commit records the implementation and evidence.
 No real data mutation, managed local migration, merge or deployment.
@@ -442,7 +442,7 @@ Implemented live administrator catalog summaries and bounded aggregate UTC page
 views with 7/30-day presets, daily totals, current top places and explicit
 unavailable/precollection states. Narrow SQL grants repeat authorization; anonymous
 collection keeps only allowlisted route/day counts with no visitor identifier.
-See [contract, implementation boundaries and evidence](../03-design/catalog/dashboard-http-ui.md).
+See [contract, implementation boundaries and evidence](../../features/FEAT-012-admin-dashboard/records/dashboard-http-ui.md).
 TypeScript, 154 default tests, eight artifact checks, migration verification,
 connected/release builds and disposable PostgreSQL/Chromium workspace journeys
 pass. Changes are local and uncommitted on `develop`; no real migration/push or
@@ -498,7 +498,7 @@ Branch `feature/modular-refactor-http-identity` preserves baseline, ten modular
 increments, baseline fixes, HTTP identity and final documentation in 14 commits.
 Every reconstructed checkpoint passed TypeScript and its full Node suite;
 authentication checkpoints also passed migration/artifact checks. See
-[delivery handoff](../05-delivery/session-handoff.md#source-delivery-ordered-commits-on-a-new-branch--2026-10-23).
+[delivery handoff](session-handoff-2026-10-18-to-27.md#source-delivery-ordered-commits-on-a-new-branch--2026-10-23).
 Previous local/uncommitted statements below are historical. No remote push,
 merge, deployment, real migration or account provisioning is included.
 
@@ -507,7 +507,7 @@ merge, deployment, real migration or account provisioning is included.
 Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
 mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
 and shared PostgreSQL throttling. Default public behavior remains unchanged.
-See [runbook and evidence](../03-design/identity/http-identity.md). Login/role UI, protected management HTTP and
+See [runbook and evidence](../../features/FEAT-004-identity-login/records/http-identity.md). Login/role UI, protected management HTTP and
 trusted proxy integration remain pending. Work is uncommitted on `develop`, base
 `f1f329b`; no push, deployment, real migration or account provisioning occurred.
 
@@ -763,7 +763,7 @@ reported source hashes and **35 built files** were matched to the executed archi
 Also passed **78 unit tests**, **8 artifact tests**, TypeScript, artifact verification,
 static/server builds and **2 static release checks**. No browser/device acceptance
 or capacity result is claimed. [Runbook](../03-design/catalog/connected-server.md),
-[plan](../03-design/catalog/public-server-plan.md) and [evidence](../05-delivery/validation.md).
+[plan](../../features/FEAT-003-public-server/records/public-server-plan.md) and [evidence](../05-delivery/validation.md).
 
 Next: secure HTTP identity (session cookies, origin/CSRF validation, shared atomic
 throttle/body/time limits), then login/role UI and protected account/review/report
@@ -802,7 +802,7 @@ scratch databases, test roles and fixtures were removed. Final source hashes
 match the report; six baseline hashes were independently checked. Also passed
 **72 unit tests**, **8 artifact tests**, TypeScript, artifact verification, Node
 syntax, warning-as-error Python compilation and the final static build (12 pages).
-[Plan](../03-design/catalog/content-review-plan.md), [runbook](../../database/README.md),
+[Plan](../../features/FEAT-002-content-review/records/content-review-plan.md), [runbook](../../database/README.md),
 [evidence](../05-delivery/validation.md) and test guide record limits.
 
 Next: scoped Astro Node/pg integration and shared approved public projections,
@@ -839,7 +839,7 @@ removed. Report source hashes and all five prior migration hashes were verified.
 Also passed 69 unit tests, seven artifact tests, TypeScript, artifact verification
 and the final static build (12 pages). Node syntax, warning-as-error Python
 compilation and `git diff --check` passed. No browser/HTTP acceptance run.
-See [plan](../03-design/catalog/ownership-workflow-plan.md),
+See [plan](../../features/FEAT-001-ownership/records/ownership-workflow-plan.md),
 [runbook](../../database/README.md) and [evidence](../05-delivery/validation.md).
 
 Next: typed place/category draft snapshots and grouped content+ownership review,
@@ -880,7 +880,7 @@ retain recovery associations. No frozen proposal is silently changed.
 Passed 12 new account lifecycle cases, 12 identity cases, 16 role cases, eight
 migration lifecycle cases, 96 SQL cases, two storage races, 66 unit tests, seven
 artifact tests, TypeScript and static build. Disposable resources were removed.
-[Plan](../03-design/identity/account-lifecycle-plan.md), [runbook](../../database/README.md)
+[Plan](../../features/FEAT-005-accounts/records/account-lifecycle-plan.md), [runbook](../../database/README.md)
 and [evidence](../05-delivery/validation.md) record scope and test corrections.
 
 Next: frozen draft/submission/approval and reviewed ownership transfers, then
@@ -915,7 +915,7 @@ table reads or writes. No new dependency, real account or deployment was added.
 Passed: 12 PostgreSQL identity cases, 16 role cases, eight migration lifecycle
 cases, 96 SQL cases, two storage races, 63 unit tests, seven artifact tests,
 TypeScript and static build. All test-created databases/roles/containers were
-removed. [Identity plan](../03-design/identity/identity-implementation-plan.md),
+removed. [Identity plan](../../features/FEAT-004-identity-login/records/identity-implementation-plan.md),
 [runbook](../../database/README.md) and [evidence](../05-delivery/validation.md) record
 details, corrections and trust boundaries. All changes remain local/uncommitted.
 
@@ -938,7 +938,7 @@ The three published migrations and application dependencies are unchanged.
 Passed: 16 role permission cases with separate actual logins, eight migration
 lifecycle cases, 96 SQL cases, two storage races, seven artifact tests, TypeScript
 and 58 application unit tests. All exact test-created roles, scratch databases
-and containers were removed. See [role plan](../03-design/identity/database-role-plan.md),
+and containers were removed. See [role plan](../../features/FEAT-004-identity-login/records/database-role-plan.md),
 [runbook](../../database/README.md) and [evidence](../05-delivery/validation.md).
 
 Next: controlled synthetic administrator provisioning/session rules, followed by
@@ -1152,7 +1152,7 @@ Implementation is recorded in commit
 `chore/dokploy-preparation` branch. HEAD and its local remote-tracking ref match;
 live remote/release integration was not rechecked in this documentation turn.
 See [cause, provider policy, tests and Dokploy procedure](../05-delivery/deployment/staging-basemap.md)
-and the [continuation checkpoint](../05-delivery/session-handoff.md#staging-basemap-continuation-checkpoint--2026-10-20).
+and the [continuation checkpoint](session-handoff-2026-10-18-to-27.md#staging-basemap-continuation-checkpoint--2026-10-20).
 
 | Item | Current state |
 | --- | --- |
@@ -1206,14 +1206,14 @@ hashes. Deployment, merge and production release remain separate work.
 
 | Delivery | State / reference |
 | --- | --- |
-| Shared public place pages, tourist content, local photos, sharing and modal over blurred map | `e0c09aa`; [modal review](../03-design/frontend/places/place-modal-review.md) |
-| Shushupe Hotel and Grand Hotel Villa Rosa with hotel-specific rooms, amenities, reference rates and contact | `6113fc6`; [hotel evidence and release limits](../03-design/frontend/places/hotel-content-review.md) |
+| Shared public place pages, tourist content, local photos, sharing and modal over blurred map | `e0c09aa`; [modal review](../../features/FEAT-009-places/records/place-modal-review.md) |
+| Shushupe Hotel and Grand Hotel Villa Rosa with hotel-specific rooms, amenities, reference rates and contact | `6113fc6`; [hotel evidence and release limits](../../features/FEAT-009-places/records/hotel-content-review.md) |
 | Category SVGs, labels, All/Attractions/Hotels filters and synchronized selection | `6113fc6`; [category review](../03-design/frontend/discovery/category-presentation-review.md) |
-| Contextual mini card beside the marker, all actions, keyboard/focus and compact fallback | `4b712d4`; [context card review](../03-design/frontend/places/context-place-card-review.md) |
-| Compact top-left controls, progressive Settings, inline feedback and accessible gear | `d34720e`; [panel review](../03-design/frontend/discovery/map-panel-review.md) |
-| Live visitor dot/accuracy, visitor-based nearby results, camera-follow separation, pause and lifecycle | `db1cfbd`; [implementation review](../03-design/frontend/location/live-location-review.md) |
-| Public phone/WhatsApp catalog contract, map/detail actions, selectable numbers and clipboard fallback | INC-24, `f4ebcb1`; [contacts review](../03-design/frontend/places/contacts-review.md) |
-| Catalog/photo/detail/basemap retry, advisory connectivity and preserved context | INC-25, recovery commit containing this checkpoint; [recovery review](../03-design/frontend/recovery/recovery-review.md) |
+| Contextual mini card beside the marker, all actions, keyboard/focus and compact fallback | `4b712d4`; [context card review](../../features/FEAT-009-places/records/context-place-card-review.md) |
+| Compact top-left controls, progressive Settings, inline feedback and accessible gear | `d34720e`; [panel review](../../features/FEAT-008-discovery/records/map-panel-review.md) |
+| Live visitor dot/accuracy, visitor-based nearby results, camera-follow separation, pause and lifecycle | `db1cfbd`; [implementation review](../../features/FEAT-007-location/records/live-location-review.md) |
+| Public phone/WhatsApp catalog contract, map/detail actions, selectable numbers and clipboard fallback | INC-24, `f4ebcb1`; [contacts review](../../features/FEAT-009-places/records/contacts-review.md) |
+| Catalog/photo/detail/basemap retry, advisory connectivity and preserved context | INC-25, recovery commit containing this checkpoint; [recovery review](../../features/FEAT-014-resource-recovery/records/recovery-review.md) |
 
 The real local catalog contains five records: three attractions and two hotels.
 The category minimum is one published place. Hotel prices are references, not
@@ -1230,7 +1230,7 @@ feedback and accurate counts. No location history, persistence or TinGO upload.
 Public detail/shared map entries do not automatically request location. Without
 a fresh in-province fix, the province catalog remains available. The prior
 one-shot/map-centre implementation and crosshair have been replaced.
-See the [implementation policies and evidence](../03-design/frontend/location/live-location-review.md).
+See the [implementation policies and evidence](../../features/FEAT-007-location/records/live-location-review.md).
 
 ## Verification completed
 

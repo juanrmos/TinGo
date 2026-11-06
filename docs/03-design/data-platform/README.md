@@ -3,14 +3,14 @@
 ## Package navigation
 
 Current access flow: [separate public discovery, login and workspace pages](../identity/access-pages.md).
-Current catalog editing: [content HTTP and workspace](../catalog/content-http-ui.md).
-Current account/assignment discovery: [management lists and search](../catalog/management-lists-search.md).
-Current photo workflow: [private upload and rights review](../catalog/media-upload-http-ui.md).
-Current partial erasure: [reviewed scalar replacement and category retirement](../catalog/scalar-category-removal.md).
-Contact erasure: [reviewed phone/WhatsApp number removal](../catalog/contact-removal.md).
-Price erasure: [reviewed currency/unit amount sets](../catalog/price-removal.md).
-Menu erasure: [reviewed source-menu trees and copied labels](../catalog/menu-removal.md).
-Literal erasure: [bounded snapshot paths and explicit replacement groups](../catalog/literal-removal.md).
+Current catalog editing: [content HTTP and workspace](../../../features/FEAT-002-content-review/records/content-http-ui.md).
+Current account/assignment discovery: [management lists and search](../../../features/FEAT-013-management-directories/records/management-lists-search.md).
+Current photo workflow: [private upload and rights review](../../../features/FEAT-011-media-upload/records/media-upload-http-ui.md).
+Current partial erasure: [reviewed scalar replacement and category retirement](../../../features/FEAT-006-removal/records/scalar-category-removal.md).
+Contact erasure: [reviewed phone/WhatsApp number removal](../../../features/FEAT-006-removal/records/contact-removal.md).
+Price erasure: [reviewed currency/unit amount sets](../../../features/FEAT-006-removal/records/price-removal.md).
+Menu erasure: [reviewed source-menu trees and copied labels](../../../features/FEAT-006-removal/records/menu-removal.md).
+Literal erasure: [bounded snapshot paths and explicit replacement groups](../../../features/FEAT-006-removal/records/literal-removal.md).
 Connected delivery: [checked ingress](../../05-delivery/deployment/trusted-ingress.md) and
 [locally verified Node image](../../05-delivery/deployment/connected-container.md).
 The public root opens places directly; the earlier shared login/map landing is
@@ -20,8 +20,8 @@ superseded by this owner-confirmed adjustment.
 | --- | --- |
 | `02-requirements/` | [Owner decisions](../../02-requirements/owner-decisions.md), [requirements review](../../02-requirements/requirements-review.md), [landing/dashboard scope](../../02-requirements/landing-dashboard-alerts.md) and [reports/metrics/removal design](../../02-requirements/reports-metrics-removal-design.md). |
 | `data-platform/` (this folder) | [Architecture](architecture.md), [data flow](data-flow.md), [relational model](relational-model.md), [revision storage](revision-design.md), [API contract](api-contract.md) and [approval workflow](approval-workflow.md). |
-| `03-design/identity/` | [Database roles](../identity/database-role-plan.md), [identity implementation](../identity/identity-implementation-plan.md), [account lifecycle](../identity/account-lifecycle-plan.md), [HTTP plan](../identity/http-identity-plan.md), [HTTP runbook](../identity/http-identity.md), [login UI plan](../identity/login-ui-plan.md), [login UI evidence](../identity/login-ui.md), [account HTTP/UI plan](../identity/account-http-ui-plan.md) and [account HTTP/UI evidence](../identity/account-http-ui.md). |
-| `03-design/catalog/` | [Ownership workflow](../catalog/ownership-workflow-plan.md), [ownership HTTP/UI plan](../catalog/ownership-http-ui-plan.md), [ownership HTTP/UI evidence](../catalog/ownership-http-ui.md), [content review](../catalog/content-review-plan.md), [public server plan](../catalog/public-server-plan.md) and [connected runtime](../catalog/connected-server.md). |
+| [`features/`](../../../features/README.md) (identity, accounts) | [Database roles](../../../features/FEAT-004-identity-login/records/database-role-plan.md), [identity implementation](../../../features/FEAT-004-identity-login/records/identity-implementation-plan.md), [account lifecycle](../../../features/FEAT-005-accounts/records/account-lifecycle-plan.md), [HTTP plan](../../../features/FEAT-004-identity-login/records/http-identity-plan.md), [HTTP runbook](../../../features/FEAT-004-identity-login/records/http-identity.md), [login UI plan](../../../features/FEAT-004-identity-login/records/login-ui-plan.md), [login UI evidence](../../../features/FEAT-004-identity-login/records/login-ui.md), [account HTTP/UI plan](../../../features/FEAT-005-accounts/records/account-http-ui-plan.md) and [account HTTP/UI evidence](../../../features/FEAT-005-accounts/records/account-http-ui.md). |
+| [`features/`](../../../features/README.md) (ownership, content, server) | [Ownership workflow](../../../features/FEAT-001-ownership/records/ownership-workflow-plan.md), [ownership HTTP/UI plan](../../../features/FEAT-001-ownership/records/ownership-http-ui-plan.md), [ownership HTTP/UI evidence](../../../features/FEAT-001-ownership/records/ownership-http-ui.md), [content review](../../../features/FEAT-002-content-review/records/content-review-plan.md), [public server plan](../../../features/FEAT-003-public-server/records/public-server-plan.md) and [connected runtime](../catalog/connected-server.md). |
 | `05-delivery/` | [Migration plan](../../05-delivery/migration-plan.md), [quality/rollout](../../05-delivery/quality-and-rollout.md) and [executed validation](../../05-delivery/validation.md). |
 
 The generated `schema.proposed.sql` stays at `docs/data-platform/` because database
@@ -31,17 +31,17 @@ and [current implementation status](../../05-delivery/implementation-status.md) 
 and the delivered checkpoint; dated evidence below retains its original scope.
 
 Current implementation checkpoint, 2026-10-24: thirteen versioned migrations and
-identity/account services plus [reviewed ownership transactions](../catalog/ownership-workflow-plan.md)
-plus [grouped content review](../catalog/content-review-plan.md) are implemented and tested
+identity/account services plus [reviewed ownership transactions](../../../features/FEAT-001-ownership/records/ownership-workflow-plan.md)
+plus [grouped content review](../../../features/FEAT-002-content-review/records/content-review-plan.md) are implemented and tested
 locally. An opt-in [connected public server](../catalog/connected-server.md) now delivers
-approved catalog/details/HTML/media. Opt-in [HTTP identity](../identity/http-identity.md) now
+approved catalog/details/HTML/media. Opt-in [HTTP identity](../../../features/FEAT-004-identity-login/records/http-identity.md) now
 provides login/session/password/reauthentication/logout for direct Node connections;
-the [login/password UI](../identity/login-ui.md) and
-[administrator account HTTP/UI](../identity/account-http-ui.md) are implemented locally.
-[Ownership proposals/review HTTP/UI](../catalog/ownership-http-ui.md) is also implemented
+the [login/password UI](../../../features/FEAT-004-identity-login/records/login-ui.md) and
+[administrator account HTTP/UI](../../../features/FEAT-005-accounts/records/account-http-ui.md) are implemented locally.
+[Ownership proposals/review HTTP/UI](../../../features/FEAT-001-ownership/records/ownership-http-ui.md) is also implemented
 locally. Full role workspaces, catalog content editing and private image upload/rights
-review are delivered locally. [Assigned-business lookup](../catalog/owner-business-http-ui.md)
-now links owners to their eligible public pages. [Owner price reports and staff inbox](../catalog/price-reports-http-ui.md)
+review are delivered locally. [Assigned-business lookup](../../../features/FEAT-001-ownership/records/owner-business-http-ui.md)
+now links owners to their eligible public pages. [Owner price reports and staff inbox](../../../features/FEAT-010-price-reports/records/price-reports-http-ui.md)
 are implemented locally with current-base checks and separate catalog approval.
 Metrics, operational removal and trusted proxy integration remain pending.
 [Executed evidence](../../05-delivery/validation.md) supersedes historical
@@ -73,7 +73,7 @@ now provides independent metadata export, configured runtime verification and
 administrator status reads. Reviewed erasure execution, physical cleanup and
 replay remain pending; no production removal is enabled.
 
-The [administrator overview and aggregate metrics](../catalog/dashboard-http-ui.md)
+The [administrator overview and aggregate metrics](../../../features/FEAT-012-admin-dashboard/records/dashboard-http-ui.md)
 now provide live summaries, private UTC reporting and anonymous allowlisted signals.
 Owner reports are implemented; operational erasure remains pending. Earlier dated
 design-only statements below are historical checkpoints.

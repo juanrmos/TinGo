@@ -110,7 +110,7 @@ content is not automatically certified by passing the SQL tests.
   storage keys and keep originals/pending files private. Primary public variant
   target: at least 640×360 pixels, max 1600 pixels on the long edge without
   upscaling. These defaults are now implemented in the
-  [private upload/rights workflow](../03-design/catalog/media-upload-http-ui.md).
+  [private upload/rights workflow](../../features/FEAT-011-media-upload/records/media-upload-http-ui.md).
   Reject active SVG/HTML and do not fetch arbitrary remote image URLs server-side.
   [OWASP upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 - Marker and arrival must pass existing provincial eligibility rules and have

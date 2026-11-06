@@ -84,13 +84,13 @@ place-page and contacts CSS hardcode their values. There is no dark mode and no
 ## Components and patterns
 
 - **Panel:** top-left TinGO panel with Explore, Locate me, count and a collapsed
-  list. Escape closes only Settings. See [map panel review](../03-design/frontend/discovery/map-panel-review.md).
+  list. Escape closes only Settings. See [map panel review](../../features/FEAT-008-discovery/records/map-panel-review.md).
 - **Context place card:** anchored to the marker with an arrow and a compact
   fallback; the camera does not move on selection; actions are at least 44px. See
-  [context card review](../03-design/frontend/places/context-place-card-review.md).
+  [context card review](../../features/FEAT-009-places/records/context-place-card-review.md).
 - **Place modal:** native dialog over a blurred map, sticky Directions and Share
   actions, 280px photo (210px on mobile), sources closed by default, no raw
-  coordinates, focus returns to the opener. See [modal review](../03-design/frontend/places/place-modal-review.md).
+  coordinates, focus returns to the opener. See [modal review](../../features/FEAT-009-places/records/place-modal-review.md).
 - **Category cues:** attractions use a green round pin and a nature icon; hotels
   use a blue rounded-square pin and a bed icon. Shape, icon and text carry
   meaning, not color alone. Selected state is an outline plus a raised marker. See
@@ -115,7 +115,7 @@ place-page and contacts CSS hardcode their values. There is no dark mode and no
   focus return. Category cues are not color-only. Content stays readable without
   the map.
 - Content management raised its control border from `#879d8c` to `#708675` for
-  contrast; see [content HTTP UI](../03-design/catalog/content-http-ui.md).
+  contrast; see [content HTTP UI](../../features/FEAT-002-content-review/records/content-http-ui.md).
 - Open gates: exhaustive contrast, screen-reader, 200% zoom and physical-device
   acceptance. See [application readiness](../05-delivery/application-readiness.md).
 
@@ -124,7 +124,7 @@ place-page and contacts CSS hardcode their values. There is no dark mode and no
 - Lead with real place photography and visitor information (PRODUCT.md).
 - Photo rights for the Civitatis-sourced images are unresolved; they must be
   licensed or replaced before publication. See the
-  [modal review](../03-design/frontend/places/place-modal-review.md).
+  [modal review](../../features/FEAT-009-places/records/place-modal-review.md).
 - A local animal illustration for Discover is optional and not an MVP dependency
   ([UX brief](../03-design/ux.md)).
 
@@ -143,7 +143,7 @@ These are recorded, not resolved.
 | Category minimum | `ux.md`: proposed default of 3 | `content.md`: owner-approved minimum of 1 (2026-10-19) |
 | Navigation | `ux.md` and QR-014: no persistent sidebar | Workspace has a navbar and sidebar (scoped to staff areas) |
 | Mobile contacts | `ux.md`: icon-only with accessible names | Code shows labeled actions with number text; mobile CSS not verified |
-| Location copy | `ux.md` D-10: explained one-shot request | [Live location review](../03-design/frontend/location/live-location-review.md): owned `watchPosition` with camera following, which is the later accepted behavior |
+| Location copy | `ux.md` D-10: explained one-shot request | [Live location review](../../features/FEAT-007-location/records/live-location-review.md): owned `watchPosition` with camera following, which is the later accepted behavior |
 
 ## Open owner decisions
 

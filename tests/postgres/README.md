@@ -9,7 +9,7 @@ incomplete approved groups, public-ID collisions and nontext/missing source
 denials are checked. SQL and pure path validators agree on bounded canonical
 paths. The group replay case injects an unknown old draft into its second place
 before any later whole-place removal, proving per-place coverage. See the
-[literal contract](../../docs/03-design/catalog/literal-removal.md).
+[literal contract](../../features/FEAT-006-removal/records/literal-removal.md).
 Earlier open-path statements and migration counts below are historical.
 
 ## Reviewed source-menu removal — 2026-10-25
@@ -22,7 +22,7 @@ section name into Spanish dish features with new identities. Each scope is denie
 an empty replacement restaurant and empty source menu are also refused. The clean
 replacement and an unrelated same-text menu survive. Actual before/after dumps,
 standalone unknown-draft refusal and later whole-place replay use existing opaque
-coverage. See the [menu contract](../../docs/03-design/catalog/menu-removal.md).
+coverage. See the [menu contract](../../features/FEAT-006-removal/records/menu-removal.md).
 Earlier migration counts and open-menu scope statements below are historical.
 
 ## Reviewed numeric price removal — 2026-10-25
@@ -33,7 +33,7 @@ zero values are covered by currency/charging unit, including changed quote/item
 IDs, audience/order and minimum-to-maximum movement. Other currencies/units and
 another place's same amount survive. Empty numeric source scope fails closed;
 before/after dumps and standalone unknown-draft refusal exercise existing opaque
-recovery coverage. See the [price contract](../../docs/03-design/catalog/price-removal.md).
+recovery coverage. See the [price contract](../../features/FEAT-006-removal/records/price-removal.md).
 Earlier migration counts and open-price scope statements below are historical.
 
 ## Reviewed contact-number removal — 2026-10-25
@@ -44,7 +44,7 @@ matched across renamed contact IDs, reordered entries and either channel of the
 same place. A partially overlapping approved head is refused; unrelated numbers
 and another place's contacts survive. Actual before/after dumps and independent
 unknown-draft refusal exercise the existing opaque recovery coverage.
-See the [contact contract](../../docs/03-design/catalog/contact-removal.md).
+See the [contact contract](../../features/FEAT-006-removal/records/contact-removal.md).
 Earlier migration counts and open contact-scope statements below are historical.
 
 ## Reviewed scalar/category removal — 2026-10-25
@@ -53,7 +53,7 @@ The current manifest has nineteen migrations. The removal suite adds category,
 address and Spanish-name cases to the original whole-place/media/source/business
 fixtures. Actual before/after-replacement dumps exercise opaque replay coverage,
 retained publications, private absence, category fences and later whole-place
-composition. See the [bounded selector contract](../../docs/03-design/catalog/scalar-category-removal.md).
+composition. See the [bounded selector contract](../../features/FEAT-006-removal/records/scalar-category-removal.md).
 Earlier migration counts and open-scope statements below are historical.
 
 ## Reviewed shared-resource removal — 2026-10-25
@@ -102,7 +102,7 @@ all owned fixture state is removed. See the [backup runbook](../../docs/05-deliv
 
 The manifest has seventeen migrations. Management directory PostgreSQL/browser
 checks run in `node --test tests/postgres/content-workspace.test.mjs` after
-`npm.cmd run build:server`; see the [directory contract](../../docs/03-design/catalog/management-lists-search.md).
+`npm.cmd run build:server`; see the [directory contract](../../features/FEAT-013-management-directories/records/management-lists-search.md).
 Run `node --test tests/postgres/removal-execution.test.mjs`
 for a separate disposable database/media tree: approved withdrawal, shared-resource
 denial, independent intent before erasure, lost worker receipt, malicious locator,
@@ -130,7 +130,7 @@ administrator SQL access, private grants, concurrent increments, precollection
 history, retention, quota, eligibility and independent metric failure. Chromium
 checks anonymous cookie/referrer-free collection, real admin-only overview,
 UTC ranges, outage/recovery, password privacy and 320/360/1440px reflow.
-Run the connected build first; see [contract and commands](../../docs/03-design/catalog/dashboard-http-ui.md).
+Run the connected build first; see [contract and commands](../../features/FEAT-012-admin-dashboard/records/dashboard-http-ui.md).
 
 ## Owner reports and staff inbox continuation — 2026-10-24
 
@@ -144,7 +144,7 @@ cover draft scope, real new publication/stale bases, assignment loss, hourly quo
 rights withdrawal, original-author history, replay and pending inbox pagination.
 Browser journeys check lost-success retry, owner inspection, both statuses,
 staff closure/linkage and 320/360/1440px layouts. Run the connected build first.
-See [contract, scope and verification](../../docs/03-design/catalog/price-reports-http-ui.md).
+See [contract, scope and verification](../../features/FEAT-010-price-reports/records/price-reports-http-ui.md).
 
 ## Assigned-business lookup continuation — 2026-10-24
 
@@ -154,7 +154,7 @@ lookup grant. The first eleven SQL files are unchanged. The focused
 `tests/browser/owner-businesses-browser.py` with 22 synthetic assignments,
 current-only authorization, pagination, public-page eligibility, reassignment,
 revoked/disabled access and desktop/mobile empty/retry/password states.
-See [contract and scope](../../docs/03-design/catalog/owner-business-http-ui.md).
+See [contract and scope](../../features/FEAT-001-ownership/records/owner-business-http-ui.md).
 Run `npm.cmd run build:server` before `node --test tests/postgres/content-workspace.test.mjs`.
 Its previous content/media journeys also run. The browser scenario is disposable-only.
 
@@ -174,12 +174,12 @@ It uses a cached pinned PostgreSQL image, its own disposable container/random
 loopback web port, synthetic accounts, restricted runtime/built server, and
 Python Playwright/Chromium. Only its own resources are stopped/removed. Never run
 `tests/browser/content-management-browser.py` against real development/deployed
-data. See [scope and evidence](../../docs/03-design/catalog/content-http-ui.md).
+data. See [scope and evidence](../../features/FEAT-002-content-review/records/content-http-ui.md).
 The same harness now runs `tests/browser/media-management-browser.py` with a
 synthetic EXIF-bearing photo, verifies processing/rights/publication/withdrawal
 and checks cross-operator isolation, private runtime grants and quota/recovery.
 That browser scenario is also disposable-only. See
-[image scope and evidence](../../docs/03-design/catalog/media-upload-http-ui.md).
+[image scope and evidence](../../features/FEAT-011-media-upload/records/media-upload-http-ui.md).
 
 ## Latest HTTP identity coverage — 2026-10-23
 
@@ -190,7 +190,7 @@ activation/rejection, business/proposal version conflicts and owner-role/private
 boundary denials. The browser transport also parses real database-backed draft
 and approved DTOs. HTTP source/transport/test input hashes are recorded, and the
 sidecar archive includes browser-safe HTTP modules for that contract check.
-See [ownership HTTP/UI evidence](../../docs/03-design/catalog/ownership-http-ui.md).
+See [ownership HTTP/UI evidence](../../features/FEAT-001-ownership/records/ownership-http-ui.md).
 The account/identity counts below describe earlier checkpoints.
 
 The account HTTP/UI continuation expands the built-server suite from 12 to 18
@@ -198,7 +198,7 @@ cases. Six new cases verify administrator role/recent-auth requirements,
 provisioning/lookup, duplicate email conflict, temporary-password use, reset and
 session revocation, optimistic access changes and private HTTP boundaries. The
 production runtime composes the existing account service/store; no migration or
-grants changed. See [account HTTP/UI evidence](../../docs/03-design/identity/account-http-ui.md).
+grants changed. See [account HTTP/UI evidence](../../features/FEAT-005-accounts/records/account-http-ui.md).
 The earlier 12-case checkpoint below is historical.
 
 The suite now applies nine migrations and adds 12 actual built-server HTTP
@@ -209,7 +209,7 @@ forwarded-header rejection and revoked-grant fail-closed behavior. Both spawned
 servers are stopped. There are 48 public tables plus two private `tingo_http`
 tables; the eight migration lifecycle cases remain eight, independent of versions.
 Cookie checks use a manual Node jar, not browser-native cookie enforcement.
-See [runbook and evidence](../../docs/03-design/identity/http-identity.md). Older scope
+See [runbook and evidence](../../features/FEAT-004-identity-login/records/http-identity.md). Older scope
 limits below describe their named historical suites, not this added coverage.
 
 This suite applies `docs/data-platform/schema.proposed.sql` to a **new disposable
@@ -412,7 +412,7 @@ two actual independent runtime connections, never timing-only success assumption
 These ownership cases prove the ownership subset. The content cases below add
 publication validation. HTTP/CSRF controls, HTML/API/owner-page parity, media
 processing and operational erasure/restore remain separate acceptance gates. See
-[the scoped plan](../../docs/03-design/catalog/ownership-workflow-plan.md).
+[the scoped plan](../../features/FEAT-001-ownership/records/ownership-workflow-plan.md).
 
 ## Typed content transaction cases
 

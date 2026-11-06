@@ -1,7 +1,7 @@
 # Revision storage and review transactions
 
-Implementation checkpoint, 2026-10-22: [ownership](../catalog/ownership-workflow-plan.md)
-and [typed content transactions](../catalog/content-review-plan.md) now implement protected
+Implementation checkpoint, 2026-10-22: [ownership](../../../features/FEAT-001-ownership/records/ownership-workflow-plan.md)
+and [typed content transactions](../../../features/FEAT-002-content-review/records/content-review-plan.md) now implement protected
 drafts, frozen submission, whole-graph approval/rejection, version checks and
 decision retries. [Executed evidence](../../05-delivery/validation.md) supersedes planned-only
 backend statements below. [Public HTML/API projections](../catalog/connected-server.md) and

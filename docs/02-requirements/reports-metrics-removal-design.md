@@ -1,7 +1,7 @@
 # Price inbox, aggregate metrics and content removal
 
-Implementation continuation, 2026-10-24: [owner reports](../03-design/catalog/price-reports-http-ui.md)
-and [administrator dashboard/aggregate metrics](../03-design/catalog/dashboard-http-ui.md)
+Implementation continuation, 2026-10-24: [owner reports](../../features/FEAT-010-price-reports/records/price-reports-http-ui.md)
+and [administrator dashboard/aggregate metrics](../../features/FEAT-012-admin-dashboard/records/dashboard-http-ui.md)
 are implemented locally. Their linked contracts record executable limits and
 verification. [Removal status, independent export and restore verification](../05-delivery/runbooks/removal-manifest-runbook.md)
 are now implemented as prerequisites. Erasure execution/cleanup/replay remain

@@ -51,7 +51,7 @@ must be checked immediately before any future deployment.
   New public assets require explicit policy review; approved image additions also
   require the matching Docker context allowlist entry. Development `public/`
   still contains evaluation assets and is not an authorized public server.
-- The [PWA foundation](../../03-design/frontend/discovery/pwa-foundation.md) explicitly includes
+- The [PWA foundation](../../../features/FEAT-008-discovery/records/pwa-foundation.md) explicitly includes
   its manifest and four icon files in both the release asset list and Docker
   context. Nginx serves the manifest with a JSON MIME type and revalidates stable
   installation assets. Native installation/HTTPS acceptance remains separate.
