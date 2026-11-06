@@ -44,8 +44,8 @@ Catalog content is now available to administrators/operators in `/workspace/`:
 search places/categories/proposals, edit complete drafts and submit for approval.
 Source registration and image selection are included. Open **Media** in the sidebar to upload JPEG/PNG/WebP with attribution and permission evidence.
 Administrators review rights before a place proposal can be submitted/published.
-See [content checks](../03-design/catalog/content-http-ui.md) and the
-[private image workflow](../03-design/catalog/media-upload-http-ui.md).
+See [content checks](../../features/FEAT-002-content-review/records/content-http-ui.md) and the
+[private image workflow](../../features/FEAT-011-media-upload/records/media-upload-http-ui.md).
 
 ## Local reference catalog bootstrap
 

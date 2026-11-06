@@ -5,7 +5,7 @@
 Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
 mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
 and shared PostgreSQL throttling. Default public behavior remains unchanged.
-See [runbook and evidence](../03-design/identity/http-identity.md). Login/role UI, protected management HTTP and
+See [runbook and evidence](../../features/FEAT-004-identity-login/records/http-identity.md). Login/role UI, protected management HTTP and
 trusted proxy integration remain pending. Work is uncommitted on `develop`, base
 `f1f329b`; no push, deployment, real migration or account provisioning occurred.
 

@@ -5,7 +5,7 @@ This is source packaging, not a deployed release. The static Nginx image remains
 available through `Dockerfile`; the connected image uses `Dockerfile.connected`
 and its own exact build-context allowlist.
 
-Source delivery is committed at `011b36e`; see the [delivery record](../session-handoff.md).
+Source delivery is committed at `011b36e`; see the [delivery record](../../archive/session-handoff-2026-10-18-to-27.md).
 
 Storage continuation: the optional [dataset-bound storage preflight](persistent-storage.md)
 checks private mounted stores before listening. The current Linux fixture uses

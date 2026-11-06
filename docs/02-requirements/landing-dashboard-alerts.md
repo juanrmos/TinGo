@@ -12,10 +12,10 @@ See [current access-page requirements and evidence](../03-design/identity/access
 Dashboard, mobile editing, owner reports and removal requirements remain planned.
 
 Implementation continuation, 2026-10-24: catalog/image mobile workflows and assigned
-business lookup are delivered locally; [owner price reports and the staff inbox](../03-design/catalog/price-reports-http-ui.md)
+business lookup are delivered locally; [owner price reports and the staff inbox](../../features/FEAT-010-price-reports/records/price-reports-http-ui.md)
 now implement PLATFORM-FR-020 with current-base checks, explicit receipts and
 versioned triage. Reports have no public effect. The [administrator overview and
-aggregate metrics](../03-design/catalog/dashboard-http-ui.md) now implement PLATFORM-FR-018;
+aggregate metrics](../../features/FEAT-012-admin-dashboard/records/dashboard-http-ui.md) now implement PLATFORM-FR-018;
 operational removal remains pending. The dated baseline below is preserved.
 
 Owner-authorized operational continuation: [reviewed whole-place removal,

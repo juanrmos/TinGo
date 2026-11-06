@@ -5,7 +5,7 @@
 Implemented locally: opt-in direct-Node HTTP identity with login, passive session,
 mandatory own-password change, reauthentication/logout, signed CSRF, secure cookies
 and shared PostgreSQL throttling. Default public behavior remains unchanged.
-See [runbook and evidence](../03-design/identity/http-identity.md). Login/role UI, protected management HTTP and
+See [runbook and evidence](../../features/FEAT-004-identity-login/records/http-identity.md). Login/role UI, protected management HTTP and
 trusted proxy integration remain pending. Work is uncommitted on `develop`, base
 `f1f329b`; no push, deployment, real migration or account provisioning occurred.
 
@@ -219,7 +219,7 @@ reported source hashes and **35 built files** were matched to the executed archi
 Also passed **78 unit tests**, **8 artifact tests**, TypeScript, artifact verification,
 static/server builds and **2 static release checks**. No browser/device acceptance
 or capacity result is claimed. [Runbook](../03-design/catalog/connected-server.md),
-[plan](../03-design/catalog/public-server-plan.md) and [suite guide](../../tests/postgres/README.md).
+[plan](../../features/FEAT-003-public-server/records/public-server-plan.md) and [suite guide](../../tests/postgres/README.md).
 
 Next: secure HTTP identity (session cookies, origin/CSRF validation, shared atomic
 throttle/body/time limits), then login/role UI and protected account/review/report
@@ -271,7 +271,7 @@ scratch databases, test roles and fixtures were removed. Final source hashes
 match the report; six baseline hashes were independently checked. Also passed
 **72 unit tests**, **8 artifact tests**, TypeScript, artifact verification, Node
 syntax, warning-as-error Python compilation and the final static build (12 pages).
-[Plan](../03-design/catalog/content-review-plan.md), [runbook](../../database/README.md),
+[Plan](../../features/FEAT-002-content-review/records/content-review-plan.md), [runbook](../../database/README.md),
 [suite guide](../../tests/postgres/README.md) and test guide record limits.
 
 Next: scoped Astro Node/pg integration and shared approved public projections,
@@ -322,7 +322,7 @@ removed. Report source hashes and all five prior migration hashes were verified.
 Also passed 69 unit tests, seven artifact tests, TypeScript, artifact verification
 and the final static build (12 pages). Node syntax, warning-as-error Python
 compilation and `git diff --check` passed. No browser/HTTP acceptance run.
-See [plan](../03-design/catalog/ownership-workflow-plan.md),
+See [plan](../../features/FEAT-001-ownership/records/ownership-workflow-plan.md),
 [runbook](../../database/README.md) and [suite guide](../../tests/postgres/README.md).
 
 Next: typed place/category draft snapshots and grouped content+ownership review,
@@ -338,7 +338,7 @@ branch. The user requested continued implementation; commits/push are not inferr
 
 ## Current result: administrator account lifecycle
 
-Implemented [the account lifecycle plan](../03-design/identity/account-lifecycle-plan.md) locally on
+Implemented [the account lifecycle plan](../../features/FEAT-005-accounts/records/account-lifecycle-plan.md) locally on
 `feature/admin-account-lifecycle`, from `develop` at merged PR #32 (`0a364a5`).
 The fifth migration adds four allowlisted account entry points and two private
 helpers. All four previous migration files/hashes are preserved. Runtime has eleven
@@ -382,7 +382,7 @@ migrations, with scratch resources removed. Export/evidence stay ignored under
 identity and documentation commits follow this role checkpoint. Earlier no-commit/
 no-push statements describe the validation operation, not this later authorization.
 
-Implemented [the identity plan](../03-design/identity/identity-implementation-plan.md) locally on
+Implemented [the identity plan](../../features/FEAT-004-identity-login/records/identity-implementation-plan.md) locally on
 `feature/database-role-isolation`: pure password policy, typed identity use cases,
 PostgreSQL adapter, native asynchronous Node Argon2id and an offline private-TTY
 administrator bootstrap CLI. The fourth migration adds restricted identity
@@ -456,7 +456,7 @@ Node/pg SSR integration and the remaining operational erasure/restore work.
 
 ## Previous result: migration/runtime role isolation
 
-Implemented the [role plan](../03-design/identity/database-role-plan.md) on
+Implemented the [role plan](../../features/FEAT-004-identity-login/records/database-role-plan.md) on
 `feature/database-role-isolation`, created from `develop` at `0b71b48` after a
 fresh fetch showed zero divergence. Existing local handoff/progress edits were
 preserved. Baseline SQL migrations, their manifest and generated snapshot were

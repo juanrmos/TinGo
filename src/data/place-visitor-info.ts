@@ -1,5 +1,5 @@
 // Reference visitor facts, not live ticket or room quotes.
-// Photo provenance: docs/03-design/frontend/places/place-modal-review.md and docs/03-design/frontend/places/hotel-content-review.md.
+// Photo provenance: features/FEAT-009-places/records/place-modal-review.md and features/FEAT-009-places/records/hotel-content-review.md.
 import { hotelVisitorInfo, type HotelVisitorInfo } from './hotel-visitor-info.ts';
 
 interface AttractionVisitorInfo {

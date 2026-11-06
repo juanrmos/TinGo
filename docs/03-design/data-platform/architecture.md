@@ -5,7 +5,7 @@ identity/account, reviewed ownership and grouped content services. An opt-in
 connected public Node runtime serves approved catalog/detail JSON, localized HTML
 and authorized image derivatives through PostgreSQL adapters. Default static
 output and its existing Nginx deployment remain available. Opt-in
-[HTTP identity](../identity/http-identity.md) composes identity/security/throttle adapters only
+[HTTP identity](../../../features/FEAT-004-identity-login/records/http-identity.md) composes identity/security/throttle adapters only
 when enabled, using private PostgreSQL reservations shared across instances.
 Management HTTP, role UI, trusted ingress, media registration/processing and production Node
 deployment remain pending. See [executed evidence](../../05-delivery/validation.md), the

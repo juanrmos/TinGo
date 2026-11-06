@@ -45,35 +45,35 @@ cases, 12 identity cases, 12 administrator account cases, 17 ownership review ca
 18 content review cases, seven connected public DB/HTTP cases, 12 HTTP identity/throttle cases, the 96-case SQL suite
 and two storage races in disposable containers. Identity/account services include
 temporary credentials, sessions, versioned administration and last-active-admin
-protection. [Reviewed ownership services](docs/03-design/catalog/ownership-workflow-plan.md)
+protection. [Reviewed ownership services](features/FEAT-001-ownership/records/ownership-workflow-plan.md)
 now support private business preparation, versioned drafts, frozen submission,
 atomic administrator approval/rejection and safe decision retries.
-[Content review services](docs/03-design/catalog/content-review-plan.md) now add typed
+[Content review services](features/FEAT-002-content-review/records/content-review-plan.md) now add typed
 place/category snapshots and grouped publication, withdrawal/republication,
 subtype pricing, provincial eligibility, media/source checks and retained logical
 IDs. An opt-in [connected public server](docs/03-design/catalog/connected-server.md)
 now serves shared approved catalog/detail JSON, localized HTML and authorized
 image derivatives with a bounded pg pool and mandatory revalidation. Default
-static output is preserved. An opt-in [HTTP identity backend](docs/03-design/identity/http-identity.md)
+static output is preserved. An opt-in [HTTP identity backend](features/FEAT-004-identity-login/records/http-identity.md)
 now supports direct Node connections, secure sessions, CSRF and shared throttling.
 Login/password, administrator accounts and ownership review HTTP/UI are implemented.
 Asset registration and trusted proxy integration remain pending. Local development
 now provisions its own isolated database; no backend deployment occurred.
 
-A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/archive/project-progress.md), [boundary review](docs/03-design/frontend/location/boundary-review.md) and [session handoff](docs/05-delivery/session-handoff.md) for current scope and pending decisions.
+A local Astro/Leaflet discovery map is implemented with five real catalog records (three attractions and two hotels), radius/category controls, accessible lists and contextual cards, Google Maps directions, and Spanish/English switching. It uses the approved Tingo Maria centre and Leoncio Prado catalog/navigation constraints. Background tiles fill the rectangular viewport with neighboring territory visible, without polygon masking or prefetch. Live location updates a visitor dot and reported accuracy halo; nearby filtering uses the visitor position independently of camera browsing. See the [project progress](docs/archive/project-progress.md), [boundary review](features/FEAT-007-location/records/boundary-review.md) and [session handoff](docs/05-delivery/session-handoff.md) for current scope and pending decisions.
 
 Live visitor-based discovery is implemented locally: camera-follow separation,
 Pause/Resume in Settings, last-known feedback and whole-catalog browsing without
-a fresh in-province position. See the [implementation review](docs/03-design/frontend/location/live-location-review.md).
+a fresh in-province position. See the [implementation review](features/FEAT-007-location/records/live-location-review.md).
 
 Configured public phone/WhatsApp contacts now appear in map cards and static
 place details, with selectable numbers, copy buttons and manual-copy recovery.
-Only sourced channels are configured; see the [contacts review](docs/03-design/frontend/places/contacts-review.md).
+Only sourced channels are configured; see the [contacts review](features/FEAT-009-places/records/contacts-review.md).
 
 Catalog, photo, detail and basemap failures now recover independently, preserving
 loaded content and map context with explicit retries and bounded waits. Connection
 indicators are advisory; this does not provide offline downloads or persistent
-caching. See the [recovery review](docs/03-design/frontend/recovery/recovery-review.md).
+caching. See the [recovery review](features/FEAT-014-resource-recovery/records/recovery-review.md).
 
 Maximum discovery now covers the whole province while preserving the 15 km initial radius. Get directions asks Google Maps to navigate from the current device location when available; see the [coverage and directions update](docs/03-design/frontend/location/province-coverage-directions.md).
 
@@ -96,20 +96,20 @@ specification and INC-11 documents retain historical proposal states.
 Category discovery now provides a catalog-wide dialog with All places and the
 Attractions and Hotels categories, a configurable minimum of one published place,
 and confirmed Spanish/English names. The owner validated the local behavior.
-See the [category implementation and verification](docs/03-design/frontend/discovery/category-discovery-plan.md)
+See the [category implementation and verification](features/FEAT-008-discovery/records/category-discovery-plan.md)
 and [latest handoff](docs/05-delivery/session-handoff.md) for delivery state and remaining work.
 Selecting a marker opens a contextual mini card with summary and actions beside
 the place, with a compact fallback for constrained screens or unavailable maps.
-See [context card review](docs/03-design/frontend/places/context-place-card-review.md).
+See [context card review](features/FEAT-009-places/records/context-place-card-review.md).
 Map controls prioritize Explore and Locate me; language and distance are available
-through Settings. See [panel review](docs/03-design/frontend/discovery/map-panel-review.md).
+through Settings. See [panel review](features/FEAT-008-discovery/records/map-panel-review.md).
 Place details now open in one modal over the blurred discovery map, with local
 photographs, description, reference admission/hours and directions. Camera, radius
 and selection survive closing. Stable `/{es|en}/places/{id}/` URLs also open the
 same prerendered article directly; content remains readable without JavaScript.
 Sources and credits are available through progressive disclosure. See the
-[modal review and media restrictions](docs/03-design/frontend/places/place-modal-review.md) and the
-[URL contract](docs/03-design/frontend/places/public-place-plan.md).
+[modal review and media restrictions](features/FEAT-009-places/records/place-modal-review.md) and the
+[URL contract](features/FEAT-009-places/records/public-place-plan.md).
 The owner's requested Internet research now supplies sourced Spanish/English
 descriptions and visit references with consultation dates; see the
 [research record](docs/01-product/place-content-research.md) for conflicting details, contact

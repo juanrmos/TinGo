@@ -2,7 +2,7 @@
 
 Status: implemented and verified locally on `feature/pwa-foundation`, 2026-10-24.
 The existing PWA changes are preserved. Source delivery is committed at `011b36e`;
-see [delivery status](../session-handoff.md). This continuation adds the
+see [delivery status](../../archive/session-handoff-2026-10-18-to-27.md). This continuation adds the
 connected transport prerequisite; no deployed ingress is configured.
 
 Later continuation: the [connected Linux image](connected-container.md) now

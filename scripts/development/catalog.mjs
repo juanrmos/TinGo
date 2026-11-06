@@ -79,7 +79,7 @@ export async function developmentCatalog(root) {
           id: mediaId, storageKey: image.slice(1), width: approved ? info.width : 960, height: approved ? info.height : 640,
           credit: approved ? info.credit : 'TinGO · Reference image placeholder',
           sourceUrl: approved ? info.imageSource : null, licenseUrl: approved ? info.license : null,
-          evidence: approved ? 'src/config/public-media.json; docs/03-design/frontend/places/place-modal-review.md' : 'Project-authored neutral SVG rendered to PNG'
+          evidence: approved ? 'src/config/public-media.json; features/FEAT-009-places/records/place-modal-review.md' : 'Project-authored neutral SVG rendered to PNG'
         }
       };
     })

@@ -7,7 +7,7 @@ every requirement is complete. No percentage of completion is asserted.
 
 ## Catalog frontend verification checkpoint - 2026-10-27
 
-The [frontend task traceability](../03-design/catalog/content-http-ui.md#task-traceability)
+The [frontend task traceability](../../features/FEAT-002-content-review/records/content-http-ui.md#task-traceability)
 records the current T00-T08 implementation and CAT-ACCEPT-01 through
 CAT-ACCEPT-05 backlog. This scoped checkpoint does not close the existing
 device/accessibility/performance or deployment requirements below.
@@ -22,7 +22,7 @@ or full application-runner pass is asserted for this increment.
 
 ## Catalog performance lab continuation - 2026-10-27
 
-The [authenticated catalog lab](../03-design/catalog/content-http-ui.md#catalog-performance-continuation---2026-10-27)
+The [authenticated catalog lab](../../features/FEAT-002-content-review/records/content-http-ui.md#catalog-performance-continuation---2026-10-27)
 now records five mobile-profile LCP/CLS and Event Timing samples. Measured startup
 layout shifts were corrected: CLS 0.24318 to 0.06248 in all five samples. Final
 workspace LCP is 1460-1476ms; maximum observed Event Timing is 40-48ms.
@@ -57,7 +57,7 @@ Administrator-only editing in FR-011 is superseded by reviewed operator editing.
 | P0 | Exact previous/proposed content review, PLATFORM-FR-011 | Implemented in this increment. Every proposed member is compared with its matching base version; unavailable/stale comparison blocks approval and retains rejection. Tests must cover exact values, identity, mixed/redacted requests, safe text, failures and late-response privacy. |
 | P0 | Required public subtype information, PLATFORM-FR-014–016 | Menu heading, featured-dish labels and known room capacity are rendered in both languages. Real PostgreSQL approval → public JSON → no-JavaScript HTML must preserve independently sourced PEN/USD quotes and escape content. |
 | P0 | Repeatable application verification | `npm.cmd run test:application` runs the fixed unit/HTTP/media/build/public-browser/real database workflows sequentially. A passing report must name the executed inputs and all stages; a failed stage stops closure. |
-| P1 | Shared/partial permanent removal, PLATFORM-FR-021 | Shared resources, category retirement and bounded scalar/contact/price/menu removal now include literal text paths over place snapshots, with explicit complete replacement groups and per-place restore coverage. Nontext/standalone-resource/unlinked-note literal scopes and external copies remain open; full acceptance stays partial. See the [literal contract](../03-design/catalog/literal-removal.md) and linked typed contracts. |
+| P1 | Shared/partial permanent removal, PLATFORM-FR-021 | Shared resources, category retirement and bounded scalar/contact/price/menu removal now include literal text paths over place snapshots, with explicit complete replacement groups and per-place restore coverage. Nontext/standalone-resource/unlinked-note literal scopes and external copies remain open; full acceptance stays partial. See the [literal contract](../../features/FEAT-006-removal/records/literal-removal.md) and linked typed contracts. |
 | P1 | Device, accessibility and measured performance acceptance | Native GPS/permissions/battery, phone/WhatsApp handoff, actual PWA installation, iOS Safari/Firefox, screen-reader/keyboard/200% zoom and target-host workload results remain required. Chromium emulation/unit tests cannot replace them. |
 | P1 | Publication data readiness | Obtain photo permission/replacements and current price/address/entrance/source evidence for real catalog data. Synthetic approval fixtures are not editorial approval of the reference catalog. |
 | P2 | Operational recovery and deployment | Independent encrypted current removal ledger, real S3/profile/IAM acceptance, coordinated daily backup scheduling/alerts, restore timing, secrets/proxy/HTTPS and deployment-specific resource checks remain open. Existing S3 source is preserved without further provider work in this increment. |

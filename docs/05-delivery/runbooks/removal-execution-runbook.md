@@ -47,7 +47,7 @@ Database fences reject new payloads, mappings, upload metadata, notes and new
 associations for covered identities. Existing redaction guards remain active.
 
 The resource flow erases complete typed resources and the snapshots containing
-them. Migration nineteen also supports [exact scalar replacement and category retirement](../../03-design/catalog/scalar-category-removal.md).
+them. Migration nineteen also supports [exact scalar replacement and category retirement](../../../features/FEAT-006-removal/records/scalar-category-removal.md).
 Scalar selectors remove matching snapshots of one place; they are not arbitrary text search.
 Unlinked copies or external source repositories,
 CDNs, third-party/browser caches and independently served static deployments
@@ -131,27 +131,27 @@ extra referencing revisions outside the independent coverage, replay stays close
 pending a reviewed coverage repair; never clear the gate to serve them.
 
 For `category`, `address` and localized scalar selectors, follow the
-[selector contract, coverage boundaries and commands](../../03-design/catalog/scalar-category-removal.md).
+[selector contract, coverage boundaries and commands](../../../features/FEAT-006-removal/records/scalar-category-removal.md).
 Category removal requires its own grouped approved withdrawal and includes all
 category revisions and its public-ID mapping. Scalar selection uses a source
 revision UUID and never stores the selected value in independent metadata.
 
-Migration twenty adds [phone/WhatsApp selectors](../../03-design/catalog/contact-removal.md), using an
+Migration twenty adds [phone/WhatsApp selectors](../../../features/FEAT-006-removal/records/contact-removal.md), using an
 opaque source place-revision UUID. Selected source-channel numbers are covered
 in both contact channels of the same place, regardless of contact ID or order.
 
-Migration twenty-one adds [numeric price selectors](../../03-design/catalog/price-removal.md). `prices.PEN`
+Migration twenty-one adds [numeric price selectors](../../../features/FEAT-006-removal/records/price-removal.md). `prices.PEN`
 and `prices.USD` derive numeric bounds from a source place revision, covering
 matching amounts in the same place/currency/charging unit regardless of quote
 identity, audience, order or minimum/maximum position. No currency conversion occurs.
 
-Migration twenty-two adds the [source-menu selector](../../03-design/catalog/menu-removal.md). `menu`
+Migration twenty-two adds the [source-menu selector](../../../features/FEAT-006-removal/records/menu-removal.md). `menu`
 selects a revision's section/dish/child-quote identities and section/dish text,
 covering reused identities and exact textual copies across menu fields/locales
 within the same place. The approved replacement must be a complete valid menu,
 or the place must have a reviewed withdrawal.
 
-Migration twenty-three adds [literal snapshot-path selectors](../../03-design/catalog/literal-removal.md).
+Migration twenty-three adds [literal snapshot-path selectors](../../../features/FEAT-006-removal/records/literal-removal.md).
 `literal:/path` selects source text for one place; `literal-group:/path` explicitly
 requires a clean approved replacement/withdrawal for every matching place.
 Embedded copies in snapshot string values are covered. Matching place public-ID

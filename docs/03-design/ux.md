@@ -125,7 +125,7 @@ Open: the W-06 and W-07 wireframe rows below still describe the superseded
 single-administrator publish form and have not been rewritten against the
 implemented workspace. No usability validation has been run on J-08 to J-18;
 per-capability verification evidence stays in the linked documents and in
-[workspace redesign progress](frontend/workspace/workspace-redesign-progress.md).
+[workspace redesign progress](../../features/FEAT-013-management-directories/records/workspace-redesign-progress.md).
 
 ## Wireframe inventory and annotations
 

@@ -6,7 +6,7 @@ for the initial identity slice, available from Node 24.7 and verified on existin
 salt and 32-byte tag; PHC v19 storage/verification is implemented. This supplies
 the previously pending hashing implementation without another dependency.
 Target-host cost/concurrency and HTTP throttling remain exposure gates. The
-[identity plan](../03-design/identity/identity-implementation-plan.md) records the
+[identity plan](../../features/FEAT-004-identity-login/records/identity-implementation-plan.md) records the
 server trust boundary, implementation and tests. App dependencies/SSR delivery
 remain unchanged; no production deployment is implied.
 
