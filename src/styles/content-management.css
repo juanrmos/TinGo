@@ -365,6 +365,8 @@
 #content-management .media-review { border-color: var(--content-action); }
 #content-management .media-review .media-form .content-field { margin-block: var(--content-space-3); }
 #content-management .media-unlock { display: grid; gap: var(--content-space-3); }
+/* The catalog card is a sibling of the record, never its ancestor, so the record needs its own container for the two-column layout. */
+#media-record { container-type: inline-size; }
 @container (width > 44rem) {
   #content-management .media-record-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   #content-management .media-record-figure { position: sticky; top: var(--content-space-4); }

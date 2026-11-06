@@ -90,9 +90,6 @@
 #ownership-management select { min-height: 46px; width: 100%; padding: 10px; border: 1px solid var(--access-control-border); border-radius: 7px; font: inherit; color: inherit; background: #fff; }
 #ownership-management .management-confirm { display: flex; align-items: center; gap: 10px; font-weight: 400; }
 #ownership-management input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; accent-color: #175e42; }
-#ownership-members { padding-left: 20px; }
-#ownership-members li { padding-block: 16px; border-bottom: 1px solid var(--access-control-border); overflow-wrap: anywhere; }
-#ownership-members button + button { margin-left: 8px; }
 #ownership-business-options > summary { min-height: 44px; padding-block: 10px; font-weight: 650; cursor: pointer; }
 #access-entry[aria-busy=true] { cursor: progress; }
 @media (max-width: 640px) {

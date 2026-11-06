@@ -2,6 +2,11 @@
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
 const { t, i, a } = workspaceMarkup();
+const columns: Record<string, WorkspaceMessageKey[]> = {
+  requests: ['workspaceAssignmentsColumnName', 'workspaceAssignmentsColumnState', 'workspaceAssignmentsColumnUpdated'],
+  businesses: ['workspaceAssignmentsColumnName', 'workspaceAssignmentsColumnOwner'],
+  owners: ['workspaceAssignmentsColumnEmail']
+};
 const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceMessageKey; action: WorkspaceMessageKey; help: WorkspaceMessageKey; results: WorkspaceMessageKey; pages: WorkspaceMessageKey }[] = [
   { kind: 'requests', title: 'workspaceAssignmentsFindRequests', label: 'workspaceAssignmentsRequestsQuery', action: 'workspaceAssignmentsRequestsSearch', help: 'workspaceAssignmentsRequestsHelp', results: 'workspaceAssignmentsRequestsResults', pages: 'workspaceAssignmentsRequestsPages' },
   { kind: 'businesses', title: 'workspaceAssignmentsFindBusinesses', label: 'workspaceAssignmentsBusinessesQuery', action: 'workspaceAssignmentsBusinessesSearch', help: 'workspaceAssignmentsCandidatesHelp', results: 'workspaceAssignmentsBusinessesResults', pages: 'workspaceAssignmentsBusinessesPages' },
@@ -23,25 +28,34 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
   <nav class="management-actions" {...a({ 'aria-label': 'workspaceAssignmentsTasksLabel' })}>
     <button id="ownership-create" type="button" {...i('workspaceAssignmentsNewProposal')}>{t('workspaceAssignmentsNewProposal')}</button>
   </nav>
-  {directories.map(({ kind, title, label, action, help, results, pages }) => <details id={`ownership-directory-${kind}`} class="management-directory">
-    <summary {...i(title)}>{t(title)}</summary>
-    <form id={`ownership-search-${kind}`}>
-      <label for={`ownership-query-${kind}`} {...i(label)}>{t(label)}</label>
-      <input id={`ownership-query-${kind}`} type="search" maxlength="80" autocomplete="off" />
-      {kind === 'requests' && <><label for="ownership-search-state" {...i('workspaceAssignmentsFilterState')}>{t('workspaceAssignmentsFilterState')}</label>
-        <select id="ownership-search-state"><option value="" {...i('workspaceAssignmentsAllStates')}>{t('workspaceAssignmentsAllStates')}</option><option value="draft" {...i('workspaceProposalStateDraft')}>{t('workspaceProposalStateDraft')}</option><option value="submitted" {...i('workspaceAssignmentsStateSubmittedOption')}>{t('workspaceAssignmentsStateSubmittedOption')}</option><option value="approved" {...i('workspaceProposalStateApproved')}>{t('workspaceProposalStateApproved')}</option><option value="rejected" {...i('workspaceProposalStateRejected')}>{t('workspaceProposalStateRejected')}</option></select></>}
-      {kind === 'businesses' && <><label for="ownership-search-assignment" {...i('workspaceAssignmentsFilterAssignment')}>{t('workspaceAssignmentsFilterAssignment')}</label>
-        <select id="ownership-search-assignment"><option value="" {...i('workspaceAssignmentsAllBusinesses')}>{t('workspaceAssignmentsAllBusinesses')}</option><option value="assigned" {...i('workspaceAssignmentsFilterAssigned')}>{t('workspaceAssignmentsFilterAssigned')}</option><option value="unassigned" {...i('workspaceAssignmentsFilterUnassigned')}>{t('workspaceAssignmentsFilterUnassigned')}</option></select></>}
+  <div class="assignment-catalog">
+  <div class="assignment-tabs" role="tablist" {...a({ 'aria-label': 'workspaceAssignmentsTabsLabel' })}>
+    {directories.map(({ kind, title }, index) => <button type="button" role="tab" id={`ownership-tab-${kind}`} class="assignment-tab" aria-controls={`ownership-directory-${kind}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'} {...i(title)}>{t(title)}</button>)}
+  </div>
+  {directories.map(({ kind, title, label, action, help, results, pages }, index) => <section id={`ownership-directory-${kind}`} class="management-directory" role="tabpanel" aria-labelledby={`ownership-tab-${kind}`} hidden={index !== 0}>
+    <form id={`ownership-search-${kind}`} class="assignment-search">
+      <div class="assignment-field"><label for={`ownership-query-${kind}`} {...i(label)}>{t(label)}</label>
+      <input id={`ownership-query-${kind}`} type="search" maxlength="80" autocomplete="off" /></div>
+      {kind === 'requests' && <div class="assignment-field"><label for="ownership-search-state" {...i('workspaceAssignmentsFilterState')}>{t('workspaceAssignmentsFilterState')}</label>
+        <select id="ownership-search-state"><option value="" {...i('workspaceAssignmentsAllStates')}>{t('workspaceAssignmentsAllStates')}</option><option value="draft" {...i('workspaceProposalStateDraft')}>{t('workspaceProposalStateDraft')}</option><option value="submitted" {...i('workspaceAssignmentsStateSubmittedOption')}>{t('workspaceAssignmentsStateSubmittedOption')}</option><option value="approved" {...i('workspaceProposalStateApproved')}>{t('workspaceProposalStateApproved')}</option><option value="rejected" {...i('workspaceProposalStateRejected')}>{t('workspaceProposalStateRejected')}</option></select></div>}
+      {kind === 'businesses' && <div class="assignment-field"><label for="ownership-search-assignment" {...i('workspaceAssignmentsFilterAssignment')}>{t('workspaceAssignmentsFilterAssignment')}</label>
+        <select id="ownership-search-assignment"><option value="" {...i('workspaceAssignmentsAllBusinesses')}>{t('workspaceAssignmentsAllBusinesses')}</option><option value="assigned" {...i('workspaceAssignmentsFilterAssigned')}>{t('workspaceAssignmentsFilterAssigned')}</option><option value="unassigned" {...i('workspaceAssignmentsFilterUnassigned')}>{t('workspaceAssignmentsFilterUnassigned')}</option></select></div>}
       <p class="access-help" {...i(help)}>{t(help)}</p>
       <button type="submit" {...i(action)}>{t(action)}</button>
     </form>
     <p id={`ownership-feedback-${kind}`} role="status" aria-live="polite"></p>
-    <ul id={`ownership-results-${kind}`} class="directory-results" {...a({ 'aria-label': results })}></ul>
+    <div class="assignment-table-wrap">
+      <table class="assignment-table" data-kind={kind} {...a({ 'aria-label': results })}>
+        <thead><tr>{columns[kind].map((column) => <th scope="col" {...i(column)}>{t(column)}</th>)}</tr></thead>
+        <tbody id={`ownership-results-${kind}`}></tbody>
+      </table>
+    </div>
     <nav class="management-actions" {...a({ 'aria-label': pages })}>
       <button id={`ownership-first-${kind}`} type="button" hidden {...i('workspaceCommonFirstPage')}>{t('workspaceCommonFirstPage')}</button>
       <button id={`ownership-next-${kind}`} type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
     </nav>
-  </details>)}
+  </section>)}
+  </div>
   <form id="ownership-lookup">
     <label for="ownership-request-id" {...i('workspaceAssignmentsProposalId')}>{t('workspaceAssignmentsProposalId')}</label>
     <input id="ownership-request-id" type="text" maxlength="36" required />
@@ -52,7 +66,17 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
     <dl id="ownership-metadata"></dl>
     <button id="ownership-reload" type="button" {...i('workspaceAssignmentsReload')}>{t('workspaceAssignmentsReload')}</button>
     <p id="ownership-dirty" role="status" hidden {...i('workspaceAssignmentsDirty')}>{t('workspaceAssignmentsDirty')}</p>
-    <ul id="ownership-members" {...a({ 'aria-label': 'workspaceAssignmentsMembersLabel' })}></ul>
+    <div class="assignment-table-wrap">
+      <table class="assignment-table" id="ownership-members-table" {...a({ 'aria-label': 'workspaceAssignmentsMembersLabel' })}>
+        <thead><tr>
+          <th scope="col" {...i('workspaceAssignmentsColumnBusiness')}>{t('workspaceAssignmentsColumnBusiness')}</th>
+          <th scope="col" {...i('workspaceAssignmentsColumnProposed')}>{t('workspaceAssignmentsColumnProposed')}</th>
+          <th scope="col" {...i('workspaceAssignmentsColumnCurrent')}>{t('workspaceAssignmentsColumnCurrent')}</th>
+          <th scope="col" class="assignment-col-actions"><span class="assignment-sr-only" {...i('workspaceAssignmentsColumnActions')}>{t('workspaceAssignmentsColumnActions')}</span></th>
+        </tr></thead>
+        <tbody id="ownership-members"></tbody>
+      </table>
+    </div>
     <form id="ownership-member">
       <label for="ownership-business-id" {...i('workspaceAssignmentsBusinessId')}>{t('workspaceAssignmentsBusinessId')}</label>
       <input id="ownership-business-id" type="text" maxlength="36" required />

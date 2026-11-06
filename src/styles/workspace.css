@@ -6,6 +6,13 @@
   --workspace-surface: #edf4ef;
   --workspace-border: #d1ded5;
   --workspace-space: 8px;
+  /* Spacing scale: 8 label to control, 16 between related fields, 24 between groups and card padding, 32+ between sections. */
+  --workspace-space-1: 4px;
+  --workspace-space-2: 8px;
+  --workspace-space-3: 16px;
+  --workspace-space-4: 24px;
+  --workspace-space-5: 32px;
+  --workspace-space-6: 48px;
   --workspace-section: 32px;
   --workspace-radius: 8px;
   --workspace-card-radius: 12px;
@@ -195,13 +202,58 @@
 /* Accounts and Assignments share the catalog's card language: each task block is a bordered, rounded card on the page. */
 #access-entry[data-access-page="workspace"] :is(#management-reauth, #management-create, #management-lookup, #management-record, #management-credential,
   #account-management .management-directory, #ownership-business-options, #ownership-business, #ownership-lookup, #ownership-record,
-  #ownership-management .management-directory) {
+  #ownership-management .assignment-catalog) {
   max-width: none; margin-block: 16px; padding: 20px; border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome);
 }
 #access-entry[data-access-page="workspace"] :is(#management-record, #ownership-record) form + form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--workspace-border); }
 #access-entry[data-access-page="workspace"] :is(#management-record, #ownership-record, #management-credential) > :is(h4, dl):first-child { margin-top: 0; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > :is(h2, h3):first-child { margin-top: 24px; }
 #access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > p { max-width: 75ch; }
+#ownership-management #ownership-business-options:not([open]) { padding-block: 4px; }
+#ownership-management .assignment-catalog { padding: 0; }
+#ownership-management .assignment-tabs { display: flex; gap: 24px; padding-inline: 20px; border-bottom: 1px solid var(--workspace-border); overflow-x: auto; }
+#access-entry #ownership-management .assignment-tab { margin: 0 0 -1px; padding: 14px 0 8px; border: 0; border-bottom: 3px solid transparent; border-radius: var(--workspace-radius) var(--workspace-radius) 0 0; background: transparent; color: inherit; font-weight: 650; white-space: nowrap; }
+#access-entry #ownership-management .assignment-tab:hover:not(:disabled) { background: transparent; border-bottom-color: var(--workspace-border); }
+#access-entry #ownership-management .assignment-tab[aria-selected="true"] { border-bottom-color: var(--workspace-action); color: var(--workspace-action); }
+#ownership-management .assignment-catalog [role="tabpanel"] { max-width: none; margin: 0; padding: 16px 20px 20px; border: 0; }
+#ownership-management .assignment-catalog [role="status"]:empty { display: none; }
+#ownership-management .assignment-catalog [role="status"] { margin: 12px 0 0; font-size: .875rem; color: var(--workspace-muted); }
+#ownership-management .assignment-catalog .assignment-table-wrap { margin-bottom: 0; }
+#ownership-management #ownership-lookup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 12px; max-width: none; }
+#ownership-management #ownership-lookup label { grid-column: 1 / -1; font-size: .875rem; font-weight: 650; color: var(--workspace-muted); }
+#access-entry #ownership-management #ownership-lookup button { width: auto; margin-top: 0; min-height: 46px; }
+/* Assignments: search toolbars and tables follow the catalog's table language (see .content-table in content-management.css). */
+#ownership-management .assignment-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; max-width: none; }
+#ownership-management .assignment-search .assignment-field { display: grid; gap: 4px; min-width: 0; }
+#ownership-management .assignment-search .assignment-field:first-child { grid-column: 1; }
+#ownership-management .assignment-search .access-help { grid-column: 1 / -1; order: 3; margin: 0; }
+#ownership-management .assignment-search button[type="submit"] { margin-top: 0; min-height: 46px; }
+#ownership-management .assignment-search label { margin: 0; font-size: .875rem; font-weight: 650; color: var(--workspace-muted); }
+#ownership-management .assignment-table-wrap { position: relative; overflow-x: auto; margin-block: 16px; border: 1px solid var(--workspace-border); border-radius: var(--workspace-radius); }
+#ownership-management .assignment-table { width: 100%; min-width: 30rem; max-width: none; border-collapse: collapse; }
+#ownership-management .assignment-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--workspace-border); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+#ownership-management .assignment-table thead th { background: var(--workspace-surface); color: var(--workspace-muted); font-size: .875rem; font-weight: 650; white-space: nowrap; overflow-wrap: normal; }
+#ownership-management .assignment-table tbody th { min-width: 11rem; font-weight: 650; }
+#ownership-management .assignment-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+#ownership-management .assignment-table tbody tr:hover { background: #f5f8f5; }
+#ownership-management .assignment-table tbody:empty::after { content: ""; display: block; min-height: 8px; }
+#ownership-management .assignment-table .assignment-col-updated { white-space: nowrap; font-size: .875rem; color: var(--workspace-muted); }
+#ownership-management .assignment-table .assignment-col-actions { text-align: right; white-space: nowrap; }
+#ownership-management .assignment-table .assignment-col-actions button + button { margin-left: 8px; }
+#ownership-management .assignment-table .assignment-id { display: block; font-size: .8125rem; font-weight: 400; color: var(--workspace-muted); }
+#access-entry #ownership-management .assignment-table tbody th button { width: auto; padding: 4px 8px; border-color: transparent; background: transparent; font-weight: 650; text-align: left; overflow-wrap: anywhere; }
+#access-entry #ownership-management .assignment-table tbody th button:hover:not(:disabled) { background: var(--workspace-surface); }
+#ownership-management .assignment-state { display: inline-block; padding: 4px 12px; border-radius: 16px; background: var(--workspace-surface); color: var(--workspace-action); font-size: .8125rem; font-weight: 650; white-space: nowrap; }
+#ownership-management .assignment-state[data-state="draft"] { background: #e8eef0; color: #2f4a52; }
+#ownership-management .assignment-state[data-state="submitted"] { background: var(--workspace-accent-surface); color: var(--workspace-accent); }
+#ownership-management .assignment-state[data-state="rejected"] { background: #fbe9e5; color: #922c15; }
+#ownership-management .assignment-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 640px) {
+  #ownership-management .assignment-search { grid-template-columns: minmax(0, 1fr); }
+  #ownership-management .assignment-table { min-width: 0; }
+  #ownership-management .assignment-table tbody th { min-width: 0; }
+  #ownership-management .assignment-table[data-kind="requests"] :is(th, td):nth-child(3) { display: none; }
+}
 #access-entry[data-access-page="workspace"].is-changing-password #access-change { max-width: 60ch; }
 #access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses, #settings-title) { scroll-margin-top: calc(var(--workspace-navbar-height) + 24px); }
 /* Preserve navbar geometry while the passive session check hides account actions. */

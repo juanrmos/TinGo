@@ -42,6 +42,14 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
   let busy = false, dirty = false, editing = false, needsReload = false, reauth = false;
   let generation = 0;
   const directoryKinds = ['requests', 'businesses', 'owners'] as const;
+  function selectTab(kind: typeof directoryKinds[number], focus = false) {
+    for (const other of directoryKinds) {
+      const tab = find<HTMLButtonElement>(`ownership-tab-${other}`), selected = other === kind;
+      tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
+      find(`ownership-directory-${other}`).hidden = !selected;
+      if (selected && focus) tab.focus();
+    }
+  }
   const pages = new Map<keyof OwnershipDirectory, { nextAfter: string | null; q: string; state: string }>();
   function clearDirectory(kind: keyof OwnershipDirectory) {
     pages.delete(kind);
@@ -87,19 +95,23 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
     }
     const list = find('ownership-members'); list.replaceChildren();
     assignments.forEach((row, index) => {
-      const item = document.createElement('li');
+      const item = document.createElement('tr');
       const saved = current?.members.find((member) => member.businessId === row.businessId);
+      const business = document.createElement('th'); business.scope = 'row';
       const heading = document.createElement('strong'); heading.textContent = saved?.businessName ?? row.businessId;
-      const proposed = document.createElement('p');
-      language.set(proposed, 'workspaceAssignmentsProposed', { id: row.businessId, version: row.baseBusinessVersion, owner: row.ownerAccountId ?? { message: 'workspaceAssignmentsUnassigned' } });
-      const active = document.createElement('p');
+      const identifier = document.createElement('span'); identifier.className = 'assignment-id'; identifier.textContent = row.businessId;
+      business.append(heading, identifier);
+      const proposed = document.createElement('td');
+      language.set(proposed, 'workspaceAssignmentsProposed', { version: row.baseBusinessVersion, owner: row.ownerAccountId ?? { message: 'workspaceAssignmentsUnassigned' } });
+      const active = document.createElement('td');
       if (saved) language.set(active, 'workspaceAssignmentsCurrent', { version: saved.currentBusinessVersion, owner: saved.currentOwnerAccountId ?? { message: 'workspaceAssignmentsUnassigned' } });
       else language.set(active, 'workspaceAssignmentsCurrentUnchecked');
-      item.append(heading, proposed, active);
+      const actions = document.createElement('td'); actions.className = 'assignment-col-actions';
       if (editable()) for (const [action, label] of [['edit', 'workspaceAssignmentsEdit'], ['remove', 'workspaceAssignmentsRemove']] as const) {
         const button = document.createElement('button'); button.type = 'button'; button.dataset.assignmentAction = action;
-        button.dataset.assignmentIndex = String(index); language.set(button, label); button.disabled = busy; item.append(button);
+        button.dataset.assignmentIndex = String(index); language.set(button, label); button.disabled = busy; actions.append(button);
       }
+      item.append(business, proposed, active, actions);
       list.append(item);
     });
   }
@@ -114,7 +126,8 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
   }
   function close() {
     generation++; current = null; assignments = []; busy = false; dirty = false; editing = false; needsReload = false; reauth = false;
-    for (const kind of directoryKinds) { clearDirectory(kind); find<HTMLDetailsElement>(`ownership-directory-${kind}`).open = false; }
+    for (const kind of directoryKinds) clearDirectory(kind);
+    selectTab('requests');
     pane.querySelectorAll<HTMLFormElement>('form').forEach((form) => form.reset());
     language.clear(find('ownership-business-result')); find('ownership-business-result').hidden = true;
     pane.hidden = true; surface.classList.remove('is-assigning');
@@ -156,16 +169,24 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
         ? kind === 'requests' ? 'workspaceAssignmentsResults' : editable() ? 'workspaceAssignmentsResultsSelect' : 'workspaceAssignmentsResultsOpenDraft'
         : 'workspaceAssignmentsResultsEmpty', { count: page.items.length });
       for (const row of page.items) {
-        const item = document.createElement('li'), button = document.createElement('button'); button.type = 'button';
+        const item = document.createElement('tr'), first = document.createElement('th'), button = document.createElement('button'); button.type = 'button'; first.scope = 'row';
+        const extra: HTMLTableCellElement[] = [];
         if (kind === 'requests') {
           const request = row as OwnershipDirectory['requests'];
-          language.set(button, 'workspaceAssignmentsRequestResult', { name: request.name, state: { message: stateMessages[request.state] ?? 'workspaceAssignmentsStateUnknown' }, updatedAt: { utc: request.updatedAt }, id: request.id });
+          button.textContent = request.name;
+          const state = document.createElement('td'), updated = document.createElement('td');
+          const badge = document.createElement('span'); badge.className = 'assignment-state'; badge.dataset.state = request.state;
+          language.set(badge, stateMessages[request.state] ?? 'workspaceAssignmentsStateUnknown'); state.append(badge);
+          language.set(updated, 'workspaceFormatValue', { value: { utc: request.updatedAt } }); updated.className = 'assignment-col-updated';
+          item.dataset.requestId = request.id; extra.push(state, updated);
           button.addEventListener('click', () => whenDiscarded(() => void perform(() => client.request(request.id), display, false, 'ownership-record-title')));
         } else {
           button.dataset.directoryCandidate = kind;
           if (kind === 'businesses') {
             const business = row as OwnershipDirectory['businesses'];
-            language.set(button, 'workspaceAssignmentsBusinessResult', { name: business.name, owner: business.ownerAccountId ?? { message: 'workspaceAssignmentsUnassigned' } });
+            button.textContent = business.name;
+            const owner = document.createElement('td');
+            language.set(owner, 'workspaceFormatValue', { value: business.ownerAccountId ?? { message: 'workspaceAssignmentsUnassigned' } }); extra.push(owner);
             button.addEventListener('click', () => {
               if (!editable() || busy) return;
               input('ownership-business-id').value = business.id;
@@ -181,13 +202,20 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
             });
           }
         }
-        item.append(button); find(`ownership-results-${kind}`).append(item);
+        first.append(button); item.append(first, ...extra); find(`ownership-results-${kind}`).append(item);
       }
       find(`ownership-next-${kind}`).hidden = page.nextAfter === null;
       find(`ownership-first-${kind}`).hidden = after === null;
     });
   }
   for (const kind of directoryKinds) {
+    listen(`ownership-tab-${kind}`, 'click', () => selectTab(kind));
+    listen(`ownership-tab-${kind}`, 'keydown', (event) => {
+      const key = (event as KeyboardEvent).key, at = directoryKinds.indexOf(kind);
+      const target = key === 'ArrowRight' ? at + 1 : key === 'ArrowLeft' ? at - 1 : key === 'Home' ? 0 : key === 'End' ? directoryKinds.length - 1 : null;
+      if (target === null) return;
+      event.preventDefault(); selectTab(directoryKinds[(target + directoryKinds.length) % directoryKinds.length], true);
+    });
     listen(`ownership-search-${kind}`, 'input', () => clearDirectory(kind));
     listen(`ownership-search-${kind}`, 'submit', (event) => {
       event.preventDefault();

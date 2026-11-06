@@ -72,6 +72,15 @@ function revoke(id: string) {
   for (const [token, value] of sessions) if (value.accountId === id) sessions.delete(token);
 }
 const accounts = createAccountService({
+  // A single page ordered by email; the PostgreSQL harness owns pagination and keyset behavior.
+  async list(digest, query) {
+    guard(digest);
+    const items = [...managed.values()]
+      .filter((row) => row.email.toLowerCase().includes(query.q.toLowerCase()) && (!query.role || row.role === query.role) && (!query.status || row.status === query.status))
+      .sort((left, right) => left.email.localeCompare(right.email))
+      .slice(0, 25);
+    return { items, nextAfter: null };
+  },
   async account(digest, id) { guard(digest); return target(id); },
   async create(digest, id, email, role, hash) {
     guard(digest);

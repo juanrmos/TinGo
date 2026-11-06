@@ -42,7 +42,7 @@ export function bindAccessEntry(root: HTMLElement, language: WorkspaceLanguage) 
   let destroyed = false;
   // Results and unsaved-change questions reach the user through the shared alert region.
   const notifier = createFeedback(surface, language);
-  const management = bindAccountManagement(surface, language, notifier.alerts, () => {
+  const management = bindAccountManagement(surface, language, notifier.alerts, notifier.confirm, () => {
     principal = null; changing = false;
     notifier.alerts.error('workspaceAccessErrorAccessChanged');
     routeAccount();

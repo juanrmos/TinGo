@@ -86,7 +86,7 @@ with sync_playwright() as p:
     page.locator('#ownership-create').click()
     expect(page.locator('#ownership-record')).to_be_visible()
     for kind, query in [('businesses', 'Directory fixture 00'), ('owners', 'directory-00@')]:
-        page.locator(f'#ownership-directory-{kind} summary').click()
+        page.locator(f'#ownership-tab-{kind}').click()
         page.locator(f'#ownership-query-{kind}').fill(query)
         page.locator(f'#ownership-search-{kind} button').click()
         expect(page.locator(f'#ownership-results-{kind} button')).to_have_count(1)
@@ -102,7 +102,7 @@ with sync_playwright() as p:
     proposal_id = page.locator('#ownership-request-id').input_value()
     page.locator('#ownership-submit').click()
     expect(page.locator('#ownership-metadata')).to_contain_text('Submitted')
-    page.locator('#ownership-directory-requests summary').click()
+    page.locator('#ownership-tab-requests').click()
     page.locator('#ownership-query-requests').fill('Directory fixture 00')
     page.locator('#ownership-search-state').select_option('submitted')
     page.locator('#ownership-search-requests button').click()
@@ -135,7 +135,7 @@ with sync_playwright() as p:
 
     context, page = session('admin')
     page.locator('#ownership-open').click()
-    page.locator('#ownership-directory-requests summary').click()
+    page.locator('#ownership-tab-requests').click()
     page.locator('#ownership-query-requests').fill(proposal_id)
     page.locator('#ownership-search-state').select_option('submitted')
     page.locator('#ownership-search-requests button').click()

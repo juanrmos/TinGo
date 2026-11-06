@@ -2,6 +2,7 @@ import { createAccountClient, type ManagedAccount } from '../../infrastructure/h
 import { AuthClientError, createAuthClient, type PublicAccount } from '../../infrastructure/http/auth-client';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Alerts } from '../feedback/alerts';
+import type { Confirmations } from '../feedback/confirm-dialog';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 import { accountStatusMessage, roleMessage } from '../../i18n/workspace-labels';
 
@@ -18,7 +19,7 @@ const messages: Record<string, WorkspaceMessageKey> = {
   rate_limited: 'workspaceAccountsErrorRateLimited'
 };
 
-export function bindAccountManagement(surface: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, onSessionLost: () => void) {
+export function bindAccountManagement(surface: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, confirm: Confirmations, onSessionLost: () => void) {
   const element = surface.querySelector<HTMLElement>('#account-management');
   if (!element) return { close() {}, setAccount(_value: PublicAccount | null) {}, destroy() {} };
   const pane: HTMLElement = element;
@@ -63,7 +64,7 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     find('management-reauth').hidden = ready;
     find('management-tools').hidden = !ready;
     find('management-create').hidden = !creating;
-    find('management-lookup').hidden = creating;
+    find('management-create-open').hidden = creating;
     find('management-directory').hidden = creating;
     find('management-record').hidden = current === null;
     find('management-reset').hidden = current?.id === principal?.id;
@@ -72,6 +73,12 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     pane.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLButtonElement>('input, select, button').forEach((control) => {
       control.disabled = busy && control.id !== 'management-back';
     });
+    // Saving an access change is only possible once the role or status differs from the stored account.
+    find('management-access').querySelector<HTMLButtonElement>('button')!.disabled = busy || !accessChanged();
+  }
+  function accessChanged() {
+    return current !== null && (find<HTMLSelectElement>('management-role').value !== current.role
+      || find<HTMLSelectElement>('management-account-status').value !== current.status);
   }
   function close() {
     generation++;
@@ -88,15 +95,12 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
   }
   function display(account: ManagedAccount) {
     current = account;
-    input('management-id').value = account.id;
     find('management-record-title').textContent = account.email;
     find('management-record-id').textContent = account.id;
     find('management-version').textContent = account.version;
     language.set(find('management-restricted'), account.passwordChangeRequired ? 'workspaceCommonYes' : 'workspaceCommonNo');
     find<HTMLSelectElement>('management-role').value = account.role;
     find<HTMLSelectElement>('management-account-status').value = account.status;
-    input('management-access-confirm').checked = false;
-    input('management-reset-confirm').checked = false;
   }
   function showCredential(result: { account: ManagedAccount; temporaryPassword: string }) {
     display(result.account);
@@ -104,7 +108,7 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     language.set(find('management-expiry'), 'workspaceAccountsExpires', { expiresAt: { utc: result.account.temporaryPasswordExpiresAt ?? '' } });
     find('management-credential').hidden = false;
   }
-  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId = 'management-title') {
+  async function perform<T>(operation: () => Promise<T>, complete: (value: T) => void, mutation = false, focusId: string | null = 'management-title') {
     if (busy || pane.hidden || !allowed()) return;
     const ticket = generation;
     busy = true;
@@ -116,8 +120,8 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
       if (ticket !== generation) return;
       complete(value);
       render();
-      find(focusId).focus();
-      if (mutation) alerts.success('workspaceAlertSaved');
+      if (focusId) find(focusId).focus();
+      if (mutation) { alerts.success('workspaceAlertSaved'); void refresh(); }
     } catch (cause) {
       if (ticket !== generation) return;
       const code = cause instanceof AuthClientError ? cause.code : 'temporarily_unavailable';
@@ -144,18 +148,17 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     event.preventDefault();
     const password = input('management-password').value;
     input('management-password').value = '';
-    void perform(() => auth.reauthenticate(password), () => { ready = true; });
+    // After confirming the password the account list is shown at once, so there is nothing to recall or type.
+    void perform(() => auth.reauthenticate(password), () => { ready = true; }).then(() => { if (ready) search(null); });
   });
   function chooseCreate(value: boolean) {
     if (busy) return;
     clearSecret(); clearRecord(); creating = value; render();
-    input(value ? 'management-email' : 'management-id').focus();
+    (value ? input('management-email') : find('management-create-open')).focus();
   }
   listen('management-create-open', 'click', () => chooseCreate(true));
-  listen('management-lookup-open', 'click', () => chooseCreate(false));
-  function search(after: string | null) {
-    clearSearch();
-    void perform(() => client.list({ ...searchQuery, after }), (page) => {
+  listen('management-create-cancel', 'click', () => chooseCreate(false));
+  function renderResults(page: Awaited<ReturnType<typeof client.list>>, after: string | null) {
       nextAfter = page.nextAfter;
       if (page.items.length) language.set(find('management-search-feedback'), 'workspaceAccountsSearchResults', { count: page.items.length });
       else language.set(find('management-search-feedback'), 'workspaceAccountsSearchEmpty');
@@ -168,7 +171,21 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
       }
       find('management-search-next').hidden = nextAfter === null;
       find('management-search-first').hidden = after === null;
-    });
+  }
+  function search(after: string | null) {
+    clearSearch();
+    void perform(() => client.list({ ...searchQuery, after }), (page) => renderResults(page, after), false, null);
+  }
+  // Keeps the list in step with a saved change without touching the record, credential or focus.
+  async function refresh() {
+    if (!ready || pane.hidden || !allowed()) return;
+    const ticket = generation;
+    try {
+      const page = await client.list({ ...searchQuery, after: null });
+      if (ticket !== generation || !ready) return;
+      clearSearch();
+      renderResults(page, null);
+    } catch { /* The list stays as it was; the next explicit search reports availability. */ }
   }
   listen('management-search', 'input', clearSearch);
   listen('management-search', 'submit', (event) => {
@@ -185,26 +202,24 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
     const role = find<HTMLSelectElement>('management-create-role').value as 'operator' | 'business_owner';
     void perform(() => client.create(email, role), (result) => { creating = false; showCredential(result); }, true);
   });
-  listen('management-lookup', 'submit', (event) => {
+  listen('management-role', 'change', render);
+  listen('management-account-status', 'change', render);
+  listen('management-access', 'submit', async (event) => {
     event.preventDefault();
-    const id = input('management-id').value;
-    clearRecord();
-    void perform(() => client.account(id), display);
-  });
-  listen('management-access', 'submit', (event) => {
-    event.preventDefault();
-    if (!current) return;
+    if (!current || !accessChanged()) return;
     const target = current;
     const role = find<HTMLSelectElement>('management-role').value as ManagedAccount['role'];
     const status = find<HTMLSelectElement>('management-account-status').value as ManagedAccount['status'];
+    if (!await confirm.ask({ title: 'workspaceAccountsAccessConfirmTitle', message: 'workspaceAccountsAccessHelp', confirm: 'workspaceAccountsAccessSave' }) || current !== target) return;
     void perform(() => client.changeAccess(target, role, status), (updated) => {
       if (updated.id === principal?.id) onSessionLost(); else display(updated);
     }, true);
   });
-  listen('management-reset', 'submit', (event) => {
+  listen('management-reset', 'submit', async (event) => {
     event.preventDefault();
     if (!current || current.id === principal?.id) return;
     const target = current;
+    if (!await confirm.ask({ title: 'workspaceAccountsResetConfirmTitle', message: 'workspaceAccountsResetHelp', confirm: 'workspaceAccountsResetSubmit', tone: 'danger' }) || current !== target) return;
     void perform(() => client.reset(target), showCredential, true);
   });
   listen('management-reveal', 'click', () => {
