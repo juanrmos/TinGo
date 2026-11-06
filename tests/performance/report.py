@@ -111,7 +111,7 @@ def render(source):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=CACHE / 'evidence' / 'results.json')
-    parser.add_argument('--output', type=Path, default=ROOT / 'docs' / 'quality' / 'performance-review.md')
+    parser.add_argument('--output', type=Path, default=ROOT / 'docs' / '04-engineering' / 'performance-review.md')
     args = parser.parse_args()
     args.output.write_text(render(args.source), encoding='utf-8')
     print('Wrote ' + str(args.output))

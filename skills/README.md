@@ -89,7 +89,7 @@ skill installations do not update it. Propose future changes through normal
 repository review so the team can track changes to its workflow guidance.
 
 On 2026-10-26, the eight additional skills observed in the
-[historical project usage report](../docs/quality/skill-usage-report-2026-10-26.md)
+[historical project usage report](../docs/archive/quality/skill-usage-report-2026-10-26.md)
 were copied from their installed sources, including references, scripts,
 examples, agents, assets and available license files. The existing 18 snapshots
 were retained unchanged. Stage `08` groups supporting tools outside the core

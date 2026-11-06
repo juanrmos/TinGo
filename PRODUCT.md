@@ -69,8 +69,8 @@ The five owner-supplied reference places, their visitor information and referenc
 image assets are recorded in `src/data/` and `public/images/places/`. Runtime
 connected publication has its own validation and review rules. Missing arrival
 checks, hotel rates, verification dates or rights evidence must not be invented.
-Confirmed requirements are in `docs/data-platform/requirements/`; implementation
-and verification checkpoints are in `docs/project/` and the capability contracts.
+Confirmed requirements are in `docs/02-requirements/`; implementation
+and verification checkpoints are in `docs/05-delivery/` and the capability contracts.
 
 ## Product Principles
 
@@ -89,7 +89,7 @@ and verification checkpoints are in `docs/project/` and the capability contracts
 - Keep sources and image credits available through progressive disclosure.
 
 The implemented visual decisions that follow from these principles are recorded
-in the [design brief](docs/product/design-brief.md).
+in the [design brief](docs/01-product/design-brief.md).
 
 ## Accessibility & Inclusion
 

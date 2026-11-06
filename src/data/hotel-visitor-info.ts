@@ -33,7 +33,7 @@ const balcony: Localized = {
   en: 'Air conditioning, private bathroom and balcony. Ask which services are included.'
 };
 
-// Official-site snapshots, not a live booking feed. See docs/hotel-content-review.md.
+// Official-site snapshots, not a live booking feed. See docs/03-design/frontend/places/hotel-content-review.md.
 export const hotelVisitorInfo: Readonly<Record<string, HotelVisitorInfo>> = {
   'hotel-shushupe': {
     kind: 'hotel', image: '/images/places/shushupe.jpg', width: 800, height: 600,

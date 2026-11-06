@@ -67,7 +67,7 @@ The skills/ directory is a project snapshot, not automatically a Codex skill reg
 ## Repository organization and modularity
 
 Before creating, moving or substantially changing project files, read and follow
-[the repository structure and contributor guide](docs/contributing/repository-structure.md).
+[the repository structure and contributor guide](docs/04-engineering/repository-structure.md).
 It defines folder responsibilities, module boundaries, dependency directions and
 test placement for continued development.
 

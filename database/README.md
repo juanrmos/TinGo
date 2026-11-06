@@ -1,15 +1,15 @@
 # TinGO versioned database migrations
 
-Offline operations: [coordinated database/media backup and verified recovery](../docs/deployment/coordinated-backups.md)
+Offline operations: [coordinated database/media backup and verified recovery](../docs/05-delivery/deployment/coordinated-backups.md)
 uses existing migration membership and adds no migration or runtime grants.
 
-Architecture: [ADR-013](../docs/adr/ADR-013-connected-platform-stack.md).
+Architecture: [ADR-013](../docs/decisions/ADR-0013-connected-platform-stack.md).
 Scope: PostgreSQL 18, versioned clean installation and upgrades between these
 versions. Separate role bootstrap and restricted identity transaction grants are
 available in the tooling. An offline first-administrator CLI is implemented but
 has not been run against a real environment; no real catalog import or deployment
-is performed. [Plan](../docs/data-platform/delivery/migration-plan.md) and
-[executed evidence](../docs/data-platform/delivery/validation.md) record traceability.
+is performed. [Plan](../docs/05-delivery/migration-plan.md) and
+[executed evidence](../docs/05-delivery/validation.md) record traceability.
 
 ## Sources and versions
 
@@ -19,68 +19,68 @@ note when deciding, and the catalog list and proposal detail report the author a
 note share the erasable `request_review_notes` row, so the reviewed `review_note` removal scope covers both. All
 twenty-four prior checksums are preserved.
 
-Migration twenty-three adds [literal snapshot-path removal](../docs/data-platform/catalog/literal-removal.md).
+Migration twenty-three adds [literal snapshot-path removal](../docs/03-design/catalog/literal-removal.md).
 Bounded paths select source text without command-line values. Embedded copies
 within one place or an explicitly reviewed group derive opaque snapshot coverage;
 each affected place receives restore markers. All twenty-two prior files remain.
 
-Migration twenty-two adds [reviewed source-menu removal](../docs/data-platform/catalog/menu-removal.md).
+Migration twenty-two adds [reviewed source-menu removal](../docs/03-design/catalog/menu-removal.md).
 Section/dish/child-quote identities and localized menu names/features cover
 structural reuse and copied text within one place. Existing opaque restore
 coverage remains; all preceding twenty-one files/checksums are preserved.
 
-Migration twenty-one adds [reviewed numeric price removal](../docs/data-platform/catalog/price-removal.md).
+Migration twenty-one adds [reviewed numeric price removal](../docs/03-design/catalog/price-removal.md).
 PEN/USD source revisions select numeric bounds by currency/charging unit, covering
 copies across quote aliases, audience/order changes and moved range bounds within
 the same place. Existing opaque restore coverage and prior checksums are preserved.
 
-Migration twenty adds [reviewed contact-number removal](../docs/data-platform/catalog/contact-removal.md).
+Migration twenty adds [reviewed contact-number removal](../docs/03-design/catalog/contact-removal.md).
 Phone/WhatsApp source-channel sets cover matching numbers in either channel of
 the same place, regardless of contact identity or order. Existing opaque coverage
 and recovery fences apply; previous checksums and runtime grants stay unchanged.
 
-Migration nineteen adds [reviewed scalar replacement and category retirement](../docs/data-platform/catalog/scalar-category-removal.md).
+Migration nineteen adds [reviewed scalar replacement and category retirement](../docs/03-design/catalog/scalar-category-removal.md).
 Exact scalar copies in one place and references to a withdrawn category derive
 opaque snapshot coverage for the existing offline erasure/replay flow. Clean
 approved replacement publications survive. Previous checksums and runtime grants
 remain unchanged.
 
-Migration eighteen adds [reviewed shared-resource removal](../docs/data-platform/catalog/removal-execution-runbook.md):
+Migration eighteen adds [reviewed shared-resource removal](../docs/05-delivery/runbooks/removal-execution-runbook.md):
 offline plans for media, sources and businesses after grouped approved replacement
 or withdrawal. Exact affected snapshots are redacted while clean publications
 remain usable. Restore replay also composes with subsequent whole-place erasure.
 All previous checksums and runtime grants are preserved.
 
-Migration seventeen adds [management directories](../docs/data-platform/catalog/management-lists-search.md):
+Migration seventeen adds [management directories](../docs/03-design/catalog/management-lists-search.md):
 administrator account search and staff business/active-owner/assignment-proposal
 search. Two passive security-definer functions receive narrow runtime EXECUTE
 grants, with no new tables or raw private reads. Previous hashes remain unchanged.
 
 Migration sixteen adds [reviewed removal execution, private cleanup leases and
-offline restore replay](../docs/data-platform/catalog/removal-execution-runbook.md).
+offline restore replay](../docs/05-delivery/runbooks/removal-execution-runbook.md).
 Maintenance is checked before each application database query. All erasure,
 worker and replay functions remain offline-only; runtime gains only the boolean
 availability check and its existing guarded restore proof. Earlier hashes remain
 unchanged. No real database or filesystem cleanup is part of source verification.
 
-Migration fourteen adds [administrator aggregate metrics](../docs/data-platform/catalog/dashboard-http-ui.md).
-Migration fifteen adds [removal manifest export, status and restore verification](../docs/data-platform/catalog/removal-manifest-runbook.md),
+Migration fourteen adds [administrator aggregate metrics](../docs/03-design/catalog/dashboard-http-ui.md).
+Migration fifteen adds [removal manifest export, status and restore verification](../docs/05-delivery/runbooks/removal-manifest-runbook.md),
 including two narrow runtime grants and private completion/coverage guards. Earlier
 hashes are preserved. The offline manifest command requires an explicit restricted
 migration connection and independently retained directory; it does not execute erasure.
 
-The thirteenth migration adds [owner price reports and staff triage](../docs/data-platform/catalog/price-reports-http-ui.md)
+The thirteenth migration adds [owner price reports and staff triage](../docs/03-design/catalog/price-reports-http-ui.md)
 over the existing metadata tables, with four restricted runtime EXECUTE grants.
 The first twelve SQL files remain unchanged; internal report helpers and raw
 private tables remain inaccessible to the runtime.
 
-The twelfth migration adds [assigned-business public-page lookup](../docs/data-platform/catalog/owner-business-http-ui.md)
+The twelfth migration adds [assigned-business public-page lookup](../docs/03-design/catalog/owner-business-http-ui.md)
 with one narrow runtime EXECUTE grant. The first eleven checksums are unchanged.
 No new table or private-table read privilege is introduced.
 
 The tenth migration adds [protected catalog workspace reads and source
-registration](../docs/data-platform/catalog/content-http-ui.md). The eleventh adds
-[private image reservations and rights review](../docs/data-platform/catalog/media-upload-http-ui.md).
+registration](../docs/03-design/catalog/content-http-ui.md). The eleventh adds
+[private image reservations and rights review](../docs/03-design/catalog/media-upload-http-ui.md).
 The preceding ten checksums remain unchanged. Upload adds five narrow management
 EXECUTE grants; raw private-table and internal-helper access stay denied.
 
@@ -89,7 +89,7 @@ database, applies these existing migrations and bootstraps one local administrat
 An empty managed local catalog also receives the five versioned reference places
 once through an atomic legacy bootstrap; later edits and accounts are preserved.
 This local-only import is separate from migrations and normal editorial validation.
-See [local development](../docs/contributing/local-development.md). This does not
+See [local development](../docs/04-engineering/local-development.md). This does not
 provision, migrate or deploy a production database.
 
 | Version / file | Content | Requirements |
@@ -184,7 +184,7 @@ as applied; it needs its own reviewed reconciliation/import plan.
 
 ### One-time role bootstrap
 
-The [role-isolation plan](../docs/data-platform/identity/database-role-plan.md) defines the
+The [role-isolation plan](../docs/03-design/identity/database-role-plan.md) defines the
 closed initial runtime profile. Supply `TINGO_BOOTSTRAP_DATABASE_URL` as a protected
 administrative process secret and `TINGO_BOOTSTRAP_DATABASE` as the exact expected
 name of a **new dedicated empty database**. Then:
@@ -284,11 +284,11 @@ parameter increase needs a deliberate rehash/compatibility change. Node's async
 Argon2 requires Node >=24.7 within the selected Node 24 line; checked locally on
 24.15.0 and in the cached Node 24.22.0 sidecar, without a new package.
 
-See [identity plan and trust boundaries](../docs/data-platform/identity/identity-implementation-plan.md).
+See [identity plan and trust boundaries](../docs/03-design/identity/identity-implementation-plan.md).
 The runtime database login is trusted server authority; password verification
 occurs in the application before credential-version-checked SQL operations.
 Do not expose credential functions or driver rows to browsers. The opt-in
-[HTTP identity backend](../docs/data-platform/identity/http-identity.md) implements secure
+[HTTP identity backend](../docs/03-design/identity/http-identity.md) implements secure
 cookies, Origin/CSRF and shared bounded throttling for direct Node connections.
 Login/password-change UI, trusted ingress and administration HTTP/UI integration
 remain pending. The static Nginx deployment cannot execute these use cases;
@@ -296,7 +296,7 @@ do not provision real users through this local checkpoint.
 
 ## Administrator account lifecycle
 
-[Account service and plan](../docs/data-platform/identity/account-lifecycle-plan.md) add
+[Account service and plan](../docs/03-design/identity/account-lifecycle-plan.md) add
 account lookup, creation, administrator reset and expected-version role/status
 changes. All four runtime entry points resolve an active unrestricted administrator
 and enforce recent reauthentication inside the locked transaction. Account responses
@@ -322,7 +322,7 @@ HTTP/UI delivery remains unimplemented.
 
 ## Reviewed ownership service
 
-[Plan and acceptance matrix](../docs/data-platform/catalog/ownership-workflow-plan.md).
+[Plan and acceptance matrix](../docs/03-design/catalog/ownership-workflow-plan.md).
 `src/application/catalog/ownership-service.ts` exposes `createBusiness`,
 `createRequest`, `request`, `save`, `submit` and `decide` through a narrow store.
 The PostgreSQL adapter calls exactly six `tingo_review` functions with bound
@@ -359,7 +359,7 @@ submission/decision. The current static deployment cannot execute these services
 
 ## Typed content and grouped review
 
-[Plan and acceptance matrix](../docs/data-platform/catalog/content-review-plan.md).
+[Plan and acceptance matrix](../docs/03-design/catalog/content-review-plan.md).
 `createContentService` and its PostgreSQL adapter expose four protected operations:
 `request`, `save`, `submit`, `decide`. Create requests with the existing request
 service. Content saves replace the complete category/place set (maximum 100),
@@ -414,10 +414,10 @@ or runtime deployment is delivered by these server-only transactions.
 
 ## Rollback and removal
 
-The [connected public runtime](../docs/data-platform/catalog/connected-server.md) now calls
+The [connected public runtime](../docs/03-design/catalog/connected-server.md) now calls
 the eighth migration's two public read functions; public catalog/detail/HTML/media
 are tested together in isolation. The ninth migration supports separately enabled
-[HTTP identity](../docs/data-platform/identity/http-identity.md). Management HTTP remains
+[HTTP identity](../docs/03-design/identity/http-identity.md). Management HTTP remains
 pending; these checks do not authorize a real database migration/deployment.
 
 All nine Down bodies raise `0A000` intentionally. There is no blanket
@@ -431,4 +431,4 @@ The current SQL migrations do not contain environment role bootstrap or runtime
 grants; the separate tools above supply the restricted profile. They are
 not HTTP authorization or an erasure service. Snapshot eligibility, current owner assignment, blocked approval, complete
 copy coverage, serving denial, physical cleanup and backup restore require the
-application/operations slices described in [the design](../docs/data-platform/requirements/reports-metrics-removal-design.md).
+application/operations slices described in [the design](../docs/02-requirements/reports-metrics-removal-design.md).
