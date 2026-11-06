@@ -919,6 +919,51 @@
           "projectSha256": "b0f54331800435d03884016d7abe30c533a66e39538f7f98c1374bc1060a3f04"
         }
       ]
+    },
+    {
+      "name": "04-enterprise-application-ui",
+      "upstreamName": "enterprise-application-ui",
+      "source": "~/Downloads/SKILL.md",
+      "upstreamFrontmatter": {
+        "name": "enterprise-application-ui",
+        "description": "Audit, design, refactor, and validate existing enterprise web application interfaces (admin dashboards, back-office, CRUD tables, forms, workflows) without compromising business logic, architecture, accessibility, or brand identity. Use when asked to improve a functional application's UX/UI, not to design marketing landing pages."
+      },
+      "adaptations": [
+        "Numeric project name, folded description with Trigger, project adapter metadata.",
+        "Instruction body unchanged. The four reference files named under References were not provided with the source; they were authored for this project on 2026-11-06 (sourcePath and sourceSha256 are null)."
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sourcePath": "SKILL.md",
+          "sourceSha256": "8850cfefd0e9d029531ebcadf987a94b831a795888f62f2f8b8aa1580bfe453a",
+          "projectSha256": "46cf13a89937acf1c03947c91d3e058a28292ba8a7f9cdb9c49fe27cf2eafd8f"
+        },
+        {
+          "path": "references/audit-checklist.md",
+          "sourcePath": null,
+          "sourceSha256": null,
+          "projectSha256": "72cb73e1831fdeef810eea61c31f218ad5022927493bc09532b1c959eae8c9fb"
+        },
+        {
+          "path": "references/design-system.md",
+          "sourcePath": null,
+          "sourceSha256": null,
+          "projectSha256": "99a0b5738fbbef99f0412529d6b872c19de980fb8aabc3acd48960c345e07ba8"
+        },
+        {
+          "path": "references/patterns.md",
+          "sourcePath": null,
+          "sourceSha256": null,
+          "projectSha256": "b0a8acd0db189d3147b23c6f5618fa23f4427af377a67b94c0d8534bb7ec3e28"
+        },
+        {
+          "path": "references/sources.md",
+          "sourcePath": null,
+          "sourceSha256": null,
+          "projectSha256": "178a681ee2702bffe7616a376ad1151a83067c4244057e3c3aa91dbbe616f3c3"
+        }
+      ]
     }
   ]
 }

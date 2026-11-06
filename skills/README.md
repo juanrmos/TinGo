@@ -1,6 +1,6 @@
 # Team engineering skills
 
-This folder contains the 30 priority skills listed in [AGENTS.md](../AGENTS.md),
+This folder contains the 31 priority skills listed in [AGENTS.md](../AGENTS.md),
 including their supporting templates and references. They are shared workflow
 guides for teammates and coding assistants. No separate installation is required
 to read and follow them; this folder does not automatically register skills in an
@@ -34,6 +34,7 @@ assistant's skill catalog.
 | Design | [03-data-model-design](03-data-model-design/SKILL.md) | Designing persistence, integrity and migrations |
 | Design | [03-domain-modeling](03-domain-modeling/SKILL.md) | Defining business concepts, invariants and lifecycle |
 | Planning | [04-frontend-refinement](04-frontend-refinement/SKILL.md) | Coordinating presentation refinement of functioning interfaces |
+| Planning | [04-enterprise-application-ui](04-enterprise-application-ui/SKILL.md) | Auditing and incrementally refining enterprise admin/back-office screens |
 | Planning | [04-implementation-planning](04-implementation-planning/SKILL.md) | Planning nontrivial implementation and dependencies |
 | Planning | [04-task-decomposition](04-task-decomposition/SKILL.md) | Breaking an approved plan into testable tasks |
 | Implementation | [05-clean-code](05-clean-code/SKILL.md) | Improving readability while preserving behavior |
@@ -139,3 +140,7 @@ verified byte-for-byte; [sources.json](sources.json) records SHA-256 checksums.
 - [iso25010-frontend-audit](iso25010-frontend-audit/SKILL.md): evidence-based frontend quality audits.
 
 Copying these skills does not invoke their workflows or install dependencies.
+
+## Enterprise application UI addition - 2026-11-06
+
+Imported `~/Downloads/SKILL.md` as [04-enterprise-application-ui](04-enterprise-application-ui/SKILL.md). The body is unchanged; only the header was adapted to the catalog format. The four reference files it names (`design-system.md`, `patterns.md`, `audit-checklist.md`, `sources.md`) were not provided with the source; they were authored for this project and live under `references/`. Importing it does not invoke its workflow. Checksums are in [sources.json](sources.json).
