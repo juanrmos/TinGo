@@ -1,6 +1,7 @@
+@import './tokens.css';
 .contact-list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 10px 0; }
 .contact-channel { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
-.contact-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #175e42; font-weight: 650; text-underline-offset: .2em; }
+.contact-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--tingo-action); font-weight: 650; text-underline-offset: .2em; }
 .contact-action svg, .contact-copy svg { width: 20px; height: 20px; flex-shrink: 0; }
 .contact-number { user-select: text; cursor: text; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .contact-channel .contact-copy { display: inline-flex; align-items: center; justify-content: center; width: 44px; flex: 0 0 44px; min-height: 44px; margin-left: auto; padding: 8px; border: 1px solid #879d8c; border-radius: 7px; background: #fff; color: #18392d; cursor: pointer; }

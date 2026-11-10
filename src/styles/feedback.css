@@ -1,3 +1,4 @@
+@import './tokens.css';
 /* Workspace notifications and confirmation dialog. */
 .workspace-alerts {
   --feedback-success-ink: #0f4a33; --feedback-success-surface: #e6f3ea; --feedback-success-border: #9fc9b0;

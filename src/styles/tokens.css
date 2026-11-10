@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #18392d;
+  background: #e5ece5;
+
+  --tingo-ink: #18392d;
+  --tingo-muted: #47634f;
+  --tingo-page: #e5ece5;
+  --tingo-surface: #fff;
+  --tingo-surface-soft: #edf4ef;
+  --tingo-surface-selected: #e2eee5;
+  --tingo-border-subtle: #dce6dd;
+  --tingo-border-surface: #d1ded5;
+  --tingo-control-border: #708675;
+  --tingo-action: #175e42;
+  --tingo-action-hover: #124b35;
+  --tingo-brand-accent: #cc652f;
+  --tingo-accent-strong: #a7470c;
+  --tingo-focus: #a7470c;
+  --tingo-error: #922c15;
+  --tingo-warning: #705016;
+  --tingo-info: #1769c2;
+  --tingo-hotel: #334f86;
+  --tingo-selection: #cce5d5;
+
+  --tingo-space-1: 4px;
+  --tingo-space-2: 8px;
+  --tingo-space-3: 12px;
+  --tingo-space-4: 16px;
+  --tingo-space-5: 24px;
+  --tingo-space-6: 32px;
+  --tingo-control-radius: 7px;
+  --tingo-card-radius: 12px;
+  --tingo-panel-radius: 14px;
+  --tingo-dialog-radius: 14px;
+  --tingo-modal-radius: 16px;
+  --tingo-panel-shadow: 0 5px 25px #12352115;
+  --tingo-floating-shadow: 0 5px 25px #12352130;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tingo-focus);
+  outline-offset: 3px;
+}
+
+:where(input, select, textarea):focus-visible {
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}

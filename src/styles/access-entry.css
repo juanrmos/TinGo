@@ -1,7 +1,8 @@
-.access-page { margin: 0; color: #18392d; background: #fff; font: 16px/1.5 system-ui, sans-serif; }
+@import './tokens.css';
+.access-page { margin: 0; color: var(--tingo-ink); background: #fff; font: 16px/1.5 system-ui, sans-serif; }
 .access-page *, .access-page *::before, .access-page *::after { box-sizing: border-box; }
 .access-page a { color: #175e42; text-underline-offset: .2em; }
-.access-page :focus-visible { outline: 2px solid #175e42; outline-offset: 2px; }
+.access-page :focus-visible { outline: 3px solid var(--tingo-focus); outline-offset: 3px; }
 .access-page :is(input, select, textarea):focus-visible { outline-offset: 0; }
 /* Headings are focused by script to orient assistive technology; they are not controls. */
 .access-page :is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible { outline: none; }
@@ -19,7 +20,7 @@
 .access-logo-login { width: 88px; height: 88px; object-fit: contain; mix-blend-mode: multiply; }
 .access-skip { position: fixed; left: 16px; top: -100px; padding: 12px; background: #fff; z-index: 30; }
 .access-skip:focus { top: 12px; }
-#access-entry { --access-control-border: #708675; width: 100%; padding: 0; color: #18392d; background: #fff; }
+#access-entry { --access-control-border: var(--tingo-control-border); width: 100%; padding: 0; color: var(--tingo-ink); background: #fff; }
 .access-layout { min-height: calc(100dvh - 85px); display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); }
 .access-discover { padding: 40px 28px; background: #edf4ef; }
 .access-account { min-width: 0; padding: 40px clamp(24px, 5vw, 80px); }
@@ -46,8 +47,10 @@
 #access-entry button[type=submit]:hover { background: #124b35; color: #fff; }
 #access-entry ::selection { background: #cce5d5; color: #18392d; }
 #access-entry .access-help, #access-description { font-size: .875rem; color: #47634f; }
+#access-entry[data-access-page="workspace"] #access-description { display: none; }
 #access-entry.is-managing #access-signed-in, #access-entry.is-managing #access-description { display: none; }
-#account-management h3 { font-size: 1.3rem; margin: 24px 0 12px; }
+#account-management h3, #ownership-management > h3 { font-size: 1.7rem; line-height: 1.2; margin: 24px 0 12px; }
+#account-management > p, #ownership-management > p { max-width: 65ch; color: #47634f; }
 #access-entry.is-managing #management-title { margin-top: 0; font-size: 1.7rem; }
 #account-management h4 { font-size: 1.05rem; margin: 24px 0 12px; overflow-wrap: anywhere; }
 #account-management select { width: 100%; min-height: 46px; padding: 10px; border: 1px solid var(--access-control-border); border-radius: 7px; font: inherit; color: inherit; background: #fff; }

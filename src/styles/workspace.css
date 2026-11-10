@@ -1,3 +1,4 @@
+@import './tokens.css';
 /* Workspace presentation inherits TinGO's established green palette. */
 #access-entry[data-access-page="workspace"] {
   --workspace-ink: #18392d;
@@ -21,7 +22,7 @@
   --workspace-gap: #e6ece8;
   --workspace-chrome: #fff;
   --workspace-hover: #dfece3;
-  --workspace-scrollbar: #879d8c;
+  --workspace-scrollbar: var(--tingo-control-border);
   --workspace-scrim: #112e2459;
   --workspace-shadow: #12352120;
   --workspace-navbar-block: 64px;

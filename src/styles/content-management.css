@@ -1,3 +1,4 @@
+@import './tokens.css';
 #content-management {
   --content-border: var(--workspace-border, #d1ded5);
   --content-control-border: var(--access-control-border, #708675);

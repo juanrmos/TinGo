@@ -59,7 +59,7 @@ const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOw
         <button type="submit" {...i('workspaceAccessChangePassword')}>{t('workspaceAccessChangePassword')}</button>
       </form>
       <div id="access-signed-in" hidden>
-        <p id="access-role"></p>
+        <h2 id="access-role"></h2>
         <p class="access-task-help" {...i(taskHelp)}>{t(taskHelp)}</p>
         {page === 'login' && <button id="access-change-open" type="button" {...i('workspaceAccessChangePassword')}>{t('workspaceAccessChangePassword')}</button>}
       </div>
