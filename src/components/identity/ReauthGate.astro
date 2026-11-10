@@ -1,0 +1,21 @@
+---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+
+interface Props {
+  formId: string;
+  inputId: string;
+  labelKey: WorkspaceMessageKey;
+  submitKey: WorkspaceMessageKey;
+  hidden?: boolean;
+  class?: string;
+}
+
+const { formId, inputId, labelKey, submitKey, hidden = false, class: className } = Astro.props;
+const { t, i } = workspaceMarkup();
+---
+<form id={formId} class={className} hidden={hidden}>
+  <label for={inputId} {...i(labelKey)}>{t(labelKey)}</label>
+  <input id={inputId} type="password" autocomplete="current-password" maxlength="256" required />
+  <button type="submit" {...i(submitKey)}>{t(submitKey)}</button>
+</form>

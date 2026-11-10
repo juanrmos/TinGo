@@ -111,13 +111,14 @@ with sync_playwright() as p:
     expect(page.locator('#ownership-request-id')).to_have_value(proposal_id)
     expect(page.locator('#ownership-record-title')).to_be_focused()
     assert page.evaluate("async () => (await fetch('/api/v1/admin/accounts/')).status") == 403
+    page.locator('#ownership-tab-owners').click()
     page.locator('#ownership-query-owners').fill('directory-29')
     page.locator('#ownership-search-owners button').click()
     expect(page.locator('#ownership-feedback-owners')).to_contain_text('No results match')
     for width in [320, 360, 1440]:
         page.set_viewport_size({'width': width, 'height': 1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        page.locator('#ownership-directory-requests').scroll_into_view_if_needed()
+        page.locator('#ownership-directory-owners').scroll_into_view_if_needed()
         page.screenshot(path=str(evidence / f'directory-assignments-{width}.png'))
     # Finish a search after leaving: a late response must not repopulate private data.
     held = []

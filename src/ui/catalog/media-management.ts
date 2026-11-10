@@ -5,6 +5,7 @@ import type { MediaUpload } from '../../application/catalog/media-service';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
+import { createStatusBadge, setSidebarActionCount } from './status-badge';
 
 const messages: Record<string, WorkspaceMessageKey> = {
   invalid_input: 'workspaceMediaErrorInvalidInput',
@@ -94,6 +95,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   function totals(rows: MediaUpload[]) {
     const count = (status: MediaStatus) => rows.filter((row) => statusOf(row) === status).length;
     for (const [id, value] of [['total', rows.length], ['awaiting', count('awaiting')], ['approved', count('approved')], ['rejected', count('rejected')]] as const) language.set(find('media-kpi-' + id), 'workspaceFormatValue', { value });
+    setSidebarActionCount(root.closest('#access-entry') ?? root, '#workspace-media-open', count('awaiting'));
   }
   function emptyRow(body: HTMLElement, key: WorkspaceMessageKey) {
     const row = document.createElement('tr'), cell = document.createElement('td'); cell.className = 'content-empty'; cell.colSpan = 4; language.set(cell, key); row.append(cell); body.append(row);
@@ -110,7 +112,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
       else { const thumb = document.createElement('span'); thumb.className = 'media-thumb'; thumb.setAttribute('aria-hidden', 'true'); name.append(thumb); }
       button.addEventListener('click', () => { void run(() => client.read(row.id), (value) => show(value, true)); });
       name.append(button);
-      const badge = document.createElement('span'); badge.className = 'content-state'; badge.dataset.state = badgeState[statusOf(row)]; language.set(badge, stateLabel(row)); state.append(badge);
+      state.append(createStatusBadge(language, badgeState[statusOf(row)], stateLabel(row)));
       added.className = 'content-col-updated'; language.set(added, 'workspacePlacesUpdated', { updatedAt: { utc: row.createdAt } });
       const actions = document.createElement('td'); actions.className = 'content-col-actions';
       // Only an administrator can decide on a finished, not yet rejected upload, so only those rows offer the shortcut.

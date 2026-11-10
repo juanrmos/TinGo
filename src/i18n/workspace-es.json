@@ -817,5 +817,7 @@
   "workspaceAlertCancel": "Cancelar",
   "workspaceAlertLeaveTitle": "Cambios sin guardar",
   "workspaceAlertLeaveDiscard": "Descartar cambios",
-  "workspaceAlertLeaveKeep": "Seguir editando"
+  "workspaceAlertLeaveKeep": "Seguir editando",
+  "workspacePlacesCategoryPlaceCount": "{count, plural, one {# lugar publicado} other {# lugares publicados}}",
+  "workspacePlacesCategoryEmptyHint": "Sin lugares publicados (solo visible en gestión)"
 }

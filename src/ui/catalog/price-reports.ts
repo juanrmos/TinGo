@@ -7,6 +7,7 @@ import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
+import { setSidebarActionCount } from './status-badge';
 
 const staleReasons = { unavailable: 'workspaceReportsStaleUnavailable', association_changed: 'workspaceReportsStaleAssociation', new_revision: 'workspaceReportsStaleRevision' } as const;
 
@@ -105,6 +106,7 @@ export function bindPriceReports(surface: HTMLElement, language: WorkspaceLangua
     const page = await client.list(!owner,filter?.value as 'pending'|'closed' ?? 'pending',after);
     if (!valid()) return;
     drawReports(page.items); cursor = page.nextCursor; next.hidden = !cursor;
+    if (!owner && (filter?.value ?? 'pending') === 'pending' && after === null) setSidebarActionCount(surface, 'a[href="#price-reports"]', page.items.length);
     if (page.items.length) language.set(status, cursor ? 'workspaceReportsShownMore' : 'workspaceReportsShown', { count: page.items.length });
     else language.set(status, 'workspaceReportsNone');
   }

@@ -34,7 +34,7 @@ export function ownershipFixture(context, ownerExists) {
   const service = createOwnershipService({
     // Mirrors tingo_review.ownership_directory: name order, assignment filter, 25-row pages, id cursors.
     async list(digest, kind, { q, state, after }) {
-      const principal = actor(digest), needle = q.toLowerCase();
+      const principal = actor(digest), needle = q.toLowerCase(); if (kind !== 'businesses') throw new Error('Directory requires PostgreSQL');
       const rows = kind === 'businesses'
         ? [...businesses.values()].filter((row) => row.name.toLowerCase().includes(needle) &&
             (state === null || (state === 'assigned') === (row.owner !== null)))

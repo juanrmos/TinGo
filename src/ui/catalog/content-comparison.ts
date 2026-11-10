@@ -47,6 +47,7 @@ export function renderContentComparison(target: HTMLElement, language: Workspace
     const field = difference.path.at(-1);
     for (const [caption, value] of [['workspaceComparisonBefore', difference.before], ['workspaceComparisonAfter', difference.after]] as const) {
       const row = document.createElement('p'), heading = document.createElement('strong'), text = document.createElement('span');
+      row.dataset.side = caption === 'workspaceComparisonBefore' ? 'before' : 'after';
       language.set(heading, caption);
       const reference = field === 'category_id' ? catalog.categories.find(item => item.entityId === value)?.name :
         field === 'business_id' ? catalog.businesses.find(item => item.id === value)?.name :

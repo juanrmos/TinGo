@@ -10,6 +10,7 @@ import { renderProposalDetails } from './content-proposal-details';
 import { isPlaceKind, type PlaceKind } from './place-kinds';
 import { createRowMenu, type RowMenuItem } from './row-menu';
 import { renderContentComparison } from './content-comparison';
+import { createStatusBadge, setSidebarActionCount } from './status-badge';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Feedback } from '../feedback/feedback';
 import { guardLeave } from '../feedback/leave-guard';
@@ -269,7 +270,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   }
   function badge(parent: HTMLElement, state: string, key: WorkspaceMessageKey | null) {
     if (!key) return;
-    const node = document.createElement('span'); node.className = 'content-state'; node.dataset.state = state; language.set(node, key); parent.append(node);
+    parent.append(createStatusBadge(language, state, key));
   }
   function emptyRow(body: HTMLElement, key: WorkspaceMessageKey) {
     const row = document.createElement('tr'), data = cell('td', row, 'content-empty') as HTMLTableCellElement;
@@ -297,7 +298,15 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
         if (kind === 'place' && find<HTMLSelectElement>('content-filter-category').value && entry.categoryName !== find<HTMLSelectElement>('content-filter-category').value) continue;
         shown[tab]++;
         const row = document.createElement('tr'), edit = document.createElement('button'); edit.type = 'button'; edit.textContent = entry.name; edit.className = 'content-record-button';
-        edit.addEventListener('click', () => editEntry(kind, entry.entityId)); cell('th', row).append(edit);
+        edit.addEventListener('click', () => editEntry(kind, entry.entityId));
+        const primaryCell = cell('th', row); primaryCell.append(edit);
+        if (kind === 'category') {
+          const placeCount = catalog.places.filter((place) => place.categoryName === entry.name && place.status === 'published').length;
+          const meta = document.createElement('span'); meta.className = 'content-chip content-category-places';
+          if (placeCount > 0) language.set(meta, 'workspacePlacesCategoryPlaceCount', { count: placeCount });
+          else { meta.dataset.tone = 'warning'; language.set(meta, 'workspacePlacesCategoryEmptyHint'); }
+          primaryCell.append(' ', meta);
+        }
         if (kind === 'place') cell('td', row, 'content-col-category').textContent = entry.categoryName || '';
         badge(cell('td', row), entry.status, entry.status === 'published' ? 'workspacePlacesStatusPublished' : entry.status === 'draft' ? 'workspaceProposalStateDraft' : null);
         const updated = cell('td', row, 'content-col-updated');
@@ -329,6 +338,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     }
     if (!proposals.children.length) emptyRow(proposals, query || statusOf('proposals') ? 'workspacePlacesNoMatches' : 'workspacePlacesNoProposals');
     counters(shown);
+    setSidebarActionCount(surface, '#content-open', catalog.requests.filter((request) => request.state === 'submitted').length);
     language.set(find('content-results'), catalog.truncated ? 'workspacePlacesResultsTruncated' : 'workspacePlacesResults', shown);
   }
   // Searching is live and does not lock the page, so typing continues; only the newest response is applied.

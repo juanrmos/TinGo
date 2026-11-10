@@ -4,6 +4,7 @@ import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Feedback } from '../feedback/feedback';
 import { guardLeave } from '../feedback/leave-guard';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
+import { createStatusBadge, setSidebarActionCount } from './status-badge';
 
 const messages: Record<string, WorkspaceMessageKey> = {
   conflict: 'workspaceAssignmentsErrorConflict',
@@ -165,6 +166,7 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
     clearDirectory(kind);
     void perform(() => client.list(kind, { q, state, after }), (page) => {
       pages.set(kind, { q, state, nextAfter: page.nextAfter });
+      if (kind === 'requests' && !q && !state && after === null) setSidebarActionCount(surface, '#ownership-open', page.items.filter((r) => (r as OwnershipDirectory['requests']).state === 'submitted').length);
       language.set(find(`ownership-feedback-${kind}`), page.items.length
         ? kind === 'requests' ? 'workspaceAssignmentsResults' : editable() ? 'workspaceAssignmentsResultsSelect' : 'workspaceAssignmentsResultsOpenDraft'
         : 'workspaceAssignmentsResultsEmpty', { count: page.items.length });
@@ -175,8 +177,9 @@ export function bindOwnershipManagement(surface: HTMLElement, language: Workspac
           const request = row as OwnershipDirectory['requests'];
           button.textContent = request.name;
           const state = document.createElement('td'), updated = document.createElement('td');
-          const badge = document.createElement('span'); badge.className = 'assignment-state'; badge.dataset.state = request.state;
-          language.set(badge, stateMessages[request.state] ?? 'workspaceAssignmentsStateUnknown'); state.append(badge);
+          state.append(createStatusBadge(language, request.state, stateMessages[request.state] ?? 'workspaceAssignmentsStateUnknown', 'assignment-state content-state'));
+
+
           language.set(updated, 'workspaceFormatValue', { value: { utc: request.updatedAt } }); updated.className = 'assignment-col-updated';
           item.dataset.requestId = request.id; extra.push(state, updated);
           button.addEventListener('click', () => whenDiscarded(() => void perform(() => client.request(request.id), display, false, 'ownership-record-title')));

@@ -25,7 +25,7 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
       </li>)}
     </ul>
   </section>
-  <section class="content-catalog media-catalog" aria-labelledby="media-catalog-title">
+  <section class="media-catalog" aria-labelledby="media-catalog-title">
     <h3 id="media-catalog-title" {...i('workspaceMediaCatalogTitle')}>{t('workspaceMediaCatalogTitle')}</h3>
     <p class="media-intro" {...i('workspaceMediaIntro')}>{t('workspaceMediaIntro')}</p>
     <p id="media-results" class="content-visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -65,7 +65,7 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
       </div>
     </div>
   </section>
-  <dialog id="media-upload-dialog" class="content-dialog content-item-dialog" aria-labelledby="media-upload-title">
+  <dialog id="media-upload-dialog" class="content-dialog" aria-labelledby="media-upload-title">
     <h3 id="media-upload-title" tabindex="-1" {...i('workspaceMediaAdd')}>{t('workspaceMediaAdd')}</h3>
     <form id="media-upload" class="media-form">
       <div class="content-field">

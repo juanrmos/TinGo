@@ -316,6 +316,12 @@ export function renderContentEditor(form: HTMLFormElement, language: WorkspaceLa
       field(box, row, 'is_primary', 'workspaceEditorPrimaryImage', 'checkbox');
       textFields(box, 'place_media_translations', [['alt_text', 'workspaceEditorImageDescription']], 'media_id', String(row.media_id));
     }, (row) => erase('place_media_translations', 'media_id', row.media_id));
+    if (!readonly) {
+      const uploadShortcut = document.createElement('button'); uploadShortcut.type = 'button'; uploadShortcut.className = 'content-upload-shortcut';
+      language.set(uploadShortcut, 'workspaceMediaAdd');
+      uploadShortcut.addEventListener('click', () => { form.closest('#content-management')?.querySelector<HTMLButtonElement>('#media-new')?.click(); });
+      gallery.append(uploadShortcut);
+    }
     const sources = section('sources', 'workspaceEditorSourcesSection', { count: rows('place_sources').length });
     const sourcesHelp = document.createElement('p'); language.set(sourcesHelp, 'workspaceEditorSourcesHelp'); sources.append(sourcesHelp);
     compactList(sources, 'place_sources', 'workspaceEditorSource', 'workspaceEditorSourceDialogEdit', () => ({ source_id: '', checked_on: today(), display_order: rows('place_sources').length }), (line, row) => {

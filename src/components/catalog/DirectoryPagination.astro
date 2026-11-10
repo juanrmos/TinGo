@@ -1,0 +1,18 @@
+---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+
+interface Props {
+  firstId: string;
+  nextId: string;
+  ariaLabelKey: WorkspaceMessageKey;
+  class?: string;
+}
+
+const { firstId, nextId, ariaLabelKey, class: className = 'management-actions' } = Astro.props;
+const { t, i, a } = workspaceMarkup();
+---
+<nav class={className} {...a({ 'aria-label': ariaLabelKey })}>
+  <button id={firstId} type="button" hidden {...i('workspaceCommonFirstPage')}>{t('workspaceCommonFirstPage')}</button>
+  <button id={nextId} type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
+</nav>

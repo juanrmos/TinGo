@@ -1,17 +1,15 @@
 ---
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import { roleMessage, accountStatusMessage } from '../../i18n/workspace-labels.ts';
+import ReauthGate from './ReauthGate.astro';
+import DirectoryPagination from '../catalog/DirectoryPagination.astro';
 const { t, i, a } = workspaceMarkup();
 const { administrator, operator, business_owner: owner } = roleMessage;
 ---
 <section id="account-management" aria-labelledby="management-title" hidden>
   <h3 id="management-title" tabindex="-1" {...i('workspaceAccountsTitle')}>{t('workspaceAccountsTitle')}</h3>
   <p {...i('workspaceAccountsIntro')}>{t('workspaceAccountsIntro')}</p>
-  <form id="management-reauth">
-    <label for="management-password" {...i('workspaceAccountsConfirmPassword')}>{t('workspaceAccountsConfirmPassword')}</label>
-    <input id="management-password" type="password" autocomplete="current-password" maxlength="256" required />
-    <button type="submit" {...i('workspaceAccountsUnlock')}>{t('workspaceAccountsUnlock')}</button>
-  </form>
+  <ReauthGate formId="management-reauth" inputId="management-password" labelKey={'workspaceAccountsConfirmPassword'} submitKey={'workspaceAccountsUnlock'} />
   <div id="management-tools" hidden>
     <nav class="management-actions" {...a({ 'aria-label': 'workspaceAccountsTasksLabel' })}>
       <button id="management-create-open" type="button" {...i('workspaceAccountsCreate')}>{t('workspaceAccountsCreate')}</button>
@@ -37,10 +35,7 @@ const { administrator, operator, business_owner: owner } = roleMessage;
       </form>
       <p id="management-search-feedback" role="status" aria-live="polite"></p>
       <ul id="management-search-results" class="directory-results" {...a({ 'aria-label': 'workspaceAccountsResultsLabel' })}></ul>
-      <nav class="management-actions" {...a({ 'aria-label': 'workspaceAccountsPagesLabel' })}>
-        <button id="management-search-first" type="button" hidden {...i('workspaceCommonFirstPage')}>{t('workspaceCommonFirstPage')}</button>
-        <button id="management-search-next" type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
-      </nav>
+      <DirectoryPagination firstId="management-search-first" nextId="management-search-next" ariaLabelKey={'workspaceAccountsPagesLabel'} />
     </section>
     <section id="management-record" aria-labelledby="management-record-title" hidden>
       <h4 id="management-record-title" tabindex="-1"></h4>

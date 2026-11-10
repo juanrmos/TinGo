@@ -135,9 +135,9 @@
 #media-management > summary::-webkit-details-marker { display: none; }
 
 /* Tourism catalog card: heading, result summary and tabs, each tab with its own toolbar and table. */
-#content-management .content-catalog { margin-top: var(--content-space-5); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-background); }
-#content-management .content-catalog > h3 { margin: 0; padding: var(--content-space-4) var(--content-space-5) 0; }
-#content-management .content-catalog > p { margin: var(--content-space-1) 0 0; padding-inline: var(--content-space-5); }
+#content-management :is(.content-catalog, .media-catalog) { margin-top: var(--content-space-5); border: 1px solid var(--content-border); border-radius: var(--content-card-radius); background: var(--content-background); container-type: inline-size; }
+#content-management :is(.content-catalog, .media-catalog) > h3 { margin: 0; padding: var(--content-space-4) var(--content-space-5) 0; }
+#content-management :is(.content-catalog, .media-catalog) > p { margin: var(--content-space-1) 0 0; padding-inline: var(--content-space-5); }
 #content-management .content-browser { margin-top: var(--content-space-3); }
 #content-management .content-tabs { overflow: visible; padding-inline: var(--content-space-5); }
 #content-management [role="tabpanel"] { padding: var(--content-space-4) var(--content-space-5) var(--content-space-5); }
@@ -190,7 +190,7 @@
 #access-entry #content-management .content-menu-list button { width: 100%; padding: var(--content-space-2) var(--content-space-3); border-color: transparent; text-align: left; }
 
 @media (max-width: 640px) {
-  #content-management :is(.content-catalog, .content-summary-card) > :is(h3, p) { padding-inline: var(--content-space-3); }
+  #content-management :is(.content-catalog, .media-catalog, .content-summary-card) > :is(h3, p) { padding-inline: var(--content-space-3); }
   #content-management [role="tabpanel"] { padding-inline: var(--content-space-3); }
   /* Three tabs with counts do not fit a 360px card on one row, so the last tab wraps instead of widening the page. */
   #content-management .content-tabs { flex-wrap: wrap; gap: var(--content-space-1) var(--content-space-4); padding-inline: var(--content-space-3); }
@@ -226,13 +226,13 @@
 }
 
 /* Switching tabs changes the page height; reserving the scrollbar keeps the cards from shifting sideways. */
-:root:has(#content-management) { scrollbar-gutter: stable; }
+:root:has(#content-management:not([hidden])) { scrollbar-gutter: stable; }
 #content-management [role="tabpanel"] { min-height: 22rem; }
 
 /* The breadcrumb names the media view, so its summary stays only as a hidden, programmatic focus target. */
 #media-management > summary { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 /* An open upload takes over the media view, as an open place does in Places. */
-#media-management[data-record] > :is(.content-summary-card, .content-catalog) { display: none; }
+#media-management[data-record] > :is(.content-summary-card, .media-catalog) { display: none; }
 
 /* Record view: an open proposal takes over the pane; a place is edited in steps. */
 #content-management[data-view="record"] > :is(.content-summary-card, .content-catalog) { display: none; }
@@ -382,7 +382,7 @@
 #content-editor .content-compact-text { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; font-weight: var(--content-weight-strong); }
 #content-management .content-chip { display: inline-block; padding: 0 var(--content-space-2); border-radius: 999px; background: var(--content-accent-surface); color: var(--content-accent); font-size: .75rem; font-weight: var(--content-weight-normal); }
 #content-management .content-chip[data-tone="warning"] { background: var(--content-warning-surface); color: var(--content-warning); }
-#content-management .content-item-dialog { width: min(640px, calc(100% - 32px)); }
+#content-management :is(.content-item-dialog, #media-upload-dialog) { width: min(640px, calc(100% - 32px)); }
 #content-management .content-item-dialog fieldset { min-width: 0; }
 /* Choosing what kind of place is being added. */
 #content-management .content-kind-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--content-space-3); }
@@ -394,3 +394,12 @@
 #content-editor .content-suggestions { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--content-space-2) var(--content-space-4); }
 #content-editor .content-suggestion { display: flex; align-items: center; gap: var(--content-space-2); min-height: var(--content-control-height); }
 #content-management .content-review-step > h5 { margin: var(--content-space-5) 0 var(--content-space-2); font-size: 1rem; }
+#content-management .content-category-places { margin-left: var(--content-space-2); font-weight: var(--content-weight-normal); vertical-align: middle; }
+#content-editor .content-upload-shortcut { margin-left: var(--content-space-2); }
+#content-comparison .content-comparison { display: grid; gap: var(--content-space-3); margin: var(--content-space-3) 0; }
+#content-comparison .content-comparison > div { padding: var(--content-space-3); border: 1px solid var(--content-border); border-radius: var(--content-radius); background: var(--content-background); }
+#content-comparison .content-comparison dt { margin-bottom: var(--content-space-2); font-size: var(--content-text-small); font-weight: var(--content-weight-strong); color: var(--content-muted); }
+#content-comparison .content-comparison dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--content-space-2); margin: 0; }
+#content-comparison .content-comparison dd p { margin: 0; padding: var(--content-space-2) var(--content-space-3); border-radius: var(--content-radius); border: 1px solid var(--content-border); background: var(--content-surface); overflow-wrap: anywhere; }
+#content-comparison .content-comparison dd p[data-side="before"] { background: #fff4f2; border-color: #e2b4a9; }
+#content-comparison .content-comparison dd p[data-side="after"] { background: var(--workspace-hover, #dfece3); border-color: var(--content-bar-border); }

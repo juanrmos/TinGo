@@ -66,6 +66,8 @@
 /* Back navigation is quiet: it must not look like a primary action. */
 #access-entry #account-management #management-back { margin-top: var(--workspace-space-4); border-color: transparent; background: transparent; color: var(--workspace-action); font-weight: 650; }
 #access-entry #account-management #management-back:hover:not(:disabled) { background: var(--workspace-hover); }
+#access-entry #account-management #management-credential { border-color: var(--workspace-warning-border, #d89b52); background: var(--workspace-warning-surface, #fff4e5); border-radius: var(--workspace-card-radius); }
+#access-entry #account-management #management-reauth { border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome); box-shadow: var(--workspace-shadow-sm); }
 
 @media (max-width: 900px) {
   #access-entry #account-management #management-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; row-gap: var(--workspace-space-3); }

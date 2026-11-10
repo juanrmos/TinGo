@@ -5,6 +5,7 @@ import { placePath } from '../../domain/navigation/place-links';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Alerts } from '../feedback/alerts';
 import { chartGeometry, drawChart } from './dashboard-chart';
+import { setSidebarActionCount } from './status-badge';
 
 const TOP_PLACES = 5;
 
@@ -73,6 +74,7 @@ export function bindAdminDashboard(surface: HTMLElement, language: WorkspaceLang
       count(find('drafts'), draftRequests); count(find('reviews'), pendingReviews);
       badge('drafts', draftRequests, 'workspaceOverviewBadgeDrafts', 'workspaceOverviewBadgeNone');
       badge('reviews', pendingReviews, 'workspaceOverviewBadgePending', 'workspaceOverviewBadgeClear');
+      setSidebarActionCount(surface, '#content-open', Number(pendingReviews));
       language.set(find('status'), 'workspaceOverviewStatus', { updatedAt: { utc: data.catalog.updatedAt } });
       const metrics = data.metrics;
       if (metrics.status === 'unavailable') {

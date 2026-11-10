@@ -1,6 +1,8 @@
 ---
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+import ReauthGate from '../identity/ReauthGate.astro';
+import DirectoryPagination from './DirectoryPagination.astro';
 const { t, i, a } = workspaceMarkup();
 const columns: Record<string, WorkspaceMessageKey[]> = {
   requests: ['workspaceAssignmentsColumnName', 'workspaceAssignmentsColumnState', 'workspaceAssignmentsColumnUpdated'],
@@ -32,7 +34,7 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
   <div class="assignment-tabs" role="tablist" {...a({ 'aria-label': 'workspaceAssignmentsTabsLabel' })}>
     {directories.map(({ kind, title }, index) => <button type="button" role="tab" id={`ownership-tab-${kind}`} class="assignment-tab" aria-controls={`ownership-directory-${kind}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'} {...i(title)}>{t(title)}</button>)}
   </div>
-  {directories.map(({ kind, title, label, action, help, results, pages }, index) => <section id={`ownership-directory-${kind}`} class="management-directory" role="tabpanel" aria-labelledby={`ownership-tab-${kind}`} hidden={index !== 0}>
+  {directories.map(({ kind, label, action, help, results, pages }, index) => <section id={`ownership-directory-${kind}`} class="management-directory" role="tabpanel" aria-labelledby={`ownership-tab-${kind}`} hidden={index !== 0}>
     <form id={`ownership-search-${kind}`} class="assignment-search">
       <div class="assignment-field"><label for={`ownership-query-${kind}`} {...i(label)}>{t(label)}</label>
       <input id={`ownership-query-${kind}`} type="search" maxlength="80" autocomplete="off" /></div>
@@ -50,10 +52,7 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
         <tbody id={`ownership-results-${kind}`}></tbody>
       </table>
     </div>
-    <nav class="management-actions" {...a({ 'aria-label': pages })}>
-      <button id={`ownership-first-${kind}`} type="button" hidden {...i('workspaceCommonFirstPage')}>{t('workspaceCommonFirstPage')}</button>
-      <button id={`ownership-next-${kind}`} type="button" hidden {...i('workspaceCommonNextPage')}>{t('workspaceCommonNextPage')}</button>
-    </nav>
+    <DirectoryPagination firstId={`ownership-first-${kind}`} nextId={`ownership-next-${kind}`} ariaLabelKey={pages} />
   </section>)}
   </div>
   <form id="ownership-lookup">
@@ -97,11 +96,7 @@ const directories: { kind: string; title: WorkspaceMessageKey; label: WorkspaceM
       <label class="management-confirm"><input id="ownership-confirm" type="checkbox" required /> <span {...i('workspaceAssignmentsConfirm')}>{t('workspaceAssignmentsConfirm')}</span></label>
       <button type="submit" {...i('workspaceAssignmentsConfirmDecision')}>{t('workspaceAssignmentsConfirmDecision')}</button>
     </form>
-    <form id="ownership-reauth" hidden>
-      <label for="ownership-password" {...i('workspaceAssignmentsPasswordLabel')}>{t('workspaceAssignmentsPasswordLabel')}</label>
-      <input id="ownership-password" type="password" autocomplete="current-password" maxlength="256" required />
-      <button type="submit" {...i('workspaceAssignmentsPasswordSubmit')}>{t('workspaceAssignmentsPasswordSubmit')}</button>
-    </form>
+    <ReauthGate formId="ownership-reauth" inputId="ownership-password" labelKey={'workspaceAssignmentsPasswordLabel'} submitKey={'workspaceAssignmentsPasswordSubmit'} hidden />
   </section>
   <button id="ownership-back" type="button" {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
 </section>
