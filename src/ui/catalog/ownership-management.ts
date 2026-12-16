@@ -4,7 +4,7 @@ import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Feedback } from '../feedback/feedback';
 import { guardLeave } from '../feedback/leave-guard';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
-import { createStatusBadge, setSidebarActionCount } from './status-badge';
+import { createStatusBadge, setSidebarActionCount } from '../shared/status-badge';
 
 const messages: Record<string, WorkspaceMessageKey> = {
   conflict: 'workspaceAssignmentsErrorConflict',

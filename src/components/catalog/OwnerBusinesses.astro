@@ -1,10 +1,10 @@
 ---
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import WorkspacePageHeader from '../shared/WorkspacePageHeader.astro';
 const { t, i } = workspaceMarkup();
 ---
 <section id="owner-businesses" hidden aria-labelledby="owner-business-title">
-  <h2 id="owner-business-title" tabindex="-1" {...i('workspaceBusinessesTitle')}>{t('workspaceBusinessesTitle')}</h2>
-  <p {...i('workspaceBusinessesIntro')}>{t('workspaceBusinessesIntro')}</p>
+  <WorkspacePageHeader titleId="owner-business-title" titleKey={'workspaceBusinessesTitle'} level="h2" />
   <p id="owner-business-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <ul id="owner-business-list"></ul>
   <div class="management-actions">

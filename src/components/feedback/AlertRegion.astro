@@ -24,11 +24,11 @@ const kinds = Object.keys(icons) as (keyof typeof icons)[];
       </div>
     </template>
   ))}
-  <dialog id="workspace-confirm" class="workspace-confirm" aria-labelledby="workspace-confirm-title" aria-describedby="workspace-confirm-message">
+  <dialog id="workspace-confirm" class="workspace-confirm workspace-dialog" aria-labelledby="workspace-confirm-title" aria-describedby="workspace-confirm-message">
     <form method="dialog">
       <h2 id="workspace-confirm-title" data-confirm-title {...i('workspaceAlertConfirmTitle')}>{t('workspaceAlertConfirmTitle')}</h2>
       <p id="workspace-confirm-message" data-confirm-message></p>
-      <div class="workspace-confirm-actions">
+      <div class="workspace-confirm-actions workspace-dialog-actions">
         <button type="submit" value="cancel" data-confirm-cancel {...i('workspaceAlertCancel')}>{t('workspaceAlertCancel')}</button>
         <button type="submit" value="confirm" data-confirm-confirm {...i('workspaceAlertConfirm')}>{t('workspaceAlertConfirm')}</button>
       </div>

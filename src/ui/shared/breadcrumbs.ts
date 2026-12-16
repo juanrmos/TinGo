@@ -11,11 +11,11 @@ export function renderBreadcrumbs(nav: HTMLElement, language: WorkspaceLanguage,
     const item = document.createElement('li');
     if (crumb.go && index < crumbs.length - 1) {
       const link = document.createElement('button');
-      link.type = 'button'; link.className = 'content-crumb'; language.set(link, crumb.key);
+      link.type = 'button'; link.className = 'workspace-crumb'; language.set(link, crumb.key);
       link.addEventListener('click', crumb.go); item.append(link);
     } else {
       const page = document.createElement('span');
-      page.className = 'content-crumb-current'; page.setAttribute('aria-current', 'page'); language.set(page, crumb.key); item.append(page);
+      page.className = 'workspace-crumb-current'; page.setAttribute('aria-current', 'page'); language.set(page, crumb.key); item.append(page);
     }
     return item;
   }));

@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './workspace-components.css';
 /* Workspace presentation inherits TinGO's established green palette. */
 #access-entry[data-access-page="workspace"] {
   --workspace-ink: #18392d;
@@ -38,31 +39,89 @@
   --workspace-danger: #922c15;
   --workspace-danger-surface: #fff2ee;
   --workspace-danger-border: #d58a78;
-  --workspace-shadow-sm: 0 1px 2px rgba(24, 57, 45, 0.05);
+  --workspace-shadow-sm: 0 1px 3px rgba(24, 57, 45, 0.06), 0 1px 2px rgba(24, 57, 45, 0.04);
 }
 
-/* Shell: sidebar (fixed column or drawer), navbar and profile menu. */
-#access-entry[data-access-page="workspace"] .access-layout { grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr); }
+/* ==========================================================================
+   Shell: Sidebar, Navbar, and Global Badges
+   ========================================================================== */
+#access-entry[data-access-page="workspace"] .access-layout {
+  grid-template-columns: var(--workspace-sidebar-width) minmax(0, 1fr);
+  background: #F4F7F5;
+}
 #access-entry[data-access-page="workspace"] .access-discover {
-  display: flex; flex-direction: column; padding: 16px 12px; border-right: 1px solid var(--workspace-border);
-  position: sticky; top: var(--workspace-navbar-height); align-self: start;
-  height: calc(100dvh - var(--workspace-navbar-height)); overflow-x: hidden; overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  border-right: 1px solid var(--workspace-border);
+  background: var(--workspace-chrome);
+  position: sticky;
+  top: var(--workspace-navbar-height);
+  align-self: start;
+  height: calc(100dvh - var(--workspace-navbar-height));
+  overflow-x: hidden;
+  overflow-y: auto;
   scrollbar-color: var(--workspace-scrollbar) var(--workspace-surface);
 }
 #access-entry[data-access-page="workspace"] .access-account {
-  width: 100%; max-width: 1440px; margin-inline: auto; padding: var(--workspace-section) clamp(24px, 3vw, 48px);
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: var(--workspace-section) clamp(24px, 3vw, 48px);
 }
-#access-entry .workspace-navigation { display: flex; flex: 1; flex-direction: column; gap: 4px; }
-#access-entry .workspace-nav-group { display: grid; gap: 4px; margin-bottom: 16px; }
-#access-entry .workspace-nav-group > p { margin: 0 12px 4px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--workspace-muted); }
-#access-entry .workspace-nav-footer { display: flex; gap: 4px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--workspace-border); }
+#access-entry .workspace-navigation {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+#access-entry .workspace-nav-group {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+#access-entry .workspace-nav-group > p {
+  margin: 0 12px 4px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--workspace-muted);
+}
+#access-entry .workspace-nav-footer {
+  display: flex;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--workspace-border);
+}
 #access-entry .workspace-navigation :is(a, button) {
-  position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; width: 100%; margin: 0;
-  padding: 10px 12px; border: 1px solid transparent; border-radius: var(--workspace-radius);
-  color: var(--workspace-ink); background: transparent; font: inherit; font-size: .9375rem;
-  text-align: left; text-decoration: none; overflow-wrap: anywhere;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--workspace-radius);
+  color: var(--workspace-ink);
+  background: transparent;
+  font: inherit;
+  font-size: .9375rem;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease, color .15s ease;
 }
-#access-entry .workspace-navigation :is(a, button):hover { background: var(--workspace-hover); }
+#access-entry .workspace-navigation :is(a, button):hover {
+  background: var(--workspace-hover);
+}
+#access-entry .workspace-navigation :is(a, button):focus-visible {
+  outline: 2px solid var(--workspace-action);
+  outline-offset: 2px;
+}
 #access-entry .workspace-navigation :is(a, button)[data-action-count]::after {
   content: attr(data-action-count);
   margin-left: auto;
@@ -77,285 +136,1995 @@
   line-height: 1.35;
   text-align: center;
 }
-#access-entry :is(.content-state, .assignment-state, .workspace-badge) {
+/* Footer actions are icon-only; the label stays available to assistive technology. */
+#access-entry .workspace-nav-footer button {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 44px;
+  justify-content: center;
+  padding: 10px;
+}
+.workspace-nav-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#access-entry #access-logout {
+  color: #b42318;
+}
+#access-entry #access-logout:hover {
+  background: #fbe4e0;
+}
+#access-entry .workspace-navigation [aria-current="page"],
+#access-entry .workspace-navigation [aria-current="page"]:hover {
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+}
+.workspace-icon {
+  flex: 0 0 20px;
+}
+/* While a password change is required only sign-out stays available. */
+#access-entry.is-changing-password :is(.workspace-nav-group, #workspace-settings-open) {
+  display: none;
+}
+#access-entry [hidden] {
+  display: none !important;
+}
+#access-entry[data-access-page="workspace"] .workspace-navigation [hidden],
+#access-entry[data-access-page="workspace"] #workspace-navigation[hidden],
+#access-entry[data-access-page="workspace"] #access-signed-in[hidden],
+#access-entry[data-access-page="workspace"]:is(.is-managing, .is-assigning, .is-editing-content) #access-signed-in {
+  display: none;
+}
+
+/* Navbar: identity on the left, profile on the right. */
+.workspace-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--workspace-navbar-block);
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--workspace-border);
+  background: var(--workspace-chrome);
+}
+.workspace-navbar-brand,
+#workspace-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#workspace-account-actions {
+  min-width: 0;
+}
+#workspace-account-actions .workspace-role {
+  min-width: 0;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: break-word;
+}
+#access-entry .workspace-navbar #workspace-avatar {
+  flex: 0 0 44px;
+}
+#access-entry .workspace-navbar button {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: .875rem;
+}
+#access-entry .workspace-navbar #workspace-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+}
+#access-entry .workspace-navbar #workspace-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--workspace-chrome);
+  background: var(--workspace-action);
+}
+#access-entry .workspace-navbar [hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Module: Workspace Settings
+   ========================================================================== */
+#access-entry #workspace-settings {
+  max-width: 680px;
+  margin-inline: auto;
+}
+#access-entry .workspace-settings > section {
+  margin-block: 0 24px;
+  padding: 24px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#access-entry .workspace-settings h3 {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--workspace-border);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+#access-entry .workspace-settings :is(p, dl) {
+  margin: 0 0 12px;
+}
+#access-entry .workspace-settings dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 16px;
+}
+#access-entry .workspace-settings dt {
+  color: var(--workspace-muted);
+  font-weight: 650;
+  font-size: .875rem;
+}
+#access-entry .workspace-settings dd {
+  margin: 0;
+  font-weight: 650;
+  color: var(--workspace-ink);
+}
+#access-entry .workspace-settings label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#access-entry .workspace-settings select {
+  width: 100%;
+  max-width: 360px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  transition: border-color .15s ease;
+}
+#access-entry #workspace-settings #access-change-open {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--workspace-radius);
+  border: 1px solid var(--workspace-action);
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: var(--workspace-shadow-sm);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+#access-entry #workspace-settings #access-change-open:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+}
+#access-entry #workspace-settings #access-explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--workspace-action);
+  font-weight: 650;
+  font-size: .875rem;
+  text-decoration: none;
+}
+#access-entry #workspace-settings #access-explore:hover {
+  text-decoration: underline;
+}
+#access-entry[data-access-page="workspace"]:is(.is-viewing-settings, .is-changing-password) :is(#admin-dashboard, #price-reports, #owner-businesses, #access-signed-in, #access-description) {
+  display: none;
+}
+#access-entry[data-access-page="workspace"].is-viewing-reports :is(#admin-dashboard, #owner-businesses, #access-signed-in, #access-description) {
+  display: none;
+}
+#access-entry[data-access-page="workspace"]:has(#admin-dashboard):not(.is-viewing-reports) #price-reports {
+  display: none;
+}
+#access-entry[data-access-page="workspace"]:not(.is-viewing-reports) #price-reports .workspace-breadcrumbs {
+  display: none;
+}
+#access-entry[data-access-page="workspace"].is-changing-password #workspace-settings {
+  display: none;
+}
+
+/* Task, Settings and standalone Reports screens show their own title; the page title stays available to assistive technology. */
+#access-entry[data-access-page="workspace"]:is(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-viewing-reports) #account-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Page content info */
+#access-entry[data-access-page="workspace"] #access-signed-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--workspace-border);
+}
+#access-entry[data-access-page="workspace"] #access-signed-in p {
+  margin: 0;
+}
+#access-entry[data-access-page="workspace"] #access-role {
+  font-weight: 650;
+}
+
+/* ==========================================================================
+   Module: Inicio / Dashboard
+   ========================================================================== */
+#access-entry[data-access-page="workspace"] #admin-dashboard {
+  margin-block: 0 var(--workspace-section);
+  padding: 0;
+  border: 0;
+}
+#access-entry #admin-dashboard :is(.dashboard-row, .dashboard-chart, .dashboard-legend)[hidden] {
+  display: none;
+}
+#access-entry[data-access-page="workspace"]:not(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-changing-password):has(#admin-dashboard:not([hidden])) #access-description {
+  display: none;
+}
+#access-entry[data-access-page="workspace"]:not(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-changing-password):has(#admin-dashboard:not([hidden])) :is(#account-title, #access-signed-in) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#access-entry #admin-dashboard :is(h2, h3, p, ul, ol) {
+  margin: 0;
+}
+#access-entry #admin-dashboard p {
+  max-width: none;
+}
+#access-entry #admin-dashboard .dashboard-muted {
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard .dashboard-header {
+  margin-bottom: 18px;
+}
+#access-entry #admin-dashboard .dashboard-header .workspace-page-actions {
+  gap: 12px 16px;
+}
+#access-entry #dashboard-status {
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard :is(.dashboard-button, .dashboard-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+#access-entry #admin-dashboard .dashboard-button {
+  padding: 7px 13px;
+  border-color: var(--workspace-border);
+  background: var(--workspace-chrome);
+  color: var(--workspace-action);
+  font-weight: 650;
+  font-size: .875rem;
+  border-radius: var(--workspace-radius);
+}
+#access-entry #admin-dashboard .dashboard-button[type="submit"] {
+  border-color: var(--workspace-action);
+  color: var(--workspace-chrome);
+  background: var(--workspace-action);
+}
+#access-entry #admin-dashboard .dashboard-link {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--workspace-action);
+  font-weight: 650;
+  font-size: .875rem;
+  border-radius: var(--workspace-radius);
+}
+#access-entry #admin-dashboard .dashboard-link:hover {
+  background: var(--workspace-hover);
+}
+
+/* Cards */
+#access-entry #admin-dashboard .dashboard-card {
+  min-width: 0;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+#access-entry #admin-dashboard .dashboard-card h3 {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+#access-entry #admin-dashboard .dashboard-request-value,
+#access-entry #admin-dashboard .dashboard-chart-y,
+#access-entry #admin-dashboard .dashboard-chart-x,
+#access-entry #admin-dashboard .dashboard-ranking-views,
+#access-entry #admin-dashboard table {
+  font-variant-numeric: tabular-nums;
+}
+#access-entry #admin-dashboard .dashboard-request-value:empty::before {
+  content: "—";
+  color: var(--workspace-muted);
+  font-weight: 400;
+}
+#access-entry #admin-dashboard .dashboard-sparkline {
+  flex: 0 0 60px;
+  width: 60px;
+  height: 24px;
+  overflow: visible;
+}
+#access-entry #admin-dashboard .dashboard-sparkline-line {
+  fill: none;
+  stroke: var(--workspace-action);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#access-entry #admin-dashboard .dashboard-sparkline-area {
+  fill: rgba(23, 94, 66, 0.12);
+}
+#access-entry #admin-dashboard .dashboard-sparkline-dot {
+  fill: var(--workspace-action);
+}
+#access-entry #admin-dashboard .dashboard-sparkline-dot.is-views {
+  fill: #F97316;
+}
+#access-entry #admin-dashboard .dashboard-sparkline-flat {
+  fill: none;
+  stroke: #cbd5e1;
+  stroke-width: 1.6;
+  stroke-dasharray: 3 3;
+  stroke-linecap: round;
+}
+#access-entry #admin-dashboard .dashboard-row {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+#access-entry #admin-dashboard .dashboard-row-main {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+}
+#access-entry #admin-dashboard .dashboard-row-lower {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-bottom: 0;
+}
+
+/* Visit activity */
+#access-entry #admin-dashboard .dashboard-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+#access-entry #admin-dashboard .dashboard-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#access-entry #admin-dashboard .dashboard-info-popover {
+  position: relative;
+}
+#access-entry #admin-dashboard .dashboard-info-popover summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--workspace-muted);
+  cursor: pointer;
+  list-style: none;
+}
+#access-entry #admin-dashboard .dashboard-info-popover summary::-webkit-details-marker {
+  display: none;
+}
+#access-entry #admin-dashboard .dashboard-info-popover summary:hover {
+  background: var(--workspace-surface);
+  color: var(--workspace-action);
+}
+#access-entry #admin-dashboard .dashboard-info-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 15;
+  width: min(360px, 75vw);
+  padding: 10px 12px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-chrome);
+  box-shadow: 0 8px 20px rgba(24, 57, 45, 0.12);
+}
+#access-entry #admin-dashboard .dashboard-info-panel #dashboard-metrics-status {
+  font-size: .8125rem;
+  line-height: 1.4;
+}
+#access-entry #admin-dashboard .dashboard-range {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: none;
+}
+#access-entry #admin-dashboard .dashboard-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--workspace-border);
+  border-radius: 8px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+#access-entry #admin-dashboard .dashboard-segmented button {
+  margin: 0;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--workspace-ink);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+}
+#access-entry #admin-dashboard .dashboard-segmented button + button {
+  border-left: 1px solid var(--workspace-border);
+}
+#access-entry #admin-dashboard .dashboard-segmented button:hover:not([aria-pressed="true"]) {
+  background: var(--workspace-subtle-surface);
+}
+#access-entry #admin-dashboard .dashboard-segmented button[aria-pressed="true"],
+#access-entry #admin-dashboard .dashboard-segmented button.is-active {
+  background: #14452F;
+  color: #FFFFFF;
+  font-weight: 650;
+}
+#access-entry #admin-dashboard .dashboard-custom-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#access-entry #admin-dashboard .dashboard-custom-toggle .workspace-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+#access-entry #admin-dashboard .dashboard-chevron {
+  flex: 0 0 14px;
+  transition: transform .15s ease;
+}
+#access-entry #admin-dashboard .dashboard-custom-toggle[aria-expanded="true"] .dashboard-chevron {
+  transform: rotate(180deg);
+}
+#access-entry #admin-dashboard .dashboard-custom-fields {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  width: min(360px, calc(100vw - 32px));
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+}
+#access-entry #admin-dashboard .dashboard-custom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#access-entry #admin-dashboard .dashboard-custom-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+#access-entry #admin-dashboard .dashboard-custom-limit {
+  font-size: .75rem;
+  color: var(--workspace-muted);
+}
+#access-entry .workspace-date {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#access-entry .workspace-date input[type="date"] {
+  min-width: 0;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--workspace-border);
+  border-radius: 6px;
+  background: var(--workspace-chrome);
+  color: var(--workspace-ink);
+  font: inherit;
+  font-size: .8125rem;
+}
+#access-entry #admin-dashboard label {
+  margin: 0;
+  font-size: .875rem;
+}
+#access-entry #admin-dashboard #dashboard-metrics-status:not(:empty) {
+  padding: 8px 12px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+}
+#access-entry #admin-dashboard .dashboard-chart {
+  display: grid;
+  grid-template: "y plot" 160px "x x" auto / auto minmax(0, 1fr);
+  gap: 8px 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--workspace-radius);
+  background: #FAFDFB;
+}
+#access-entry #admin-dashboard :is(#dashboard-chart-empty, #dashboard-top-empty) {
+  padding: 24px 16px;
+  border: 1px dashed var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  text-align: center;
+}
+#access-entry #admin-dashboard .dashboard-top-card #dashboard-top-empty {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  margin: auto 0;
+  min-height: 160px;
+}
+#access-entry #admin-dashboard .dashboard-chart-y {
+  grid-area: y;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-size: .75rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard .dashboard-chart-plot {
+  grid-area: plot;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#access-entry #admin-dashboard .dashboard-chart-x {
+  grid-area: x;
+  display: flex;
+  justify-content: space-between;
+  font-size: .75rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard .dashboard-chart-grid {
+  stroke: var(--workspace-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+#access-entry #admin-dashboard .dashboard-chart-gap {
+  fill: var(--workspace-gap);
+}
+#access-entry #admin-dashboard .dashboard-chart-area {
+  fill: url(#dashboard-area-grad);
+  stroke: none;
+}
+#access-entry #admin-dashboard .dashboard-chart-line {
+  fill: none;
+  stroke: var(--workspace-action);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+#access-entry #admin-dashboard .dashboard-chart-dot-ring {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 11px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+#access-entry #admin-dashboard .dashboard-chart-dot {
+  fill: none;
+  stroke: #F97316;
+  stroke-width: 7px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+#access-entry #admin-dashboard .dashboard-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+#access-entry #admin-dashboard .dashboard-legend > span:first-child {
+  width: 16px;
+  height: 12px;
+  border: 1px solid var(--workspace-border);
+  background: var(--workspace-gap);
+}
+#access-entry #admin-dashboard .dashboard-about summary {
+  min-height: 36px;
+  padding: 6px 0;
+  cursor: pointer;
+  font-size: .8125rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard .dashboard-about p {
+  max-width: 75ch;
+  font-size: .8125rem;
+  color: var(--workspace-muted);
+}
+
+/* Requests queue */
+#access-entry #admin-dashboard .dashboard-request-list {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+#access-entry #admin-dashboard .dashboard-request-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 2px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+#access-entry #admin-dashboard .dashboard-request-list li:first-child {
+  padding-top: 6px;
+}
+#access-entry #admin-dashboard .dashboard-request-list li:last-child {
+  border-bottom: 0;
+}
+#access-entry #admin-dashboard .dashboard-request-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#access-entry #admin-dashboard .dashboard-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+#access-entry #admin-dashboard .dashboard-quick-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  color: var(--workspace-ink);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#access-entry #admin-dashboard .dashboard-quick-btn:hover {
+  background: var(--workspace-hover);
+  border-color: var(--workspace-bar-border);
+}
+#access-entry #admin-dashboard .dashboard-requests .dashboard-link {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid var(--workspace-bar-border);
+  background: var(--workspace-surface);
+}
+#access-entry #admin-dashboard .dashboard-requests .dashboard-link:hover {
+  background: var(--workspace-hover);
+}
+#access-entry #admin-dashboard .dashboard-request-label {
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard .dashboard-request-value {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#access-entry #admin-dashboard .dashboard-badge {
+  flex: 0 0 auto;
+}
+#access-entry #admin-dashboard .dashboard-badge:empty {
+  display: none;
+}
+
+/* Ranking and daily history */
+#access-entry #admin-dashboard .dashboard-ranking {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  counter-reset: place;
+}
+#access-entry #admin-dashboard .dashboard-ranking li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--workspace-border);
+  counter-increment: place;
+}
+#access-entry #admin-dashboard .dashboard-ranking li::before {
+  content: counter(place);
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--workspace-surface);
+  color: var(--workspace-action);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+#access-entry #admin-dashboard .dashboard-ranking a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+#access-entry #admin-dashboard .dashboard-ranking-views {
+  flex: 0 0 auto;
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard .dashboard-history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+#access-entry #admin-dashboard .dashboard-history-trigger {
+  font-size: .8125rem;
+  padding: 4px 8px;
+}
+#access-entry #admin-dashboard .dashboard-table-wrap {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--workspace-radius);
+  overflow: hidden;
+}
+#access-entry #admin-dashboard #dashboard-days tr.is-overflow-day {
+  display: none;
+}
+#access-entry #admin-dashboard .dashboard-day-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#access-entry #admin-dashboard .dashboard-day-bar {
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: #E8EFEA;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+#access-entry #admin-dashboard .dashboard-day-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--workspace-action);
+}
+#access-entry #admin-dashboard .dashboard-table-scroll {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+}
+#access-entry #admin-dashboard .dashboard-history-dialog {
+  width: min(560px, 94vw);
+  max-height: 85vh;
+  padding: 20px;
+}
+#access-entry #admin-dashboard .dashboard-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+#access-entry #admin-dashboard table {
+  width: 100%;
+  max-width: none;
+  border-collapse: collapse;
+}
+#access-entry #admin-dashboard :is(th, td) {
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+#access-entry #admin-dashboard thead th {
+  position: sticky;
+  top: 0;
+  border-bottom: 1px solid var(--workspace-border);
+  background: var(--workspace-subtle-surface);
+  font-size: .8125rem;
+  color: var(--workspace-muted);
+}
+#access-entry #admin-dashboard tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+#access-entry #admin-dashboard :is(td, thead th:last-child) {
+  text-align: right;
+}
+#access-entry #admin-dashboard tbody th {
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Module: Asignaciones de Negocios (#ownership-management)
+   ========================================================================== */
+#access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+/* Primary actions and direct proposal ID lookup bar */
+#ownership-management .assignment-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#access-entry #ownership-management .assignment-top-bar > .management-actions {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 12px;
+}
+#access-entry #ownership-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  margin-top: 0;
+  background: var(--workspace-action);
+  border: 1px solid var(--workspace-action);
+  border-radius: var(--workspace-radius);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+  box-shadow: var(--workspace-shadow-sm);
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+#access-entry #ownership-create:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+  color: var(--workspace-chrome);
+}
+
+/* Reserve business name collapsible utility card */
+#ownership-management #ownership-business-options {
+  margin-block: 0 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#ownership-management #ownership-business-options:not([open]) {
+  padding-block: 10px;
+}
+#ownership-management #ownership-business-options > summary {
+  min-height: 36px;
+  padding-block: 6px;
+  font-weight: 650;
+  font-size: .9375rem;
+  color: var(--workspace-action);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#ownership-management #ownership-business {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 14px;
+  max-width: none;
+}
+#ownership-management #ownership-business label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#ownership-management #ownership-business input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  background: #fff;
+}
+#ownership-management #ownership-business button {
+  margin: 0;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+}
+#ownership-management #ownership-business-result {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-surface);
+  border: 1px solid var(--workspace-bar-border);
+  font-size: .875rem;
+  color: var(--workspace-ink);
+}
+
+/* Assignments unified catalog card */
+#ownership-management .assignment-catalog {
+  margin-block: 0 24px;
+  padding: 0;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+  overflow: hidden;
+}
+#ownership-management .assignment-tabs {
+  overflow: visible;
+  padding-inline: 24px;
+}
+#ownership-management .assignment-catalog [role="tabpanel"] {
+  max-width: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+}
+#ownership-management .assignment-catalog [role="status"]:empty {
+  display: none;
+}
+#ownership-management .assignment-catalog [role="status"] {
+  max-width: none;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  font-size: .875rem;
+  color: var(--workspace-ink);
+}
+#ownership-management .assignment-catalog .assignment-table-wrap {
+  margin-bottom: 0;
+}
+#ownership-management .assignment-catalog .management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--workspace-border);
+}
+#ownership-management .assignment-catalog .management-actions:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+/* Assignment search toolbar */
+#ownership-management .assignment-search {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 16px;
+  max-width: none;
+  margin-bottom: 16px;
+}
+#ownership-management .assignment-search .assignment-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#ownership-management .assignment-search .assignment-field:first-child {
+  grid-column: 1;
+}
+#ownership-management .assignment-search label {
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#ownership-management .assignment-search :is(input, select) {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  background: #fff;
+}
+#ownership-management .assignment-search .access-help {
+  grid-column: 1 / -1;
+  order: 3;
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--workspace-muted);
+}
+#ownership-management .assignment-search button[type="submit"] {
+  margin-top: 0;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+}
+
+/* Assignment tables (shell shared via .workspace-table-wrap / .workspace-table) */
+#ownership-management .assignment-table-wrap {
+  margin-block: 16px;
+}
+#ownership-management .assignment-table :is(th, td) {
+  overflow-wrap: anywhere;
+  padding: 10px 14px;
+  border-right: 1px solid var(--workspace-border);
+}
+#ownership-management .assignment-table :is(th, td):last-child {
+  border-right: 0;
+}
+#ownership-management .assignment-table tbody tr:nth-child(even) {
+  background: var(--workspace-subtle-surface);
+}
+#ownership-management .assignment-table tbody tr:hover {
+  background: var(--workspace-hover);
+}
+#ownership-management .assignment-table tbody th {
+  min-width: 11rem;
+  font-weight: 650;
+}
+#ownership-management .assignment-table tbody:empty::after {
+  content: "";
+  display: block;
+  min-height: 8px;
+}
+#ownership-management .assignment-table .assignment-col-updated {
+  white-space: nowrap;
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+#ownership-management .assignment-table .assignment-col-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+#ownership-management .assignment-table .assignment-col-actions button + button {
+  margin-left: 8px;
+}
+#ownership-management .assignment-table .assignment-id {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 400;
+  color: var(--workspace-muted);
+}
+#access-entry #ownership-management .assignment-table tbody th button {
+  width: auto;
+  padding: 4px 8px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#access-entry #ownership-management .assignment-table tbody th button:hover:not(:disabled) {
+  background: var(--workspace-surface);
+}
+#ownership-management .assignment-state {
   display: inline-flex;
   align-items: center;
   min-height: 1.5rem;
   padding: 2px 10px;
   border-radius: 999px;
-  border: 1px solid var(--workspace-bar-border);
-  background: var(--workspace-hover);
-  color: var(--workspace-ink);
-  font-size: .8125rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-#access-entry :is(.content-state, .assignment-state, .workspace-badge)[data-state="draft"] {
   background: var(--workspace-surface);
-  color: var(--workspace-muted);
-  border-color: var(--workspace-border);
+  color: var(--workspace-action);
+  font-size: .8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+  border: 1px solid transparent;
 }
-#access-entry :is(.content-state, .assignment-state, .workspace-badge):is([data-state="submitted"], [data-state="pending"], [data-state="awaiting"]) {
-  background: var(--workspace-warning-surface);
-  color: var(--workspace-warning);
+#ownership-management .assignment-state[data-state="draft"] {
+  background: #e8eef0;
+  color: #2f4a52;
+  border-color: #c9d7dc;
+}
+#ownership-management .assignment-state[data-state="submitted"] {
+  background: var(--workspace-accent-surface);
+  color: var(--workspace-accent);
   border-color: var(--workspace-warning-border);
 }
-#access-entry :is(.content-state, .assignment-state, .workspace-badge):is([data-state="rejected"], [data-state="disabled"]) {
-  background: var(--workspace-danger-surface);
-  color: var(--workspace-danger);
-  border-color: var(--workspace-danger-border);
+#ownership-management .assignment-state[data-state="rejected"] {
+  background: #fbe9e5;
+  color: #922c15;
+  border-color: #d58a78;
 }
-#access-entry :is(.content-state, .assignment-state, .workspace-badge)[data-state="discarded"] {
-  background: var(--workspace-gap);
+#ownership-management .assignment-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Proposal direct lookup inside the top action bar */
+#ownership-management #ownership-lookup {
+  flex: 1 1 340px;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#ownership-management #ownership-lookup label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 650;
   color: var(--workspace-muted);
-  border-color: var(--workspace-border);
 }
-/* Footer actions are icon-only; the label stays available to assistive technology. */
-#access-entry .workspace-nav-footer button { flex: 1 1 0; width: auto; min-width: 44px; justify-content: center; padding: 10px; }
-.workspace-nav-label { position: absolute; width: 1px; height: 1px; margin: -1px; clip-path: inset(50%); white-space: nowrap; }
-#access-entry #access-logout { color: #b42318; }
-#access-entry #access-logout:hover { background: #fbe4e0; }
-#access-entry .workspace-navigation [aria-current="page"],
-#access-entry .workspace-navigation [aria-current="page"]:hover {
-  background: var(--workspace-action); color: var(--workspace-chrome); font-weight: 650;
+#ownership-management #ownership-lookup input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font-family: monospace;
+  font-size: .875rem;
+  background: #fff;
 }
-.workspace-icon { flex: 0 0 20px; }
-/* While a password change is required only sign-out stays available. */
-#access-entry.is-changing-password :is(.workspace-nav-group, #workspace-settings-open) { display: none; }
-#access-entry[data-access-page="workspace"] .workspace-navigation [hidden],
-#access-entry[data-access-page="workspace"] #workspace-navigation[hidden],
-#access-entry[data-access-page="workspace"] #access-signed-in[hidden],
-#access-entry[data-access-page="workspace"]:is(.is-managing, .is-assigning, .is-editing-content) #access-signed-in { display: none; }
-
-/* Navbar: identity on the left, profile on the right. */
-.workspace-navbar {
-  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  height: var(--workspace-navbar-block); padding: 8px 24px; border-bottom: 1px solid var(--workspace-border); background: var(--workspace-chrome);
-}
-.workspace-navbar-brand, #workspace-account-actions { display: flex; align-items: center; gap: 12px; }
-#workspace-account-actions { min-width: 0; }
-#workspace-account-actions .workspace-role { min-width: 0; font-size: .875rem; font-weight: 650; line-height: 1.2; text-align: right; overflow-wrap: break-word; }
-#access-entry .workspace-navbar #workspace-avatar { flex: 0 0 44px; }
-#access-entry .workspace-navbar button { margin: 0; padding: 8px 12px; font-size: .875rem; }
-#access-entry .workspace-navbar #workspace-menu-toggle { align-items: center; justify-content: center; gap: 8px; min-width: 44px; }
-#access-entry .workspace-navbar #workspace-menu-toggle { display: none; }
-#access-entry .workspace-navbar #workspace-avatar { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: var(--workspace-chrome); background: var(--workspace-action); }
-#access-entry .workspace-navbar [hidden] { display: none; }
-
-/* Settings view. */
-#access-entry .workspace-settings { max-width: 640px; margin-inline: auto; }
-#access-entry .workspace-settings > section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--workspace-border); }
-#access-entry .workspace-settings h3 { margin: 0 0 12px; font-size: 1.125rem; }
-#access-entry .workspace-settings :is(p, dl) { margin: 0 0 12px; }
-#access-entry .workspace-settings dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
-#access-entry .workspace-settings dd { margin: 0; font-weight: 650; }
-#access-entry .workspace-settings button { margin-top: 4px; }
-#access-entry .workspace-settings label { display: block; margin-bottom: 6px; font-weight: 650; }
-#access-entry .workspace-settings select { width: 100%; max-width: 320px; min-height: 46px; padding: 10px; border: 1px solid var(--access-control-border); border-radius: 7px; font: inherit; color: inherit; background: #fff; }
-#access-entry[data-access-page="workspace"]:is(.is-viewing-settings, .is-changing-password) :is(#admin-dashboard, #price-reports, #owner-businesses, #access-signed-in, #access-description) { display: none; }
-#access-entry[data-access-page="workspace"].is-changing-password #workspace-settings { display: none; }
-
-/* Task and Settings screens show their own title; the page title stays available to assistive technology. */
-#access-entry[data-access-page="workspace"]:is(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings) #account-title {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+#access-entry #ownership-management #ownership-lookup button {
+  width: auto;
+  margin: 0;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
 }
 
-/* Page content. */
-#access-entry[data-access-page="workspace"] #access-signed-in {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
-  padding-bottom: 24px; border-bottom: 1px solid var(--workspace-border);
+/* Proposal detail inspection card */
+#access-entry[data-access-page="workspace"] #ownership-record {
+  max-width: none;
+  margin-block: 0 24px;
+  padding: 28px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
 }
-#access-entry[data-access-page="workspace"] #access-signed-in p { margin: 0; }
-#access-entry[data-access-page="workspace"] #access-role { font-weight: 650; }
-#access-entry[data-access-page="workspace"] #access-signed-in > .access-task-help { flex-basis: 100%; max-width: none; order: 1; font-size: .875rem; color: var(--workspace-muted); }
-/* Dashboard (Inicio). The root keeps its block display so the task-state rules in access-entry.css can still hide it. */
-#access-entry[data-access-page="workspace"] #admin-dashboard { margin-block: 0 var(--workspace-section); padding: 0; border: 0; }
-#access-entry #admin-dashboard :is(.dashboard-row, .dashboard-chart, .dashboard-legend)[hidden] { display: none; }
-/* The dashboard has its own heading and the role is in the navbar, so the generic intro is redundant here. */
-#access-entry[data-access-page="workspace"]:not(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-changing-password):has(#admin-dashboard:not([hidden])) #access-description { display: none; }
-#access-entry[data-access-page="workspace"]:not(.is-managing, .is-assigning, .is-editing-content, .is-viewing-settings, .is-changing-password):has(#admin-dashboard:not([hidden])) :is(#account-title, #access-signed-in) {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+#ownership-management #ownership-record-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--workspace-ink);
 }
-#access-entry #admin-dashboard :is(h2, h3, p, ul, ol) { margin: 0; }
-#access-entry #admin-dashboard .dashboard-muted { font-size: .875rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-#access-entry #admin-dashboard .dashboard-header h2 { font-size: 1.5rem; line-height: 1.25; }
-#access-entry #admin-dashboard .dashboard-subtitle { margin-top: 4px; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
-#access-entry #dashboard-status { font-size: .8125rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard :is(.dashboard-button, .dashboard-link) { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
-#access-entry #admin-dashboard .dashboard-button { padding: 8px 14px; border-color: var(--workspace-action); color: var(--workspace-action); font-weight: 650; }
-#access-entry #admin-dashboard .dashboard-button[type="submit"] { color: var(--workspace-chrome); }
-#access-entry #admin-dashboard .dashboard-link { align-self: flex-start; padding: 8px 12px; border-color: transparent; background: transparent; color: var(--workspace-action); font-weight: 650; }
-#access-entry #admin-dashboard .dashboard-link:hover { background: var(--workspace-hover); }
-
-/* Cards: subtle border, one radius, no shadow. */
-#access-entry #admin-dashboard :is(.dashboard-kpi, .dashboard-card) { min-width: 0; border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome); }
-#access-entry #admin-dashboard .dashboard-card { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
-#access-entry #admin-dashboard .dashboard-card h3 { font-size: 1.0625rem; line-height: 1.3; }
-#access-entry #admin-dashboard .dashboard-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; padding: 0; list-style: none; }
-#access-entry #admin-dashboard .dashboard-kpi { display: flex; align-items: center; gap: 16px; padding: 20px; }
-#access-entry #admin-dashboard .dashboard-icon { display: grid; flex: 0 0 44px; place-items: center; width: 44px; height: 44px; border-radius: var(--workspace-card-radius); background: var(--workspace-surface); color: var(--workspace-action); }
-#access-entry #admin-dashboard .dashboard-icon[data-tone="views"] { background: var(--workspace-accent-surface); color: var(--workspace-accent); }
-#access-entry #admin-dashboard .dashboard-kpi-text { min-width: 0; }
-#access-entry #admin-dashboard .dashboard-kpi-label { font-size: .875rem; color: var(--workspace-muted); overflow-wrap: break-word; }
-#access-entry #admin-dashboard .dashboard-kpi-value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
-#access-entry #admin-dashboard :is(.dashboard-kpi-value, .dashboard-request-value):empty::before { content: "—"; color: var(--workspace-muted); font-weight: 400; }
-#access-entry #admin-dashboard .dashboard-kpi-context { font-size: .8125rem; color: var(--workspace-muted); overflow-wrap: anywhere; }
-#access-entry #admin-dashboard .dashboard-row { display: grid; gap: 16px; margin-bottom: 16px; }
-#access-entry #admin-dashboard .dashboard-row-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-#access-entry #admin-dashboard .dashboard-row-lower { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-/* Visit activity. */
-#access-entry #admin-dashboard .dashboard-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 16px; }
-#access-entry #admin-dashboard .dashboard-range { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; max-width: none; }
-#access-entry #admin-dashboard .dashboard-segmented { display: inline-flex; border: 1px solid var(--access-control-border); border-radius: 8px; overflow: hidden; }
-#access-entry #admin-dashboard .dashboard-segmented button { margin: 0; min-width: 72px; border: 0; border-radius: 0; }
-#access-entry #admin-dashboard .dashboard-segmented button + button { border-left: 1px solid var(--access-control-border); }
-#access-entry #admin-dashboard .dashboard-segmented button[aria-pressed="true"] { background: var(--workspace-action); color: var(--workspace-chrome); font-weight: 650; }
-#access-entry #admin-dashboard .dashboard-custom summary { min-height: 44px; padding: 10px 4px; cursor: pointer; font-size: .875rem; font-weight: 650; color: var(--workspace-action); }
-#access-entry #admin-dashboard .dashboard-custom[open] { flex-basis: 100%; }
-#access-entry #admin-dashboard .dashboard-custom-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; margin-top: 4px; }
-#access-entry #admin-dashboard .dashboard-custom-fields button { grid-column: 1 / -1; justify-self: start; }
-#access-entry .workspace-date { display: grid; gap: var(--workspace-space); min-width: 0; }
-#access-entry #admin-dashboard label { margin: 0; font-size: .875rem; }
-#access-entry #admin-dashboard .dashboard-chart { display: grid; grid-template: "y plot" 220px "x x" auto / auto minmax(0, 1fr); gap: 8px 12px; }
-#access-entry #admin-dashboard .dashboard-chart-y { grid-area: y; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: .75rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-chart-plot { grid-area: plot; width: 100%; height: 100%; overflow: visible; }
-#access-entry #admin-dashboard .dashboard-chart-x { grid-area: x; display: flex; justify-content: space-between; font-size: .75rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-chart-grid { stroke: var(--workspace-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#access-entry #admin-dashboard .dashboard-chart-gap { fill: var(--workspace-gap); }
-#access-entry #admin-dashboard .dashboard-chart-area { fill: var(--workspace-action); fill-opacity: .12; stroke: none; }
-#access-entry #admin-dashboard .dashboard-chart-line { fill: none; stroke: var(--workspace-action); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-#access-entry #admin-dashboard .dashboard-legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-#access-entry #admin-dashboard .dashboard-legend > span:first-child { width: 16px; height: 12px; border: 1px solid var(--workspace-border); background: var(--workspace-gap); }
-#access-entry #admin-dashboard .dashboard-about summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-size: .875rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-about p { max-width: 75ch; font-size: .875rem; color: var(--workspace-muted); }
-
-/* Requests. */
-#access-entry #admin-dashboard .dashboard-request-list { display: grid; gap: 12px; padding: 0; list-style: none; }
-#access-entry #admin-dashboard .dashboard-request-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--workspace-border); border-radius: 8px; }
-#access-entry #admin-dashboard .dashboard-request-label { font-size: .875rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-request-value { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
-#access-entry #admin-dashboard .dashboard-badge { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 650; background: var(--workspace-surface); color: var(--workspace-ink); }
-#access-entry #admin-dashboard .dashboard-badge:empty { display: none; }
-#access-entry #admin-dashboard .dashboard-badge[data-tone="ok"] { background: var(--workspace-surface); color: var(--workspace-action); }
-#access-entry #admin-dashboard .dashboard-badge[data-tone="attention"] { background: var(--workspace-accent-surface); color: var(--workspace-accent); }
-#access-entry #admin-dashboard .dashboard-badge[data-tone="neutral"] { background: var(--workspace-hover); color: var(--workspace-ink); }
-
-/* Ranking and daily history. */
-#access-entry #admin-dashboard .dashboard-ranking { display: grid; padding: 0; list-style: none; counter-reset: place; }
-#access-entry #admin-dashboard .dashboard-ranking li { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--workspace-border); counter-increment: place; }
-#access-entry #admin-dashboard .dashboard-ranking li::before { content: counter(place); display: grid; flex: 0 0 28px; place-items: center; height: 28px; border-radius: 50%; background: var(--workspace-surface); color: var(--workspace-action); font-size: .8125rem; font-weight: 700; }
-#access-entry #admin-dashboard .dashboard-ranking a { display: flex; flex: 1; align-items: center; min-width: 0; min-height: 44px; padding-block: 8px; overflow-wrap: anywhere; font-weight: 650; }
-#access-entry #admin-dashboard .dashboard-ranking-views { flex: 0 0 auto; font-size: .875rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard .dashboard-table-scroll { max-height: 320px; overflow: auto; border-radius: 8px; }
-#access-entry #admin-dashboard table { width: 100%; max-width: none; }
-#access-entry #admin-dashboard :is(th, td) { padding: 10px 8px; }
-#access-entry #admin-dashboard thead th { position: sticky; top: 0; border-bottom: 1px solid var(--workspace-border); background: var(--workspace-chrome); font-size: .8125rem; color: var(--workspace-muted); }
-#access-entry #admin-dashboard :is(td, thead th:last-child) { text-align: right; }
-#access-entry #admin-dashboard tbody th { font-weight: 400; }
-#access-entry[data-access-page="workspace"] #price-reports { margin-top: 40px; padding-top: var(--workspace-section); }
-#access-entry[data-access-page="workspace"] :is(#account-management, #ownership-management) { max-width: 1120px; margin-inline: auto; }
-/* Accounts and Assignments share the catalog's card language: each task block is a bordered, rounded card on the page. */
-#access-entry[data-access-page="workspace"] :is(#management-reauth, #management-create, #management-lookup, #management-record, #management-credential,
-  #account-management .management-directory, #ownership-business-options, #ownership-business, #ownership-lookup, #ownership-record,
-  #ownership-management .assignment-catalog) {
-  max-width: none; margin-block: 16px; padding: 20px; border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome);
+#ownership-management #ownership-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 20px;
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  border: 1px solid var(--workspace-border);
 }
-#access-entry[data-access-page="workspace"] :is(#management-record, #ownership-record) form + form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--workspace-border); }
-#access-entry[data-access-page="workspace"] :is(#management-record, #ownership-record, #management-credential) > :is(h4, dl):first-child { margin-top: 0; }
-#access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > :is(h2, h3):first-child { margin-top: 24px; }
-#access-entry[data-access-page="workspace"] :is(#content-management, #ownership-management, #account-management) > p { max-width: 75ch; }
-#ownership-management #ownership-business-options:not([open]) { padding-block: 4px; }
-#ownership-management .assignment-catalog { padding: 0; }
-#ownership-management .assignment-tabs { display: flex; gap: 24px; padding-inline: 20px; border-bottom: 1px solid var(--workspace-border); overflow-x: auto; }
-#access-entry #ownership-management .assignment-tab { margin: 0 0 -1px; padding: 14px 0 8px; border: 0; border-bottom: 3px solid transparent; border-radius: var(--workspace-radius) var(--workspace-radius) 0 0; background: transparent; color: inherit; font-weight: 650; white-space: nowrap; }
-#access-entry #ownership-management .assignment-tab:hover:not(:disabled) { background: transparent; border-bottom-color: var(--workspace-border); }
-#access-entry #ownership-management .assignment-tab[aria-selected="true"] { border-bottom-color: var(--workspace-action); color: var(--workspace-action); }
-#ownership-management .assignment-catalog [role="tabpanel"] { max-width: none; margin: 0; padding: 16px 20px 20px; border: 0; }
-#ownership-management .assignment-catalog [role="status"]:empty { display: none; }
-#ownership-management .assignment-catalog [role="status"] { margin: 12px 0 0; font-size: .875rem; color: var(--workspace-muted); }
-#ownership-management .assignment-catalog .assignment-table-wrap { margin-bottom: 0; }
-#ownership-management #ownership-lookup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px 12px; max-width: none; }
-#ownership-management #ownership-lookup label { grid-column: 1 / -1; font-size: .875rem; font-weight: 650; color: var(--workspace-muted); }
-#access-entry #ownership-management #ownership-lookup button { width: auto; margin-top: 0; min-height: 46px; }
-/* Assignments: search toolbars and tables follow the catalog's table language (see .content-table in content-management.css). */
-#ownership-management .assignment-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; max-width: none; }
-#ownership-management .assignment-search .assignment-field { display: grid; gap: 4px; min-width: 0; }
-#ownership-management .assignment-search .assignment-field:first-child { grid-column: 1; }
-#ownership-management .assignment-search .access-help { grid-column: 1 / -1; order: 3; margin: 0; }
-#ownership-management .assignment-search button[type="submit"] { margin-top: 0; min-height: 46px; }
-#ownership-management .assignment-search label { margin: 0; font-size: .875rem; font-weight: 650; color: var(--workspace-muted); }
-#ownership-management .assignment-table-wrap { position: relative; overflow-x: auto; margin-block: 16px; border: 1px solid var(--workspace-border); border-radius: var(--workspace-radius); }
-#ownership-management .assignment-table { width: 100%; min-width: 30rem; max-width: none; border-collapse: collapse; }
-#ownership-management .assignment-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--workspace-border); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
-#ownership-management .assignment-table thead th { background: var(--workspace-surface); color: var(--workspace-muted); font-size: .875rem; font-weight: 650; white-space: nowrap; overflow-wrap: normal; }
-#ownership-management .assignment-table tbody th { min-width: 11rem; font-weight: 650; }
-#ownership-management .assignment-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
-#ownership-management .assignment-table tbody tr:hover { background: #f5f8f5; }
-#ownership-management .assignment-table tbody:empty::after { content: ""; display: block; min-height: 8px; }
-#ownership-management .assignment-table .assignment-col-updated { white-space: nowrap; font-size: .875rem; color: var(--workspace-muted); }
-#ownership-management .assignment-table .assignment-col-actions { text-align: right; white-space: nowrap; }
-#ownership-management .assignment-table .assignment-col-actions button + button { margin-left: 8px; }
-#ownership-management .assignment-table .assignment-id { display: block; font-size: .8125rem; font-weight: 400; color: var(--workspace-muted); }
-#access-entry #ownership-management .assignment-table tbody th button { width: auto; padding: 4px 8px; border-color: transparent; background: transparent; font-weight: 650; text-align: left; overflow-wrap: anywhere; }
-#access-entry #ownership-management .assignment-table tbody th button:hover:not(:disabled) { background: var(--workspace-surface); }
-#ownership-management .assignment-state { display: inline-block; padding: 4px 12px; border-radius: 16px; background: var(--workspace-surface); color: var(--workspace-action); font-size: .8125rem; font-weight: 650; white-space: nowrap; }
-#ownership-management .assignment-state[data-state="draft"] { background: #e8eef0; color: #2f4a52; }
-#ownership-management .assignment-state[data-state="submitted"] { background: var(--workspace-accent-surface); color: var(--workspace-accent); }
-#ownership-management .assignment-state[data-state="rejected"] { background: #fbe9e5; color: #922c15; }
-#ownership-management .assignment-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#ownership-management #ownership-metadata dt {
+  font-size: .8125rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-top: 0;
+  margin-bottom: 2px;
+}
+#ownership-management #ownership-metadata dd {
+  margin: 0;
+  font-size: .9375rem;
+  font-weight: 700;
+  color: var(--workspace-ink);
+}
+#ownership-management #ownership-reload {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: var(--workspace-radius);
+  font-size: .875rem;
+  font-weight: 650;
+  margin: 0 12px 16px 0;
+}
+#ownership-management #ownership-dirty:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--workspace-warning-surface);
+  color: var(--workspace-warning);
+  border: 1px solid var(--workspace-warning-border);
+  font-size: .8125rem;
+  font-weight: 650;
+  margin-bottom: 16px;
+}
+
+/* Add / edit member sub-card */
+#ownership-management #ownership-member {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+  margin-block: 20px;
+  padding: 20px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  max-width: none;
+}
+#ownership-management #ownership-member label {
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+  margin: 0;
+}
+#ownership-management #ownership-member input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  background: #fff;
+}
+#ownership-management label[for="ownership-business-id"] {
+  grid-column: 1;
+}
+#ownership-management #ownership-business-id {
+  grid-column: 1;
+  font-family: monospace;
+}
+#ownership-management label[for="ownership-business-version"] {
+  grid-column: 2;
+}
+#ownership-management #ownership-business-version {
+  grid-column: 2;
+}
+#ownership-management label[for="ownership-owner-id"] {
+  grid-column: 1 / -1;
+}
+#ownership-management #ownership-owner-id {
+  grid-column: 1 / -1;
+  font-family: monospace;
+}
+#ownership-management #ownership-unassign-help {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--workspace-muted);
+}
+#ownership-management #ownership-member button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 42px;
+  padding: 8px 20px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+  margin-top: 4px;
+}
+
+/* Proposal save and submit actions */
+#access-entry #ownership-management #ownership-record > :is(#ownership-save, #ownership-submit) {
+  margin-right: 12px;
+  margin-top: 16px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+  cursor: pointer;
+}
+#access-entry #ownership-management #ownership-submit {
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+  border-color: var(--workspace-action);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#access-entry #ownership-management #ownership-submit:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+}
+
+/* Proposal decision review panel */
+#ownership-management #ownership-decision {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 16px;
+  align-items: end;
+  max-width: none;
+}
+#ownership-management #ownership-decision label {
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+  margin: 0;
+}
+#ownership-management #ownership-decision select {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  background: #fff;
+}
+#ownership-management label[for="ownership-outcome"] {
+  grid-column: 1;
+}
+#ownership-management #ownership-outcome {
+  grid-column: 1;
+}
+#ownership-management label[for="ownership-reason"] {
+  grid-column: 2;
+}
+#ownership-management #ownership-reason {
+  grid-column: 2;
+}
+#ownership-management .management-confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: .9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#ownership-management #ownership-decision button[type="submit"] {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;
+  padding-inline: 24px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+  border-color: var(--workspace-action);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Proposal re-authentication gate */
+#access-entry #ownership-management #ownership-reauth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: end;
+  max-width: 520px;
+  margin: 20px auto 0;
+  padding: 20px;
+  background: var(--workspace-chrome);
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  box-shadow: 0 4px 12px rgba(24, 57, 45, 0.08);
+}
+#access-entry #ownership-management #ownership-reauth[hidden] {
+  display: none;
+}
+#access-entry #ownership-management #ownership-reauth > label {
+  grid-column: 1 / -1;
+  font-size: .9375rem;
+  font-weight: 650;
+  color: var(--workspace-ink);
+  margin: 0;
+}
+#access-entry #ownership-management #ownership-reauth input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  background: #fff;
+}
+#access-entry #ownership-management #ownership-reauth button[type="submit"] {
+  margin: 0;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-action);
+  border-color: var(--workspace-action);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+}
+#access-entry #ownership-management #ownership-back {
+  margin-top: 20px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Module: Reportes de Tarifas (#price-reports)
+   ========================================================================== */
+#access-entry[data-access-page="workspace"] #price-reports {
+  max-width: 1120px;
+  margin-inline: auto;
+  margin-top: 0;
+  padding-top: var(--workspace-section);
+}
+#access-entry[data-access-page="workspace"].is-viewing-reports #price-reports {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+#access-entry #price-report-status {
+  margin: 0;
+}
+#access-entry #price-report-status:not(:empty) {
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-surface);
+  font-size: .875rem;
+  color: var(--workspace-ink);
+}
+#access-entry #price-reports > label[for="price-report-state"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-weight: 650;
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+#access-entry #price-report-state {
+  min-height: 42px;
+  min-width: 200px;
+  padding: 8px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+#access-entry #price-reports .management-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+#access-entry #price-reports .management-actions button {
+  margin: 0;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+}
+
+/* Owner compose card */
+#access-entry #price-report-compose {
+  margin-block: 0 28px;
+  padding: 28px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#access-entry #price-report-place {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--workspace-ink);
+}
+#access-entry #price-report-base {
+  margin: 0 0 16px;
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+#access-entry #price-report-prices {
+  list-style: none;
+  padding: 14px 18px;
+  margin: 0 0 16px;
+  background: var(--workspace-subtle-surface);
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  display: grid;
+  gap: 8px;
+}
+#access-entry #price-report-prices > li {
+  font-size: .875rem;
+  color: var(--workspace-ink);
+}
+#access-entry #price-report-send {
+  margin-top: 20px;
+  display: grid;
+  gap: 16px;
+  max-width: none;
+}
+#access-entry #price-report-send label[for="price-report-choice"] {
+  margin: 0;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#access-entry #price-report-choice {
+  max-width: 420px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+}
+#access-entry #price-reports .report-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#access-entry #price-report-send .management-actions {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+#access-entry #price-report-submit {
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+  border-color: var(--workspace-action);
+  font-weight: 650;
+  padding: 10px 24px;
+  border-radius: var(--workspace-radius);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#access-entry #price-report-submit:hover:not(:disabled) {
+  background: #124b35;
+}
+#access-entry #price-report-cancel {
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+}
+
+/* Reports data cards */
+#access-entry #price-report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+#access-entry #price-report-list > li {
+  padding: 24px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#access-entry #price-report-list > li > h3 {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--workspace-ink);
+}
+#access-entry #price-report-list > li > p {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--workspace-ink);
+}
+#access-entry #price-report-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--workspace-action);
+  font-weight: 650;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  width: fit-content;
+}
+#access-entry #price-report-list form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+  max-width: none;
+}
+#access-entry #price-report-list form select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+  background: #fff;
+}
+#access-entry #price-report-list form input {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--access-control-border);
+  border-radius: var(--workspace-radius);
+  font-family: monospace;
+  font-size: .875rem;
+  background: #fff;
+}
+#access-entry #price-report-list form button[type="submit"] {
+  margin: 0;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+  border-color: var(--workspace-action);
+  font-weight: 650;
+}
+
+/* ==========================================================================
+   Module: Negocios Asignados (#owner-businesses)
+   ========================================================================== */
+#access-entry[data-access-page="workspace"] #owner-businesses {
+  max-width: 1120px;
+  margin-inline: auto;
+  margin-top: 0;
+  padding-top: var(--workspace-section);
+}
+#access-entry #owner-business-status {
+  margin: 0;
+}
+#access-entry #owner-business-status:not(:empty) {
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-surface);
+  font-size: .875rem;
+  color: var(--workspace-ink);
+}
+#access-entry #owner-businesses .management-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+#access-entry #owner-businesses .management-actions button {
+  margin: 0;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+}
+#access-entry #owner-business-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 20px;
+}
+#access-entry #owner-business-list > li {
+  padding: 24px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+}
+#access-entry #owner-business-list > li > h3 {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--workspace-border);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--workspace-ink);
+}
+#access-entry #owner-business-list > li > ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+#access-entry #owner-business-list > li > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface);
+}
+#access-entry #owner-business-list > li > ul > li > span {
+  font-weight: 650;
+  font-size: 1rem;
+  color: var(--workspace-ink);
+  min-width: 160px;
+}
+#access-entry #owner-business-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--workspace-surface);
+  border: 1px solid var(--workspace-bar-border);
+  color: var(--workspace-action);
+  font-size: .8125rem;
+  font-weight: 650;
+  text-decoration: none;
+  margin-right: 8px;
+  transition: background-color .15s ease;
+}
+#access-entry #owner-business-list a:hover {
+  background: var(--workspace-hover);
+}
+#access-entry #owner-business-list button {
+  margin: 0;
+  min-height: 38px;
+  padding: 6px 16px;
+  border-radius: var(--workspace-radius);
+  border: 1px solid var(--workspace-action);
+  background: var(--workspace-chrome);
+  color: var(--workspace-action);
+  font-weight: 650;
+  font-size: .875rem;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+#access-entry #owner-business-list button:hover:not(:disabled) {
+  background: var(--workspace-action);
+  color: var(--workspace-chrome);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints and Adjustments
+   ========================================================================== */
 @media (max-width: 640px) {
-  #ownership-management .assignment-search { grid-template-columns: minmax(0, 1fr); }
-  #ownership-management .assignment-table { min-width: 0; }
-  #ownership-management .assignment-table tbody th { min-width: 0; }
-  #ownership-management .assignment-table[data-kind="requests"] :is(th, td):nth-child(3) { display: none; }
+  #ownership-management .assignment-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #ownership-management #ownership-lookup {
+    flex: 1 1 auto;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #access-entry #ownership-management #ownership-lookup button,
+  #access-entry #ownership-management #ownership-create {
+    width: 100%;
+    justify-content: center;
+  }
+  #ownership-management .assignment-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #ownership-management .assignment-table {
+    min-width: 0;
+  }
+  #ownership-management .assignment-table tbody th {
+    min-width: 0;
+  }
+  #ownership-management .assignment-table[data-kind="requests"] :is(th, td):nth-child(3) {
+    display: none;
+  }
+  #ownership-management .assignment-table[data-kind="requests"] :is(th, td):nth-child(2) {
+    border-right: 0;
+  }
+  #ownership-management #ownership-member {
+    grid-template-columns: 1fr;
+  }
+  #ownership-management #ownership-decision {
+    grid-template-columns: 1fr;
+  }
+  #ownership-management label[for="ownership-business-id"],
+  #ownership-management #ownership-business-id,
+  #ownership-management label[for="ownership-business-version"],
+  #ownership-management #ownership-business-version,
+  #ownership-management label[for="ownership-outcome"],
+  #ownership-management #ownership-outcome,
+  #ownership-management label[for="ownership-reason"],
+  #ownership-management #ownership-reason {
+    grid-column: 1 / -1;
+  }
 }
-#access-entry[data-access-page="workspace"].is-changing-password #access-change { max-width: 60ch; }
-#access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses, #settings-title) { scroll-margin-top: calc(var(--workspace-navbar-height) + 24px); }
+
+#access-entry[data-access-page="workspace"].is-changing-password #access-change {
+  max-width: 60ch;
+}
+#access-entry[data-access-page="workspace"] :is(#account-title, #price-reports, #owner-businesses, #settings-title) {
+  scroll-margin-top: calc(var(--workspace-navbar-height) + 24px);
+}
 /* Preserve navbar geometry while the passive session check hides account actions. */
-#access-entry .workspace-navbar #workspace-account-actions[hidden] { display: flex; visibility: hidden; }
+#access-entry .workspace-navbar #workspace-account-actions[hidden] {
+  display: flex;
+  visibility: hidden;
+}
 
 @media (max-width: 1199px) {
-  #access-entry #admin-dashboard .dashboard-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #access-entry #admin-dashboard :is(.dashboard-row-main, .dashboard-row-lower) { grid-template-columns: minmax(0, 1fr); }
+  #access-entry #admin-dashboard :is(.dashboard-row-main, .dashboard-row-lower) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 600px) {
-  #access-entry #admin-dashboard .dashboard-kpi { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
-  #access-entry #admin-dashboard .dashboard-card { padding: 16px; }
-  #access-entry #admin-dashboard .dashboard-chart { grid-template-rows: 180px auto; }
+  #access-entry #admin-dashboard .dashboard-sparkline {
+    display: none;
+  }
+  #access-entry #admin-dashboard .dashboard-day-bar {
+    width: 36px;
+  }
+  #access-entry #admin-dashboard .dashboard-card {
+    padding: 16px;
+  }
+  #access-entry #admin-dashboard .dashboard-chart {
+    grid-template-rows: 160px auto;
+  }
 }
 @media (max-width: 480px) {
-  #workspace-account-actions .workspace-role { font-size: .75rem; }
-  .workspace-navbar .access-logo { height: 26px; }
-  #access-entry .workspace-navbar { padding-inline: 12px; }
-  #access-entry .workspace-navbar #workspace-avatar { width: 36px; height: 36px; flex-basis: 36px; }
-  #access-entry .workspace-navbar :is(.workspace-navbar-brand, #workspace-account-actions) { gap: 6px; }
+  #workspace-account-actions .workspace-role {
+    font-size: .75rem;
+  }
+  .workspace-navbar .access-logo {
+    height: 26px;
+  }
+  #access-entry .workspace-navbar {
+    padding-inline: 12px;
+  }
+  #access-entry .workspace-navbar #workspace-avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  #access-entry .workspace-navbar :is(.workspace-navbar-brand, #workspace-account-actions) {
+    gap: 6px;
+  }
   /* The menu button keeps its accessible name while the navbar makes room for the role. */
-  #access-entry .workspace-navbar #workspace-menu-toggle > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+  #access-entry .workspace-navbar #workspace-menu-toggle > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 @media (max-width: 800px) {
-  #access-entry[data-access-page="workspace"] .access-layout { grid-template-columns: 1fr; }
-  #access-entry .workspace-navbar #workspace-menu-toggle:not([hidden]) { display: inline-flex; }
+  #access-entry[data-access-page="workspace"] .access-layout {
+    grid-template-columns: 1fr;
+  }
+  #access-entry .workspace-navbar #workspace-menu-toggle:not([hidden]) {
+    display: inline-flex;
+  }
   /* Preserve navbar geometry while the passive session check hides the menu button. */
-  #access-entry .workspace-navbar #workspace-menu-toggle[hidden] { display: inline-flex; visibility: hidden; }
-  .workspace-navbar { padding-inline: 16px; }
-  .workspace-navbar-brand, #workspace-account-actions { gap: 8px; }
-  #access-entry[data-access-page="workspace"] .access-account { padding: 24px; }
-  #access-entry[data-access-page="workspace"] .access-discover { display: none; }
+  #access-entry .workspace-navbar #workspace-menu-toggle[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+  .workspace-navbar {
+    padding-inline: 16px;
+  }
+  .workspace-navbar-brand,
+  #workspace-account-actions {
+    gap: 8px;
+  }
+  #access-entry[data-access-page="workspace"] .access-account {
+    padding: 24px;
+  }
+  #access-entry[data-access-page="workspace"] .access-discover {
+    display: none;
+  }
   /* The open menu overlays content below the navbar instead of pushing it down. */
   #access-entry[data-access-page="workspace"][data-navigation-open="true"] .access-discover {
-    display: flex; position: fixed; inset: var(--workspace-navbar-height) 0 auto 0; z-index: 25; height: auto;
-    max-height: calc(100dvh - var(--workspace-navbar-height)); overflow-y: auto; overscroll-behavior: contain;
-    padding: 16px; background: var(--workspace-surface); box-shadow: 0 12px 24px var(--workspace-shadow);
+    display: flex;
+    position: fixed;
+    inset: var(--workspace-navbar-height) 0 auto 0;
+    z-index: 25;
+    height: auto;
+    max-height: calc(100dvh - var(--workspace-navbar-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    background: var(--workspace-surface);
+    box-shadow: 0 12px 24px var(--workspace-shadow);
   }
   #access-entry[data-access-page="workspace"][data-navigation-open="true"]::after {
-    content: ""; position: fixed; inset: var(--workspace-navbar-height) 0 0 0; z-index: 24; background: var(--workspace-scrim);
+    content: "";
+    position: fixed;
+    inset: var(--workspace-navbar-height) 0 0 0;
+    z-index: 24;
+    background: var(--workspace-scrim);
   }
-  #access-entry .workspace-nav-group { margin-bottom: 8px; }
+  #access-entry .workspace-nav-group {
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 640px) {
+  #access-entry #admin-dashboard .dashboard-range {
+    width: 100%;
+  }
+  #access-entry #admin-dashboard .dashboard-segmented {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  #access-entry #admin-dashboard .dashboard-segmented button {
+    flex: 1 1 auto;
+  }
+  #access-entry #admin-dashboard .dashboard-custom-fields {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
 }
 @media (max-width: 380px) {
-  #access-entry[data-access-page="workspace"] .access-account { padding: 24px 16px; }
-  #access-entry #admin-dashboard .dashboard-custom-fields { grid-template-columns: 1fr; }
+  #access-entry[data-access-page="workspace"] .access-account {
+    padding: 24px 16px;
+  }
+  #access-entry #admin-dashboard .dashboard-custom-grid {
+    grid-template-columns: 1fr;
+  }
 }

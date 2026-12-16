@@ -5,17 +5,18 @@ import type { CatalogEntry, CatalogWorkspace, EditableContent } from '../../appl
 import { renderContentEditor, ContentEditorError } from './content-editor';
 import { bindMediaManagement } from './media-management';
 import { bindContentTabs } from './content-tabs';
-import { renderBreadcrumbs, type Crumb } from './breadcrumbs';
+import { renderBreadcrumbs, type Crumb } from '../shared/breadcrumbs';
 import { renderProposalDetails } from './content-proposal-details';
-import { isPlaceKind, type PlaceKind } from './place-kinds';
-import { createRowMenu, type RowMenuItem } from './row-menu';
+import { isPlaceKind, matchingCategoryForKind, type PlaceKind } from './place-kinds';
+import { createRowMenu, type RowMenuItem } from '../shared/row-menu';
 import { renderContentComparison } from './content-comparison';
-import { createStatusBadge, setSidebarActionCount } from './status-badge';
+import { createStatusBadge, setSidebarActionCount } from '../shared/status-badge';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Feedback } from '../feedback/feedback';
 import { guardLeave } from '../feedback/leave-guard';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 import { proposalStateMessage } from '../../i18n/workspace-labels';
+import { normalizeHttpUrl, sanitizeHttpUrlInput, sanitizeSingleLineText } from './place-inputs';
 
 const messages: Record<string, WorkspaceMessageKey> = {
   invalid_input: 'workspacePlacesErrorInvalidInput',
@@ -60,6 +61,16 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   const defaultRecordTitle: WorkspaceMessageKey = 'workspacePlacesRecordTitle';
   let recordTitle: WorkspaceMessageKey = defaultRecordTitle;
   let query = '', totals = { places: 0, categories: 0, proposals: 0, pending: 0 }, rowsEvents = new AbortController(), searchTicket = 0, searchTimer = 0;
+  type PagedTab = 'places' | 'proposals' | 'categories';
+  const pagedTabs: readonly PagedTab[] = ['places', 'proposals', 'categories'];
+  const paging: Record<PagedTab, { page: number; size: number }> = {
+    places: { page: 1, size: 10 },
+    proposals: { page: 1, size: 10 },
+    categories: { page: 1, size: 10 }
+  };
+  function resetPages(target?: PagedTab) {
+    for (const tab of target ? [target] : pagedTabs) paging[tab].page = 1;
+  }
   const allowed = () => principal && !principal.passwordChangeRequired && ['administrator', 'operator'].includes(principal.role);
   const blocked = () => Boolean(current?.blockedByRemovalId || current?.members.length || current?.categories.some((r) => r.redacted) || current?.places.some((r) => r.redacted));
   const editable = () => current?.state === 'draft' && !blocked() && !needsReload;
@@ -94,7 +105,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     for (const id of ['content-save', 'content-submit', 'content-new-category', 'content-new-place', 'content-record-new-category', 'content-record-new-place']) find<HTMLButtonElement>(id).disabled = busy || needsReload || Boolean(current && !editable());
     find<HTMLButtonElement>('content-save').disabled ||= !current || !dirty || unsaved() && set.categories.length + set.places.length === 0;
     find<HTMLButtonElement>('content-submit').disabled ||= !current || dirty || set.categories.length + set.places.length === 0;
-    find('content-source-options').hidden = !editable();
+    find('content-source-options').hidden = !editable() || selection?.kind !== 'place' || !(editor?.showsSources() ?? false);
     titleInput.disabled = busy || !current || !editable();
     find('content-reopen').hidden = !(current?.state === 'rejected' && !blocked());
     find('content-discard').hidden = !(current && current.id !== '' && current.state === 'draft' && !blocked());
@@ -229,6 +240,13 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   }
   function close() {
     media?.close(); shownView = ''; placeFlow = false; recordTitle = defaultRecordTitle; dialog.close(); kindDialog.close(); window.clearTimeout(searchTimer); searchTicket++; rowsEvents.abort(); setQuery('');
+    for (const tab of pagedTabs) {
+      paging[tab] = { page: 1, size: 10 };
+      find<HTMLSelectElement>('content-page-size-' + tab).value = '10';
+      find('content-pagination-' + tab).hidden = true;
+      find('content-pagination-' + tab + '-pages').replaceChildren();
+      language.clear(find('content-pagination-' + tab + '-summary'));
+    }
     pane.querySelectorAll<HTMLSelectElement>('.content-filter[id^="content-filter-"]').forEach((select) => { select.value = ''; });
     comparisonGeneration++; comparison = null; comparisonState = 'idle';
     generation++; editor?.destroy(); editor = undefined; current = null; catalog = empty(); set = { categories: [], places: [] };
@@ -284,6 +302,89 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     for (const name of names) { const option = document.createElement('option'); option.value = name; option.textContent = name; select.append(option); }
     select.value = names.includes(chosen) ? chosen : '';
   }
+  function pageTokens(currentPage: number, pageCount: number): (number | 'gap')[] {
+    if (pageCount <= 7) return Array.from({ length: pageCount }, (_, i) => i + 1);
+    const pages = new Set([1, pageCount, currentPage - 1, currentPage, currentPage + 1].filter((n) => n >= 1 && n <= pageCount));
+    const sorted = [...pages].sort((a, b) => a - b);
+    const tokens: (number | 'gap')[] = [];
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0) {
+        const diff = sorted[i] - sorted[i - 1];
+        if (diff === 2) tokens.push(sorted[i] - 1);
+        else if (diff > 2) tokens.push('gap');
+      }
+      tokens.push(sorted[i]);
+    }
+    return tokens;
+  }
+  function renderPagination(tab: PagedTab, total: number, signal: AbortSignal) {
+    const nav = find('content-pagination-' + tab);
+    const summary = find('content-pagination-' + tab + '-summary');
+    const pages = find('content-pagination-' + tab + '-pages');
+    if (total === 0) {
+      nav.hidden = true;
+      pages.replaceChildren();
+      language.clear(summary);
+      return;
+    }
+    nav.hidden = false;
+    const state = paging[tab];
+    const totalPages = Math.max(1, Math.ceil(total / state.size));
+    state.page = Math.min(Math.max(1, state.page), totalPages);
+    const from = (state.page - 1) * state.size + 1;
+    const to = Math.min(total, state.page * state.size);
+    language.set(summary, 'workspacePaginationSummary', { from, to, total });
+    pages.replaceChildren();
+
+    const goTo = (nextPage: number, focusTarget: { kind: 'page'; page: number } | { kind: 'nav'; dir: 'prev' | 'next' }) => {
+      paging[tab].page = nextPage;
+      browser();
+      const updatedNav = find('content-pagination-' + tab);
+      const selector = focusTarget.kind === 'page' ? `[data-page="${focusTarget.page}"]` : `[data-page-nav="${focusTarget.dir}"]`;
+      const targetButton = updatedNav.querySelector<HTMLButtonElement>(selector);
+      if (targetButton && !targetButton.disabled) targetButton.focus();
+      else find(tab === 'places' ? 'content-places' : tab === 'categories' ? 'content-categories' : 'content-proposals')
+        .querySelector<HTMLButtonElement>('.content-record-button')?.focus();
+    };
+
+    const prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'workspace-page-btn';
+    prev.dataset.pageNav = 'prev';
+    prev.disabled = state.page <= 1;
+    language.set(prev, 'workspacePaginationPrevious');
+    prev.addEventListener('click', () => { if (state.page > 1) goTo(state.page - 1, { kind: 'nav', dir: 'prev' }); }, { signal });
+    pages.append(prev);
+
+    for (const token of pageTokens(state.page, totalPages)) {
+      if (token === 'gap') {
+        const gap = document.createElement('span');
+        gap.className = 'workspace-page-gap';
+        gap.setAttribute('aria-hidden', 'true');
+        gap.textContent = '…';
+        pages.append(gap);
+        continue;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'workspace-page-btn';
+      btn.dataset.page = String(token);
+      btn.textContent = String(token);
+      language.attribute(btn, 'aria-label', 'workspacePaginationPage', { page: token });
+      if (token === state.page) btn.setAttribute('aria-current', 'page');
+      btn.addEventListener('click', () => { if (token !== state.page) goTo(token, { kind: 'page', page: token }); }, { signal });
+      pages.append(btn);
+    }
+
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'workspace-page-btn';
+    next.dataset.pageNav = 'next';
+    next.disabled = state.page >= totalPages;
+    language.set(next, 'workspacePaginationNext');
+    next.addEventListener('click', () => { if (state.page < totalPages) goTo(state.page + 1, { kind: 'nav', dir: 'next' }); }, { signal });
+    pages.append(next);
+  }
   function browser() {
     rowsEvents.abort(); rowsEvents = new AbortController(); const signal = rowsEvents.signal;
     categoryChoices();
@@ -293,10 +394,18 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     const shown = { places: 0, categories: 0, proposals: 0 };
     for (const kind of ['category', 'place'] as const) {
       const tab = kind === 'category' ? 'categories' : 'places', body = find(kind === 'category' ? 'content-categories' : 'content-places'); body.replaceChildren();
-      for (const entry of catalog[tab]) {
-        if (statusOf(tab) && entry.status !== statusOf(tab)) continue;
-        if (kind === 'place' && find<HTMLSelectElement>('content-filter-category').value && entry.categoryName !== find<HTMLSelectElement>('content-filter-category').value) continue;
-        shown[tab]++;
+      const statusFilter = statusOf(tab);
+      const categoryFilter = kind === 'place' ? find<HTMLSelectElement>('content-filter-category').value : '';
+      const filtered = catalog[tab].filter((entry) => {
+        if (statusFilter && entry.status !== statusFilter) return false;
+        if (kind === 'place' && categoryFilter && entry.categoryName !== categoryFilter) return false;
+        return true;
+      });
+      shown[tab] = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(filtered.length / paging[tab].size));
+      paging[tab].page = Math.min(Math.max(1, paging[tab].page), totalPages);
+      const start = (paging[tab].page - 1) * paging[tab].size;
+      for (const entry of filtered.slice(start, start + paging[tab].size)) {
         const row = document.createElement('tr'), edit = document.createElement('button'); edit.type = 'button'; edit.textContent = entry.name; edit.className = 'content-record-button';
         edit.addEventListener('click', () => editEntry(kind, entry.entityId));
         const primaryCell = cell('th', row); primaryCell.append(edit);
@@ -315,13 +424,20 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
         if (entry.status === 'published') items.push({ label: 'workspacePlacesProposeWithdrawal', run: () => addLive(kind, entry.entityId, true) });
         cell('td', row, 'content-col-actions').append(createRowMenu(language, signal, entry.name, items)); body.append(row);
       }
-      const narrowed = query || statusOf(tab) || kind === 'place' && find<HTMLSelectElement>('content-filter-category').value;
+      const narrowed = query || statusFilter || categoryFilter;
       if (!body.children.length) emptyRow(body, narrowed ? 'workspacePlacesNoMatches' : kind === 'category' ? 'workspacePlacesNoCategories' : 'workspacePlacesNoPlaces');
+      renderPagination(tab, filtered.length, signal);
     }
     const proposals = find('content-proposals'); proposals.replaceChildren();
-    for (const request of catalog.requests) {
-      if (statusOf('proposals') ? request.state !== statusOf('proposals') : request.state === 'discarded') continue;
-      shown.proposals++;
+    const proposalFilter = statusOf('proposals');
+    const filteredProposals = catalog.requests.filter((request) =>
+      proposalFilter ? request.state === proposalFilter : request.state !== 'discarded'
+    );
+    shown.proposals = filteredProposals.length;
+    const totalProposalPages = Math.max(1, Math.ceil(filteredProposals.length / paging.proposals.size));
+    paging.proposals.page = Math.min(Math.max(1, paging.proposals.page), totalProposalPages);
+    const proposalStart = (paging.proposals.page - 1) * paging.proposals.size;
+    for (const request of filteredProposals.slice(proposalStart, proposalStart + paging.proposals.size)) {
       // A proposal with no title, place or category name has a null name; the interface words the gap in its own language.
       const untitled = request.name === null, name = request.name ?? language.text('workspacePlacesUntitledProposal');
       const row = document.createElement('tr'), button = document.createElement('button'); button.type = 'button'; button.className = 'content-record-button';
@@ -336,7 +452,8 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
       language.set(cell('td', row, 'content-col-updated'), 'workspacePlacesUpdated', { updatedAt: { utc: request.updatedAt } });
       cell('td', row, 'content-col-actions').append(createRowMenu(language, signal, name, items)); proposals.append(row);
     }
-    if (!proposals.children.length) emptyRow(proposals, query || statusOf('proposals') ? 'workspacePlacesNoMatches' : 'workspacePlacesNoProposals');
+    if (!proposals.children.length) emptyRow(proposals, query || proposalFilter ? 'workspacePlacesNoMatches' : 'workspacePlacesNoProposals');
+    renderPagination('proposals', filteredProposals.length, signal);
     counters(shown);
     setSidebarActionCount(surface, '#content-open', catalog.requests.filter((request) => request.state === 'submitted').length);
     language.set(find('content-results'), catalog.truncated ? 'workspacePlacesResultsTruncated' : 'workspacePlacesResults', shown);
@@ -355,6 +472,7 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   }
   function setQuery(value: string) {
     query = value.trim();
+    resetPages();
     pane.querySelectorAll<HTMLInputElement>('.content-search[data-tab] .content-query').forEach((input) => { if (input.value !== value) input.value = value; });
     pane.querySelectorAll<HTMLButtonElement>('.content-search[data-tab] .content-search-clear').forEach((button) => { button.hidden = !value; });
   }
@@ -375,8 +493,12 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     try { capture(); } catch (cause) { fail(cause); return; }
     const fresh = !current;
     void perform(ensureDraft, () => {
-      const id = crypto.randomUUID(), member = { entityId: id, publicId: `place-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
-        snapshot: { root: { category_id: '', kind, latitude: null, longitude: null, source_checked_on: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) }, place_translations: [{ locale: 'es', name: '' }] } };
+      const id = crypto.randomUUID();
+      const availableCategories = [...catalog.categories, ...set.categories.filter((c) => c.snapshot && c.action === 'upsert' && !catalog.categories.some((r) => r.entityId === c.entityId))
+        .map((c) => ({ entityId: c.entityId, publicId: c.publicId, name: c.snapshot!.translations.find((t) => t.locale === 'es')?.name || '' }))];
+      const categoryId = matchingCategoryForKind(availableCategories, kind);
+      const member = { entityId: id, publicId: `place-${id}`, baseHeadVersion: '0', action: 'upsert' as const,
+        snapshot: { root: { category_id: categoryId, kind, latitude: null, longitude: null, source_checked_on: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10) }, place_translations: [{ locale: 'es', name: '' }] } };
       if (fresh) { recordTitle = 'workspacePlacesNewPlace'; placeFlow = true; }
       set.places.push(member as never); selection = { kind: 'place', index: set.places.length - 1 }; dirty = true; members(); showEditor();
     }, false, 'content-record-title');
@@ -457,7 +579,19 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     searchForm.addEventListener('submit', (event) => { event.preventDefault(); search(); }, { signal: events.signal });
     clear.addEventListener('click', () => { setQuery(''); input.focus(); search(); }, { signal: events.signal });
   });
-  pane.querySelectorAll<HTMLSelectElement>('.content-filter[id^="content-filter-"]').forEach((select) => select.addEventListener('change', browser, { signal: events.signal }));
+  pane.querySelectorAll<HTMLSelectElement>('.content-filter[id^="content-filter-"]').forEach((select) => select.addEventListener('change', () => {
+    resetPages(select.id === 'content-filter-category' ? 'places' : (select.id.replace('content-filter-', '') as PagedTab));
+    browser();
+  }, { signal: events.signal }));
+  for (const tab of pagedTabs) {
+    const sizeSelect = find<HTMLSelectElement>('content-page-size-' + tab);
+    sizeSelect.addEventListener('change', () => {
+      const nextSize = Number(sizeSelect.value);
+      paging[tab].size = [10, 25, 50].includes(nextSize) ? nextSize : 10;
+      resetPages(tab);
+      browser();
+    }, { signal: events.signal });
+  }
   listen('content-new-category', 'click', () => openCategoryDialog()); listen('content-new-place', 'click', chooseKind);
   titleInput.addEventListener('input', () => { dirty = true; controls(); }, { signal: events.signal });
   // A discarded draft stays in the history, never deleted, so the confirmation says it can no longer be edited or sent.
@@ -510,8 +644,38 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
     catch (cause) { fail(cause); }
   });
   listen('content-submit', 'click', () => { if (current && editable() && !dirty) { const saved = current; void perform(() => client.submit(saved), display, true, 'content-record-title'); } });
+  const sourceUrlEl = find<HTMLInputElement>('content-source-url');
+  sourceUrlEl.addEventListener('keydown', (event) => { if (event.key === ' ') event.preventDefault(); }, { signal: events.signal });
+  sourceUrlEl.addEventListener('input', () => {
+    const clean = sanitizeHttpUrlInput(sourceUrlEl.value);
+    if (clean !== sourceUrlEl.value) sourceUrlEl.value = clean;
+  }, { signal: events.signal });
+  sourceUrlEl.addEventListener('blur', () => {
+    if (!sourceUrlEl.value) return;
+    const normalized = normalizeHttpUrl(sourceUrlEl.value);
+    if (normalized !== sourceUrlEl.value) sourceUrlEl.value = normalized;
+  }, { signal: events.signal });
+  const sourceTitleEl = find<HTMLInputElement>('content-source-title');
+  sourceTitleEl.addEventListener('input', () => {
+    const clean = sanitizeSingleLineText(sourceTitleEl.value, 200);
+    if (clean !== sourceTitleEl.value) sourceTitleEl.value = clean;
+  }, { signal: events.signal });
+  sourceTitleEl.addEventListener('blur', () => {
+    const trimmed = sourceTitleEl.value.trim();
+    if (trimmed !== sourceTitleEl.value) sourceTitleEl.value = trimmed;
+  }, { signal: events.signal });
+  const proposalTitleEl = find<HTMLInputElement>('content-proposal-title');
+  proposalTitleEl.addEventListener('input', () => {
+    const clean = sanitizeSingleLineText(proposalTitleEl.value, 120);
+    if (clean !== proposalTitleEl.value) proposalTitleEl.value = clean;
+  }, { signal: events.signal });
   listen('content-source', 'submit', (event) => {
-    event.preventDefault(); const url = find<HTMLInputElement>('content-source-url').value, title = find<HTMLInputElement>('content-source-title').value;
+    event.preventDefault();
+    const urlInput = find<HTMLInputElement>('content-source-url');
+    const titleInput = find<HTMLInputElement>('content-source-title');
+    urlInput.value = normalizeHttpUrl(urlInput.value);
+    titleInput.value = titleInput.value.trim();
+    const url = urlInput.value, title = titleInput.value;
     try { capture(); } catch (cause) { fail(cause); return; }
     void perform(() => client.source(url, title), (source) => { if (!catalog.sources.some((r) => r.id === source.id)) catalog.sources.push(source); find<HTMLFormElement>('content-source').reset(); editor?.addSource(source); }, true);
   });
@@ -530,13 +694,21 @@ export function bindContentManagement(surface: HTMLElement, language: WorkspaceL
   window.addEventListener('pagehide', close, { signal: events.signal });
   window.addEventListener('beforeunload', (event) => { if (dirty && !pane.hidden) { event.preventDefault(); event.returnValue = ''; } }, { signal: events.signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { find<HTMLInputElement>('content-password').value = ''; unlocked = false; controls(); } }, { signal: events.signal });
-  media = bindMediaManagement(pane, language, alerts, () => principal, (rows) => {
-    capture();
+  media = bindMediaManagement(pane, language, alerts, () => principal, (rows, uploaded) => {
     for (const row of rows) {
       catalog.media = catalog.media.filter((item) => item.id !== row.id);
       if (row.state === 'ready' && row.rightsStatus !== 'rejected') catalog.media.push({ id: row.id,
         credit: row.credit, awaitingRights: row.rightsStatus === 'pending', width: row.width!, height: row.height! });
     }
+    if (uploaded && editor && !find<HTMLDetailsElement>('media-management').open) {
+      const added = catalog.media.find((item) => item.id === uploaded.id);
+      if (added) {
+        editor.addMedia(added, true);
+        controls();
+        return;
+      }
+    }
+    capture();
     showEditor(); controls();
   }, sessionLost, view);
   return { close, setAccount(value: PublicAccount | null) {

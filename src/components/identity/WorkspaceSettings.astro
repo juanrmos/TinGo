@@ -1,12 +1,13 @@
 ---
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import { roleMessage } from '../../i18n/workspace-labels.ts';
+import WorkspacePageHeader from '../shared/WorkspacePageHeader.astro';
 interface Props { role: 'administrator' | 'operator' | 'business_owner' }
 const { t, i } = workspaceMarkup();
 const role = roleMessage[Astro.props.role];
 ---
 <section id="workspace-settings" class="workspace-settings" aria-labelledby="settings-title" hidden>
-  <h2 id="settings-title" tabindex="-1" {...i('workspaceSettingsTitle')}>{t('workspaceSettingsTitle')}</h2>
+  <WorkspacePageHeader titleId="settings-title" titleKey={'workspaceSettingsTitle'} level="h2" section={'workspaceNavigationSettings'} />
   <section aria-labelledby="settings-general">
     <h3 id="settings-general" {...i('workspaceSettingsGeneral')}>{t('workspaceSettingsGeneral')}</h3>
     <label for="workspace-language-select" {...i('workspaceSettingsLanguageLabel')}>{t('workspaceSettingsLanguageLabel')}</label>

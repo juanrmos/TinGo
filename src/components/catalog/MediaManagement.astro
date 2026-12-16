@@ -1,5 +1,5 @@
 ---
-import WorkspaceIcon from '../identity/WorkspaceIcon.astro';
+import WorkspaceIcon from '../shared/WorkspaceIcon.astro';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 const { t, i, a } = workspaceMarkup();
 const kpis = [
@@ -27,7 +27,6 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
   </section>
   <section class="media-catalog" aria-labelledby="media-catalog-title">
     <h3 id="media-catalog-title" {...i('workspaceMediaCatalogTitle')}>{t('workspaceMediaCatalogTitle')}</h3>
-    <p class="media-intro" {...i('workspaceMediaIntro')}>{t('workspaceMediaIntro')}</p>
     <p id="media-results" class="content-visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="media-truncated" hidden {...i('workspaceMediaTruncated')}>{t('workspaceMediaTruncated')}</p>
     <div class="media-panel">
@@ -52,8 +51,8 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
           <button id="media-new" type="button" class="content-action content-primary"><WorkspaceIcon name="plus" /><span {...i('workspaceMediaAdd')}>{t('workspaceMediaAdd')}</span></button>
         </div>
       </div>
-      <div class="content-table-wrap">
-        <table class="content-table media-table" aria-labelledby="media-catalog-title">
+      <div class="content-table-wrap workspace-table-wrap">
+        <table class="content-table workspace-table media-table" aria-labelledby="media-catalog-title">
           <thead><tr>
             <th scope="col" {...i('workspaceMediaColumnPhoto')}>{t('workspaceMediaColumnPhoto')}</th>
             <th scope="col" {...i('workspacePlacesColumnStatus')}>{t('workspacePlacesColumnStatus')}</th>
@@ -65,7 +64,7 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
       </div>
     </div>
   </section>
-  <dialog id="media-upload-dialog" class="content-dialog" aria-labelledby="media-upload-title">
+  <dialog id="media-upload-dialog" class="content-dialog workspace-dialog" aria-labelledby="media-upload-title">
     <h3 id="media-upload-title" tabindex="-1" {...i('workspaceMediaAdd')}>{t('workspaceMediaAdd')}</h3>
     <form id="media-upload" class="media-form">
       <div class="content-field">
@@ -74,13 +73,13 @@ const statuses = [['awaiting', 'workspaceMediaStateAwaiting'], ['approved', 'wor
         <p id="media-file-help" class="content-field-help" {...i('workspaceMediaFileHelp')}>{t('workspaceMediaFileHelp')}</p>
         <img id="media-local-preview" class="media-preview" {...a({ alt: 'workspaceMediaLocalPreview' })} hidden />
       </div>
-      <div class="content-field"><label for="media-credit" {...i('workspaceMediaCredit')}>{t('workspaceMediaCredit')}</label><input id="media-credit" maxlength="200" required /></div>
-      <div class="content-field"><label for="media-source-url" {...i('workspaceMediaSourceUrl')}>{t('workspaceMediaSourceUrl')}</label><input id="media-source-url" type="url" maxlength="2000" /></div>
-      <div class="content-field"><label for="media-license-url" {...i('workspaceMediaLicenseUrl')}>{t('workspaceMediaLicenseUrl')}</label><input id="media-license-url" type="url" maxlength="2000" /></div>
-      <div class="content-field"><label for="media-evidence" {...i('workspaceMediaEvidence')}>{t('workspaceMediaEvidence')}</label><textarea id="media-evidence" maxlength="2000" required></textarea></div>
+      <div class="content-field"><label for="media-credit" {...i('workspaceMediaCredit')}>{t('workspaceMediaCredit')}</label><input id="media-credit" maxlength="200" {...a({ placeholder: 'workspaceMediaCreditPlaceholder' })} required /></div>
+      <div class="content-field"><label for="media-source-url" {...i('workspaceMediaSourceUrl')}>{t('workspaceMediaSourceUrl')}</label><input id="media-source-url" type="url" maxlength="2000" pattern="https?://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?(/[^\s]*)?" {...a({ placeholder: 'workspaceMediaSourceUrlPlaceholder' })} /></div>
+      <div class="content-field"><label for="media-license-url" {...i('workspaceMediaLicenseUrl')}>{t('workspaceMediaLicenseUrl')}</label><input id="media-license-url" type="url" maxlength="2000" pattern="https?://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?(/[^\s]*)?" {...a({ placeholder: 'workspaceMediaLicenseUrlPlaceholder' })} /></div>
+      <div class="content-field"><label for="media-evidence" {...i('workspaceMediaEvidence')}>{t('workspaceMediaEvidence')}</label><textarea id="media-evidence" maxlength="2000" {...a({ placeholder: 'workspaceMediaEvidencePlaceholder' })} required></textarea></div>
       <label class="management-confirm"><input id="media-attestation" type="checkbox" required /><span {...i('workspaceMediaAttestation')}>{t('workspaceMediaAttestation')}</span></label>
       <label id="media-progress-label" for="media-progress" hidden {...i('workspaceMediaProgress')}>{t('workspaceMediaProgress')}</label><progress id="media-progress" max="100" value="0" hidden></progress>
-      <div class="content-dialog-actions">
+      <div class="content-dialog-actions workspace-dialog-actions">
         <button id="media-cancel" type="button" hidden {...i('workspaceMediaCancel')}>{t('workspaceMediaCancel')}</button>
         <button id="media-upload-close" type="button" {...i('workspacePlacesCategoryDialogCancel')}>{t('workspacePlacesCategoryDialogCancel')}</button>
         <button type="submit" class="content-primary" {...i('workspaceMediaUpload')}>{t('workspaceMediaUpload')}</button>

@@ -36,7 +36,8 @@ adapters. The browser must not reach private server or database modules.
 | `src/pages/` | Astro routes and delivery composition; stable public paths remain here. |
 | `src/components/discovery/` | Rendered discovery shell and map controls. |
 | `src/components/places/` | Rendered place articles, approved connected details, hotel facts, contacts and text. |
-| `src/components/identity/` | Full-page account shell, workspace navbar/sidebar/icons, login/own-password forms and role-filtered administrator account-management markup. |
+| `src/components/shared/` | Cross-workspace Astro primitives (`WorkspacePageHeader`, `WorkspaceBreadcrumbs`, `WorkspaceIcon`, `ReauthGate`, `DirectoryPagination`). |
+| `src/components/identity/` | Full-page account shell, workspace navbar/sidebar, login/own-password forms and role-filtered administrator account-management markup. |
 | `src/components/catalog/` | Ownership, assigned businesses, price reports/staff inbox, catalog content and private image upload/rights workspace markup. |
 | `src/components/feedback/` | Workspace alert region (toast templates with icons) and the shared confirmation `<dialog>`, mounted once by `AccessEntry.astro`. |
 | `src/domain/catalog/` | Place/contact/category models, pure catalog validation and image format/size policy. |
@@ -48,8 +49,9 @@ adapters. The browser must not reach private server or database modules.
 | `src/ui/discovery/` | Browser entry `discovery.ts`, category/radius/location coordination and category icons. |
 | `src/ui/places/` | Browser selection, cards, modal details, photos, contact actions and sharing. |
 | `src/ui/settings/` | Language controls, map options and the workspace language binding (`workspace-language.ts`). Workspace dictionaries live in `src/i18n/workspace-*`; see [workspace translations](../03-design/frontend/workspace/workspace-i18n.md). |
+| `src/ui/shared/` | Shared workspace UI helpers (`breadcrumbs.ts`, `status-badge.ts`, `row-menu.ts`) reusable across identity and catalog controllers. |
 | `src/ui/identity/` | Session/login/password and administrator account workflows and workspace navigation through existing task close guards; no database or Node imports. |
-| `src/ui/catalog/` | Administrator overview, business assignment and content draft/review interactions, snapshot-preserving editor and private view lifecycle. |
+| `src/ui/catalog/` | Administrator overview, business assignment and content draft/review interactions, snapshot-preserving editor (`content-editor.ts`, `editor-fields.ts`) and private view lifecycle. |
 | `src/ui/feedback/` | Workspace feedback: success/information/warning/error alerts (`alerts.ts`, with the pure queue and timing policy in `alert-policy.ts`), the confirmation dialog that replaces `window.confirm` (`confirm-dialog.ts`) and the asynchronous leave guard used by workspace navigation (`leave-guard.ts`). Tasks receive a `Feedback` bundle from `access-entry.ts`; style in `src/styles/feedback.css`. |
 | `src/application/catalog/` | Public projections, administrator summaries/aggregate metrics, ownership, assigned-business lookup, owner price reports/staff triage, content review and private image use cases/contracts. |
 | `src/application/identity/` | Account/session use cases and store contracts. |

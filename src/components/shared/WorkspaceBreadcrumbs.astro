@@ -1,0 +1,24 @@
+---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+
+interface Props {
+  id?: string;
+  section?: WorkspaceMessageKey;
+}
+
+const { id, section } = Astro.props;
+const { t, i, a } = workspaceMarkup();
+---
+<nav id={id} class="workspace-breadcrumbs" {...a({ 'aria-label': 'workspaceBreadcrumbsLabel' })}>
+  <ol>
+    {section && <>
+      <li>
+        <button type="button" class="workspace-crumb" data-workspace-breadcrumb-home {...i('workspaceNavigationOverview')}>{t('workspaceNavigationOverview')}</button>
+      </li>
+      <li>
+        <span class="workspace-crumb-current" aria-current="page" {...i(section)}>{t(section)}</span>
+      </li>
+    </>}
+  </ol>
+</nav>

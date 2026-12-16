@@ -1,0 +1,26 @@
+---
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+import WorkspaceBreadcrumbs from './WorkspaceBreadcrumbs.astro';
+
+interface Props {
+  titleId: string;
+  titleKey: WorkspaceMessageKey;
+  level?: 'h2' | 'h3';
+  section?: WorkspaceMessageKey;
+  breadcrumbId?: string;
+  class?: string;
+}
+
+const { titleId, titleKey, level = 'h2', section, breadcrumbId, class: className } = Astro.props;
+const { t, i } = workspaceMarkup();
+const Tag = level;
+const hasActions = Astro.slots.has('actions');
+---
+<header class:list={['workspace-page-header', className]}>
+  <div class="workspace-page-heading">
+    {(section || breadcrumbId) && <WorkspaceBreadcrumbs id={breadcrumbId} section={section} />}
+    <Tag id={titleId} tabindex="-1" {...i(titleKey)}>{t(titleKey)}</Tag>
+  </div>
+  {hasActions && <div class="workspace-page-actions"><slot name="actions" /></div>}
+</header>

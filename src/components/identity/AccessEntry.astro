@@ -24,7 +24,6 @@ const operator = staff && ['administrator', 'operator'].includes(account.role);
 const title = page === 'login' ? 'workspaceAccessTitleSignIn' : 'workspaceAccessTitleAccount';
 const descriptionKey = page === 'login' ? 'workspaceAccessDescriptionLogin' : 'workspaceAccessDescriptionDefault';
 const contactHref = 'mailto:contacto@tingo.example';
-const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOwner' : 'workspaceAccessTaskHelpStaff';
 ---
 <section id="access-entry" data-access-page={page} aria-labelledby="account-title">
   {staff && <WorkspaceNavbar role={account.role} />}
@@ -60,7 +59,6 @@ const taskHelp = account?.role === 'business_owner' ? 'workspaceAccessTaskHelpOw
       </form>
       <div id="access-signed-in" hidden>
         <h2 id="access-role"></h2>
-        <p class="access-task-help" {...i(taskHelp)}>{t(taskHelp)}</p>
         {page === 'login' && <button id="access-change-open" type="button" {...i('workspaceAccessChangePassword')}>{t('workspaceAccessChangePassword')}</button>}
       </div>
       {staff && <WorkspaceSettings role={account.role} />}

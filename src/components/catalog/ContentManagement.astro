@@ -1,15 +1,17 @@
 ---
 import '../../styles/content-management.css';
 import MediaManagement from './MediaManagement.astro';
-import WorkspaceIcon from '../identity/WorkspaceIcon.astro';
+import WorkspaceIcon from '../shared/WorkspaceIcon.astro';
+import WorkspaceKpiGrid, { type WorkspaceKpiItem } from '../shared/WorkspaceKpiGrid.astro';
+import WorkspacePageHeader from '../shared/WorkspacePageHeader.astro';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 const { t, i, a } = workspaceMarkup();
-const kpis = [
-  { id: 'places', icon: 'place', tone: 'places', label: 'workspacePlacesPlacesHeading' },
-  { id: 'categories', icon: 'tag', tone: 'categories', label: 'workspacePlacesCategoriesHeading' },
-  { id: 'proposals', icon: 'requests', tone: 'proposals', label: 'workspacePlacesProposalsHeading' },
-  { id: 'pending', icon: 'clock', tone: 'pending', label: 'workspacePlacesKpiPending' }
-] as const;
+const kpis: readonly WorkspaceKpiItem[] = [
+  { id: 'places', icon: 'place', tone: 'places', labelKey: 'workspacePlacesPlacesHeading', valueId: 'content-kpi-places' },
+  { id: 'categories', icon: 'tag', tone: 'categories', labelKey: 'workspacePlacesCategoriesHeading', valueId: 'content-kpi-categories' },
+  { id: 'proposals', icon: 'requests', tone: 'proposals', labelKey: 'workspacePlacesProposalsHeading', valueId: 'content-kpi-proposals' },
+  { id: 'pending', icon: 'clock', tone: 'pending', labelKey: 'workspacePlacesKpiPending', valueId: 'content-kpi-pending' }
+];
 const filters = {
   places: [['published', 'workspacePlacesStatusPublished'], ['draft', 'workspaceProposalStateDraft']],
   categories: [['published', 'workspacePlacesStatusPublished'], ['draft', 'workspaceProposalStateDraft']],
@@ -23,36 +25,19 @@ const tabs = [
 ] as const;
 ---
 <section id="content-management" hidden aria-labelledby="content-title">
-  <header class="content-header">
-    <div>
-      <nav id="content-breadcrumbs" class="content-breadcrumbs" {...a({ 'aria-label': 'workspaceBreadcrumbsLabel' })}><ol></ol></nav>
-      <!-- The breadcrumb names the page visually; the heading stays for assistive technology and as the focus target. -->
-      <h2 id="content-title" class="content-visually-hidden" tabindex="-1" {...i('workspacePlacesTitle')}>{t('workspacePlacesTitle')}</h2>
-    </div>
-    <!-- The sidebar already leads back to the overview; navigation still closes this task through this guard. -->
-    <button id="content-back" type="button" hidden {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
-  </header>
-  <section class="content-summary-card" aria-labelledby="content-summary-title">
-    <h3 id="content-summary-title" {...i('workspacePlacesKpiLabel')}>{t('workspacePlacesKpiLabel')}</h3>
-    <ul class="content-kpis">
-      {kpis.map((kpi) => <li class="content-kpi">
-        <span class="content-kpi-icon" data-tone={kpi.tone}><WorkspaceIcon name={kpi.icon} /></span>
-        <div>
-          <p class="content-kpi-label" {...i(kpi.label)}>{t(kpi.label)}</p>
-          <p class="content-kpi-value" id={'content-kpi-' + kpi.id}></p>
-        </div>
-      </li>)}
-    </ul>
-  </section>
+  <WorkspacePageHeader class="content-header" titleId="content-title" titleKey={'workspacePlacesTitle'} level="h2" breadcrumbId="content-breadcrumbs" />
+  <!-- The sidebar already leads back to the overview; navigation still closes this task through this guard. -->
+  <button id="content-back" type="button" hidden {...i('workspaceNavigationBackToOverview')}>{t('workspaceNavigationBackToOverview')}</button>
+  <WorkspaceKpiGrid class="content-place-kpis" ariaLabelKey={'workspacePlacesKpiLabel'} items={kpis} />
   <MediaManagement />
-  <section class="content-catalog" aria-labelledby="content-catalog-title">
+  <section class="content-catalog workspace-card" aria-labelledby="content-catalog-title">
     <h3 id="content-catalog-title" {...i('workspacePlacesCatalogTitle')}>{t('workspacePlacesCatalogTitle')}</h3>
     <p id="content-results" class="content-visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
     <p id="content-truncated" hidden {...i('workspacePlacesTruncated')}>{t('workspacePlacesTruncated')}</p>
     <div class="content-browser">
-      <div class="content-tabs" role="tablist" {...a({ 'aria-label': 'workspacePlacesTabsLabel' })}>
-        {tabs.map((tab, index) => <button type="button" role="tab" id={'content-tab-' + tab.id} class:list={['content-tab', { 'content-tab-secondary': tab.secondary }]} aria-controls={'content-panel-' + tab.id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'}>
-          {tab.secondary && <WorkspaceIcon name="settings" />}<span {...i(tab.heading)}>{t(tab.heading)}</span><span class="content-tab-count" id={'content-count-' + tab.id}></span>
+      <div class="content-tabs workspace-tabs" role="tablist" {...a({ 'aria-label': 'workspacePlacesTabsLabel' })}>
+        {tabs.map((tab, index) => <button type="button" role="tab" id={'content-tab-' + tab.id} class:list={['content-tab', 'workspace-tab', { 'content-tab-secondary': tab.secondary }]} aria-controls={'content-panel-' + tab.id} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? undefined : '-1'}>
+          {tab.secondary && <WorkspaceIcon name="settings" />}<span {...i(tab.heading)}>{t(tab.heading)}</span><span class="content-tab-count workspace-tab-count" id={'content-count-' + tab.id}></span>
         </button>)}
       </div>
       {tabs.map((tab, index) => <section id={'content-panel-' + tab.id} role="tabpanel" aria-labelledby={'content-tab-' + tab.id} hidden={index !== 0}>
@@ -81,8 +66,8 @@ const tabs = [
           </div>
           {tab.action && <button id={tab.action.id} type="button" class:list={['content-action', { 'content-primary': tab.action.primary }]}><WorkspaceIcon name="plus" /><span {...i(tab.action.label)}>{t(tab.action.label)}</span></button>}
         </div>
-        <div class="content-table-wrap">
-          <table class="content-table" data-tab={tab.id} aria-labelledby={'content-' + tab.id + '-heading'}>
+        <div class="content-table-wrap workspace-table-wrap">
+          <table class="content-table workspace-table" data-tab={tab.id} aria-labelledby={'content-' + tab.id + '-heading'}>
             <thead><tr>
               <th scope="col" {...i('workspacePlacesColumnName')}>{t('workspacePlacesColumnName')}</th>
               {tab.id === 'places' && <th scope="col" class="content-col-category" {...i('workspacePlacesColumnCategory')}>{t('workspacePlacesColumnCategory')}</th>}
@@ -94,19 +79,31 @@ const tabs = [
             <tbody id={'content-' + tab.id}></tbody>
           </table>
         </div>
+        <nav class="workspace-pagination" id={'content-pagination-' + tab.id} hidden {...a({ 'aria-label': 'workspacePaginationLabel' })}>
+          <div class="workspace-pagination-info">
+            <p class="workspace-pagination-summary" id={'content-pagination-' + tab.id + '-summary'} aria-live="polite"></p>
+            <label for={'content-page-size-' + tab.id} {...i('workspacePaginationPageSize')}>{t('workspacePaginationPageSize')}</label>
+            <select id={'content-page-size-' + tab.id} class="workspace-pagination-size">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+          <div class="workspace-pagination-pages" id={'content-pagination-' + tab.id + '-pages'}></div>
+        </nav>
       </section>)}
     </div>
   </section>
-  <dialog id="content-category-dialog" class="content-dialog" aria-labelledby="content-category-dialog-title">
+  <dialog id="content-category-dialog" class="content-dialog workspace-dialog" aria-labelledby="content-category-dialog-title">
     <h3 id="content-category-dialog-title" tabindex="-1" {...i('workspacePlacesAddCategory')}>{t('workspacePlacesAddCategory')}</h3>
     <p id="content-category-dialog-error" role="alert" aria-atomic="true"></p>
     <form id="content-category-form" novalidate {...a({ 'aria-label': 'workspacePlacesCategoryDialogLabel' })}></form>
-    <div class="content-dialog-actions">
+    <div class="content-dialog-actions workspace-dialog-actions">
       <button id="content-category-cancel" type="button" {...i('workspacePlacesCategoryDialogCancel')}>{t('workspacePlacesCategoryDialogCancel')}</button>
       <button id="content-category-confirm" type="button" class="content-primary" {...i('workspacePlacesCategoryDialogSave')}>{t('workspacePlacesCategoryDialogSave')}</button>
     </div>
   </dialog>
-  <dialog id="content-kind-dialog" class="content-dialog" aria-labelledby="content-kind-dialog-title">
+  <dialog id="content-kind-dialog" class="content-dialog workspace-dialog" aria-labelledby="content-kind-dialog-title">
     <h3 id="content-kind-dialog-title" tabindex="-1" {...i('workspacePlacesKindDialogTitle')}>{t('workspacePlacesKindDialogTitle')}</h3>
     <div class="content-kind-choices">
       <button type="button" data-kind="attraction"><strong {...i('workspaceEditorKindAttraction')}>{t('workspaceEditorKindAttraction')}</strong><span {...i('workspacePlacesKindHintAttraction')}>{t('workspacePlacesKindHintAttraction')}</span></button>
@@ -114,7 +111,7 @@ const tabs = [
       <button type="button" data-kind="restaurant"><strong {...i('workspaceEditorKindRestaurant')}>{t('workspaceEditorKindRestaurant')}</strong><span {...i('workspacePlacesKindHintRestaurant')}>{t('workspacePlacesKindHintRestaurant')}</span></button>
       <button type="button" data-kind="other"><strong {...i('workspaceEditorKindOther')}>{t('workspaceEditorKindOther')}</strong><span {...i('workspacePlacesKindHintOther')}>{t('workspacePlacesKindHintOther')}</span></button>
     </div>
-    <div class="content-dialog-actions">
+    <div class="content-dialog-actions workspace-dialog-actions">
       <button id="content-kind-cancel" type="button" {...i('workspacePlacesCategoryDialogCancel')}>{t('workspacePlacesCategoryDialogCancel')}</button>
     </div>
   </dialog>
@@ -126,19 +123,18 @@ const tabs = [
       </div>
     </div>
     <h3 id="content-record-title" tabindex="-1" {...i('workspacePlacesRecordTitle')}>{t('workspacePlacesRecordTitle')}</h3>
-    <p class="content-record-help" {...i('workspacePlacesRecordHelp')}>{t('workspacePlacesRecordHelp')}</p>
     <dl id="content-proposal-details" class="content-details" hidden></dl>
     <div class="content-proposal-title-field">
       <label for="content-proposal-title" {...i('workspacePlacesProposalTitleLabel')}>{t('workspacePlacesProposalTitleLabel')}</label>
-      <input id="content-proposal-title" maxlength="120" autocomplete="off" />
+      <input id="content-proposal-title" maxlength="120" autocomplete="off" {...a({ placeholder: 'workspacePlacesProposalTitlePlaceholder' })} />
     </div>
     <ul id="content-members" {...a({ 'aria-label': 'workspacePlacesMembersLabel' })}></ul>
     <form id="content-editor" hidden novalidate></form>
     <fieldset id="content-source-options">
       <legend {...i('workspacePlacesSourceSummary')}>{t('workspacePlacesSourceSummary')}</legend>
       <form id="content-source">
-        <label for="content-source-title" {...i('workspacePlacesSourceTitle')}>{t('workspacePlacesSourceTitle')}</label><input id="content-source-title" maxlength="200" required />
-        <label for="content-source-url" {...i('workspacePlacesSourceUrl')}>{t('workspacePlacesSourceUrl')}</label><input id="content-source-url" type="url" maxlength="2000" required />
+        <label for="content-source-title" {...i('workspacePlacesSourceTitle')}>{t('workspacePlacesSourceTitle')}</label><input id="content-source-title" maxlength="200" {...a({ placeholder: 'workspacePlacesSourceTitlePlaceholder' })} required />
+        <label for="content-source-url" {...i('workspacePlacesSourceUrl')}>{t('workspacePlacesSourceUrl')}</label><input id="content-source-url" type="url" maxlength="2000" pattern="https?://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?(/[^\s]*)?" {...a({ placeholder: 'workspacePlacesSourceUrlPlaceholder' })} required />
         <button type="submit" {...i('workspacePlacesSourceAdd')}>{t('workspacePlacesSourceAdd')}</button>
       </form>
     </fieldset>
@@ -172,7 +168,7 @@ const tabs = [
       <form id="content-decision" hidden>
         <label for="content-outcome" {...i('workspacePlacesDecision')}>{t('workspacePlacesDecision')}</label><select id="content-outcome"><option value="approved" {...i('workspacePlacesApprove')}>{t('workspacePlacesApprove')}</option><option value="rejected" {...i('workspacePlacesReject')}>{t('workspacePlacesReject')}</option></select>
         <label for="content-reason" {...i('workspacePlacesReason')}>{t('workspacePlacesReason')}</label><select id="content-reason"><option value="content_invalid" {...i('workspacePlacesReasonInvalid')}>{t('workspacePlacesReasonInvalid')}</option><option value="source_missing" {...i('workspacePlacesReasonSource')}>{t('workspacePlacesReasonSource')}</option><option value="conflict" {...i('workspacePlacesReasonConflict')}>{t('workspacePlacesReasonConflict')}</option><option value="other" {...i('workspaceRejectionOther')}>{t('workspaceRejectionOther')}</option></select>
-        <label for="content-review-note" {...i('workspacePlacesReviewerNoteLabel')}>{t('workspacePlacesReviewerNoteLabel')}</label><textarea id="content-review-note" maxlength="500" rows="3"></textarea>
+        <label for="content-review-note" {...i('workspacePlacesReviewerNoteLabel')}>{t('workspacePlacesReviewerNoteLabel')}</label><textarea id="content-review-note" maxlength="500" rows="3" {...a({ placeholder: 'workspacePlacesReviewerNotePlaceholder' })}></textarea>
         <label class="management-confirm"><input id="content-confirm" type="checkbox" required /><span {...i('workspacePlacesConfirm')}>{t('workspacePlacesConfirm')}</span></label>
         <button id="content-decide" type="submit" {...i('workspacePlacesConfirmDecision')}>{t('workspacePlacesConfirmDecision')}</button>
       </form>

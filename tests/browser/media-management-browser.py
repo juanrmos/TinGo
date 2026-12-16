@@ -156,7 +156,9 @@ with sync_playwright() as p:
     expect(page.locator('#media-reason-field')).to_be_hidden()
     page.locator('#media-decision button').click()
     wait()
-    expect(page.locator('#media-record-state')).to_have_text('Rights approved')
+    expect(page.locator('#media-record')).to_be_hidden()
+    expect(page.locator('#content-breadcrumbs')).not_to_contain_text('Photo review')
+    expect(page.locator('#media-list tr', has_text='Synthetic uploaded photo').locator('.content-state')).to_have_text('Rights approved')
     assert page.request.get(origin + '/media/' + upload_id + '/').status == 404
 
     # Media is its own view; Places in the sidebar returns to the catalog before a place is added.
@@ -223,12 +225,13 @@ with sync_playwright() as p:
     page.locator('#media-reason').select_option('rights_missing')
     page.locator('#media-decision button').click()
     wait()
-    expect(page.locator('#media-record-state')).to_have_text('Rights rejected or withdrawn')
+    expect(page.locator('#media-record')).to_be_hidden()
+    expect(page.locator('#media-list tr', has_text='Synthetic uploaded photo').locator('.content-state')).to_have_text('Rights rejected or withdrawn')
     assert page.request.get(origin + '/media/' + upload_id + '/', headers={'If-None-Match': etag}).status == 404
     for width in (320, 360):
         page.set_viewport_size({'width': width, 'height': 800})
         assert page.locator('body').evaluate('(node)=>node.scrollWidth<=window.innerWidth')
-    page.locator('#media-record-title').scroll_into_view_if_needed()
+    page.locator('#media-catalog-title').scroll_into_view_if_needed()
     page.screenshot(path=str(evidence / 'upload-review-mobile.png'))
     logout()
     page.goto(origin + '/login/')

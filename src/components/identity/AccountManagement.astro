@@ -1,14 +1,14 @@
 ---
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 import { roleMessage, accountStatusMessage } from '../../i18n/workspace-labels.ts';
-import ReauthGate from './ReauthGate.astro';
-import DirectoryPagination from '../catalog/DirectoryPagination.astro';
+import ReauthGate from '../shared/ReauthGate.astro';
+import WorkspacePageHeader from '../shared/WorkspacePageHeader.astro';
+import DirectoryPagination from '../shared/DirectoryPagination.astro';
 const { t, i, a } = workspaceMarkup();
 const { administrator, operator, business_owner: owner } = roleMessage;
 ---
 <section id="account-management" aria-labelledby="management-title" hidden>
-  <h3 id="management-title" tabindex="-1" {...i('workspaceAccountsTitle')}>{t('workspaceAccountsTitle')}</h3>
-  <p {...i('workspaceAccountsIntro')}>{t('workspaceAccountsIntro')}</p>
+  <WorkspacePageHeader titleId="management-title" titleKey={'workspaceAccountsTitle'} level="h3" section={'workspaceNavigationAccounts'} />
   <ReauthGate formId="management-reauth" inputId="management-password" labelKey={'workspaceAccountsConfirmPassword'} submitKey={'workspaceAccountsUnlock'} />
   <div id="management-tools" hidden>
     <nav class="management-actions" {...a({ 'aria-label': 'workspaceAccountsTasksLabel' })}>
@@ -34,7 +34,18 @@ const { administrator, operator, business_owner: owner } = roleMessage;
         <button type="submit" {...i('workspaceAccountsSearch')}>{t('workspaceAccountsSearch')}</button>
       </form>
       <p id="management-search-feedback" role="status" aria-live="polite"></p>
-      <ul id="management-search-results" class="directory-results" {...a({ 'aria-label': 'workspaceAccountsResultsLabel' })}></ul>
+      <div class="workspace-table-wrap management-table-wrap">
+        <table class="workspace-table management-table" {...a({ 'aria-label': 'workspaceAccountsResultsLabel' })}>
+          <thead>
+            <tr>
+              <th scope="col" {...i('workspaceAccessEmailLabel')}>{t('workspaceAccessEmailLabel')}</th>
+              <th scope="col" {...i('workspaceAccountsRole')}>{t('workspaceAccountsRole')}</th>
+              <th scope="col" {...i('workspaceAccountsStatus')}>{t('workspaceAccountsStatus')}</th>
+            </tr>
+          </thead>
+          <tbody id="management-search-results" class="directory-results"></tbody>
+        </table>
+      </div>
       <DirectoryPagination firstId="management-search-first" nextId="management-search-next" ariaLabelKey={'workspaceAccountsPagesLabel'} />
     </section>
     <section id="management-record" aria-labelledby="management-record-title" hidden>

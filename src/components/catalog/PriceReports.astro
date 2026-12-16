@@ -1,14 +1,13 @@
 ---
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import WorkspacePageHeader from '../shared/WorkspacePageHeader.astro';
 interface Props { owner: boolean }
 const { owner } = Astro.props;
 const { t, i } = workspaceMarkup();
 const title = owner ? 'workspaceReportsOwnerTitle' : 'workspaceReportsStaffTitle';
-const intro = owner ? 'workspaceReportsOwnerIntro' : 'workspaceReportsStaffIntro';
 ---
 <section id="price-reports" data-report-mode={owner ? 'owner' : 'staff'} hidden aria-labelledby="price-reports-title">
-  <h2 id="price-reports-title" tabindex="-1" {...i(title)}>{t(title)}</h2>
-  <p {...i(intro)}>{t(intro)}</p>
+  <WorkspacePageHeader titleId="price-reports-title" titleKey={title} level="h2" section={'workspaceNavigationReports'} />
   <p id="price-report-status" role="status" aria-live="polite" aria-atomic="true"></p>
   {owner && <section id="price-report-compose" hidden aria-labelledby="price-report-place">
     <h3 id="price-report-place" tabindex="-1"></h3>

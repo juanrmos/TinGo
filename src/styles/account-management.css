@@ -1,81 +1,458 @@
 /* Accounts task hierarchy: one primary action, filters on one row, calm secondary actions.
    Presentation only; markup and behavior are owned by AccountManagement.astro and account-management.ts. */
 #access-entry #account-management {
-  --account-danger: #b42318;
-  --account-danger-surface: #fbe4e0;
+  --account-danger: var(--workspace-danger, #922c15);
+  --account-danger-surface: var(--workspace-danger-surface, #fff2ee);
+  --account-danger-border: var(--workspace-danger-border, #d58a78);
   --account-control-height: 44px;
 }
 
 /* Visual rhythm: labels sit directly above their control, controls align on a shared baseline. */
-#access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth) label { margin: 0; font-size: .875rem; font-weight: 650; color: var(--workspace-muted); }
-#access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reset, #management-reauth) button { margin-top: 0; }
-#access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth) :is(input, select, button) { min-height: var(--account-control-height); }
+#access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth) label {
+  margin: 0 0 6px;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reset, #management-reauth) button {
+  margin-top: 0;
+}
+#access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth) :is(input, select, button) {
+  min-height: var(--account-control-height);
+  border-radius: var(--workspace-radius);
+  font: inherit;
+}
+
+#access-entry #account-management :is(input[type="text"], input[type="email"], input[type="password"], input[type="search"], select) {
+  padding: 10px 14px;
+  border: 1px solid var(--access-control-border, #708675);
+  background: #fff;
+  color: inherit;
+}
 
 /* Task switch: creating is the primary action of the screen. */
-#access-entry #account-management #management-tools > .management-actions { margin-block: var(--workspace-space-3) 0; gap: var(--workspace-space-2); }
-#access-entry #account-management #management-create-open { margin-top: 0; background: var(--workspace-action); border-color: var(--workspace-action); color: var(--workspace-chrome); font-weight: 650; }
-#access-entry #account-management #management-create-open:hover:not(:disabled) { background: #124b35; border-color: #124b35; color: var(--workspace-chrome); }
-#access-entry #account-management #management-create-open[hidden] { display: none; }
+#access-entry #account-management #management-tools > .management-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 0 20px;
+  gap: var(--workspace-space-2);
+}
 
-/* Spacing scale: task blocks are cards with 24px padding, 24px apart; a related block inside a card is 24px below its divider. */
-#access-entry[data-access-page="workspace"] #account-management :is(#management-reauth, #management-create, #management-record, #management-credential, .management-directory) { margin-block: var(--workspace-space-4) 0; padding: var(--workspace-space-4); }
-#access-entry[data-access-page="workspace"] #account-management #management-record form + form { margin-top: var(--workspace-space-4); padding-top: var(--workspace-space-4); }
-#access-entry #account-management #management-record > h4 { margin-bottom: var(--workspace-space-3); }
+#access-entry #account-management #management-create-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--account-control-height);
+  padding: 10px 20px;
+  margin-top: 0;
+  background: var(--workspace-action);
+  border: 1px solid var(--workspace-action);
+  border-radius: var(--workspace-radius);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+  box-shadow: var(--workspace-shadow-sm);
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+#access-entry #account-management #management-create-open:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+  color: var(--workspace-chrome);
+}
+#access-entry #account-management #management-create-open[hidden] {
+  display: none;
+}
 
-/* Search: a single filter bar (text, role, status, action), then the results. */
-#access-entry #account-management :is(#management-search, #management-create, #management-access) { width: 100%; max-width: none; }
-#access-entry #account-management #management-search { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; grid-auto-flow: column; grid-template-rows: auto auto; column-gap: var(--workspace-space-3); row-gap: var(--workspace-space-2); align-items: end; }
-#access-entry #account-management #management-search > button { grid-row: 2; }
-/* The search button is secondary so it never competes with the primary "create" action. */
-#access-entry #account-management #management-search button[type="submit"] { background: var(--workspace-chrome); color: var(--workspace-action); border-color: var(--workspace-action); }
-#access-entry #account-management #management-search button[type="submit"]:hover:not(:disabled) { background: var(--workspace-hover); color: var(--workspace-ink); }
-#account-management #management-directory-title { margin-top: 0; }
-#account-management #management-search-feedback { margin: var(--workspace-space-3) 0 0; font-size: .875rem; color: var(--workspace-muted); }
-#account-management #management-search-feedback:empty { display: none; }
-#account-management .directory-results > li { padding-block: var(--workspace-space-1); }
-#account-management .directory-results > li:last-child { border-bottom: 0; }
-#access-entry #account-management .directory-results button { padding: var(--workspace-space-2) var(--workspace-space-3); border-color: transparent; background: transparent; font-weight: 650; }
-#access-entry #account-management .directory-results button:hover:not(:disabled) { background: var(--workspace-hover); }
-#account-management .directory-results:empty { display: none; }
+/* Spacing scale: task blocks are full-width cards with 24px padding, 24px apart. */
+#access-entry[data-access-page="workspace"] #account-management :is(#management-reauth, #management-create, #management-record, #management-credential, .management-directory) {
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+  margin-block: 0 24px;
+  padding: 24px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  background: var(--workspace-chrome);
+  box-shadow: var(--workspace-shadow-sm);
+}
 
-/* Create: email and role share a row; submit is the primary action, cancel is secondary. */
-#access-entry #account-management #management-create { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; grid-auto-flow: column; grid-template-rows: auto auto; column-gap: var(--workspace-space-3); row-gap: var(--workspace-space-2); align-items: end; }
-#access-entry #account-management #management-create[hidden] { display: none; }
-#access-entry #account-management #management-create > button { grid-row: 2; }
+#access-entry[data-access-page="workspace"] #account-management #management-record form + form {
+  margin-top: var(--workspace-space-4);
+  padding-top: var(--workspace-space-4);
+  border-top: 1px solid var(--workspace-border);
+}
+#access-entry #account-management #management-record > h4 {
+  margin-top: 0;
+  margin-bottom: var(--workspace-space-3);
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
 
-/* Re-authentication: field and action share a row. */
-#access-entry #account-management #management-reauth { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--workspace-space-3); row-gap: var(--workspace-space-2); align-items: end; max-width: 640px; }
-#access-entry #account-management #management-reauth[hidden] { display: none; }
-#access-entry #account-management #management-reauth > label { grid-column: 1 / -1; }
+/* Re-authentication Gate: centered, focused security card */
+#access-entry #account-management #management-reauth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--workspace-space-3);
+  row-gap: var(--workspace-space-2);
+  align-items: end;
+  max-width: 540px;
+  margin-inline: auto;
+  background: var(--workspace-chrome);
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-card-radius);
+  box-shadow: 0 4px 12px rgba(24, 57, 45, 0.08);
+}
+#access-entry #account-management #management-reauth[hidden] {
+  display: none;
+}
+#access-entry #account-management #management-reauth > label {
+  grid-column: 1 / -1;
+  font-size: .9375rem;
+  color: var(--workspace-ink);
+}
+#access-entry #account-management #management-reauth button[type="submit"] {
+  background: var(--workspace-action);
+  border-color: var(--workspace-action);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+  padding-inline: 20px;
+}
+#access-entry #account-management #management-reauth button[type="submit"]:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+}
 
-/* Selected account: role and status share a row with a save that only enables once something changed. */
-#access-entry #account-management #management-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-auto-flow: column; grid-template-rows: auto auto; column-gap: var(--workspace-space-3); row-gap: var(--workspace-space-2); align-items: end; }
-#access-entry #account-management #management-access > button { grid-row: 2; }
-/* Password reset is destructive: quiet danger outline, separated from the access form by a divider. */
-#access-entry #account-management #management-reset { width: 100%; max-width: none; }
-#access-entry #account-management #management-reset button { width: auto; min-height: var(--account-control-height); }
-#access-entry #account-management #management-reset button[type="submit"] { background: var(--workspace-chrome); color: var(--account-danger); border-color: var(--account-danger); }
-#access-entry #account-management #management-reset button[type="submit"]:hover:not(:disabled) { background: var(--account-danger-surface); color: var(--account-danger); }
-#access-entry #account-management #management-own-password { margin-block: var(--workspace-space-4) 0; }
+/* Create Account Form Card */
+#access-entry #account-management #management-create {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  column-gap: var(--workspace-space-3);
+  row-gap: var(--workspace-space-2);
+  align-items: end;
+  background: var(--workspace-subtle-surface, #f5f9f6);
+  border-color: var(--workspace-bar-border, #9fc3ad);
+}
+#access-entry #account-management #management-create[hidden] {
+  display: none;
+}
+#access-entry #account-management #management-create > button {
+  grid-row: 2;
+  padding-inline: 18px;
+}
+#access-entry #account-management #management-create button[type="submit"] {
+  background: var(--workspace-action);
+  border-color: var(--workspace-action);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+}
+#access-entry #account-management #management-create button[type="submit"]:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+}
+#access-entry #account-management #management-create #management-create-cancel {
+  background: transparent;
+  border-color: var(--access-control-border);
+  color: var(--workspace-muted);
+}
+#access-entry #account-management #management-create #management-create-cancel:hover:not(:disabled) {
+  background: var(--workspace-hover);
+  color: var(--workspace-ink);
+}
 
-/* System data (id, version, flags) stays one click away instead of competing with the task. */
-#account-management .management-details { margin-top: var(--workspace-space-4); padding-top: var(--workspace-space-3); border-top: 1px solid var(--workspace-border); }
-#account-management .management-details summary { min-height: 44px; padding-block: var(--workspace-space-2); cursor: pointer; font-size: .875rem; font-weight: 650; color: var(--workspace-muted); }
-#account-management .management-details dl { margin: var(--workspace-space-2) 0 0; }
+/* Directory Section */
+#account-management #management-directory-title {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+#access-entry #account-management :is(#management-search, #management-create, #management-access) {
+  width: 100%;
+  max-width: none;
+}
+#access-entry #account-management #management-search {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  column-gap: var(--workspace-space-3);
+  row-gap: var(--workspace-space-2);
+  align-items: end;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--workspace-border);
+}
+#access-entry #account-management #management-search > button {
+  grid-row: 2;
+  padding-inline: 20px;
+}
+#access-entry #account-management #management-search button[type="submit"] {
+  background: var(--workspace-chrome);
+  color: var(--workspace-action);
+  border: 1px solid var(--workspace-action);
+  font-weight: 650;
+}
+#access-entry #account-management #management-search button[type="submit"]:hover:not(:disabled) {
+  background: var(--workspace-hover);
+  color: var(--workspace-ink);
+}
+#account-management #management-search-feedback {
+  max-width: none;
+  margin: var(--workspace-space-3) 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--workspace-border);
+  border-radius: var(--workspace-radius);
+  background: var(--workspace-subtle-surface, #f5f9f6);
+  font-size: .875rem;
+  color: var(--workspace-ink);
+}
+#account-management #management-search-feedback:empty {
+  display: none;
+}
 
-/* Back navigation is quiet: it must not look like a primary action. */
-#access-entry #account-management #management-back { margin-top: var(--workspace-space-4); border-color: transparent; background: transparent; color: var(--workspace-action); font-weight: 650; }
-#access-entry #account-management #management-back:hover:not(:disabled) { background: var(--workspace-hover); }
-#access-entry #account-management #management-credential { border-color: var(--workspace-warning-border, #d89b52); background: var(--workspace-warning-surface, #fff4e5); border-radius: var(--workspace-card-radius); }
-#access-entry #account-management #management-reauth { border: 1px solid var(--workspace-border); border-radius: var(--workspace-card-radius); background: var(--workspace-chrome); box-shadow: var(--workspace-shadow-sm); }
+/* Directory spreadsheet/catalog table */
+#account-management .management-table-wrap {
+  max-width: 100%;
+  margin-top: 12px;
+  background: var(--workspace-chrome);
+}
+#account-management .management-table-wrap:has(#management-search-results:empty) {
+  display: none;
+}
+#account-management .management-table {
+  margin: 0;
+}
+#account-management .management-table .directory-results {
+  margin: 0;
+  padding: 0;
+}
+#account-management .management-table :is(th, td) {
+  padding: 10px 14px;
+  border-right: 1px solid var(--workspace-border);
+}
+#account-management .management-table :is(th, td):last-child {
+  border-right: 0;
+}
+#account-management .management-table tbody tr:nth-child(even) {
+  background: var(--workspace-subtle-surface, #f5f9f6);
+}
+#account-management .management-table tbody tr:hover {
+  background: var(--workspace-hover);
+}
+#account-management .management-col-role,
+#account-management .management-col-status {
+  white-space: nowrap;
+}
+#access-entry #account-management .management-account-button {
+  width: 100%;
+  margin: 0;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--workspace-radius);
+  background: transparent;
+  color: var(--workspace-ink);
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: background-color .15s ease, color .15s ease;
+}
+#access-entry #account-management .management-account-button:hover:not(:disabled) {
+  background: var(--workspace-surface);
+  color: var(--workspace-action);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#account-management #management-directory > .management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--workspace-border);
+}
+#account-management #management-directory > .management-actions:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+/* Selected account record */
+#access-entry #account-management #management-access {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  column-gap: var(--workspace-space-3);
+  row-gap: var(--workspace-space-2);
+  align-items: end;
+}
+#access-entry #account-management #management-access > button {
+  grid-row: 2;
+  padding-inline: 20px;
+  background: var(--workspace-action);
+  border-color: var(--workspace-action);
+  color: var(--workspace-chrome);
+  font-weight: 650;
+}
+#access-entry #account-management #management-access > button:hover:not(:disabled) {
+  background: #124b35;
+  border-color: #124b35;
+}
+
+/* Password reset: destructive quiet danger outline */
+#access-entry #account-management #management-reset {
+  width: 100%;
+  max-width: none;
+}
+#access-entry #account-management #management-reset button {
+  width: auto;
+  min-height: var(--account-control-height);
+  padding: 8px 18px;
+  border-radius: var(--workspace-radius);
+  font-weight: 650;
+}
+#access-entry #account-management #management-reset button[type="submit"] {
+  background: var(--workspace-chrome);
+  color: var(--account-danger);
+  border: 1px solid var(--account-danger);
+}
+#access-entry #account-management #management-reset button[type="submit"]:hover:not(:disabled) {
+  background: var(--account-danger-surface);
+  color: var(--account-danger);
+}
+#access-entry #account-management #management-own-password {
+  margin-block: var(--workspace-space-4) 0;
+  font-size: .875rem;
+  color: var(--workspace-muted);
+}
+
+/* Credential banner for newly generated temporary password */
+#access-entry #account-management #management-credential {
+  border: 1px solid var(--workspace-warning-border, #d89b52);
+  background: var(--workspace-warning-surface, #fff4e5);
+  border-radius: var(--workspace-card-radius);
+  color: var(--workspace-warning, #704112);
+}
+#access-entry #account-management #management-credential h4 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  color: var(--workspace-warning, #704112);
+}
+#access-entry #account-management #management-credential p {
+  margin: 0 0 12px;
+  font-size: .875rem;
+}
+#access-entry #account-management #management-credential input {
+  font-family: monospace;
+  font-size: 1.125rem;
+  letter-spacing: .06em;
+  background: #fff;
+  border-color: var(--workspace-warning-border);
+  margin-bottom: 12px;
+}
+#access-entry #account-management #management-credential button {
+  margin-right: 8px;
+  padding-inline: 16px;
+}
+#access-entry #account-management #management-reveal {
+  background: #fff;
+  border: 1px solid var(--workspace-warning-border);
+  color: var(--workspace-warning);
+  font-weight: 650;
+}
+#access-entry #account-management #management-dismiss {
+  background: var(--workspace-warning);
+  border: 1px solid var(--workspace-warning);
+  color: #fff;
+  font-weight: 650;
+}
+
+/* System details disclosure */
+#account-management .management-details {
+  margin-top: var(--workspace-space-4);
+  padding-top: var(--workspace-space-3);
+  border-top: 1px solid var(--workspace-border);
+}
+#account-management .management-details summary {
+  min-height: 44px;
+  padding-block: var(--workspace-space-2);
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#account-management .management-details dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: var(--workspace-space-2) 0 0;
+  font-size: .875rem;
+}
+#account-management .management-details dt {
+  font-weight: 650;
+  color: var(--workspace-muted);
+}
+#account-management .management-details dd {
+  margin: 0;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+/* Back navigation */
+#access-entry #account-management #management-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--workspace-space-4);
+  padding: 8px 14px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--workspace-action);
+  font-weight: 650;
+  border-radius: var(--workspace-radius);
+}
+#access-entry #account-management #management-back:hover:not(:disabled) {
+  background: var(--workspace-hover);
+}
 
 @media (max-width: 900px) {
-  #access-entry #account-management #management-search { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; row-gap: var(--workspace-space-3); }
-  #access-entry #account-management #management-search > button { grid-row: auto; grid-column: 1 / -1; justify-self: start; }
+  #access-entry #account-management #management-search {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    row-gap: var(--workspace-space-3);
+  }
+  #access-entry #account-management #management-search > button {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 @media (max-width: 640px) {
-  #access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
-  #access-entry #account-management :is(#management-search, #management-create, #management-access) > button { grid-row: auto; grid-column: auto; }
-  #access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth, #management-reset) button { width: 100%; }
-  #access-entry #account-management #management-reauth > label { grid-column: auto; }
+  #access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+  #access-entry #account-management :is(#management-search, #management-create, #management-access) > button {
+    grid-row: auto;
+    grid-column: auto;
+  }
+  #access-entry #account-management :is(#management-search, #management-create, #management-access, #management-reauth, #management-reset) button {
+    width: 100%;
+  }
+  #access-entry #account-management #management-reauth > label {
+    grid-column: auto;
+  }
+  #account-management .management-table {
+    min-width: 0;
+  }
+  #account-management .management-table :is(th, td) {
+    padding: 8px 10px;
+  }
+  #account-management .management-col-role,
+  #account-management .management-table thead th:nth-child(2) {
+    display: none;
+  }
 }

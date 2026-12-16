@@ -5,7 +5,8 @@ import type { MediaUpload } from '../../application/catalog/media-service';
 import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
-import { createStatusBadge, setSidebarActionCount } from './status-badge';
+import { createStatusBadge, setSidebarActionCount } from '../shared/status-badge';
+import { normalizeHttpUrl, sanitizeHttpUrlInput, sanitizeSingleLineText } from './place-inputs';
 
 const messages: Record<string, WorkspaceMessageKey> = {
   invalid_input: 'workspaceMediaErrorInvalidInput',
@@ -30,7 +31,7 @@ const statusLabel: Record<MediaStatus, WorkspaceMessageKey> = { pending: 'worksp
 // The shared status badge styles know the proposal states; an upload awaiting rights reads like a submission awaiting review.
 const badgeState: Record<MediaStatus, string> = { pending: 'draft', awaiting: 'submitted', approved: 'approved', rejected: 'rejected' };
 const stateLabel = (row: MediaUpload) => statusLabel[statusOf(row)];
-export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, principal: () => PublicAccount | null, available: (rows: MediaUpload[]) => void, sessionLost: () => void, changed: () => void) {
+export function bindMediaManagement(root: HTMLElement, language: WorkspaceLanguage, alerts: Alerts, principal: () => PublicAccount | null, available: (rows: MediaUpload[], uploaded?: MediaUpload) => void, sessionLost: () => void, changed: () => void) {
   const panel = root.querySelector<HTMLDetailsElement>('#media-management')!;
   const find = <T extends HTMLElement>(id: string) => panel.querySelector<T>('#' + id)!;
   const client = createMediaClient(), auth = createAuthClient(), events = new AbortController();
@@ -134,10 +135,10 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     if (!shown.length) emptyRow(body, records.length || text('media-query') ? 'workspaceMediaNoUploads' : 'workspaceMediaEmpty');
     language.set(find('media-results'), 'workspaceMediaResults', { count: shown.length });
   }
-  function list(rows: MediaUpload[], truncated = false) {
+  function list(rows: MediaUpload[], truncated = false, uploaded?: MediaUpload) {
     records = rows; find('media-truncated').hidden = !truncated;
     if (!text('media-query')) totals(rows);
-    render(); available(rows);
+    render(); available(rows, uploaded);
   }
   const refresh = () => run(() => client.list(text('media-query')), (result) => {
     list(result.uploads, result.truncated);
@@ -161,11 +162,34 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     catch (cause) { fail(cause instanceof AuthClientError ? cause : new AuthClientError('unsupported_media_type')); input('media-file').value = ''; return; }
     previewUrl = URL.createObjectURL(file); const image = find<HTMLImageElement>('media-local-preview'); image.src = previewUrl; image.hidden = false;
   });
+  for (const fieldId of ['media-source-url', 'media-license-url'] as const) {
+    listen(fieldId, 'keydown', (event) => { if ((event as KeyboardEvent).key === ' ') event.preventDefault(); });
+    listen(fieldId, 'input', () => {
+      const node = input(fieldId);
+      const clean = sanitizeHttpUrlInput(node.value);
+      if (clean !== node.value) node.value = clean;
+    });
+    listen(fieldId, 'blur', () => {
+      const node = input(fieldId);
+      if (!node.value) return;
+      const normalized = normalizeHttpUrl(node.value);
+      if (normalized !== node.value) node.value = normalized;
+    });
+  }
+  listen('media-credit', 'input', () => {
+    const node = input('media-credit');
+    const clean = sanitizeSingleLineText(node.value, 200);
+    if (clean !== node.value) node.value = clean;
+  });
   listen('media-upload', 'submit', (event) => {
     event.preventDefault(); const file = input('media-file').files?.[0]; if (!file) return;
     const ticket = generation; uploadId ||= crypto.randomUUID(); const id = uploadId;
-    const evidence = { credit: input('media-credit').value, sourceUrl: input('media-source-url').value || null, licenseUrl: input('media-license-url').value || null,
-      rightsEvidence: find<HTMLTextAreaElement>('media-evidence').value };
+    const sourceUrl = normalizeHttpUrl(input('media-source-url').value);
+    const licenseUrl = normalizeHttpUrl(input('media-license-url').value);
+    input('media-source-url').value = sourceUrl;
+    input('media-license-url').value = licenseUrl;
+    const evidence = { credit: input('media-credit').value.trim(), sourceUrl: sourceUrl || null, licenseUrl: licenseUrl || null,
+      rightsEvidence: find<HTMLTextAreaElement>('media-evidence').value.trim() };
     transfer = new AbortController(); const signal = transfer.signal;
     find('media-progress').hidden = false; find('media-progress-label').hidden = false; find<HTMLProgressElement>('media-progress').value = 0;
     void run(async () => {
@@ -173,8 +197,9 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
       if (signal.aborted || ticket !== generation) throw new AuthClientError('cancelled');
       return reserved.state === 'ready' ? reserved : client.upload(id, file, signal, (percent) => { find<HTMLProgressElement>('media-progress').value = percent; });
     }, (row) => {
-      find<HTMLProgressElement>('media-progress').value = 100; list([row, ...records.filter((r) => r.id !== row.id)]);
-      clearPreview(); find<HTMLFormElement>('media-upload').reset(); uploadId = ''; dialog.close(); show(row, true);
+      find<HTMLProgressElement>('media-progress').value = 100; list([row, ...records.filter((r) => r.id !== row.id)], false, row);
+      clearPreview(); find<HTMLFormElement>('media-upload').reset(); uploadId = ''; dialog.close();
+      if (panel.open) show(row, true);
       alerts.success('workspaceMediaUploaded');
     });
   });
@@ -194,6 +219,10 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
   dialog.addEventListener('close', () => {
     clearPreview(); uploadId = ''; find<HTMLFormElement>('media-upload').reset();
     if (!busy) { find('media-progress').hidden = true; find('media-progress-label').hidden = true; }
+    if (!panel.open) {
+      const target = root.querySelector<HTMLElement>('.content-item-dialog[open] select, #content-editor .content-upload-shortcut');
+      target?.focus();
+    }
   }, { signal: events.signal });
   listen('media-reauth', 'submit', (event) => {
     event.preventDefault(); const password = input('media-password').value; input('media-password').value = '';
@@ -204,7 +233,7 @@ export function bindMediaManagement(root: HTMLElement, language: WorkspaceLangua
     event.preventDefault(); if (!current || !unlocked || principal()?.role !== 'administrator') return;
     const row = current, outcome = find<HTMLSelectElement>('media-outcome').value as 'approved' | 'rejected';
     void run(() => client.decide(row, outcome, true, outcome === 'rejected' ? find<HTMLSelectElement>('media-reason').value : null), (value) => {
-      list(records.map((r) => r.id === value.id ? value : r)); show(value); alerts[value.rightsStatus === 'approved' ? 'success' : 'info'](value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
+      list(records.map((r) => r.id === value.id ? value : r)); closeRecord(); alerts[value.rightsStatus === 'approved' ? 'success' : 'info'](value.rightsStatus === 'approved' ? 'workspaceMediaDecisionApproved' : 'workspaceMediaDecisionRejected');
     });
   });
   // Opening while the catalog pane is still loading would drop the request silently; remember it and list once the pane is idle.

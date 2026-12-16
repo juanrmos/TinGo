@@ -49,9 +49,6 @@
 #access-entry .access-help, #access-description { font-size: .875rem; color: #47634f; }
 #access-entry[data-access-page="workspace"] #access-description { display: none; }
 #access-entry.is-managing #access-signed-in, #access-entry.is-managing #access-description { display: none; }
-#account-management h3, #ownership-management > h3 { font-size: 1.7rem; line-height: 1.2; margin: 24px 0 12px; }
-#account-management > p, #ownership-management > p { max-width: 65ch; color: #47634f; }
-#access-entry.is-managing #management-title { margin-top: 0; font-size: 1.7rem; }
 #account-management h4 { font-size: 1.05rem; margin: 24px 0 12px; overflow-wrap: anywhere; }
 #account-management select { width: 100%; min-height: 46px; padding: 10px; border: 1px solid var(--access-control-border); border-radius: 7px; font: inherit; color: inherit; background: #fff; }
 #account-management dl { font-size: .875rem; line-height: 1.5; }

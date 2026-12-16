@@ -69,13 +69,22 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
     if (!action) return;
     if (!mayLeave(action)) { event.preventDefault(); event.stopImmediatePropagation(); }
   }, { capture: true, signal: events.signal });
+  surface.addEventListener('click', (event) => {
+    const home = (event.target as HTMLElement).closest<HTMLElement>('[data-workspace-breadcrumb-home]');
+    if (!home) return;
+    event.preventDefault();
+    navigation!.querySelector<HTMLElement>('a[data-workspace-home]')?.click();
+  }, { signal: events.signal });
   // The location changes only after the click handlers; until then the clicked anchor decides the selection.
   let pendingHash = '';
   function update() {
     const hash = pendingHash || window.location.hash;
     const active = tasks.find((task) => surface.classList.contains(task.state));
+    const viewingSettings = Boolean(settings && !settings.hidden);
+    const viewingReports = !active && !viewingSettings && !surface.classList.contains('is-changing-password') && hash === '#price-reports';
+    if (surface.classList.contains('is-viewing-reports') !== viewingReports) surface.classList.toggle('is-viewing-reports', viewingReports);
     navigation!.querySelectorAll<HTMLElement>('a, button').forEach((control) => {
-      const selected = settings && !settings.hidden ? control.hasAttribute('data-workspace-settings') : active ? (detailId ? control.dataset.workspaceDetail === detailId : control.id === active.opener) :
+      const selected = viewingSettings ? control.hasAttribute('data-workspace-settings') : active ? (detailId ? control.dataset.workspaceDetail === detailId : control.id === active.opener) :
         control.getAttribute('href') === (hash === '#price-reports' || hash === '#owner-businesses' ? hash : '#account-title');
       if (selected) control.setAttribute('aria-current', 'page');
       else control.removeAttribute('aria-current');
@@ -92,6 +101,10 @@ export function bindWorkspaceNavigation(surface: HTMLElement) {
     // Release the inert page content first so task controllers can move focus into it.
     setMenu(false);
     detailId = control.dataset.workspaceDetail ?? '';
+    if (control.getAttribute('href') !== '#price-reports') {
+      if (window.location.hash === '#price-reports') history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (pendingHash === '#price-reports') pendingHash = '';
+    }
     if (control.hasAttribute('data-workspace-settings')) {
       setSettings(true);
       update();

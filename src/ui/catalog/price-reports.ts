@@ -7,7 +7,7 @@ import type { WorkspaceLanguage } from '../settings/workspace-language';
 import type { Alerts } from '../feedback/alerts';
 import type { WorkspaceMessageKey, WorkspaceMessageParameters } from '../../i18n/workspace-messages';
 import { chargingUnitMessage, priceKindMessage } from '../../i18n/workspace-labels';
-import { setSidebarActionCount } from './status-badge';
+import { setSidebarActionCount } from '../shared/status-badge';
 
 const staleReasons = { unavailable: 'workspaceReportsStaleUnavailable', association_changed: 'workspaceReportsStaleAssociation', new_revision: 'workspaceReportsStaleRevision' } as const;
 

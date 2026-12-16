@@ -1,6 +1,6 @@
 # Workspace Visual Reference Alignment and Phase 1 Audit
 
-Status: Phase 1 audit and implementation plan (awaiting owner approval; zero code changes made).
+Status: Phase 1 audit; partially implemented (see shared-components.md).
 
 Scope: Alignment between the independent visual reference pack (`00-index-and-rules.md` through `05-states-and-interactions.md`, plus `design-manifest.md` reference rules) and the TinGO workspace implementation (`src/components/`, `src/ui/`, `src/styles/`, `src/i18n/`, `tests/`).
 

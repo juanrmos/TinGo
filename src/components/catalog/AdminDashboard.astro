@@ -1,70 +1,75 @@
 ---
-import WorkspaceIcon from '../identity/WorkspaceIcon.astro';
+import WorkspaceIcon from '../shared/WorkspaceIcon.astro';
+import WorkspaceKpiGrid, { type WorkspaceKpiItem } from '../shared/WorkspaceKpiGrid.astro';
+import WorkspacePageHeader from '../shared/WorkspacePageHeader.astro';
 import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
 const { t, i, a } = workspaceMarkup();
-const kpis = [
-  { id: 'attraction', icon: 'attraction', label: 'workspaceOverviewAttractions' },
-  { id: 'hotel', icon: 'hotel', label: 'workspaceOverviewHotels' },
-  { id: 'restaurant', icon: 'restaurant', label: 'workspaceOverviewRestaurants' }
-] as const;
+const kpis: readonly WorkspaceKpiItem[] = [
+  { id: 'attraction', icon: 'attraction', tone: 'attraction', labelKey: 'workspaceOverviewAttractions', valueId: 'dashboard-kpi-attraction', valueAttributes: { 'data-dashboard-count': '' }, sparklineId: 'dashboard-sparkline-attraction' },
+  { id: 'hotel', icon: 'hotel', tone: 'hotel', labelKey: 'workspaceOverviewHotels', valueId: 'dashboard-kpi-hotel', valueAttributes: { 'data-dashboard-count': '' }, sparklineId: 'dashboard-sparkline-hotel' },
+  { id: 'restaurant', icon: 'restaurant', tone: 'restaurant', labelKey: 'workspaceOverviewRestaurants', valueId: 'dashboard-kpi-restaurant', valueAttributes: { 'data-dashboard-count': '' }, sparklineId: 'dashboard-sparkline-restaurant' },
+  { id: 'views', icon: 'views', tone: 'views', labelKey: 'workspaceOverviewKpiViews', valueId: 'dashboard-kpi-views', contextId: 'dashboard-kpi-views-context', sparklineId: 'dashboard-sparkline-views' }
+];
 const requests = [
   { id: 'drafts', label: 'workspaceOverviewDrafts' },
   { id: 'reviews', label: 'workspaceOverviewReviews' }
 ] as const;
 ---
 <section id="admin-dashboard" hidden aria-labelledby="dashboard-title">
-  <header class="dashboard-header">
-    <div>
-      <h2 id="dashboard-title" tabindex="-1" {...i('workspaceOverviewTitle')}>{t('workspaceOverviewTitle')}</h2>
-      <p class="dashboard-subtitle" {...i('workspaceOverviewSubtitle')}>{t('workspaceOverviewSubtitle')}</p>
-    </div>
-    <div class="dashboard-header-actions">
+  <WorkspacePageHeader class="dashboard-header" titleId="dashboard-title" titleKey={'workspaceOverviewTitle'}>
+    <Fragment slot="actions">
       <p id="dashboard-status" role="status" aria-live="polite"></p>
       <button id="dashboard-refresh" type="button" class="dashboard-button"><WorkspaceIcon name="refresh" /><span {...i('workspaceOverviewRefresh')}>{t('workspaceOverviewRefresh')}</span></button>
-    </div>
-  </header>
+    </Fragment>
+  </WorkspacePageHeader>
 
-  <ul class="dashboard-kpis" {...a({ 'aria-label': 'workspaceOverviewKpiLabel' })}>
-    {kpis.map((kpi) => <li class="dashboard-kpi">
-      <span class="dashboard-icon" data-tone={kpi.id}><WorkspaceIcon name={kpi.icon} /></span>
-      <div class="dashboard-kpi-text">
-        <p class="dashboard-kpi-label" {...i(kpi.label)}>{t(kpi.label)}</p>
-        <p class="dashboard-kpi-value" id={'dashboard-kpi-' + kpi.id} data-dashboard-count></p>
-      </div>
-    </li>)}
-    <li class="dashboard-kpi">
-      <span class="dashboard-icon" data-tone="views"><WorkspaceIcon name="views" /></span>
-      <div class="dashboard-kpi-text">
-        <p class="dashboard-kpi-label" {...i('workspaceOverviewKpiViews')}>{t('workspaceOverviewKpiViews')}</p>
-        <p class="dashboard-kpi-value" id="dashboard-kpi-views"></p>
-        <p class="dashboard-kpi-context" id="dashboard-kpi-views-context"></p>
-      </div>
-    </li>
-  </ul>
+  <WorkspaceKpiGrid class="dashboard-kpis" ariaLabelKey={'workspaceOverviewKpiLabel'} items={kpis} />
 
   <div class="dashboard-row dashboard-row-main">
     <section class="dashboard-card dashboard-activity" aria-labelledby="dashboard-views-title">
       <header class="dashboard-card-header">
-        <div>
-          <h3 id="dashboard-views-title" {...i('workspaceOverviewViewsTitle')}>{t('workspaceOverviewViewsTitle')}</h3>
+        <div class="dashboard-activity-heading">
+          <div class="dashboard-title-row">
+            <h3 id="dashboard-views-title" {...i('workspaceOverviewViewsTitle')}>{t('workspaceOverviewViewsTitle')}</h3>
+            <details id="dashboard-metrics-info" class="dashboard-info-popover">
+              <summary {...a({ 'aria-label': 'workspaceOverviewMetricsInfoLabel' })} title={t('workspaceOverviewMetricsInfoLabel')}>
+                <svg class="dashboard-info-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <circle cx="10" cy="10" r="8"></circle>
+                  <path d="M10 9v5"></path>
+                  <path d="M10 6.2h.01"></path>
+                </svg>
+              </summary>
+              <div class="dashboard-info-panel">
+                <p id="dashboard-metrics-status" class="dashboard-muted"></p>
+              </div>
+            </details>
+          </div>
           <p id="dashboard-total" class="dashboard-muted"></p>
         </div>
         <form id="dashboard-range" class="dashboard-range">
           <div class="dashboard-segmented" role="group" {...a({ 'aria-label': 'workspaceOverviewRangeLabel' })}>
             <button type="button" data-dashboard-days="7" aria-pressed="false" {...i('workspaceOverviewLast7')}>{t('workspaceOverviewLast7')}</button>
             <button type="button" data-dashboard-days="30" aria-pressed="false" {...i('workspaceOverviewLast30')}>{t('workspaceOverviewLast30')}</button>
+            <button type="button" id="dashboard-custom-toggle" class="dashboard-custom-toggle" aria-expanded="false" aria-pressed="false" aria-controls="dashboard-custom-panel">
+              <WorkspaceIcon name="history" />
+              <span id="dashboard-custom-label" {...i('workspaceOverviewCustomRange')}>{t('workspaceOverviewCustomRange')}</span>
+              <svg class="dashboard-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m4 6 4 4 4-4"></path>
+              </svg>
+            </button>
           </div>
-          <details class="dashboard-custom">
-            <summary {...i('workspaceOverviewCustomRange')}>{t('workspaceOverviewCustomRange')}</summary>
-            <div class="dashboard-custom-fields">
+          <div id="dashboard-custom-panel" class="dashboard-custom-fields" hidden>
+            <div class="dashboard-custom-grid">
               <div class="workspace-date"><label for="dashboard-from" {...i('workspaceOverviewFrom')}>{t('workspaceOverviewFrom')}</label><input id="dashboard-from" type="date" required /></div>
               <div class="workspace-date"><label for="dashboard-to" {...i('workspaceOverviewTo')}>{t('workspaceOverviewTo')}</label><input id="dashboard-to" type="date" required /></div>
+            </div>
+            <div class="dashboard-custom-footer">
+              <span class="dashboard-custom-limit" {...i('workspaceOverviewRangeLimit')}>{t('workspaceOverviewRangeLimit')}</span>
               <button type="submit" class="dashboard-button" {...i('workspaceOverviewApplyRange')}>{t('workspaceOverviewApplyRange')}</button>
             </div>
-          </details>
+          </div>
         </form>
       </header>
-      <p id="dashboard-metrics-status" class="dashboard-muted"></p>
       <div id="dashboard-metrics" hidden>
         <div id="dashboard-chart" class="dashboard-chart" role="img">
           <div class="dashboard-chart-y"><span id="dashboard-chart-max"></span><span>0</span></div>
@@ -82,29 +87,44 @@ const requests = [
 
     <section class="dashboard-card dashboard-requests" aria-labelledby="dashboard-requests-title">
       <h3 id="dashboard-requests-title" {...i('workspaceOverviewRequestsTitle')}>{t('workspaceOverviewRequestsTitle')}</h3>
-      <p class="dashboard-muted" {...i('workspaceOverviewRequestsNote')}>{t('workspaceOverviewRequestsNote')}</p>
       <ul class="dashboard-request-list">
         {requests.map((request) => <li>
-          <div>
+          <div class="dashboard-request-meta">
             <p class="dashboard-request-label" {...i(request.label)}>{t(request.label)}</p>
             <p class="dashboard-request-value" id={'dashboard-' + request.id} data-dashboard-count></p>
           </div>
-          <span class="dashboard-badge" id={'dashboard-' + request.id + '-badge'}></span>
+          <span class="dashboard-badge workspace-badge" id={'dashboard-' + request.id + '-badge'}></span>
         </li>)}
       </ul>
+      <div class="dashboard-quick-actions" aria-label={t('workspaceOverviewQuickActions')}>
+        <button type="button" class="dashboard-quick-btn" data-dashboard-quick-kind="attraction">
+          <WorkspaceIcon name="plus" />
+          <span {...i('workspaceOverviewQuickAttraction')}>{t('workspaceOverviewQuickAttraction')}</span>
+        </button>
+        <button type="button" class="dashboard-quick-btn" data-dashboard-quick-kind="lodging">
+          <WorkspaceIcon name="plus" />
+          <span {...i('workspaceOverviewQuickHotel')}>{t('workspaceOverviewQuickHotel')}</span>
+        </button>
+      </div>
       <button type="button" class="dashboard-link" data-dashboard-open="content-open"><span {...i('workspaceOverviewRequestsLink')}>{t('workspaceOverviewRequestsLink')}</span><WorkspaceIcon name="arrow" /></button>
     </section>
   </div>
 
   <div id="dashboard-lower" class="dashboard-row dashboard-row-lower" hidden>
-    <section class="dashboard-card" aria-labelledby="dashboard-top-title">
+    <section class="dashboard-card dashboard-top-card" aria-labelledby="dashboard-top-title">
       <h3 id="dashboard-top-title" {...i('workspaceOverviewTopTitle')}>{t('workspaceOverviewTopTitle')}</h3>
       <ol id="dashboard-top" class="dashboard-ranking"></ol>
       <p id="dashboard-top-empty" class="dashboard-muted" hidden {...i('workspaceOverviewTopEmpty')}>{t('workspaceOverviewTopEmpty')}</p>
     </section>
-    <section class="dashboard-card" aria-labelledby="dashboard-history-title">
-      <h3 id="dashboard-history-title" {...i('workspaceOverviewDailyViews')}>{t('workspaceOverviewDailyViews')}</h3>
-      <div class="dashboard-table-scroll" tabindex="0" role="region" aria-labelledby="dashboard-history-title">
+    <section class="dashboard-card dashboard-history-card" aria-labelledby="dashboard-history-title">
+      <header class="dashboard-history-header">
+        <h3 id="dashboard-history-title" {...i('workspaceOverviewDailyViews')}>{t('workspaceOverviewDailyViews')}</h3>
+        <button id="dashboard-history-open" type="button" class="dashboard-link dashboard-history-trigger">
+          <span {...i('workspaceOverviewFullHistory')}>{t('workspaceOverviewFullHistory')}</span>
+          <WorkspaceIcon name="arrow" />
+        </button>
+      </header>
+      <div class="dashboard-table-wrap" role="region" aria-labelledby="dashboard-history-title">
         <table>
           <caption class="workspace-nav-label" {...i('workspaceOverviewDailyCaption')}>{t('workspaceOverviewDailyCaption')}</caption>
           <thead><tr><th scope="col" {...i('workspaceOverviewDate')}>{t('workspaceOverviewDate')}</th><th scope="col" {...i('workspaceOverviewPageViews')}>{t('workspaceOverviewPageViews')}</th></tr></thead>
@@ -113,4 +133,17 @@ const requests = [
       </div>
     </section>
   </div>
+
+  <dialog id="dashboard-history-dialog" class="workspace-dialog dashboard-history-dialog" aria-labelledby="dashboard-history-dialog-title">
+    <header class="dashboard-dialog-header">
+      <h3 id="dashboard-history-dialog-title" {...i('workspaceOverviewHistoryDialogTitle')}>{t('workspaceOverviewHistoryDialogTitle')}</h3>
+      <button id="dashboard-history-close" type="button" class="dashboard-button" {...i('workspaceOverviewHistoryClose')}>{t('workspaceOverviewHistoryClose')}</button>
+    </header>
+    <div class="dashboard-table-scroll" tabindex="0" role="region" aria-labelledby="dashboard-history-dialog-title">
+      <table>
+        <thead><tr><th scope="col" {...i('workspaceOverviewDate')}>{t('workspaceOverviewDate')}</th><th scope="col" {...i('workspaceOverviewPageViews')}>{t('workspaceOverviewPageViews')}</th></tr></thead>
+        <tbody id="dashboard-days-full"></tbody>
+      </table>
+    </div>
+  </dialog>
 </section>

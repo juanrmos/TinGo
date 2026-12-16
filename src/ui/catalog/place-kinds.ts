@@ -1,3 +1,5 @@
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
+
 export type PlaceKind = 'attraction' | 'lodging' | 'restaurant' | 'other';
 export type ItemKind = 'room' | 'dish' | 'admission' | 'other';
 
@@ -38,3 +40,26 @@ const profiles: Record<PlaceKind, KindProfile> = {
 
 export const isPlaceKind = (value: unknown): value is PlaceKind => placeKinds.includes(value as PlaceKind);
 export const kindProfile = (kind: unknown): KindProfile => profiles[isPlaceKind(kind) ? kind : 'other'];
+
+export const kindSummaryMessage: Record<PlaceKind, WorkspaceMessageKey> = {
+  attraction: 'workspaceEditorKindSummaryAttraction',
+  lodging: 'workspaceEditorKindSummaryLodging',
+  restaurant: 'workspaceEditorKindSummaryRestaurant',
+  other: 'workspaceEditorKindSummaryOther'
+};
+
+const categoryHints: Record<PlaceKind, RegExp | null> = {
+  attraction: /atractiv|attraction|natur/i,
+  lodging: /hotel|alojam|hosped|lodg/i,
+  restaurant: /restauran|gastronom|comida|food|caf/i,
+  other: null
+};
+
+export function matchingCategoryForKind<T extends { entityId: string; publicId?: string; name?: string }>(
+  categories: readonly T[], kind: PlaceKind
+): string {
+  const pattern = categoryHints[kind];
+  if (!pattern) return '';
+  const matches = categories.filter((category) => pattern.test(`${category.name ?? ''} ${category.publicId ?? ''}`));
+  return matches.length === 1 ? matches[0].entityId : '';
+}

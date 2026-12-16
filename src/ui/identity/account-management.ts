@@ -5,6 +5,7 @@ import type { Alerts } from '../feedback/alerts';
 import type { Confirmations } from '../feedback/confirm-dialog';
 import type { WorkspaceMessageKey } from '../../i18n/workspace-messages';
 import { accountStatusMessage, roleMessage } from '../../i18n/workspace-labels';
+import { createStatusBadge } from '../shared/status-badge';
 
 const messages: Record<string, WorkspaceMessageKey> = {
   invalid_credentials: 'workspaceAccountsErrorInvalidCredentials',
@@ -163,11 +164,19 @@ export function bindAccountManagement(surface: HTMLElement, language: WorkspaceL
       if (page.items.length) language.set(find('management-search-feedback'), 'workspaceAccountsSearchResults', { count: page.items.length });
       else language.set(find('management-search-feedback'), 'workspaceAccountsSearchEmpty');
       for (const account of page.items) {
-        const item = document.createElement('li'), button = document.createElement('button');
-        button.type = 'button';
-        language.set(button, 'workspaceAccountsResult', { email: account.email, role: { message: roleMessage[account.role] }, status: { message: accountStatusMessage[account.status] } });
+        const row = document.createElement('tr');
+        const emailCell = document.createElement('th'); emailCell.scope = 'row';
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'management-account-button';
+        button.textContent = account.email;
+        language.attribute(button, 'aria-label', 'workspaceAccountsResult', { email: account.email, role: { message: roleMessage[account.role] }, status: { message: accountStatusMessage[account.status] } });
         button.addEventListener('click', () => { clearRecord(); void perform(() => client.account(account.id), display, false, 'management-record-title'); });
-        item.append(button); find('management-search-results').append(item);
+        emailCell.append(button);
+        const roleCell = document.createElement('td'); roleCell.className = 'management-col-role';
+        language.set(roleCell, roleMessage[account.role]);
+        const statusCell = document.createElement('td'); statusCell.className = 'management-col-status';
+        statusCell.append(createStatusBadge(language, account.status, accountStatusMessage[account.status]));
+        row.append(emailCell, roleCell, statusCell);
+        find('management-search-results').append(row);
       }
       find('management-search-next').hidden = nextAfter === null;
       find('management-search-first').hidden = after === null;

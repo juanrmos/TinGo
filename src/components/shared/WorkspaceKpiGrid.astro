@@ -1,0 +1,40 @@
+---
+import type { ComponentProps } from 'astro/types';
+import WorkspaceIcon from './WorkspaceIcon.astro';
+import { workspaceMarkup } from '../../i18n/workspace-markup.ts';
+import type { WorkspaceMessageKey } from '../../i18n/workspace-messages.ts';
+
+export interface WorkspaceKpiItem {
+  id: string;
+  labelKey: WorkspaceMessageKey;
+  icon: ComponentProps<typeof WorkspaceIcon>['name'];
+  tone?: string;
+  valueId: string;
+  valueAttributes?: Record<string, string>;
+  contextId?: string;
+  sparklineId?: string;
+}
+
+interface Props {
+  items: readonly WorkspaceKpiItem[];
+  class?: string;
+  ariaLabelKey?: WorkspaceMessageKey;
+}
+
+const { items, class: className, ariaLabelKey } = Astro.props;
+const { t, i, a } = workspaceMarkup();
+---
+{/* Shared top-level KPI strip preserving exact value/sparkline IDs across workspace views. */}
+<ul class:list={['workspace-kpis', className]} {...(ariaLabelKey ? a({ 'aria-label': ariaLabelKey }) : {})}>
+  {items.map((item) => <li class="workspace-kpi workspace-card">
+    <div class="workspace-kpi-main">
+      <span class="workspace-kpi-icon" data-tone={item.tone}><WorkspaceIcon name={item.icon} /></span>
+      <div class="workspace-kpi-text">
+        <p class="workspace-kpi-label" {...i(item.labelKey)}>{t(item.labelKey)}</p>
+        <p class="workspace-kpi-value" id={item.valueId} {...(item.valueAttributes ?? {})}></p>
+        {item.contextId && <p class="workspace-kpi-context" id={item.contextId}></p>}
+      </div>
+    </div>
+    {item.sparklineId && <svg class="dashboard-sparkline" id={item.sparklineId} viewBox="0 0 64 24" width="64" height="24" aria-hidden="true" focusable="false"></svg>}
+  </li>)}
+</ul>
